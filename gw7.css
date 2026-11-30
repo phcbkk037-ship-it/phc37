@@ -352,3 +352,16 @@ body.pf-lock { overflow: hidden; }
 .us-day { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
 .us-dlabel { width: 88px; color: #55706C; } .us-dval { width: 70px; text-align: right; }
 .us-tables { margin: 0; padding-left: 18px; font-size: 13px; color: #334; }
+
+/* 2.24.0 แถบภาพรวมโหลดเมื่อกดปุ่ม (app.js dashBar) */
+.dash-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; background: #fff; border: 1px solid #D5E3DA; border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(15,23,42,.16); font-size: 14px; color: #1F2937; }
+.dash-bar[hidden] { display: none; }
+.dash-bar.wait { border-color: #15703A; background: #F1F8F3; }
+.dash-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dash-bar-btn { flex: 0 0 auto; border-radius: 999px; }
+.dash-bar-x { flex: 0 0 auto; border: 0; background: transparent; font-size: 20px; line-height: 1; color: #6B7280; cursor: pointer; padding: 2px 6px; }
+.dash-bar-text { flex: 1 1 auto; }
+@media (max-width: 560px) { .dash-bar { left: 8px; right: 8px; bottom: 10px; transform: none; max-width: none; border-radius: 14px; font-size: 13px; gap: 6px; padding: 8px 6px 8px 12px; }
+  .dash-bar-ico { display: none; } .dash-bar-text { white-space: normal; line-height: 1.35; } }

@@ -1,5 +1,5 @@
-/* PHC37 PWA — app.js (PHC37-PWA-2.23.0 · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
-var PHC37_APP_VERSION = '2.23.0';
+/* PHC37 PWA — app.js (PHC37-PWA-2.24.0 · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
+var PHC37_APP_VERSION = '2.24.0';
 (function () {
   'use strict';
 
@@ -59,7 +59,7 @@ var PHC37_APP_VERSION = '2.23.0';
   }
 
   function clearSession() {
-    cacheClear();
+    cacheClear(); DASH.byView = {}; DASH.last = null; dashHide();
     sdel(KEY_TOKEN); sdel(KEY_EXP); sdel(KEY_PROFILE); state.profile = null;
     if (window.PHC37Tasks) window.PHC37Tasks.reset();
   }
@@ -113,8 +113,94 @@ var PHC37_APP_VERSION = '2.23.0';
     boot();
   });
 
-  /** opts.quiet = งานเบื้องหลัง ไม่แสดงเส้นวิ่ง */
+  // ---------- 2.24.0 ภาพรวม/แดชบอร์ด โหลดเมื่อกดปุ่ม (ผู้ใช้กำหนด 30 พ.ย. 2569 · ลด Egress) ----------
+  // คำสั่งภาพรวม (…Dashboard ของทุกระบบ · ภาพรวมเวชระเบียนกลาง · ภาพรวมบุคลากร): ตอนเปิดระบบไม่ดึงจากเซิร์ฟเวอร์
+  //  - เคยโหลดไว้ → แสดงชุดเดิมทันที + แถบ "ข้อมูล ณ … · อัปเดตข้อมูลล่าสุด"
+  //  - ยังไม่เคย → รอผู้ใช้กดปุ่ม "โหลดภาพรวม"
+  //  - เปลี่ยนตัวกรองในหน้า (ค่าที่ส่งต่างจากชุดที่เก็บ) หลังเปิดระบบแล้ว → ดึงจริงตามปกติ
+  // ผลที่ได้ส่งกลับเข้าหน้าเดิมซ้ำได้ (DashP) จึงไม่ต้องโหลดหน้าใหม่ตอนกดอัปเดต · เก็บในเครื่องแยกผู้ใช้ ล้างเมื่อออกจากระบบ
+  var DASH = { armed: {}, last: null, bar: null, view: null, byView: {} };
+  function dashIs(action, data) {
+    if (action === 'patient.overview' || action === 'personnel.overview') return true;
+    return /\.call$/.test(action) && data && typeof data.fn === 'string' && /Dashboard$/.test(data.fn);
+  }
+  function dashApp(action) { return action.split('.')[0]; }
+  function dashKey(action, data) {
+    var args = (data && data.args) || [];
+    var a = args.map(function (x) { return typeof x === 'string' && x.length > 40 ? '~' : x; });   // โทเค็นเปลี่ยนทุกครั้งที่เข้าสู่ระบบ
+    return 'dash.' + action + '.' + ((data && data.fn) || '') + '.' + JSON.stringify(a);
+  }
+  function dashGet(k) { var key = cacheKey(k); if (!key) return null; try { return JSON.parse(sget(key) || 'null'); } catch (e) { return null; } }
+  function dashSet(k, v) { var key = cacheKey(k); if (!key) return 0; var t = Date.now(), s = JSON.stringify({ t: t, v: v }); if (s.length < 400000) sset(key, s); return t; }
+  /** promise ที่ส่งผลซ้ำได้: ทุก .then ที่ต่อไว้จะได้รับผลใหม่อีกครั้งเมื่อเรียก push() */
+  function DashP() {
+    var subs = [], st = null, me = {};
+    function run(sb) {
+      var r;
+      try { r = st.ok ? (sb.f ? sb.f(st.v) : st.v) : (sb.g ? sb.g(st.e) : (sb.c.fail(st.e), undefined)); }
+      catch (e) { sb.c.fail(e); return; }
+      if (!st.ok && !sb.g) return;
+      if (r && typeof r.then === 'function') r.then(function (x) { sb.c.push(x); }, function (e) { sb.c.fail(e); });
+      else sb.c.push(r);
+    }
+    me.push = function (v) { st = { ok: true, v: v }; subs.forEach(run); };
+    me.fail = function (e) { st = { ok: false, e: e }; subs.forEach(run); };
+    me.then = function (f, g) { var c = DashP(), sb = { f: f, g: g, c: c }; subs.push(sb); if (st) run(sb); return c; };
+    me['catch'] = function (g) { return me.then(null, g); };
+    me['finally'] = function (f) { return me.then(function (v) { f(); return v; }, function (e) { f(); throw e; }); };
+    return me;
+  }
+  function dashTime(t) {
+    var d = new Date(t), now = new Date(), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' น.';
+    if (d.toDateString() === now.toDateString()) return 'วันนี้ ' + hm;
+    return d.getDate() + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][d.getMonth()] + ' ' + hm;
+  }
+  function dashBar(mode, t) {
+    var b = DASH.bar;
+    if (!b) {
+      b = DASH.bar = document.createElement('div'); b.id = 'dash-bar'; b.className = 'dash-bar'; b.setAttribute('role', 'status');
+      b.innerHTML = '<span class="dash-bar-ico" aria-hidden="true">📊</span><span class="dash-bar-text"></span>' +
+        '<button type="button" class="gbtn gbtn-green gbtn-sm dash-bar-btn"></button><button type="button" class="dash-bar-x" aria-label="ซ่อน">×</button>';
+      document.body.appendChild(b);
+      b.querySelector('.dash-bar-btn').addEventListener('click', dashRefresh);
+      b.querySelector('.dash-bar-x').addEventListener('click', function () { b.hidden = true; });
+    }
+    var txt = b.querySelector('.dash-bar-text'), btn = b.querySelector('.dash-bar-btn');
+    b.hidden = false; b.classList.toggle('wait', mode === 'wait'); btn.disabled = mode === 'busy';
+    if (mode === 'wait') { txt.textContent = 'ภาพรวมยังไม่ได้โหลด (โหลดเมื่อกดเท่านั้น เพื่อประหยัดทรัพยากร)'; btn.textContent = 'โหลดภาพรวม'; }
+    else if (mode === 'busy') { txt.textContent = 'กำลังโหลดข้อมูลล่าสุด…'; btn.textContent = 'กำลังโหลด…'; }
+    else { txt.textContent = 'ภาพรวม ข้อมูล ณ ' + dashTime(t); btn.textContent = 'อัปเดตข้อมูลล่าสุด'; }
+  }
+  function dashHide() { if (DASH.bar) DASH.bar.hidden = true; }
+  function dashLive(L) {
+    dashBar('busy');
+    return apiRaw(L.action, L.data, L.opts).then(function (res) {
+      var t = Date.now();
+      if (res && res.ok !== false && res.success !== false) t = dashSet(L.key, res) || t;
+      L.t = t; L.p.push(res);
+      if (DASH.last === L) dashBar('done', t);
+      if (res && res.code === 'network') toast(res.message || 'เชื่อมต่อไม่สำเร็จ', 'err');
+      return res;
+    });
+  }
+  function dashRefresh() { var L = DASH.last; if (L) dashLive(L); }
+  function dashApi(action, data, opts) {
+    var key = dashKey(action, data), app = dashApp(action), c = dashGet(key), armed = DASH.armed[app] !== false;
+    DASH.armed[app] = false;
+    var L = { action: action, data: data, opts: opts, key: key, p: DashP(), t: c ? c.t : 0 };
+    DASH.last = L; if (DASH.view) DASH.byView[DASH.view] = L;
+    if (c && c.v) { dashBar('done', c.t); setTimeout(function () { L.p.push(c.v); }, 0); return L.p; }
+    if (armed) { dashBar('wait'); return L.p; }
+    dashLive(L);
+    return L.p;
+  }
+
+  /** opts.quiet = งานเบื้องหลัง ไม่แสดงเส้นวิ่ง · opts.live = ข้ามการรอปุ่มของภาพรวม */
   function api(action, data, opts) {
+    if (dashIs(action, data) && !(opts && opts.live)) return dashApi(action, data, opts);
+    return apiRaw(action, data, opts);
+  }
+  function apiRaw(action, data, opts) {
     if (!API_URL) return Promise.resolve({ ok: false, code: 'config', message: 'ยังไม่ได้ตั้งค่า API_URL ในไฟล์ config.js' });
     var quiet = (opts && opts.quiet) || bootOn();
     if (!quiet) lineStart();
@@ -170,6 +256,11 @@ var PHC37_APP_VERSION = '2.23.0';
     $('shell').classList.toggle('gw7-child', CHILD_VIEWS.indexOf(view) >= 0);
     closeAccountMenu(); closeSide();
     if (view === 'view-home') setPage('home', 'หน้าหลัก');
+    if (DASH.view !== view) {   // เปิดระบบใหม่ = ภาพรวมครั้งแรกรอปุ่ม/ใช้ชุดเดิม · กลับมาหน้าเดิม (หน้าไม่ได้โหลดใหม่) = แสดงแถบของหน้านั้นอีกครั้ง
+      DASH.view = view; DASH.armed = {}; dashHide();
+      DASH.last = DASH.byView[view] || null;
+      if (DASH.last) dashBar(DASH.last.t ? 'done' : 'wait', DASH.last.t);
+    }
   }
   /** หัวหน้า + แถบเมนูซ้าย: ชื่อหน้า และเมนูที่กำลังเปิด (แบบ Gateway เดิม) */
   function setPage(navKey, title) {
