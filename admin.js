@@ -1,4 +1,5 @@
-/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.8.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.9.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+   1.9.0 (27/11/2569) หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE (ARV / IC / WBC) · เป้ารายวัน 120 MB · ตัวเลขเฉลี่ยปัดเศษ
    1.8.0 (27/11/2569) หน้าการใช้ทรัพยากร (usage.report) เฉพาะ superadmin — Egress / ฐานข้อมูล / เรียก Edge เทียบเพดานแผนฟรี
    1.7.0 (22/11/2569) ประวัติการใช้งานแบบ Gateway เดิม (ความปลอดภัย · การใช้งานระบบ · ทั้งหมด) เฉพาะ superadmin
    1.6.0 (22/11/2569) ฟอร์มผู้ใช้: ระบบกลาง · เลือกรายคน (ติ๊กเพิ่ม/ตัดสิทธิ์) + ได้ทั้งกลุ่มอัตโนมัติ (แสดงอย่างเดียว) แบบ GW7 เดิม */
@@ -1001,16 +1002,20 @@
     });
   });
 
-  // ---------- การใช้ทรัพยากร (1.8.0) ----------
+  // ---------- การใช้ทรัพยากร (1.8.0 · 1.9.0 นาฬิกาตัวส่ง) ----------
   var APP_NAME = { ncd: 'NCD', ref: 'ส่งต่อ', adp: 'ผ้าอ้อม', wbc: 'WBC', arv: 'ARV', ic: 'IC', ltc: 'LTC', mr: 'เบิกพัสดุ', ita: 'ครุภัณฑ์ IT',
     cnr: 'กลุ่มเสี่ยง', oss: 'อสส.', eld: 'ผู้สูงอายุ', lvs: 'ลูกน้ำ', cdc: 'ควบคุมโรค', imc: 'IMC', scr: 'สังคมสงเคราะห์', svy: 'แบบสอบถาม',
     task: 'งาน/แจ้งเตือน', notif: 'แจ้งเตือน', auth: 'เข้าสู่ระบบ', admin: 'จัดการระบบ', pm: 'เวชระเบียนกลาง', psn: 'บุคลากร', gw: 'ส่วนกลาง', usage: 'หน้านี้', public: 'หน้าสาธารณะ', bridge: 'สะพาน Apps Script' };
+  var GATE_WHY = { missed: 'ตรวจขาดนัดประจำวัน 08:00', queue: 'ข้อความนัดที่ตั้งเวลาไว้', queue_due: 'มีข้อความถึงเวลาส่ง', queue_cancel: 'มีข้อความต้องยกเลิก',
+    queue_wait_link: 'ข้อความรอผูก LINE', case_due: 'เคสครบกำหนดติดตาม', case_now: 'มีเคสถึงเวลาแจ้ง', case_overdue: 'แจ้งเคสเลยกำหนด', suspect_retry: 'ส่งซ้ำ (สงสัยติดเชื้อ)',
+    sunday: 'สรุปนัดวันอาทิตย์ 08:00', staff_report: 'รายงานจันทร์/ศุกร์ 06:00', report_new: 'สร้างรายงานวันนี้', report_pdf: 'สร้าง PDF ใหม่', report_send: 'ส่งรายงานวันนี้',
+    parent_now: 'มีข้อความถึงผู้ปกครอง', line_off: 'ปิดส่ง LINE', idle: 'ไม่มีงานรอ' };
   function fmtBytes(n) {
     n = Number(n) || 0;
     if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
     if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
     if (n >= 1024) return Math.round(n / 1024) + ' KB';
-    return n + ' B';
+    return Math.round(n) + ' B';
   }
   function meter(label, used, limit, text) {
     var pct = limit ? Math.min(100, used / limit * 100) : 0;
@@ -1032,6 +1037,24 @@
       body.appendChild(meter('Egress (ประมาณ)', eg, egLimit, fmtBytes(eg) + ' / ' + fmtBytes(egLimit)));
       body.appendChild(meter('ขนาดฐานข้อมูล', Number(rep.dbSize) || 0, dbLimit, fmtBytes(rep.dbSize) + ' / ' + fmtBytes(dbLimit)));
       body.appendChild(meter('เรียก Edge', Number(tot.calls) || 0, callLimit, (Number(tot.calls) || 0).toLocaleString('th-TH') + ' / ' + callLimit.toLocaleString('th-TH') + ' ครั้ง'));
+      // 1.9.0 นาฬิกาตัวส่ง LINE (ระยะ 3 รอบที่ 1)
+      var gates = (res.gates || []).filter(function (g) { return g.mode === 'live'; });
+      if (gates.length) {
+        body.appendChild(el('h4', 'us-h', 'ตัวส่ง LINE ตามเวลา (สะพานเรียกทุก 5 นาที · ทำงานจริงเมื่อถึงเวลาหรือข้อมูลเปลี่ยน)'));
+        var gw = el('div', 'gw-table-wrap'), gt = el('table', 'gw-table'), gh = el('thead'), gr = el('tr');
+        ['ระบบ', 'ปลุกครั้งถัดไป', 'ทำงานจริงล่าสุด', 'เหตุผล'].forEach(function (h) { gr.appendChild(el('th', '', h)); });
+        gh.appendChild(gr); gt.appendChild(gh);
+        var gb = el('tbody');
+        gates.forEach(function (g) {
+          var x = g.dispatch || {}, r = el('tr');
+          r.appendChild(el('td', '', APP_NAME[g.app] || g.app));
+          r.appendChild(el('td', '', x.nextAt ? P.fmtTime(x.nextAt) : (x.why === 'line_off' ? 'ปิดส่ง LINE อยู่' : (x.rev === undefined ? 'รอรอบแรก' : 'ไม่มีงานรอ'))));
+          r.appendChild(el('td', '', x.fullAt ? P.fmtTime(x.fullAt) : '-'));
+          r.appendChild(el('td', 'muted', GATE_WHY[x.why] || x.why || '-'));
+          gb.appendChild(r);
+        });
+        gt.appendChild(gb); gw.appendChild(gt); body.appendChild(gw);
+      }
       // แยกระบบ
       var byApp = {}, byDay = {};
       (rep.days || []).forEach(function (d) {
@@ -1055,10 +1078,10 @@
       // รายวัน
       var days = Object.keys(byDay).sort(), mx = Math.max.apply(null, days.map(function (d) { return byDay[d]; }).concat([1]));
       if (days.length) {
-        body.appendChild(el('h4', 'us-h', 'รายวัน (เป้าหมาย < 150 MB/วัน)'));
+        body.appendChild(el('h4', 'us-h', 'รายวัน (เป้าหมาย ≤ 120 MB/วัน)'));
         var list = el('div', 'us-days');
         days.forEach(function (d) {
-          var row = el('div', 'us-day'), bar = el('div', 'us-bar'), fill = el('i', byDay[d] > 157286400 ? 'bad' : 'ok');
+          var row = el('div', 'us-day'), bar = el('div', 'us-bar'), fill = el('i', byDay[d] > 125829120 ? 'bad' : 'ok');
           fill.style.width = (byDay[d] / mx * 100).toFixed(1) + '%'; bar.appendChild(fill);
           row.appendChild(el('span', 'us-dlabel', P.fmtTime(d, true))); row.appendChild(bar); row.appendChild(el('span', 'us-dval', fmtBytes(byDay[d])));
           list.appendChild(row);
