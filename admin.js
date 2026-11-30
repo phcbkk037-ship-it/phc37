@@ -1,4 +1,5 @@
-/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.9.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.10.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+   1.10.0 (30/11/2569) หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด 7 วัน (Edge 2.7.1 · SQL 28)
    1.9.0 (27/11/2569) หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE (ARV / IC / WBC) · เป้ารายวัน 120 MB · ตัวเลขเฉลี่ยปัดเศษ
    1.8.0 (27/11/2569) หน้าการใช้ทรัพยากร (usage.report) เฉพาะ superadmin — Egress / ฐานข้อมูล / เรียก Edge เทียบเพดานแผนฟรี
    1.7.0 (22/11/2569) ประวัติการใช้งานแบบ Gateway เดิม (ความปลอดภัย · การใช้งานระบบ · ทั้งหมด) เฉพาะ superadmin
@@ -1075,6 +1076,22 @@
       });
       if (!tbody.children.length) { var er = el('tr'), td = el('td', 'muted', 'ยังไม่มีข้อมูล (เริ่มนับหลังติดตั้ง Edge 2.6.0)'); td.colSpan = 4; er.appendChild(td); tbody.appendChild(er); }
       tb.appendChild(tbody); wrap.appendChild(tb); body.appendChild(wrap);
+      // 1.10.0 คำสั่งที่ใช้ข้อมูลมากสุด (7 วัน)
+      var fns = res.topFns || [];
+      if (fns.length) {
+        body.appendChild(el('h4', 'us-h', 'คำสั่งที่ใช้ข้อมูลมากสุด (7 วันล่าสุด)'));
+        var fw = el('div', 'gw-table-wrap'), ft = el('table', 'gw-table'), fh = el('thead'), fr = el('tr');
+        ['ระบบ', 'คำสั่ง', 'ข้อมูลรับส่ง', 'ครั้ง', 'เฉลี่ย/ครั้ง'].forEach(function (h) { fr.appendChild(el('th', '', h)); });
+        fh.appendChild(fr); ft.appendChild(fh);
+        var fb = el('tbody');
+        fns.forEach(function (f) {
+          var r = el('tr'), b = Number(f.bytes) || 0, c = Number(f.calls) || 0;
+          r.appendChild(el('td', '', APP_NAME[f.app] || f.app)); r.appendChild(el('td', 'muted', f.fn));
+          r.appendChild(el('td', '', fmtBytes(b))); r.appendChild(el('td', '', c.toLocaleString('th-TH'))); r.appendChild(el('td', '', fmtBytes(c ? b / c : 0)));
+          fb.appendChild(r);
+        });
+        ft.appendChild(fb); fw.appendChild(ft); body.appendChild(fw);
+      }
       // รายวัน
       var days = Object.keys(byDay).sort(), mx = Math.max.apply(null, days.map(function (d) { return byDay[d]; }).concat([1]));
       if (days.length) {
