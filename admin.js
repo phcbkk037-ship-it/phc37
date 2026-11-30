@@ -1,4 +1,5 @@
-/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.10.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+/* PHC37 PWA — admin.js (PHC37-PWA-ADMIN-1.11.0) : จัดการระบบกลาง + สิทธิ์เมนู + ประวัติการใช้งาน
+   1.11.0 (30/11/2569) หน้าการใช้ทรัพยากร: ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง (Edge 2.9.0 · SQL 31)
    1.10.0 (30/11/2569) หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด 7 วัน (Edge 2.7.1 · SQL 28)
    1.9.0 (27/11/2569) หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE (ARV / IC / WBC) · เป้ารายวัน 120 MB · ตัวเลขเฉลี่ยปัดเศษ
    1.8.0 (27/11/2569) หน้าการใช้ทรัพยากร (usage.report) เฉพาะ superadmin — Egress / ฐานข้อมูล / เรียก Edge เทียบเพดานแผนฟรี
@@ -1038,6 +1039,27 @@
       body.appendChild(meter('Egress (ประมาณ)', eg, egLimit, fmtBytes(eg) + ' / ' + fmtBytes(egLimit)));
       body.appendChild(meter('ขนาดฐานข้อมูล', Number(rep.dbSize) || 0, dbLimit, fmtBytes(rep.dbSize) + ' / ' + fmtBytes(dbLimit)));
       body.appendChild(meter('เรียก Edge', Number(tot.calls) || 0, callLimit, (Number(tot.calls) || 0).toLocaleString('th-TH') + ' / ' + callLimit.toLocaleString('th-TH') + ' ครั้ง'));
+      // 1.11.0 ดัชนีค้นหาเวชระเบียนกลาง: ค้นหาผู้ป่วยไม่ต้องดึงทุกคน (ลงครั้งเดียวหลังติดตั้ง SQL 31)
+      if (res.pmIndex) {
+        var ix = res.pmIndex, ibox = el('div', 'us-meter');
+        var ihead = el('div', 'us-mhead');
+        ihead.appendChild(el('b', '', 'ดัชนีค้นหาเวชระเบียนกลาง'));
+        ihead.appendChild(el('span', '', ix.ready && !ix.missing ? 'พร้อมใช้ ✓' : 'ยังไม่พร้อม · ต้องสร้าง ' + (ix.missing || 0).toLocaleString('th-TH') + ' ราย'));
+        ibox.appendChild(ihead);
+        if (!(ix.ready && !ix.missing)) {
+          var ib = el('button', 'gbtn gbtn-green gbtn-sm', 'สร้างดัชนีค้นหา');
+          ib.type = 'button';
+          ib.onclick = function () {
+            ib.disabled = true; ib.textContent = 'กำลังสร้าง…';
+            call('patient.reindex', {}).then(function (r) {
+              P.toast(r && r.message ? r.message : (r && r.ok ? 'สร้างดัชนีแล้ว' : 'ไม่สำเร็จ'), r && r.ok ? 'ok' : 'err');
+              loadUsage();
+            });
+          };
+          ibox.appendChild(ib);
+        }
+        body.appendChild(ibox);
+      }
       // 1.9.0 นาฬิกาตัวส่ง LINE (ระยะ 3 รอบที่ 1)
       var gates = (res.gates || []).filter(function (g) { return g.mode === 'live'; });
       if (gates.length) {
