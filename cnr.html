@@ -1373,9 +1373,9 @@ async function boot(){
     $('uMeta').textContent=[S.user.workGroup, S.user.isSuper?'superadmin':(S.user.isAdmin?'admin':''), S.user.canEdit?'แก้ไขได้':(S.user.canAdd?'บันทึกได้':'ดูอย่างเดียว')].filter(Boolean).join(' · ');
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__cnrBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='dashboard', fileId=''; try{ last=sessionStorage.getItem('cnr1.page')||'dashboard'; fileId=sessionStorage.getItem('cnr1.file')||''; }catch(e){}
+    const LAND='registry'; let last=LAND, fileId=''; try{ last=sessionStorage.getItem('cnr1.page')||LAND; fileId=sessionStorage.getItem('cnr1.file')||''; }catch(e){}
     updateBadges();
-    if(last==='file'&&fileId) openFile(fileId,'registry'); else go(TITLES[last]&&last!=='file'?last:'dashboard');
+    if(last==='file'&&fileId) openFile(fileId,'registry'); else go(TITLES[last]&&last!=='file'?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function updateBadges(){

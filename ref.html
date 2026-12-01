@@ -1075,9 +1075,9 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
         </div>
         <div class="menu-section">
           <div class="menu-section-title">งานดำเนินการ</div>
-          <button data-page="dashboard" class="active"><span class="label"><span class="menu-icon" data-icon="dashboard"></span>ภาพรวม</span></button>
+          <button data-page="dashboard"><span class="label"><span class="menu-icon" data-icon="dashboard"></span>ภาพรวม</span></button>
           <button data-page="create"><span class="label"><span class="menu-icon" data-icon="filePlus"></span>สร้างรายการส่งต่อ</span></button>
-          <button data-page="workspace"><span class="label"><span class="menu-icon" data-icon="inbox"></span>งานส่งต่อ</span></button>
+          <button data-page="workspace" class="active"><span class="label"><span class="menu-icon" data-icon="inbox"></span>งานส่งต่อ</span></button>
         </div>
         <div class="menu-section">
           <div class="menu-section-title">ติดตามและตรวจสอบ</div>
@@ -1093,10 +1093,10 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
   </aside>
   <main class="main">
     <div id="notice" aria-live="polite" aria-atomic="true"></div>
-    <section id="page-dashboard" class="panel"></section>
+    <section id="page-dashboard" class="panel hide"></section>
     <section id="page-create" class="panel hide"></section>
     <section id="page-batches" class="panel hide"></section>
-    <section id="page-workspace" class="panel hide"></section>
+    <section id="page-workspace" class="panel"></section>
     <section id="page-history" class="panel hide"></section>
     <section id="page-reports" class="panel hide"></section>
   </main>
@@ -1106,7 +1106,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
 
 <script>
 const BOOT = window.REFC_BOOTSTRAP || {};
-const state = { sessionToken:'', user:{}, userProfile:{}, permission:{}, lists:{ statuses:[], priorities:[], workGroups:[], referralTypes:[], communities:[] }, currentPage:'dashboard', busy:false, pageCache:{}, resultForm:null, workspaceRole:'received', workspaceStatus:'', dashboardLatestRows:[], dashboardLatestOpen:false , reportSection:'inbound', reportData:null, reportOverview:null, reportFilter:{fiscalYearBE:'',page:1,pageSize:50}, reportPage:1, reportFilterOptions:null, reportAccess:null, reportFiltersOpen:true, reportHasSearched:false, resumeDetailKey:'' };
+const state = { sessionToken:'', user:{}, userProfile:{}, permission:{}, lists:{ statuses:[], priorities:[], workGroups:[], referralTypes:[], communities:[] }, currentPage:'workspace', busy:false, pageCache:{}, resultForm:null, workspaceRole:'received', workspaceStatus:'', dashboardLatestRows:[], dashboardLatestOpen:false , reportSection:'inbound', reportData:null, reportOverview:null, reportFilter:{fiscalYearBE:'',page:1,pageSize:50}, reportPage:1, reportFilterOptions:null, reportAccess:null, reportFiltersOpen:true, reportHasSearched:false, resumeDetailKey:'' };
 
 /* P4 SPA Runtime: memory cache + single-flight + stale-response protection */
 const REFC_CLIENT_RUNTIME_VERSION='REFC_CLIENT_RUNTIME_P4_V1';
@@ -1166,7 +1166,7 @@ let REFC_HISTORY_SYNC_TIMER=null;
 
 function refcResumeGet_(key){try{return sessionStorage.getItem(key)||''}catch(e){return ''}}
 function refcResumeSet_(key,value){try{if(value)sessionStorage.setItem(key,String(value));else sessionStorage.removeItem(key)}catch(e){}}
-function refcResumeViewObject_(){return {page:state.currentPage||'dashboard',workspaceRole:state.workspaceRole||'received',workspaceStatus:state.workspaceStatus||'',detailKey:state.resumeDetailKey||'',reportSection:state.reportSection||'inbound'}}
+function refcResumeViewObject_(){return {page:state.currentPage||'workspace',workspaceRole:state.workspaceRole||'received',workspaceStatus:state.workspaceStatus||'',detailKey:state.resumeDetailKey||'',reportSection:state.reportSection||'inbound'}}
 function refcSaveResumeView_(){
   const view=refcResumeViewObject_();
   refcResumeSet_(REFC_RESUME_VIEW_KEY,JSON.stringify(view));
@@ -1223,7 +1223,7 @@ function refcHistorySync_(){
     const params={menuKey:String(BOOT.menuKey||'Referral_Center')};
     // P1: preserve only the signed launch envelope needed for the server shell gate on full F5.
     params.gwToken=String(BOOT.launchToken||'');
-    google.script.history.replace({page:state.currentPage||'dashboard'},params,refcBuildHistoryHash_());
+    google.script.history.replace({page:state.currentPage||'workspace'},params,refcBuildHistoryHash_());
   }catch(e){}
 }
 function refcHistorySyncSoon_(){
@@ -1235,9 +1235,9 @@ function refcPickResumeView_(urlView){
   const local=refcReadResumeView_();
   const u=urlView||{};
   const allowedPages=['dashboard','create','batches','workspace','history','reports'];
-  const page=allowedPages.includes(String(u.page||''))?String(u.page):String(local.page||'dashboard');
+  const page=allowedPages.includes(String(u.page||''))?String(u.page):String(local.page||'workspace');
   return {
-    page:allowedPages.includes(page)?page:'dashboard',
+    page:allowedPages.includes(page)?page:'workspace',
     workspaceRole:String(u.workspaceRole||local.workspaceRole||'received'),
     workspaceStatus:String(u.workspaceStatus||local.workspaceStatus||''),
     detailKey:String(u.detailKey||local.detailKey||''),
@@ -1251,7 +1251,7 @@ async function refcRestoreResumeView_(urlView){
   state.workspaceStatus=saved.workspaceStatus||'';
   state.resumeDetailKey=saved.detailKey||'';
   state.reportSection=saved.reportSection||state.reportSection;
-  setPage(saved.page||'dashboard');
+  setPage(saved.page||'workspace');
   if((saved.page||'')==='history'&&state.resumeDetailKey){
     const input=$('histKey');if(input)input.value=state.resumeDetailKey;
     await loadDetail(state.resumeDetailKey);
@@ -1358,7 +1358,7 @@ function refcReloadCurrentPage_(){
     if(p==='dashboard')return loadDashboard(true);
     if(p==='workspace')return searchReferralWorkspace(true);
     if(p==='history'&&state.resumeDetailKey)return loadDetail(state.resumeDetailKey,true);
-    setPage(p||'dashboard');
+    setPage(p||'workspace');
   }catch(e){ location.reload(); }
 }
 function refcStallHide_(){ const b=document.getElementById('refcStall'); if(b)b.remove(); }

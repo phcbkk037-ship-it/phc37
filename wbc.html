@@ -1420,9 +1420,9 @@ async function boot(){
     document.querySelectorAll('.role-edit').forEach(b=>b.classList.toggle('hidden',!S.user.canEdit));
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__wbcBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='dashboard', lastChild=''; try{ last=sessionStorage.getItem('wbc1.page')||'dashboard'; lastChild=sessionStorage.getItem('wbc1.child')||''; }catch(e){}
+    const LAND='registry'; let last=LAND, lastChild=''; try{ last=sessionStorage.getItem('wbc1.page')||LAND; lastChild=sessionStorage.getItem('wbc1.child')||''; }catch(e){}
     updateBadges();
-    if(last==='child'&&lastChild) openChild(lastChild); else go(TITLES[last]&&last!=='child'&&(last!=='settings'||S.user.canEdit)?last:'dashboard');
+    if(last==='child'&&lastChild) openChild(lastChild); else go(TITLES[last]&&last!=='child'&&(last!=='settings'||S.user.canEdit)?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function updateBadges(){

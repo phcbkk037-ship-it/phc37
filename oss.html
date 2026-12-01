@@ -1074,9 +1074,9 @@ async function boot(){
     document.querySelectorAll('.role-edit').forEach(b=>b.classList.toggle('hidden',!S.user.canEdit));
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__ossBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='dashboard', fileId=''; try{ last=sessionStorage.getItem('oss2.page')||'dashboard'; fileId=sessionStorage.getItem('oss2.file')||''; }catch(e){}
+    const LAND='registry'; let last=LAND, fileId=''; try{ last=sessionStorage.getItem('oss2.page')||LAND; fileId=sessionStorage.getItem('oss2.file')||''; }catch(e){}
     updateBadges();
-    if(last==='file'&&fileId) openFile(fileId,0,'registry'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||S.user.canEdit)?last:'dashboard');
+    if(last==='file'&&fileId) openFile(fileId,0,'registry'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||S.user.canEdit)?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function updateBadges(){

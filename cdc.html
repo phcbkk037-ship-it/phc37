@@ -1405,8 +1405,8 @@ async function boot(){
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__cdcBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); updateBadge();
     if(can('add')) setTimeout(()=>{ ensureKit(); },1500);
-    let last='home', key=''; try{ last=sessionStorage.getItem('cdc1.page')||'home'; key=sessionStorage.getItem('cdc1.key')||''; }catch(e){}
-    if(last==='focus'&&key) openFocus(key,'foci'); else if(last==='caseFile'&&key) openCase(key,'cases'); else go(TITLES[last]&&last!=='focus'&&last!=='caseFile'&&(last!=='settings'||canSet())?last:'home');
+    const LAND='cases'; let last=LAND, key=''; try{ last=sessionStorage.getItem('cdc1.page')||LAND; key=sessionStorage.getItem('cdc1.key')||''; }catch(e){}
+    if(last==='focus'&&key) openFocus(key,'foci'); else if(last==='caseFile'&&key) openCase(key,'cases'); else go(TITLES[last]&&last!=='focus'&&last!=='caseFile'&&(last!=='settings'||canSet())?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function updateBadge(){ const d=S.dash||{}; const n=(d.due||[]).length; const el=$('cntDue'); el.textContent=n||''; el.classList.toggle('hidden',!n); el.style.background='var(--phc-warning)'; }

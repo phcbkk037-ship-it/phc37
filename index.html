@@ -399,9 +399,11 @@
               <div class="gw-panel">
                 <div class="gw-head"><h3>🔧 ปิดปรับปรุงทั้งระบบ</h3></div>
                 <div id="st-maint-state" class="flags"></div>
-                <p class="muted small">ระหว่างปิดปรับปรุง เข้าระบบได้เฉพาะ superadmin · ผู้ใช้อื่นจะเห็นข้อความแจ้งที่หน้าเข้าสู่ระบบ · ถ้าตั้งเวลาไว้ ระบบจะเปิดเองเมื่อถึงเวลา</p>
+                <p class="muted small">ระหว่างปิดปรับปรุง ใช้งานได้เฉพาะ superadmin · ผู้ที่ใช้อยู่จะเห็นแถบเตือนล่วงหน้าตามเวลาที่ตั้ง (ขึ้นเมื่อกดใช้งานครั้งถัดไป) แล้วขึ้นหน้าจอปิดปรับปรุงเมื่อถึงเวลา โดยไม่ต้องออกจากระบบ · ถึงเวลาเปิด ระบบเปิดเองและใช้ต่อได้ทันที</p>
                 <label class="check"><input id="st-maint-on" type="checkbox"><span><b>ปิดปรับปรุงระบบ</b></span></label>
                 <div class="grid2">
+                  <label class="field"><span>เริ่มปิดเวลา (ว่าง = ปิดทันที)</span><input id="st-maint-start" type="text" class="th-date" data-time="1" data-future="1"></label>
+                  <label class="field"><span>แจ้งผู้ใช้ล่วงหน้า (นาที · 0 = ไม่แจ้ง)</span><input id="st-maint-notice" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"></label>
                   <label class="field"><span>เปิดระบบอัตโนมัติเวลา (ไม่บังคับ)</span><input id="st-maint-until" type="text" class="th-date" data-time="1" data-future="1"></label>
                   <label class="field"><span>ข้อความถึงผู้ใช้ (ไม่บังคับ)</span><input id="st-maint-msg" maxlength="300" placeholder="เช่น อัปเดตระบบ ประมาณ 30 นาที"></label>
                 </div>
@@ -769,7 +771,10 @@
     <form id="form-app" method="dialog" novalidate>
       <h2>🔧 ปิดปรับปรุงแอพลูก</h2>
       <p id="app-name" class="muted"></p>
+      <label class="field"><span>เริ่มปิดเวลา (ว่าง = ปิดทันที)</span><input id="app-start" type="text" class="th-date" data-time="1" data-future="1"></label>
+      <label class="field"><span>แจ้งผู้ใช้ล่วงหน้า (นาที · 0 = ไม่แจ้ง)</span><input id="app-notice" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"></label>
       <label class="field"><span>เปิดอัตโนมัติเวลา (ไม่บังคับ)</span><input id="app-until" type="text" class="th-date" data-time="1" data-future="1"></label>
+      <label class="field"><span>ข้อความถึงผู้ใช้ (ไม่บังคับ)</span><input id="app-msg" maxlength="300" placeholder="เช่น ปรับปรุงหน้าบันทึก ประมาณ 20 นาที"></label>
       <div id="app-alert" class="alert" role="alert" hidden></div>
       <div class="dialog-actions">
         <button id="app-cancel" type="button" class="btn btn-ghost">ยกเลิก</button>

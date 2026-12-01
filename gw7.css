@@ -365,3 +365,31 @@ body.pf-lock { overflow: hidden; }
 .dash-bar-text { flex: 1 1 auto; }
 @media (max-width: 560px) { .dash-bar { left: 8px; right: 8px; bottom: 10px; transform: none; max-width: none; border-radius: 14px; font-size: 13px; gap: 6px; padding: 8px 6px 8px 12px; }
   .dash-bar-ico { display: none; } .dash-bar-text { white-space: normal; line-height: 1.35; } }
+
+/* 2.25.0 ภาพรวมที่ยังไม่โหลด: การ์ดกลางจอ */
+.dash-empty { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 899; width: min(360px, calc(100vw - 32px));
+  background: #fff; border: 1px solid #D8E7DD; border-radius: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, .14); padding: 22px 20px 20px; text-align: center; font-family: Sarabun, sans-serif; }
+.dash-empty[hidden] { display: none; }
+.dash-empty-ico { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+.dash-empty-t { font-size: 18px; font-weight: 700; color: #15703A; margin-bottom: 6px; }
+.dash-empty-d { font-size: 14px; color: #6B7280; line-height: 1.5; margin-bottom: 14px; }
+.dash-empty-btn { width: 100%; padding: 12px 16px; font-size: 16px; border-radius: 12px; }
+.dash-empty-x { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; font-size: 22px; color: #9CA3AF; cursor: pointer; }
+
+/* 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + หน้าจอปิดปรับปรุง */
+.maint-notice { position: fixed; left: 0; right: 0; top: 0; z-index: 960; background: #FFF4E5; color: #8A4B00; border-bottom: 2px solid #F59E0B;
+  padding: 8px 14px; font: 600 14px/1.45 Sarabun, sans-serif; text-align: center; white-space: pre-line; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.maint-notice[hidden] { display: none; }
+body.has-maint-notice { padding-top: 40px; }
+.maint-ov { position: fixed; inset: 0; z-index: 980; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.maint-ov[hidden] { display: none; }
+body.maint-locked { overflow: hidden; }
+.maint-card { background: #fff; border-radius: 20px; max-width: 420px; width: 100%; padding: 26px 22px 20px; text-align: center; font-family: Sarabun, sans-serif; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+.maint-ico { font-size: 44px; line-height: 1; margin-bottom: 8px; }
+.maint-t { margin: 0 0 8px; font-size: 20px; color: #15703A; }
+.maint-d { margin: 0 0 6px; color: #374151; font-size: 15px; line-height: 1.5; }
+.maint-u { margin: 0 0 16px; color: #8A4B00; font-weight: 700; font-size: 15px; }
+.maint-acts { display: flex; flex-direction: column; gap: 8px; }
+.maint-acts .gbtn { width: 100%; padding: 12px; font-size: 16px; border-radius: 12px; }
+.maint-acts .gbtn[hidden] { display: none; }
+.maint-f { margin: 12px 0 0; color: #6B7280; font-size: 12.5px; }

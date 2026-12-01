@@ -1042,8 +1042,8 @@ async function boot(){
     document.querySelectorAll('.role-settings').forEach(b=>b.classList.toggle('hidden',!(S.user.canManage||S.user.canIssue)));
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__mr2Booted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='dashboard'; try{ last=sessionStorage.getItem('mr2.page')||'dashboard'; }catch(e){}
-    updateBadges(); go(TITLES[last]&&!(last==='stock'&&!seesQty())?last:'dashboard');
+    const LAND='mine'; let last=LAND; try{ last=sessionStorage.getItem('mr2.page')||LAND; }catch(e){}
+    updateBadges(); go(TITLES[last]&&!(last==='stock'&&!seesQty())?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function updateBadges(){ const d=S.dash||{}; const cs=$('cntSig'); if(cs) cs.classList.toggle('hidden',!!(S.user&&S.user.hasSignature)); const a=$('cntApproval'),i=$('cntIssue'); a.textContent=d.approvalPending||''; a.classList.toggle('hidden',!d.approvalPending); i.textContent=d.issuePending||''; i.classList.toggle('hidden',!d.issuePending); const r=d.rounds&&d.rounds.open; $('fyBadge').textContent=r?('ปีงบประมาณ '+r.fiscalYearBE):''; }

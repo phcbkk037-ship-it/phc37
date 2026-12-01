@@ -1,5 +1,5 @@
-/* PHC37 PWA — app.js (PHC37-PWA-2.24.0 · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
-var PHC37_APP_VERSION = '2.24.0';
+/* PHC37 PWA — app.js (PHC37-PWA-2.26.0 · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
+var PHC37_APP_VERSION = '2.26.0';
 (function () {
   'use strict';
 
@@ -122,6 +122,7 @@ var PHC37_APP_VERSION = '2.24.0';
   var DASH = { armed: {}, last: null, bar: null, view: null, byView: {} };
   function dashIs(action, data) {
     if (action === 'patient.overview' || action === 'personnel.overview') return true;
+    if (data && data.fn === 'ncdUiDashboard') return false;   // 2.25.0 NCD มีปุ่ม "อัปเดตข้อมูล" ของตัวเองอยู่แล้ว (ไม่โหลดจนกว่าจะกด) → กดครั้งเดียวโหลดเลย
     return /\.call$/.test(action) && data && typeof data.fn === 'string' && /Dashboard$/.test(data.fn);
   }
   function dashApp(action) { return action.split('.')[0]; }
@@ -166,12 +167,41 @@ var PHC37_APP_VERSION = '2.24.0';
       b.querySelector('.dash-bar-x').addEventListener('click', function () { b.hidden = true; });
     }
     var txt = b.querySelector('.dash-bar-text'), btn = b.querySelector('.dash-bar-btn');
-    b.hidden = false; b.classList.toggle('wait', mode === 'wait'); btn.disabled = mode === 'busy';
+    b.hidden = mode === 'wait'; dashCard(mode === 'wait'); b.classList.toggle('wait', mode === 'wait'); btn.disabled = mode === 'busy';
     if (mode === 'wait') { txt.textContent = 'ภาพรวมยังไม่ได้โหลด (โหลดเมื่อกดเท่านั้น เพื่อประหยัดทรัพยากร)'; btn.textContent = 'โหลดภาพรวม'; }
     else if (mode === 'busy') { txt.textContent = 'กำลังโหลดข้อมูลล่าสุด…'; btn.textContent = 'กำลังโหลด…'; }
     else { txt.textContent = 'ภาพรวม ข้อมูล ณ ' + dashTime(t); btn.textContent = 'อัปเดตข้อมูลล่าสุด'; }
   }
-  function dashHide() { if (DASH.bar) DASH.bar.hidden = true; }
+  function dashHide() { if (DASH.bar) DASH.bar.hidden = true; dashCard(false); }
+  // 2.25.0 ภาพรวมที่ยังไม่โหลด: การ์ดกลางจอ + ปุ่มใหญ่ (แทนหน้าขาว) · ซ่อนเมื่อโหลด / ไปหน้าอื่นในระบบ / กด ×
+  function dashCard(show) {
+    var c = document.getElementById('dash-empty');
+    if (!show) { if (c) c.hidden = true; return; }
+    if (!c) {
+      c = document.createElement('div'); c.id = 'dash-empty'; c.className = 'dash-empty'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'ภาพรวมยังไม่ได้โหลด');
+      c.innerHTML = '<button type="button" class="dash-empty-x" aria-label="ปิด">×</button><div class="dash-empty-ico" aria-hidden="true">📊</div>' +
+        '<div class="dash-empty-t">ภาพรวมยังไม่ได้โหลด</div><div class="dash-empty-d">ภาพรวมจะโหลดเมื่อกดปุ่มเท่านั้น เพื่อประหยัดทรัพยากรของระบบ</div>' +
+        '<button type="button" class="gbtn gbtn-green dash-empty-btn">โหลดภาพรวม</button>';
+      document.body.appendChild(c);
+      c.querySelector('.dash-empty-btn').addEventListener('click', function () { dashCard(false); dashRefresh(); });
+      c.querySelector('.dash-empty-x').addEventListener('click', function () { dashCard(false); });
+    }
+    c.hidden = false; dashWatchFrames();
+  }
+  // ไปหน้าอื่นในระบบเดียวกัน (เมนู data-page / data-view ในหน้าระบบ ซึ่งอยู่ใน iframe) ระหว่างภาพรวมยังรอปุ่ม → ซ่อนการ์ดและแถบ
+  function dashNavClick(e) {
+    var n = e.target && e.target.closest && e.target.closest('[data-page],[data-view]');
+    if (!n) return;
+    var v = n.getAttribute('data-page') || n.getAttribute('data-view') || '';
+    if (v === 'dashboard' || v === 'home') return;
+    if (DASH.last && !DASH.last.t) { dashCard(false); if (DASH.bar) DASH.bar.hidden = true; }
+  }
+  function dashWatchFrames() {
+    document.querySelectorAll('iframe').forEach(function (f) {
+      try { var d = f.contentDocument; if (d && !d.__phcDashNav) { d.__phcDashNav = 1; d.addEventListener('click', dashNavClick, true); } } catch (e) {}
+    });
+  }
+  document.addEventListener('click', dashNavClick, true);
   function dashLive(L) {
     dashBar('busy');
     return apiRaw(L.action, L.data, L.opts).then(function (res) {
@@ -224,6 +254,7 @@ var PHC37_APP_VERSION = '2.24.0';
           clearSession();
           showLogin(res.message);
         }
+        if (res && typeof res === 'object') maintSeen(action, res);
         return res || { ok: false, code: 'empty', message: 'ไม่ได้รับคำตอบจากระบบ' };
       });
   }
@@ -657,6 +688,93 @@ var PHC37_APP_VERSION = '2.24.0';
     sset(KEY_PROFILE, JSON.stringify(profile));
     renderHome(profile);
   }
+
+  // ---------- 2.26.0 ปิดปรับปรุง: แจ้งล่วงหน้า + หน้าจอปิดปรับปรุง (ผู้ใช้ตัดสิน 1 ธ.ค. 2569) ----------
+  // ระบบแนบ _maint มากับคำตอบที่ผู้ใช้เรียกอยู่แล้ว (ไม่ถามเป็นรอบ) · notices มากับ auth.me / auth.login
+  // ใกล้ถึงเวลา = แถบส้มด้านบน + นับถอยหลังในเครื่อง · ถึงเวลา (ทั้งระบบ) = หน้าจอปิดปรับปรุง ไม่ออกจากระบบ
+  // ปิดรายระบบ = คำสั่งของระบบนั้นถูกปฏิเสธ (maintenance_app) → หน้าจอปิดปรับปรุงพร้อมปุ่มกลับเมนูหลัก
+  var MT = { notes: {}, timer: null, ov: null, retryT: null };
+  function isSuper() { var u = state.profile && state.profile.user; return !!(u && String(u.role).toLowerCase() === 'superadmin'); }
+  function maintKey(i) { return (i.scope || 'all') + '|' + (i.app || ''); }
+  function maintSeen(action, res) {
+    if (res.notices && (action === 'auth.me' || action === 'auth.login')) {
+      MT.notes = {};
+      res.notices.forEach(function (i) { if (!i.on || i.scope === 'all') MT.notes[maintKey(i)] = i; });
+      maintBar();
+    }
+    if (res._maint) { MT.notes[maintKey(res._maint)] = res._maint; maintBar(); }
+    if ((res.code === 'maintenance' || res.code === 'maintenance_app') && action !== 'auth.login' && action !== 'auth.me' && action !== 'public.status') {
+      var mi = res.maint || { scope: res.code === 'maintenance' ? 'all' : 'app', message: '', on: true };
+      MT.notes[maintKey(mi)] = mi; maintBar();   // แทนแถบ "จะปิด" เดิมด้วยสถานะปิดแล้ว
+      maintOverlay(mi, res.message);
+    }
+  }
+  function minsLeft(at) { return Math.ceil((new Date(at).getTime() - Date.now()) / 60000); }
+  function maintBar() {
+    var b = $('maint-notice');
+    if (!b) { b = document.createElement('div'); b.id = 'maint-notice'; b.className = 'maint-notice'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+    var now = Date.now(), lines = [], due = null;
+    Object.keys(MT.notes).forEach(function (k) {
+      var i = MT.notes[k], at = i.at ? new Date(i.at).getTime() : 0, un = i.until ? new Date(i.until).getTime() : 0;
+      if (un && un <= now) { delete MT.notes[k]; return; }
+      var who = i.scope === 'app' ? '"' + i.name + '"' : 'ระบบทั้งหมด';
+      if (i.on || (at && at <= now)) {
+        if (isSuper()) lines.push('🔧 ' + who + ' ปิดปรับปรุงอยู่ (superadmin ใช้งานได้)' + (i.until ? ' · เปิดอัตโนมัติ ' + fmtTime(i.until) : ''));
+        else if (i.scope === 'all') due = i;
+        else lines.push('🔧 ' + who + ' ปิดปรับปรุงแล้ว' + (i.until ? ' · เปิดประมาณ ' + fmtTime(i.until) : ''));
+        return;
+      }
+      var m = minsLeft(i.at);
+      lines.push('⏰ ' + who + ' จะปิดปรับปรุงเวลา ' + fmtTime(i.at).replace(/^.* (\d{1,2}:\d{2})/, '$1') + ' (อีก ' + m + ' นาที)' +
+        (i.message ? ' — ' + i.message : '') + ' · กรุณาบันทึกงานให้เรียบร้อย');
+    });
+    b.textContent = lines.join('\n'); b.hidden = !lines.length;
+    document.body.classList.toggle('has-maint-notice', !!lines.length);
+    if (due) maintOverlay(due);
+    clearTimeout(MT.timer);
+    if (Object.keys(MT.notes).length) MT.timer = setTimeout(maintBar, 20000);   // นับถอยหลังในเครื่อง ไม่เรียกเซิร์ฟเวอร์
+  }
+  function maintOverlay(i, text) {
+    if (isSuper()) return;
+    var o = MT.ov;
+    if (!o) {
+      o = MT.ov = document.createElement('div'); o.id = 'maint-ov'; o.className = 'maint-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+      o.innerHTML = '<div class="maint-card"><div class="maint-ico" aria-hidden="true">🔧</div><h2 class="maint-t"></h2><p class="maint-d"></p><p class="maint-u"></p>' +
+        '<div class="maint-acts"><button type="button" class="gbtn gbtn-green maint-retry">ลองเข้าใช้อีกครั้ง</button><button type="button" class="gbtn maint-home">กลับเมนูหลัก</button></div>' +
+        '<p class="maint-f">ไม่ต้องออกจากระบบ · เมื่อเปิดระบบแล้ว ใช้งานต่อได้ทันที</p></div>';
+      document.body.appendChild(o);
+      o.querySelector('.maint-retry').addEventListener('click', maintRetry);
+      o.querySelector('.maint-home').addEventListener('click', function () { maintClose(); if (window.PHC37 && PHC37.goHome) PHC37.goHome(); if (PHC37.refreshProfile) PHC37.refreshProfile(); });
+    }
+    o.dataset.scope = i.scope || 'all'; o.dataset.app = i.name || '';
+    o.querySelector('.maint-t').textContent = i.scope === 'app' ? '"' + i.name + '" ปิดปรับปรุงชั่วคราว' : 'ระบบปิดปรับปรุงชั่วคราว';
+    o.querySelector('.maint-d').textContent = i.message || 'ขออภัยในความไม่สะดวก กรุณารอสักครู่';
+    o.querySelector('.maint-u').textContent = i.until ? 'เปิดใช้งานประมาณ ' + fmtTime(i.until) : 'จะเปิดใช้งานเมื่อปรับปรุงเสร็จ';
+    o.querySelector('.maint-home').hidden = i.scope !== 'app';
+    o.hidden = false; document.body.classList.add('maint-locked');
+    clearTimeout(MT.retryT);
+    if (i.until) MT.retryT = setTimeout(maintRetry, Math.max(5000, new Date(i.until).getTime() - Date.now() + 20000));   // ถึงเวลาเปิด → ลองเองครั้งเดียว
+  }
+  function maintClose() { if (MT.ov) MT.ov.hidden = true; document.body.classList.remove('maint-locked'); clearTimeout(MT.retryT); }
+  function maintRetry() {
+    var o = MT.ov; if (!o || o.hidden) return;
+    var btn = o.querySelector('.maint-retry'); btn.disabled = true; btn.textContent = 'กำลังตรวจ…';
+    api('auth.me', { token: sget(KEY_TOKEN) }, { quiet: true }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'ลองเข้าใช้อีกครั้ง';
+      if (!res || !res.ok) return;   // ยังปิดอยู่ (ทั้งระบบ) → อยู่หน้าเดิม
+      var profile = { user: res.user, menus: res.menus || [], maintenance: res.maintenance || null };
+      if (o.dataset.scope === 'app') {
+        var still = (res.menus || []).some(function (m) { return m.maintenance && m.maintenance.app === o.dataset.app; });
+        if (still) return;
+      }
+      sset(KEY_PROFILE, JSON.stringify(profile)); state.profile = profile;
+      Object.keys(MT.notes).forEach(function (k) { if (MT.notes[k].on || new Date(MT.notes[k].at).getTime() <= Date.now()) delete MT.notes[k]; });
+      maintClose(); maintBar();
+      if (bootOn() || !$('view-login').hidden) renderHome(profile); else { renderMaintBanner(profile); renderMenus(); renderNav(); }   // อยู่ในหน้าระบบ = ทำงานต่อที่เดิม
+      toast('ระบบเปิดใช้งานแล้ว', 'ok');
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && MT.ov && !MT.ov.hidden) maintRetry(); });
 
   function renderMaintBanner(profile) {
     var m = profile && profile.maintenance, box = $('home-maint');
@@ -1198,7 +1316,7 @@ var PHC37_APP_VERSION = '2.24.0';
           renderHome(profile);
         }
       } else if (res.code === 'maintenance') {
-        clearSession(); showLogin(res.message);
+        maintOverlay(res.maint || { scope: 'all', message: '' }, res.message);   // 2.26.0 ไม่ออกจากระบบ · เปิดแล้วใช้ต่อได้
       } else if (res.code !== 'unauthorized' && !cached) {
         showLogin(res.message);
       } else if (res.code !== 'unauthorized') {

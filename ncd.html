@@ -1060,8 +1060,8 @@ button,input,select,textarea{font-family:inherit}
     <div class="nav-label">ระบบ</div>
     <button type="button" class="nav-back" id="gatewayReturnBtn" onclick="returnToGateway()" title="กลับเมนูหลัก PHC37 Gateway"><span class="nav-icon"><span class="ui-icon ui-emoji" aria-hidden="true">↩️</span></span>กลับเมนูหลัก</button>
     <div class="nav-label nav-section">เมนูงาน</div>
-    <button data-view="dashboard" class="active"><span class="nav-icon" data-icon="dashboard"></span>ภาพรวม</button>
-    <button data-view="registry"><span class="nav-icon" data-icon="registry"></span>ทะเบียนผู้ป่วย</button>
+    <button data-view="dashboard"><span class="nav-icon" data-icon="dashboard"></span>ภาพรวม</button>
+    <button data-view="registry" class="active"><span class="nav-icon" data-icon="registry"></span>ทะเบียนผู้ป่วย</button>
     <button data-view="patient"><span class="nav-icon" data-icon="patient"></span>แฟ้มผู้ป่วย</button>
     <button data-view="appointments"><span class="nav-icon" data-icon="appointments"></span>นัดหมาย/ติดตาม</button>
     <button data-view="followup"><span class="nav-icon" data-icon="followup"></span>ผู้ป่วยที่ต้องติดตาม <span class="nav-count" id="followCount"></span></button>
@@ -1078,7 +1078,7 @@ button,input,select,textarea{font-family:inherit}
 </header>
 <div class="content">
 <section id="authError" class="error hidden"></section>
-<section class="view active" id="view-dashboard">
+<section class="view" id="view-dashboard">
   <div class="hero dashboard-hero"><div><h1>ภาพรวมการดูแลผู้ป่วย NCD</h1></div><button class="btn primary dashboard-refresh" id="dashboardRefreshBtn" type="button" onclick="loadDashboard()"><span aria-hidden="true">↻</span> อัปเดตข้อมูล</button></div>
   <div class="panel dashboard-prompt" id="dashboardPrompt"><b>ข้อมูลภาพรวมยังไม่ได้โหลด</b><span>กด “อัปเดตข้อมูล” เพื่อแสดงข้อมูลล่าสุด</span></div>
   <div class="hidden" id="dashboardData">
@@ -1086,7 +1086,7 @@ button,input,select,textarea{font-family:inherit}
     <div class="panel today-panel"><div class="today-head"><div><h2 class="panel-title">ผู้ป่วยนัดวันนี้</h2><div class="panel-sub" id="todayDate"></div></div><span class="badge info" id="todayCount">0 นัด</span></div><div class="today-list" id="todayList"></div></div>
   </div>
 </section>
-<section class="view" id="view-registry">
+<section class="view active" id="view-registry">
   <div class="hero"><div><h1>ทะเบียนผู้ป่วย NCDs</h1></div></div>
   <div class="panel">
     <div class="registry-tools"><div class="toolbar"><input id="regSearch" placeholder="ค้นหา HN หรือชื่อในทะเบียน NCDs"><select id="regDisease"><option value="">ทุกโรค</option><option>DM</option><option>HT</option><option>DM+HT</option></select><select id="regCare"><option value="">ทุกกลุ่มดูแล</option><option>OPD</option><option>เยี่ยมบ้าน</option><option>OPD+เยี่ยมบ้าน</option></select><button class="btn soft" onclick="runRegistrySearch()">ค้นหา</button><button class="btn primary" onclick="openCentralPatientModal()">เพิ่มเข้าทะเบียน NCD</button></div></div>
@@ -1123,7 +1123,7 @@ button,input,select,textarea{font-family:inherit}
 <div id="drawerRoot"></div>
 <div id="patientPrintRoot" class="patient-print-root" aria-hidden="true"></div>
 <script>
-const BOOT={"version":"V0.4.0.3.GPT.วันที่ 14/09/2569","buildId":"","uiBaseline":"","menuKey":"ncd_care_management","launchToken":"pwa","initialView":"dashboard","appName":"ระบบบริหารการดูแลผู้ป่วย NCD"};
+const BOOT={"version":"V0.4.0.3.GPT.วันที่ 14/09/2569","buildId":"","uiBaseline":"","menuKey":"ncd_care_management","launchToken":"pwa","initialView":"registry","appName":"ระบบบริหารการดูแลผู้ป่วย NCD"};
 const P317_UI_HF2_VERSION='NCD_P317_UI_HF2_ICONS_SEMANTIC_RESULTS_V1';
 const P318_PRINT_VERSION='NCD_P318_PRINT_CARD_TITLES_ICONS_HF3';
 let SESSION='',AUTH={},currentView='dashboard',currentPatientId='',workspace=null,currentPatientSection='profile',reportTab='report',reportData=null,toastTimer=null,registryPage=1,checkpointTimer=null,checkpointInFlight=false,pendingCheckpoint=false,foregroundRpcCount=0,lastCheckpointFingerprint='',lastCheckpointSentAt=0,restoreScrollY=0,bootReady=false,softRefreshInFlight=false,authWatchdog=null,dashboardLoaded=false,THAI_DATE_PICKER=null,VISIT_MODAL_DISEASE='',VISIT_SAVE_IN_FLIGHT=false,REPORT_REQUEST_SERIAL=0,REPORT_EXPORT_IN_FLIGHT=false,REPORT_DRILL_IN_FLIGHT=false,PATIENT_PRINT_IN_FLIGHT=false;
@@ -1184,7 +1184,7 @@ function diseaseClass(d){return d==='DM'?'dm':d==='HT'?'ht':'dmht'}
 function followBadge(s){if(s==='TO_FOLLOW')return'<span class="badge bad">• ต้องติดตาม</span>';if(s==='UPCOMING')return'<span class="badge warn">• ใกล้ถึงนัด</span>';if(s==='NO_APPOINTMENT')return'<span class="badge info">ยังไม่มีนัด</span>';return'<span class="badge good">• ปกติ</span>'}
 function workgroupLabel(){const w=AUTH.workgroup||{};return w.key==='SUPERADMIN'?'ดูได้ทุกกลุ่มงาน':(w.name||w.key||'')}
 async function hydrateAuthenticatedUi(r){
-  SESSION=String(r.sessionToken||'');AUTH=r||{};const serverState=r.resumeState||{view:'dashboard'};applyUiState(serverState);const serverFingerprint=checkpointFingerprint(collectUiState()),localState=readLocalUiState(r,serverState);if(localState)applyUiState(localState);bootReady=true;
+  SESSION=String(r.sessionToken||'');AUTH=r||{};const serverState=Object.assign({},r.resumeState||{});if(!serverState.view||serverState.view==='dashboard')serverState.view=BOOT.initialView||'registry';/* 1 ธ.ค. 69: เปิดระบบใหม่เริ่มที่ทะเบียน · ภาพรวมกดเข้าเอง */applyUiState(serverState);const serverFingerprint=checkpointFingerprint(collectUiState()),localState=readLocalUiState(r,serverState);if(localState)applyUiState(localState);bootReady=true;
   hydrateUiIcons();
   const name=(r.user&&r.user.fullName)||(r.user&&r.user.username)||'ผู้ใช้งาน';
   $('sideUserName').textContent=name;$('sideUserMeta').textContent=((r.user&&r.user.role)||'')+(workgroupLabel()?' · '+workgroupLabel():'');$('sideAvatar').textContent=name.slice(0,1);$('fyTop').textContent=currentFiscalYear();

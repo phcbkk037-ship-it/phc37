@@ -1295,8 +1295,8 @@ async function boot(){
     document.querySelectorAll('.role-add').forEach(b=>b.classList.toggle('hidden',!can('add')));
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     window.__lvsBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='home', sid=''; try{ last=sessionStorage.getItem('lvs1.page')||'home'; sid=sessionStorage.getItem('lvs1.view')||''; }catch(e){}
-    if(last==='view'&&sid) openSurvey(sid,'history'); else go(TITLES[last]&&last!=='view'&&((last!=='settings'&&last!=='review')||canSet())&&(last!=='entry'||can('add'))?last:'home');
+    const LAND=(can('add')?'entry':'history'); let last=LAND, sid=''; try{ last=sessionStorage.getItem('lvs1.page')||LAND; sid=sessionStorage.getItem('lvs1.view')||''; }catch(e){}
+    if(last==='view'&&sid) openSurvey(sid,'history'); else go(TITLES[last]&&last!=='view'&&((last!=='settings'&&last!=='review')||canSet())&&(last!=='entry'||can('add'))?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 window.addEventListener('beforeunload',e=>{ if(S.page==='entry'&&S.dirty){ e.preventDefault(); e.returnValue=''; } });

@@ -784,11 +784,16 @@
       ST = res;
       var m = res.maintenance;
       var flags = $('st-maint-state'); flags.textContent = '';
-      flags.appendChild(m.on ? chip('🔧 กำลังปิดปรับปรุง' + (m.until ? ' · เปิดอัตโนมัติ ' + fmtDate(m.until) : ''), 'warn') : chip('✅ เปิดใช้งานปกติ', 'ok'));
-      $('st-maint-on').checked = m.on;
-      P.dateSet($('st-maint-until'), m.on ? toLocalInput(m.until) : '');
-      $('st-maint-msg').value = m.on ? (m.message || '') : '';
-      $('st-maint-open').hidden = !m.on;
+      if (m.on) flags.appendChild(chip('🔧 กำลังปิดปรับปรุง' + (m.until ? ' · เปิดอัตโนมัติ ' + fmtDate(m.until) : ''), 'warn'));
+      else if (m.stored && m.scheduled) flags.appendChild(chip('⏰ ตั้งเวลาปิด ' + fmtDate(m.start) + (m.notice ? ' · แจ้งล่วงหน้า ' + m.notice + ' นาที' : '') + (m.until ? ' · เปิด ' + fmtDate(m.until) : ''), 'warn'));
+      else flags.appendChild(chip('✅ เปิดใช้งานปกติ', 'ok'));
+      $('st-maint-on').checked = !!m.stored && (m.on || m.scheduled);
+      P.dateSet($('st-maint-start'), m.stored && m.scheduled ? toLocalInput(m.start) : '');
+      $('st-maint-notice').value = m.stored && (m.on || m.scheduled) ? (m.notice || 0) : 15;
+      P.dateSet($('st-maint-until'), m.on || m.scheduled ? toLocalInput(m.until) : '');
+      $('st-maint-msg').value = m.on || m.scheduled ? (m.message || '') : '';
+      $('st-maint-open').hidden = !(m.on || m.scheduled);
+      $('st-maint-open').textContent = m.on ? 'เปิดระบบทันที' : 'ยกเลิกการตั้งเวลาปิด';
       $('st-ttl').value = res.sessionHours;
       renderApps();
     });
@@ -803,25 +808,26 @@
       main.appendChild(el('span', 'row-sub', a.id + (a.menuKeys.length ? ' · เมนู: ' + a.menuKeys.join(', ') : '')));
       var f = el('span', 'row-flags');
       f.appendChild(a.status === 'maintenance'
-        ? chip('🔧 ปิดปรับปรุง' + (a.until ? ' ถึง ' + fmtDate(a.until) : ''), 'warn')
+        ? (a.scheduled ? chip('⏰ ตั้งเวลาปิด ' + fmtDate(a.start) + (a.notice ? ' · แจ้งล่วงหน้า ' + a.notice + ' นาที' : '') + (a.until ? ' · เปิด ' + fmtDate(a.until) : ''), 'warn')
+          : chip('🔧 ปิดปรับปรุง' + (a.until ? ' ถึง ' + fmtDate(a.until) : ''), 'warn'))
         : (a.status === 'inactive' ? chip('ปิดใช้งาน', 'muted') : chip('ใช้งานปกติ', 'ok')));
       main.appendChild(f);
       row.appendChild(main);
       var acts = el('span', 'row-actions');
       var b = el('button', 'btn btn-sm ' + (a.status === 'maintenance' ? 'btn-primary' : 'btn-edit'),
-        a.status === 'maintenance' ? '▶️ เปิดใช้งาน' : '🔧 ปิดปรับปรุง');
+        a.status === 'maintenance' ? (a.scheduled ? '✖ ยกเลิกการตั้งเวลา' : '▶️ เปิดใช้งาน') : '🔧 ปิดปรับปรุง');
       b.type = 'button';
       b.addEventListener('click', function () {
         if (a.status === 'maintenance') setApp(a, 'active', '', b);
-        else { A.app = a; $('app-name').textContent = a.name; P.dateSet($('app-until'), ''); P.setAlert('app-alert', ''); openDlg($('dlg-app')); }
+        else { A.app = a; $('app-name').textContent = a.name; P.dateSet($('app-start'), ''); P.dateSet($('app-until'), ''); $('app-notice').value = 15; $('app-msg').value = ''; P.setAlert('app-alert', ''); openDlg($('dlg-app')); }
       });
       acts.appendChild(b); row.appendChild(acts);
       wrap.appendChild(row);
     });
   }
-  function setApp(a, status, until, btn) {
+  function setApp(a, status, until, btn, extra) {
     if (btn) P.busy(btn, true, 'กำลังบันทึก...');
-    return call('admin.childAppSet', { appId: a.id, status: status, until: until }).then(function (res) {
+    return call('admin.childAppSet', Object.assign({ appId: a.id, status: status, until: until }, extra || {})).then(function (res) {
       if (btn) P.busy(btn, false);
       if (!res.ok) { P.toast(res.message, 'err'); return res; }
       P.toast(res.message, 'ok'); loadSettings(); P.refreshProfile();
@@ -830,10 +836,12 @@
   }
   $('form-app').addEventListener('submit', function (e) {
     e.preventDefault();
-    var until = fromLocalInput(P.dateGet($('app-until')));
+    var start = fromLocalInput(P.dateGet($('app-start'))), until = fromLocalInput(P.dateGet($('app-until')));
+    var notice = Math.max(0, Math.min(1440, Math.round(Number($('app-notice').value) || 0)));
     if (until && new Date(until).getTime() <= Date.now()) return P.setAlert('app-alert', 'เวลาเปิดอัตโนมัติต้องอยู่ในอนาคต');
+    if (start && until && new Date(until).getTime() <= new Date(start).getTime()) return P.setAlert('app-alert', 'เวลาเปิดอัตโนมัติต้องหลังเวลาเริ่มปิด');
     var btn = $('app-ok'); P.busy(btn, true, 'กำลังบันทึก...');
-    setApp(A.app, 'maintenance', until).then(function (res) {
+    setApp(A.app, 'maintenance', until, null, { start: start, notice: notice, message: $('app-msg').value.trim() }).then(function (res) {
       P.busy(btn, false);
       if (res.ok) $('dlg-app').close(); else P.setAlert('app-alert', res.message);
     });
@@ -841,21 +849,26 @@
   $('app-cancel').addEventListener('click', function () { $('dlg-app').close(); });
 
   function saveMaint(on) {
-    var until = fromLocalInput(P.dateGet($('st-maint-until')));
+    var start = fromLocalInput(P.dateGet($('st-maint-start'))), until = fromLocalInput(P.dateGet($('st-maint-until')));
+    var notice = Math.max(0, Math.min(1440, Math.round(Number($('st-maint-notice').value) || 0)));
     if (on && until && new Date(until).getTime() <= Date.now()) return P.toast('เวลาเปิดอัตโนมัติต้องอยู่ในอนาคต', 'err');
+    if (on && start && until && new Date(until).getTime() <= new Date(start).getTime()) return P.toast('เวลาเปิดอัตโนมัติต้องหลังเวลาเริ่มปิด', 'err');
+    var later = on && start && new Date(start).getTime() > Date.now() + 30000;
     var go = function () {
       var btn = $('st-maint-save'); P.busy(btn, true, 'กำลังบันทึก...');
-      return call('admin.settingsSave', { maintenance: { on: on, until: on ? until : '', message: on ? $('st-maint-msg').value.trim() : '' } })
+      return call('admin.settingsSave', { maintenance: { on: on, start: on ? start : '', until: on ? until : '', notice: on ? notice : 0, message: on ? $('st-maint-msg').value.trim() : '' } })
         .then(function (res) {
           P.busy(btn, false);
           if (!res.ok) { P.toast(res.message, 'err'); return res; }
-          P.toast(on ? 'ปิดปรับปรุงระบบแล้ว — ผู้ใช้อื่นเข้าไม่ได้จนกว่าจะเปิด' : 'เปิดระบบแล้ว', 'ok');
+          P.toast(!on ? 'เปิดระบบแล้ว' : later ? 'ตั้งเวลาปิดปรับปรุงแล้ว' : 'ปิดปรับปรุงระบบแล้ว — ผู้ใช้อื่นใช้งานไม่ได้จนกว่าจะเปิด', 'ok');
           loadSettings(); P.refreshProfile();
           return res;
         });
     };
-    if (on && !(ST && ST.maintenance.on)) {
-      confirmBox('ปิดปรับปรุงระบบ', 'ผู้ใช้ทุกคนยกเว้น superadmin จะเข้าระบบไม่ได้ทันที (คนที่ใช้อยู่จะถูกให้ออกเมื่อโหลดหน้าใหม่)', false, go, 'ปิดปรับปรุง');
+    if (on && !later) {
+      confirmBox('ปิดปรับปรุงระบบทันที', 'ผู้ใช้ทุกคนยกเว้น superadmin จะใช้งานไม่ได้ทันที · คนที่ใช้อยู่จะเห็นหน้าจอปิดปรับปรุงเมื่อกดคำสั่งถัดไป (ไม่ต้องออกจากระบบ) และใช้ต่อได้เมื่อเปิดระบบ', false, go, 'ปิดปรับปรุง');
+    } else if (later) {
+      confirmBox('ตั้งเวลาปิดปรับปรุง', 'ระบบจะปิดเอง ' + fmtDate(start) + (notice ? ' · ผู้ที่ใช้อยู่จะเห็นแถบเตือนล่วงหน้า ' + notice + ' นาที' : ' · ไม่แจ้งล่วงหน้า'), false, go, 'ตั้งเวลา');
     } else go();
   }
   $('st-maint-save').addEventListener('click', function () { saveMaint($('st-maint-on').checked); });

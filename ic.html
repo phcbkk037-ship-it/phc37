@@ -1399,11 +1399,11 @@ async function boot(){
     try{ const t=sessionStorage.getItem('ic1.track')||''; if(!t||S.user.tracks.indexOf(t)>=0) S.track=t; }catch(e){}
     drawTrackBox(); drawLineSide();
     window.__icBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='home', key=''; try{ last=sessionStorage.getItem('ic1.page')||'home'; key=sessionStorage.getItem('ic1.file')||''; }catch(e){}
+    const LAND='patients'; let last=LAND, key=''; try{ last=sessionStorage.getItem('ic1.page')||LAND; key=sessionStorage.getItem('ic1.file')||''; }catch(e){}
     updateBadge();
     if(S.user.canAdd) setTimeout(()=>{ ensureKit().catch(()=>{}); },1500);
     if(BOOT.openCase){ try{ const oc=await api('apiOpenCase',BOOT.openCase); if(S.user.tracks.length>1&&S.track&&S.track!==oc.Track){ S.track=''; try{ sessionStorage.setItem('ic1.track',''); }catch(e){} drawTrackBox(); } openFile(oc.PatientKey,'home',oc.CaseID); return; }catch(e){ toast('เปิดเคสจาก LINE ไม่ได้: '+e.message,true); go('home'); return; } }
-    if(last==='file'&&key) openFile(key,'patients'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||canSet())?last:'home');
+    if(last==='file'&&key) openFile(key,'patients'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||canSet())?last:LAND);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
 function drawTrackBox(){

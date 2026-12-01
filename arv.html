@@ -1409,8 +1409,8 @@ async function boot(){
     document.querySelectorAll('#nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{ toggleSide(false); go(b.dataset.page); }));
     drawLineSide(); updateBadge();
     window.__icBooted=true; $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
-    let last='dashboard', fid=''; try{ last=sessionStorage.getItem('arv2.page')||'dashboard'; fid=sessionStorage.getItem('arv2.file')||''; }catch(e){}
-    if(last==='file'&&fid) openFile(fid,'patients'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||isAdmin())?last:'dashboard');
+    const LAND='patients'; let last=LAND, fid=''; try{ last=sessionStorage.getItem('arv2.page')||LAND; fid=sessionStorage.getItem('arv2.file')||''; }catch(e){}
+    if(last==='file'&&fid) openFile(fid,'patients'); else go(TITLES[last]&&last!=='file'&&(last!=='settings'||isAdmin())?last:LAND);
     if(canAdd()) setTimeout(()=>{ ensureKit().catch(()=>{}); },2000);
   }catch(e){ $('gate').classList.add('hidden'); $('errText').textContent=e.message; $('errGate').classList.remove('hidden'); }
 }
