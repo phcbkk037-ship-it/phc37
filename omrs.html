@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>เวชระเบียนออนไลน์ · ศบส.37</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-1.0.0 · 2 ธ.ค. 2569) : เวชระเบียนออนไลน์ ฝั่งเจ้าหน้าที่ (เปิดในแอปผ่าน omrapp.js · ใช้ PHC37.api ของหน้าแม่)
+     คิว (กระดาน/ตาราง) · ทำงานรายคน (แตะบรรทัด = คัดลอก) · วัคซีน OPD · ตั้งค่า (superadmin · กลุ่มงานคลินิกปิดรายวัน) · QR · รายงาน -->
+<style>
+:root{--ink:#1e293b;--mut:#64748b;--bg:#f1f5f4;--ind:#0f766e;--ind2:#14b8a6;--amb:#f59e0b;--coral:#dc2626;--mint:#16a34a;--line:#e2e8f0;--edit:#fb923c;--soft:#ecfdf5}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,Tahoma,system-ui,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit}
+.hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ind);color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.hd h1{font-size:17px;margin:0;flex:1;min-width:160px}.hd .home{border:none;background:#ffffff26;color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tabs{display:flex;gap:4px;background:#ffffff1f;border-radius:999px;padding:3px}.tabs button{border:none;background:none;color:#fff;padding:5px 14px;border-radius:999px;cursor:pointer;font-size:14px}.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+main{padding:12px 14px 60px;max-width:1280px;margin:auto}
+.desk{background:#fff;border-radius:18px;border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border-radius:999px;padding:6px 12px;font-size:13px;background:#fff;border:1.5px solid var(--line);cursor:pointer}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{border:none;border-radius:12px;padding:9px 14px;font-weight:700;background:var(--ind);color:#fff;cursor:pointer;font-size:14px}
+.btn.out{background:#fff;color:var(--ind);border:2px solid var(--ind)}.btn.edit{background:var(--edit)}.btn.red{background:var(--coral)}.btn.amb{background:var(--amb);color:var(--ink)}.btn.big{display:block;width:100%;padding:13px;font-size:16px;margin-top:6px}
+.btn:disabled{opacity:.45;cursor:default}
+.vt{display:flex;background:#f1f5f9;border-radius:10px;padding:3px}.vt span{padding:5px 12px;border-radius:8px;font-size:13px;cursor:pointer}.vt span.on{background:#fff;font-weight:700;color:var(--ind);box-shadow:0 1px 3px #0001}
+input.in,select.in,textarea.in{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}input.in:focus,select.in:focus{outline:none;border-color:var(--ind)}
+.kb{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto}
+.col{background:#eef3f2;border-radius:16px;padding:10px;min-height:300px}.col h4{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}.col h4 span{background:#fff;border-radius:999px;padding:0 8px;font-size:12px}
+.tk{background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;border-left:5px solid var(--ind);font-size:13px;box-shadow:0 2px 6px #0000000a;cursor:pointer}.tk:hover{box-shadow:0 2px 10px #0002}
+.tk b{font-size:14px}.tk .m{color:var(--mut);font-size:12px}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin:3px 3px 0 0}
+.b-ok{background:#dcfce7;color:#15803d}.b-warn{background:#fffbeb;color:#b45309}.b-new{background:var(--soft);color:var(--ind)}.b-gray{background:#f1f5f9;color:#475569}.b-red{background:#fee2e2;color:var(--coral)}
+table.ta{width:100%;border-collapse:collapse;background:#fff;font-size:14px}.ta th,.ta td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.ta th{background:#f8fafc;color:var(--mut);font-size:13px}
+.ta tr.click{cursor:pointer}.ta tr.click:hover td{background:#f8fafc}
+.split{display:grid;grid-template-columns:1fr 380px;gap:14px}@media(max-width:900px){.split{grid-template-columns:1fr}.kb{grid-template-columns:repeat(4,240px)}}
+.drawer{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;align-self:start;position:sticky;top:64px}
+.drawer .dh{background:var(--ind);color:#fff;padding:12px 16px}.drawer .db{padding:12px 16px}
+.cline{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;margin-bottom:4px;background:#f8fafc;font-size:14px;cursor:pointer;user-select:none}
+.cline .k{width:110px;color:var(--mut);font-size:12px;flex:none}.cline .v{flex:1;word-break:break-word}.cline .c{font-size:12px;color:var(--ind);font-weight:700;flex:none}
+.cline.diff{background:#fffbeb}.cline.done{opacity:.55}.cline.done .c{color:var(--mint)}
+.track{height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden;display:flex;margin:6px 0}.track i{display:block;height:100%}
+.next{background:var(--soft);border-radius:14px;padding:12px;margin-top:10px}
+.jr{display:flex;align-items:center;margin:10px 0 4px}.jr .n{width:26px;height:26px;border-radius:50%;background:#e2e8f0;color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.jr .n.d{background:var(--mint);color:#fff}.jr .n.c{background:var(--ind);color:#fff;box-shadow:0 0 0 4px #14b8a633}.jr .l{flex:1;height:3px;background:#e2e8f0}.jr .l.d{background:var(--mint)}
+.mut{color:var(--mut);font-size:12px}.sec{font-weight:700;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.alert{border-radius:12px;padding:8px 12px;font-size:13px;margin:8px 0}.a-amb{background:#fffbeb}.a-red{background:#fee2e2}.a-mint{background:#dcfce7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:#fff;border-radius:16px;padding:12px;border:1px solid var(--line)}.kpi small{color:var(--mut)}.kpi b{display:block;font-size:28px;font-weight:800}
+.ring{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:auto}.ring div{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:28px;color:var(--ind)}
+.lg{font-size:12px;display:grid;gap:4px;margin-top:10px}.lg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.pp{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:13px}.pp.ok{border-color:var(--mint);background:#effaf5}
+.tt2{width:100%;border-collapse:separate;border-spacing:4px;font-size:12px}.tt2 th{color:var(--mut);font-weight:600}.tt2 td{background:#f8fafc;border-radius:8px;padding:6px;height:38px;vertical-align:top;cursor:pointer}
+.tt2 td.has{background:var(--soft);color:var(--ind);font-weight:600}.tt2 td.cl{background:#fee2e2;color:var(--coral)}
+.tg{width:44px;height:24px;border-radius:999px;background:var(--mint);position:relative;flex:none;cursor:pointer;border:none}.tg:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tg.off{background:#cbd5e1}.tg.off:after{right:auto;left:3px}
+dialog{border:none;border-radius:18px;padding:16px;max-width:560px;width:calc(100% - 20px)}dialog::backdrop{background:#0006}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frm label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}.frm .full{grid-column:1/3}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.seg{display:flex;gap:6px;margin:8px 0}.seg div{flex:1;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13px;cursor:pointer}.seg div.on{border-color:var(--ind);background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="hd"><button class="home" type="button" id="b-home">‹ หน้าหลัก</button><h1>📝 เวชระเบียนออนไลน์</h1><div class="tabs" id="tabs"></div></div>
+<main id="main"><div class="empty">กำลังโหลด…</div></main>
+<dialog id="dlg"></dialog>
+<script>
+(function () {
+  'use strict';
+  var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
+  var main = document.getElementById('main'), tabs = document.getElementById('tabs'), dlg = document.getElementById('dlg');
+  var B = null, S = { tab: 'queue', day: '', clinic: '', view: 'kb', rows: [], sel: null, detail: null, copied: {}, camp: null, campId: '', campDay: '', lot: '', walkGroup: '', grpView: 'today', closures: [], week: 0 };
+  var MON3 = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], WD = ['', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
+  function api(a, d) { if (!P) return Promise.reject(new Error('เปิดหน้านี้จากแอป PHC37')); return P.api('omr.' + a, Object.assign({ token: P.token() }, d || {})); }
+  function toast(m, k) { if (P && P.toast) P.toast(m, k); else alert(m); }
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { var v = attrs[k]; if (v === null || v === undefined || v === false) return;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v); });
+    (kids || []).forEach(function (c) { if (c === null || c === undefined || c === false) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function btn(t, cls, fn, dis) { return h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick: fn, disabled: !!dis, text: t }); }
+  function addDays(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function thaiDay(d) { if (!d) return ''; var p = String(d).slice(0, 10).split('-'), w = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][w] + ' ' + (+p[2]) + ' ' + MON3[+p[1] - 1]; }
+  function hhmm(iso) { if (!iso) return ''; var d = new Date(iso); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function clinic(id) { return (B.clinics || []).filter(function (c) { return c.clinic_id === id; })[0] || { name: id, icon: '', form_type: 'normal' }; }
+  function fail(r) { toast((r && r.message) || 'ไม่สำเร็จ', 'err'); }
+  function busyBtn(b, p) { if (b) b.disabled = true; return p.then(function (r) { if (b) b.disabled = false; return r; }, function (e) { if (b) b.disabled = false; throw e; }); }
+
+  // ---------------- แท็บ ----------------
+  function drawTabs() {
+    tabs.textContent = '';
+    var list = [];
+    if (B.me.isMR) list.push(['queue', 'คิว']);
+    if (campaignsMine().length) list.push(['vac', 'วัคซีน']);
+    if (B.me.isSuper || B.me.clinics.length) list.push(['set', 'ตั้งค่า']);
+    if (B.me.isMR) list.push(['rep', 'รายงาน']);
+    if (!list.some(function (x) { return x[0] === S.tab; })) S.tab = list[0] ? list[0][0] : 'queue';
+    list.forEach(function (x) { tabs.appendChild(h('button', { type: 'button', class: S.tab === x[0] ? 'on' : '', text: x[1], onclick: function () { S.tab = x[0]; S.sel = null; drawTabs(); render(); } })); });
+  }
+  function campaignsMine() { return (B.campaigns || []).filter(function (c) { return B.me.isSuper || B.me.clinics.indexOf(c.clinic_id) >= 0; }); }
+  function render() { main.textContent = ''; ({ queue: vQueue, vac: vVac, set: vSet, rep: vRep })[S.tab](); }
+
+  // ---------------- คิว ----------------
+  var COLS = [['sent', 'รอรับเรื่อง', ['sent']], ['prep', 'กำลังเตรียม', ['accepted', 'returned']], ['ready', 'ประวัติพร้อม', ['ready']], ['arr', 'มาถึง / ออกใบ', ['arrived', 'done']]];
+  function loadQueue(keepSel) {
+    return api('queue', { day: S.day, clinic: S.clinic }).then(function (r) {
+      if (!r.ok) return fail(r);
+      S.rows = r.rows; S.dayText = r.dayText;
+      if (!keepSel) S.sel = null;
+      render();
+    });
+  }
+  function badgeOf(b) {
+    if (b.state === 'linked') return h('span', { class: 'badge b-ok', text: (b.hn ? 'HN ' + b.hn : 'ผูกเวชระเบียนกลางแล้ว') });
+    if (b.state === 'match') return h('span', { class: 'badge b-ok', text: 'มีประวัติ' + (b.hn ? ' HN ' + b.hn : '') });
+    if (b.state === 'warn') return h('span', { class: 'badge b-warn', text: 'CID ตรง · วันเกิดไม่ตรง' });
+    if (b.state === 'new') return h('span', { class: 'badge b-new', text: 'ใหม่' });
+    return null;
+  }
+  function petText(p) { if (!p) return ''; return Object.keys(p).map(function (k) { return ({ dog: '🐶', cat: '🐱', other: '🐾' }[k] || k) + '×' + p[k]; }).join(' '); }
+  function card(r) {
+    var c = clinic(r.clinic), col = { ready: 'var(--mint)', arrived: 'var(--ink)', done: 'var(--ink)', returned: 'var(--edit)' }[r.status] || (c.form_type === 'pet' ? 'var(--amb)' : 'var(--ind)');
+    return h('div', { class: 'tk', style: 'border-color:' + col, onclick: function () { openDetail(r.id); } }, [h('b', { text: r.name }),
+      h('div', { class: 'm', text: c.icon + ' ' + c.name + ' · ' + r.time + (r.others.length ? ' · + ' + r.others.map(function (o) { return o.name; }).join(', ') : '') + (r.pets ? ' · ' + petText(r.pets) : '') }),
+      h('div', {}, r.badges.map(badgeOf).concat([r.status === 'returned' ? h('span', { class: 'badge b-warn', text: 'ส่งกลับให้แก้' }) : null, r.kiosk ? h('span', { class: 'badge b-gray', text: 'คิวตู้ ' + r.kiosk }) : null,
+        r.status === 'done' ? h('span', { class: 'badge b-ok', text: c.form_type === 'pet' ? 'ฉีดแล้ว' : 'ออกใบแล้ว' }) : null, r.by && r.status !== 'sent' ? h('span', { class: 'badge b-gray', text: 'โดย ' + r.by }) : null,
+        r.riskMain ? h('span', { class: 'badge b-gray', text: r.riskMain }) : null]))]);
+  }
+  function vQueue() {
+    if (!S.day) S.day = B.today;
+    var bar = h('div', { class: 'toolbar' }, [h('b', { style: 'font-size:17px', text: 'คิวลงทะเบียน' })]);
+    [0, 1, 2, 3].forEach(function (n) { var d = addDays(B.today, n); bar.appendChild(h('span', { class: 'chip' + (S.day === d ? ' on' : ''), text: n === 0 ? 'วันนี้ ' + thaiDay(d) : n === 1 ? 'พรุ่งนี้' : thaiDay(d), onclick: function () { S.day = d; loadQueue(); } })); });
+    var di = h('input', { class: 'in', type: 'date', value: S.day, onchange: function () { if (di.value) { S.day = di.value; loadQueue(); } } }); bar.appendChild(di);
+    var cs = h('select', { class: 'in', onchange: function () { S.clinic = cs.value; loadQueue(); } }, [h('option', { value: '', text: 'ทุกคลินิก' })].concat(B.clinics.filter(function (c) { return !c.hidden; }).map(function (c) { return h('option', { value: c.clinic_id, text: c.icon + ' ' + c.name }); })));
+    cs.value = S.clinic; bar.appendChild(cs);
+    bar.appendChild(h('span', { style: 'flex:1' }));
+    bar.appendChild(h('div', { class: 'vt' }, [['kb', 'กระดาน'], ['tb', 'ตาราง']].map(function (x) { return h('span', { class: S.view === x[0] ? 'on' : '', text: x[1], onclick: function () { S.view = x[0]; render(); } }); })));
+    bar.appendChild(btn('🔄 อัปเดต', 'out', function (e) { busyBtn(e.target, loadQueue(true)); }));
+    var desk = h('div', { class: 'desk' }, [bar]);
+    var rows = S.rows || [], dead = rows.filter(function (r) { return r.status === 'cancelled' || r.status === 'noshow'; });
+    if (S.view === 'kb') {
+      desk.appendChild(h('div', { class: 'kb' }, COLS.map(function (c) {
+        var list = rows.filter(function (r) { return c[2].indexOf(r.status) >= 0; });
+        return h('div', { class: 'col' }, [h('h4', {}, [c[1], h('span', { text: String(list.length) })])].concat(list.length ? list.map(card) : [h('div', { class: 'mut', style: 'text-align:center;padding:10px', text: '—' })]));
+      })));
+    } else {
+      var tb = h('table', { class: 'ta' }, [h('tr', {}, ['ส่ง', 'ตั๋ว', 'ชื่อ', 'บริการ', 'เวชระเบียนกลาง', 'สถานะ'].map(function (x) { return h('th', { text: x }); }))]);
+      rows.forEach(function (r) { var c = clinic(r.clinic); tb.appendChild(h('tr', { class: 'click', onclick: function () { openDetail(r.id); } }, [h('td', { text: hhmm(r.sentAt) }), h('td', { text: r.code }), h('td', { text: r.name }),
+        h('td', { text: c.icon + ' ' + c.name + ' · ' + r.time + (r.pets ? ' · ' + petText(r.pets) : '') }), h('td', {}, r.badges.map(badgeOf)), h('td', {}, [h('span', { class: 'badge ' + ({ ready: 'b-ok', done: 'b-ok', sent: 'b-new', cancelled: 'b-red', noshow: 'b-red' }[r.status] || 'b-warn'), text: B.statusText[r.status] })])])); });
+      if (!rows.length) tb.appendChild(h('tr', {}, [h('td', { colspan: 6, class: 'empty', text: 'ไม่มีคำขอของวันนี้' })]));
+      desk.appendChild(tb);
+    }
+    if (dead.length) desk.appendChild(h('div', { class: 'mut', style: 'margin-top:8px', text: 'ยกเลิก / ไม่มา ' + dead.length + ' ราย: ' + dead.map(function (r) { return r.name + ' (' + B.statusText[r.status] + ')'; }).join(', ') }));
+    if (S.sel && S.detail) { main.appendChild(h('div', { class: 'split' }, [desk, drawer()])); }
+    else main.appendChild(desk);
+  }
+  function openDetail(id) {
+    return api('detail', { id: id }).then(function (r) {
+      if (!r.ok) return fail(r);
+      if (S.sel !== id) S.copied = {};
+      S.sel = id; S.detail = r.row; render();
+      if (window.innerWidth < 900) setTimeout(function () { var d = document.querySelector('.drawer'); if (d) d.scrollIntoView({ behavior: 'smooth' }); }, 50);
+    });
+  }
+  function copyText(t, key, el) {
+    var done = function () { S.copied[key] = 1; el.classList.add('done'); el.querySelector('.c').textContent = '✓ คัดลอกแล้ว'; updateProg(); };
+    try { navigator.clipboard.writeText(String(t)).then(done, function () { fallbackCopy(t); done(); }); } catch (e) { fallbackCopy(t); done(); }
+  }
+  function fallbackCopy(t) { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  function updateProg() { var all = document.querySelectorAll('.cline').length, n = document.querySelectorAll('.cline.done').length, el = document.getElementById('kprog'); if (el) { el.textContent = 'คีย์แล้ว ' + n + '/' + all; document.getElementById('kbar').style.width = (all ? n * 100 / all : 0) + '%'; } }
+  function drawer() {
+    var d = S.detail, c = clinic(d.clinic), pet = c.form_type === 'pet';
+    var steps = pet ? ['sent', 'accepted', 'done'] : ['sent', 'accepted', 'ready', 'arrived', 'done'], idx = steps.indexOf(d.status === 'returned' ? 'accepted' : d.status), dead = d.status === 'cancelled' || d.status === 'noshow';
+    var jr = h('div', { class: 'jr' }); steps.forEach(function (x, i) { if (i) jr.appendChild(h('div', { class: 'l' + (!dead && i <= idx ? ' d' : '') })); jr.appendChild(h('div', { class: 'n' + (!dead && i < idx ? ' d' : (!dead && i === idx ? ' c' : '')), text: !dead && i < idx ? '✓' : String(i + 1) })); });
+    var body = h('div', { class: 'db' }, [jr, h('div', { class: 'mut', text: (B.statusText[d.status] || d.status) + (d.msg ? ' · ' + d.msg : '') })]);
+    body.appendChild(h('div', {}, [h('span', { id: 'kprog', class: 'mut' }), h('div', { class: 'track' }, [h('i', { id: 'kbar', style: 'width:0;background:var(--mint)' })])]));
+    d.persons.forEach(function (p, pi) {
+      var head = h('div', { class: 'sec' }, [h('span', { text: p.roleText }), badgeOf(p.linked ? { state: 'linked', hn: p.match.hn } : p.match)]);
+      body.appendChild(head);
+      p.fields.forEach(function (f) {
+        var key = pi + ':' + f.key, el = h('div', { class: 'cline' + (f.diff ? ' diff' : '') + (S.copied[key] ? ' done' : ''), title: 'แตะเพื่อคัดลอก' },
+          [h('span', { class: 'k', text: f.label + (f.diff ? ' ⚠' : '') }), h('span', { class: 'v' }, [f.value, f.diff ? h('span', { class: 'mut', text: ' เดิม ' + f.old }) : null]), h('span', { class: 'c', text: S.copied[key] ? '✓ คัดลอกแล้ว' : 'แตะเพื่อคัดลอก' })]);
+        el.addEventListener('click', function () { copyText(f.copy, key, el); });
+        body.appendChild(el);
+      });
+    });
+    if (d.pets && d.pets.length) { body.appendChild(h('div', { class: 'sec', text: 'สัตว์เลี้ยง ' + d.pets.length + ' ตัว' }));
+      d.pets.forEach(function (x, i) { body.appendChild(h('div', { class: 'cline' }, [h('span', { class: 'k', text: 'ตัวที่ ' + (i + 1) }), h('span', { class: 'v', text: [B.petText[x.type] + (x.typeOther ? ' (' + x.typeOther + ')' : ''), x.name, x.sex, x.age, x.weight ? x.weight + ' กก.' : '', x.lastShot ? 'เคยฉีด ' + x.lastShot : ''].filter(Boolean).join(' · ') })])); }); }
+    if (d.reason) body.appendChild(h('div', { class: 'cline', onclick: function (e) { copyText(d.reason, 'reason', e.currentTarget); } }, [h('span', { class: 'k', text: 'อาการ/เหตุผล' }), h('span', { class: 'v', text: d.reason }), h('span', { class: 'c', text: 'แตะเพื่อคัดลอก' })]));
+    if (d.risk && d.risk.length) body.appendChild(h('div', { class: 'alert a-amb', text: 'กลุ่ม: ' + d.risk.join(', ') + ' · ยืนยันเกณฑ์ก่อนฉีด' }));
+    body.appendChild(nextPanel(d, c));
+    body.appendChild(h('div', { class: 'sec', text: 'ประวัติ' }));
+    d.events.forEach(function (e) { body.appendChild(h('div', { class: 'mut', text: new Date(e.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (e.toText || e.action) + ' (' + e.actor + ')' + (e.note ? ' · ' + e.note : '') })); });
+    setTimeout(updateProg, 0);
+    return h('div', { class: 'drawer' }, [h('div', { class: 'dh' }, [h('div', { style: 'display:flex;justify-content:space-between' }, [h('small', { text: 'ตั๋ว ' + d.code }), h('button', { type: 'button', class: 'home', text: '✕', onclick: function () { S.sel = null; render(); } })]),
+      h('b', { text: d.clinicInfo.icon + ' ' + d.clinicInfo.name + ' · ' + d.dayText + ' ' + d.time }), d.clinicInfo.notice ? h('div', { style: 'font-size:12px;opacity:.9', text: '⚠ ' + d.clinicInfo.notice }) : null]), body]);
+  }
+  function step(to, extra, b) {
+    var d = S.detail;
+    return busyBtn(b, api('step', Object.assign({ id: d.id, to: to }, extra || {}))).then(function (r) {
+      if (!r.ok) return fail(r);
+      S.detail = r.row; toast(r.message || 'บันทึกแล้ว'); loadQueue(true);
+    });
+  }
+  function askText(title, ph, then) {
+    dlg.textContent = '';
+    var ta = h('textarea', { class: 'in', rows: 3, style: 'width:100%', placeholder: ph, maxlength: 300 });
+    dlg.appendChild(h('div', {}, [h('h3', { text: title, style: 'margin:0 0 8px' }), ta, h('div', { style: 'display:flex;gap:8px;margin-top:10px;justify-content:flex-end' }, [btn('ยกเลิก', 'out', function () { dlg.close(); }), btn('ยืนยัน', '', function () { if (!ta.value.trim()) { ta.focus(); return; } dlg.close(); then(ta.value.trim()); })])]));
+    dlg.showModal(); ta.focus();
+  }
+  function nextPanel(d, c) {
+    var box = h('div', { class: 'next' }, [h('div', { class: 'mut', text: 'ขั้นถัดไป' })]), pet = c.form_type === 'pet', s = d.status;
+    if (s === 'sent' || s === 'returned') box.appendChild(btn('✓ รับเรื่อง', 'big', function (e) { step('accepted', { expect: s }, e.target); }));
+    if (s === 'accepted' && !pet) {
+      var acts = [];
+      d.persons.forEach(function (p, i) {
+        if (!p.central || p.linked) return;
+        var row = h('div', { style: 'margin:6px 0' });
+        if (p.match.state === 'new') {
+          var inp = h('input', { class: 'in', placeholder: 'HN จากโปรแกรมศูนย์', style: 'width:100%' });
+          row.appendChild(h('div', { class: 'mut', text: p.roleText + ': รายใหม่ — สร้างในเวชระเบียนกลาง' })); row.appendChild(inp);
+          acts.push(function () { return inp.value.trim() ? { idx: i, action: 'create', hn: inp.value.trim() } : 'ใส่ HN ของ' + p.roleText; });
+        } else if (p.match.state === 'match' || p.match.state === 'warn') {
+          var diffs = p.fields.filter(function (f) { return f.diff; }).map(function (f) { return f.key; });
+          if (p.match.state === 'warn') row.appendChild(h('div', { class: 'alert a-amb', text: p.roleText + ': เลขบัตรตรงแต่วันเกิดไม่ตรง — ตรวจบัตรตัวจริงที่เคาน์เตอร์' }));
+          var ck = h('input', { type: 'checkbox' }); if (diffs.length) ck.checked = true;
+          if (diffs.length) row.appendChild(h('label', { style: 'display:flex;gap:6px;font-size:13px' }, [ck, 'อัปเดต ' + diffs.length + ' ช่องที่ต่าง (' + p.roleText + ') เข้าเวชระเบียนกลาง']));
+          acts.push(function () { return ck.checked && diffs.length ? { idx: i, action: 'update', patientID: p.match.patientID, fields: diffs } : { idx: i, action: 'link', patientID: p.match.patientID }; });
+        }
+        box.appendChild(row);
+      });
+      box.appendChild(btn('✓ บันทึกในโปรแกรมศูนย์แล้ว', 'big', function (e) {
+        var central = []; for (var i = 0; i < acts.length; i++) { var a = acts[i](); if (typeof a === 'string') return toast(a, 'err'); central.push(a); }
+        step('ready', { central: central }, e.target);
+      }));
+    }
+    if (pet && (s === 'accepted' || s === 'arrived')) box.appendChild(btn('💉 ฉีดแล้ว', 'big', function (e) { step('done', {}, e.target); }));
+    if (!pet && (s === 'ready' || s === 'accepted')) {
+      var kq = h('input', { class: 'in', placeholder: 'เลขคิวตู้ เช่น 1023', style: 'flex:1' });
+      box.appendChild(h('div', { class: 'mut', style: 'margin-top:8px', text: 'เมื่อมาถึง: เลขคิวจากตู้ (ไม่บังคับ)' }));
+      box.appendChild(h('div', { style: 'display:flex;gap:6px' }, [kq, btn('มาถึงแล้ว', 'out', function (e) { step('arrived', { kiosk: kq.value.trim() }, e.target); }, s !== 'ready')]));
+    }
+    if (!pet && (s === 'ready' || s === 'arrived')) box.appendChild(btn('ออกใบหน้างานแล้ว (ตรวจบัตรตัวจริง)', 'big out', function (e) { step('done', {}, e.target); }));
+    if (['sent', 'accepted', 'returned', 'ready', 'arrived'].indexOf(s) >= 0) {
+      box.appendChild(h('div', { style: 'display:flex;gap:6px;margin-top:10px;flex-wrap:wrap' }, [
+        s !== 'returned' && s !== 'arrived' ? btn('ส่งกลับให้แก้', 'edit', function () { askText('ข้อความถึงประชาชน: ต้องแก้อะไร', 'เช่น เลขบัตรไม่ถูกต้อง กรุณาตรวจสอบ', function (m) { step('returned', { msg: m }); }); }) : null,
+        btn('ยกเลิก / ไม่มา', 'red', function () { askText('เหตุผลที่ยกเลิก (ประชาชนเห็น)', 'เช่น ไม่มาตามนัด / งดบริการ', function (m) { step('cancelled', { msg: m }); }); })]));
+    }
+    if (box.childNodes.length === 1) box.appendChild(h('div', { class: 'mut', text: s === 'done' ? 'เสร็จแล้ว' : 'ไม่มีขั้นถัดไป' }));
+    return box;
+  }
+
+  // ---------------- วัคซีน ----------------
+  function loadCamp() {
+    if (!S.campId) { var l = campaignsMine(); S.campId = l.length ? l[0].campaign_id : ''; }
+    if (!S.campId) { render(); return Promise.resolve(); }
+    return api('campaign', { id: S.campId, day: S.campDay || B.today }).then(function (r) { if (!r.ok) return fail(r); S.camp = r; render(); });
+  }
+  function vVac() {
+    var mine = campaignsMine();
+    var bar = h('div', { class: 'toolbar' });
+    if (mine.length > 1) { var sel = h('select', { class: 'in', onchange: function () { S.campId = sel.value; S.camp = null; loadCamp(); } }, mine.map(function (c) { return h('option', { value: c.campaign_id, text: c.name }); })); sel.value = S.campId; bar.appendChild(sel); }
+    var canNew = B.me.isSuper || B.clinics.some(function (c) { return c.form_type === 'campaign' && B.me.clinics.indexOf(c.clinic_id) >= 0; });
+    if (!S.camp || S.camp.campaign.campaign_id !== S.campId) {
+      main.appendChild(h('div', { class: 'desk' }, [bar, mine.length ? h('div', { class: 'empty', text: 'กำลังโหลด…' }) : h('div', { class: 'empty', text: 'ยังไม่มีแคมเปญ' }), canNew ? btn('+ สร้างแคมเปญ', '', function () { campDialog(null); }) : null]));
+      if (mine.length) loadCamp();
+      return;
+    }
+    var C = S.camp, st = C.stats, cp = C.campaign;
+    bar.insertBefore(h('b', { style: 'font-size:17px', text: '💉 ' + cp.name }), bar.firstChild);
+    bar.appendChild(h('span', { class: 'badge ' + (cp.active ? 'b-ok' : 'b-gray'), text: cp.active ? 'เปิดรับจอง' : 'ปิดรับจอง' }));
+    var ph = (cp.phases || []).filter(function (p) { return B.today >= p.from && B.today <= p.to; })[0];
+    if (ph) bar.appendChild(h('span', { class: 'badge b-new', text: (ph.mode === 'risk' ? 'ช่วงกลุ่มเสี่ยง' : 'ช่วงทุกคน') + ' ถึง ' + thaiDay(ph.to) }));
+    bar.appendChild(h('span', { style: 'flex:1' }));
+    bar.appendChild(btn('+ รับเข้า', 'out', function () { stockDialog('in'); })); bar.appendChild(btn('ปรับลด', 'out', function () { stockDialog('adjust'); }));
+    bar.appendChild(btn('รอบ', 'out', function () { slotsDialog(); })); bar.appendChild(btn('ตั้งค่า', 'edit', function () { campDialog(cp); }));
+    var tot = Math.max(1, st.shot + st.booked + st.reserve + st.available), deg = function (n) { return n * 100 / tot; };
+    var a1 = deg(st.shot), a2 = a1 + deg(st.booked), a3 = a2 + deg(st.reserve), a4 = a3 + deg(st.available);
+    var ring = h('div', { class: 'ring', style: 'background:conic-gradient(var(--coral) 0 ' + a1 + '%,var(--amb) ' + a1 + '% ' + a2 + '%,var(--mint) ' + a2 + '% ' + a3 + '%,var(--ind2) ' + a3 + '% ' + a4 + '%,#e2e8f0 ' + a4 + '% 100%)' }, [h('div', {}, [h('b', { text: String(st.remain) }), h('span', { class: 'mut', text: 'คงเหลือ' })])]);
+    var desk = h('div', { class: 'desk' }, [bar, h('div', { style: 'display:grid;grid-template-columns:minmax(180px,220px) 1fr;gap:14px;align-items:center' }, [
+      h('div', {}, [ring, h('div', { class: 'lg' }, [h('span', { style: '--c:var(--coral)', text: 'ฉีดแล้ว ' + st.shot }), h('span', { style: '--c:var(--amb)', text: 'จองแล้ว ' + st.booked }), h('span', { style: '--c:var(--mint)', text: 'กันให้ walk-in ' + st.reserve }), h('span', { style: '--c:var(--ind2)', text: 'ว่างให้จอง ' + st.available })])]),
+      h('div', { class: 'kpis' }, [kpi('ฉีดวันนี้', st.today.shot, 'จอง ' + st.today.booked + ' · walk-in ' + st.today.walkin), kpi('จองแล้ว', st.booked, 'ไม่มาสะสม ' + st.noshow), kpi('เปิดให้จอง', st.open_cap, 'ทุกรอบที่ยังไม่ผ่าน'),
+        kpi('ว่างให้จอง (ประชาชนเห็น)', st.available, 'min(' + st.open_cap + '−' + st.booked + ', ' + st.remain + '−' + st.booked + '−' + st.reserve + ')', true), kpi('ได้รับทั้งหมด', st.received, 'ปรับลด ' + st.adjusted)])])]);
+    var groups = (cp.risk_groups || []).map(function (g) { return [g.key, g.label]; }).concat([['general', 'ทั่วไป (ช่วงเปิดให้ทุกคน)']]), by = C.byGroup[S.grpView], max = 1;
+    groups.forEach(function (g) { max = Math.max(max, (by[g[0]] || {}).shot || 0); });
+    var gt = h('table', { class: 'ta' }, [h('tr', {}, ['กลุ่ม', 'ฉีดแล้ว', 'จองแล้ว (รอฉีด)', 'walk-in (รวมในฉีดแล้ว)'].map(function (x) { return h('th', { text: x }); }))]);
+    var sum = { shot: 0, booked: 0, walkin: 0 };
+    groups.forEach(function (g) { var x = by[g[0]] || { shot: 0, booked: 0, walkin: 0 }; sum.shot += x.shot; sum.booked += x.booked; sum.walkin += x.walkin;
+      gt.appendChild(h('tr', {}, [h('td', { text: g[1] }), h('td', { style: 'width:42%' }, [h('div', { style: 'display:flex;align-items:center;gap:8px' }, [h('div', { class: 'track', style: 'margin:0;height:16px;flex:1' }, [h('i', { style: 'width:' + (x.shot * 100 / max) + '%;background:' + (g[0] === 'general' ? 'var(--mint)' : 'var(--ind)') })]), h('b', { text: String(x.shot) })])]),
+        h('td', { text: String(x.booked) }), h('td', { text: String(x.walkin) })])); });
+    gt.appendChild(h('tr', { style: 'background:#f8fafc' }, [h('td', {}, [h('b', { text: 'รวม (นับเป็นคน)' })]), h('td', {}, [h('b', { text: String(sum.shot) })]), h('td', {}, [h('b', { text: String(sum.booked) })]), h('td', {}, [h('b', { text: String(sum.walkin) })])]));
+    desk.appendChild(h('div', { class: 'toolbar', style: 'margin-top:14px' }, [h('b', { text: 'ยอดแยกตามกลุ่มเสี่ยง' }), h('span', { style: 'flex:1' }),
+      h('div', { class: 'vt' }, [['today', 'วันนี้'], ['all', 'สะสมทั้งแคมเปญ']].map(function (x) { return h('span', { class: S.grpView === x[0] ? 'on' : '', text: x[1], onclick: function () { S.grpView = x[0]; render(); } }); })),
+      btn('ส่งออก Excel', 'out', function () { exportGroups(groups); })]));
+    desk.appendChild(gt);
+    desk.appendChild(h('p', { class: 'mut', text: 'นับตามกลุ่มหลัก (1 คน = 1 กลุ่ม) · walk-in ต้องเลือกกลุ่มก่อนกด +1' }));
+    // รายชื่อของวัน + walk-in
+    var lots = []; C.stock.forEach(function (s) { if (s.kind === 'in' && s.lot && lots.indexOf(s.lot) < 0) lots.push(s.lot); });
+    if (!S.lot && lots.length) S.lot = lots[0];
+    var ls = h('select', { class: 'in', onchange: function () { S.lot = ls.value; } }, lots.map(function (l) { return h('option', { value: l, text: 'ล็อต ' + l }); })); ls.value = S.lot;
+    var gs = h('select', { class: 'in', onchange: function () { S.walkGroup = gs.value; } }, [h('option', { value: '', text: '— กลุ่ม walk-in —' })].concat(groups.map(function (g) { return h('option', { value: g[0], text: g[1] }); }))); gs.value = S.walkGroup;
+    var dd = h('input', { class: 'in', type: 'date', value: S.campDay || B.today, onchange: function () { S.campDay = dd.value; loadCamp(); } });
+    desk.appendChild(h('div', { class: 'toolbar', style: 'margin-top:14px' }, [h('b', { text: 'รายชื่อ' }), dd, ls, h('span', { style: 'flex:1' }), gs,
+      btn('＋1 walk-in', 'amb', function (e) { if (!S.walkGroup) return toast('เลือกกลุ่มก่อนกด +1', 'err'); busyBtn(e.target, api('stock', { id: S.campId, kind: 'walkin', risk_key: S.walkGroup, day: S.campDay || B.today })).then(function (r) { if (!r.ok) return fail(r); S.camp = r; toast(r.message); render(); }); })]));
+    var ppl = h('div', { class: 'people' });
+    C.people.forEach(function (p) {
+      var done = p.status === 'done', dead = p.status === 'cancelled' || p.status === 'noshow';
+      ppl.appendChild(h('div', { class: 'pp' + (done ? ' ok' : '') }, [h('b', { text: (done ? '✓ ' : '') + p.name }), h('br'), h('span', { class: 'mut', text: [p.time, p.riskMain ? 'กลุ่มหลัก: ' + p.riskMain : '', p.risk.length > 1 ? '(+ ' + (p.risk.length - 1) + ')' : '', dead ? B.statusText[p.status] : '', !done && !dead && p.status !== 'ready' && p.status !== 'arrived' ? 'ประวัติยังไม่พร้อม' : '', done && p.lot ? 'ล็อต ' + p.lot : ''].filter(Boolean).join(' · ') }),
+        !done && !dead ? h('div', {}, [btn('แตะ = ฉีดแล้ว', '', function (e) { if (!S.lot) return toast('เลือกล็อตก่อน', 'err'); busyBtn(e.target, api('inject', { campaign: S.campId, id: p.id, lot: S.lot, day: S.campDay || B.today })).then(function (r) { if (!r.ok) return fail(r); S.camp = r; toast(r.message); render(); }); })]) : null]));
+    });
+    if (!C.people.length) ppl.appendChild(h('div', { class: 'mut', text: 'ไม่มีผู้จองในวันนี้' }));
+    desk.appendChild(ppl);
+    desk.appendChild(h('div', { class: 'sec', text: 'ช่วงเกณฑ์' }));
+    desk.appendChild(h('table', { class: 'ta' }, [h('tr', {}, [h('th', { text: 'ช่วง' }), h('th', { text: 'วันที่' }), h('th', { text: 'เกณฑ์' })])].concat((cp.phases || []).map(function (p, i) { return h('tr', {}, [h('td', { text: String(i + 1) }), h('td', { text: thaiDay(p.from) + ' – ' + thaiDay(p.to) }), h('td', { text: p.mode === 'risk' ? 'เฉพาะกลุ่มเสี่ยง (ตัดสินจากวันที่มาฉีด)' : 'ทุกคน' })]); }))));
+    main.appendChild(desk);
+  }
+  function kpi(t, v, s, hi) { return h('div', { class: 'kpi', style: hi ? 'background:var(--soft)' : '' }, [h('small', { text: t }), h('b', { style: hi ? 'color:var(--ind)' : '', text: String(v) }), h('small', { text: s })]); }
+  function exportGroups(groups) {
+    var C = S.camp, rows = [['กลุ่ม', 'ฉีดแล้ว (วันนี้)', 'จองแล้ว (วันนี้)', 'walk-in (วันนี้)', 'ฉีดแล้ว (สะสม)', 'จองแล้ว (สะสม)', 'walk-in (สะสม)']];
+    groups.forEach(function (g) { var a = C.byGroup.today[g[0]] || {}, b = C.byGroup.all[g[0]] || {}; rows.push([g[1], a.shot || 0, a.booked || 0, a.walkin || 0, b.shot || 0, b.booked || 0, b.walkin || 0]); });
+    var csv = '﻿' + rows.map(function (r) { return r.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'vaccine-' + C.campaign.campaign_id + '-' + B.today + '.csv'; a.click();
+  }
+  function formDlg(title, fields, onSave) {
+    dlg.textContent = '';
+    var frm = h('div', { class: 'frm' }), refs = {};
+    fields.forEach(function (f) {
+      var el;
+      if (f.type === 'select') { el = h('select', { class: 'in' }, f.options.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); }
+      else if (f.type === 'textarea') el = h('textarea', { class: 'in', rows: 3 });
+      else el = h('input', { class: 'in', type: f.type || 'text', placeholder: f.ph || '' });
+      if (f.value !== undefined && f.value !== null) { if (f.type === 'checkbox') el.checked = !!f.value; else el.value = f.value; }
+      refs[f.key] = el;
+      frm.appendChild(h('label', { class: f.full ? 'full' : '' }, [f.label, el]));
+    });
+    var err = h('div', { class: 'mut', style: 'color:var(--coral)' });
+    dlg.appendChild(h('div', {}, [h('h3', { text: title, style: 'margin:0 0 10px' }), frm, err, h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, [btn('ยกเลิก', 'out', function () { dlg.close(); }),
+      btn('บันทึก', '', function (e) { var v = {}; Object.keys(refs).forEach(function (k) { v[k] = refs[k].type === 'checkbox' ? refs[k].checked : refs[k].value; }); busyBtn(e.target, onSave(v)).then(function (r) { if (r && !r.ok) { err.textContent = r.message; return; } dlg.close(); }); })])]));
+    dlg.showModal();
+    return refs;
+  }
+  function stockDialog(kind) {
+    formDlg(kind === 'in' ? 'รับวัคซีนเข้า' : 'ปรับลด (เสีย / หมดอายุ / แตก)', kind === 'in' ? [{ key: 'qty', label: 'จำนวนโดส', type: 'number' }, { key: 'lot', label: 'ล็อต' }, { key: 'expire_on', label: 'วันหมดอายุ', type: 'date' }, { key: 'note', label: 'หมายเหตุ' }]
+      : [{ key: 'qty', label: 'จำนวนโดส', type: 'number' }, { key: 'lot', label: 'ล็อต (ถ้ามี)' }, { key: 'note', label: 'เหตุผล', full: true }],
+      function (v) { return api('stock', Object.assign({ id: S.campId, kind: kind }, v)).then(function (r) { if (r.ok) { S.camp = r; toast(r.message); render(); } return r; }); });
+  }
+  function slotsDialog() {
+    var C = S.camp;
+    dlg.textContent = '';
+    var list = h('table', { class: 'ta' }, [h('tr', {}, ['วัน', 'เวลา', 'จอง/รับ', 'เปิด'].map(function (x) { return h('th', { text: x }); }))]);
+    C.slots.filter(function (s) { return String(s.day).slice(0, 10) >= B.today; }).slice(0, 60).forEach(function (s) {
+      var tg = h('button', { type: 'button', class: 'tg' + (s.active ? '' : ' off'), onclick: function () { api('slotSet', { id: S.campId, slot: s.slot_id, active: !s.active }).then(function (r) { if (!r.ok) return fail(r); S.camp = r; render(); slotsDialog(); }); } });
+      list.appendChild(h('tr', {}, [h('td', { text: thaiDay(s.day) }), h('td', { text: String(s.start_time).slice(0, 5) + '–' + String(s.end_time).slice(0, 5) }), h('td', { text: s.used + '/' + s.capacity }), h('td', {}, [tg])]));
+    });
+    var f = { from: h('input', { class: 'in', type: 'date', value: B.today }), to: h('input', { class: 'in', type: 'date', value: B.today }), st: h('input', { class: 'in', type: 'time', value: '13:00' }), en: h('input', { class: 'in', type: 'time', value: '15:00' }), cap: h('input', { class: 'in', type: 'number', value: '20' }) };
+    var wd = h('div', { class: 'chips', style: 'display:flex;gap:4px;flex-wrap:wrap' }), pick = [];
+    [1, 2, 3, 4, 5, 6, 7].forEach(function (w) { var b = h('span', { class: 'chip', text: WD[w], onclick: function () { var i = pick.indexOf(w); if (i >= 0) pick.splice(i, 1); else pick.push(w); b.classList.toggle('on'); } }); wd.appendChild(b); });
+    dlg.appendChild(h('div', {}, [h('h3', { text: 'รอบให้บริการ', style: 'margin:0 0 8px' }), h('div', { style: 'max-height:240px;overflow:auto' }, [list]),
+      h('div', { class: 'sec', text: 'สร้างหลายวันพร้อมกัน' }), h('div', { class: 'frm' }, [h('label', {}, ['ตั้งแต่', f.from]), h('label', {}, ['ถึง', f.to]), h('label', {}, ['เริ่ม', f.st]), h('label', {}, ['จบ', f.en]), h('label', {}, ['รับต่อรอบ', f.cap]),
+        h('label', {}, ['วันในสัปดาห์ (ไม่เลือก = ทุกวัน)', wd])]),
+      h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, [btn('ปิด', 'out', function () { dlg.close(); }), btn('+ สร้างรอบ', '', function (e) {
+        busyBtn(e.target, api('slotsAdd', { id: S.campId, from: f.from.value, to: f.to.value, start: f.st.value, end: f.en.value, capacity: Number(f.cap.value), weekdays: pick })).then(function (r) { if (!r.ok) return fail(r); S.camp = r; toast(r.message); render(); slotsDialog(); });
+      })])]));
+    if (!dlg.open) dlg.showModal();
+  }
+  function campDialog(cp) {
+    var cls = B.clinics.filter(function (c) { return c.form_type === 'campaign' && (B.me.isSuper || B.me.clinics.indexOf(c.clinic_id) >= 0); });
+    if (!cls.length) return toast('ยังไม่มีคลินิกประเภทแคมเปญ — superadmin เพิ่มในแท็บตั้งค่าก่อน', 'err');
+    cp = cp || { campaign_id: '', clinic_id: cls[0].clinic_id, name: '', active: true, reserve_doses: 0, reserve_pct: 0, phases: [], risk_groups: [{ key: 'age65', label: 'ผู้สูงอายุ 65 ปีขึ้นไป', age_min: 65 }, { key: 'chronic', label: 'ผู้ป่วยโรคเรื้อรัง' }, { key: 'pregnant', label: 'หญิงตั้งครรภ์' }, { key: 'child', label: 'เด็ก 6 เดือน – 2 ปี', age_min_months: 6, age_max_months: 24 }, { key: 'obese', label: 'โรคอ้วน' }, { key: 'thal', label: 'ธาลัสซีเมีย / ภูมิคุ้มกันบกพร่อง' }, { key: 'disabled', label: 'ผู้พิการทางสมองช่วยเหลือตนเองไม่ได้' }] };
+    var refs = formDlg(cp.campaign_id ? 'ตั้งค่าแคมเปญ' : 'สร้างแคมเปญ', [
+      { key: 'campaign_id', label: 'รหัส (a–z 0–9)', value: cp.campaign_id }, { key: 'name', label: 'ชื่อ', value: cp.name },
+      { key: 'clinic_id', label: 'คลินิก', type: 'select', options: cls.map(function (c) { return [c.clinic_id, c.icon + ' ' + c.name]; }), value: cp.clinic_id },
+      { key: 'active', label: 'สถานะ', type: 'select', options: [['1', 'เปิดรับจอง'], ['0', 'ปิดรับจอง']], value: cp.active ? '1' : '0' },
+      { key: 'reserve_doses', label: 'กันไว้ walk-in (โดส)', type: 'number', value: cp.reserve_doses }, { key: 'reserve_pct', label: 'หรือ % ของคงเหลือ', type: 'number', value: cp.reserve_pct },
+      { key: 'phases', label: 'ช่วงเกณฑ์ (บรรทัดละช่วง: วันเริ่ม,วันจบ,risk|all เช่น 2027-05-01,2027-07-31,risk)', type: 'textarea', full: true, value: (cp.phases || []).map(function (p) { return p.from + ',' + p.to + ',' + p.mode; }).join('\n') },
+      { key: 'groups', label: 'กลุ่มเสี่ยง (บรรทัดละกลุ่ม: รหัส,ชื่อ,อายุขั้นต่ำ(ปี ไม่ใส่ได้) · เรียงตามลำดับกลุ่มหลัก)', type: 'textarea', full: true,
+        value: (cp.risk_groups || []).map(function (g) { return g.key + ',' + g.label + (g.age_min !== undefined ? ',' + g.age_min : '') + (g.age_max_months !== undefined ? ',m' + (g.age_min_months || 0) + '-' + g.age_max_months : ''); }).join('\n') }],
+      function (v) {
+        var phases = v.phases.split('\n').map(function (l) { var p = l.split(',').map(function (x) { return x.trim(); }); return p.length >= 3 ? { from: p[0], to: p[1], mode: p[2] } : null; }).filter(Boolean);
+        var groups = v.groups.split('\n').map(function (l) { var p = l.split(',').map(function (x) { return x.trim(); }); if (p.length < 2) return null; var o = { key: p[0], label: p[1] };
+          (p.slice(2)).forEach(function (x) { var m = /^m(\d+)-(\d+)$/.exec(x); if (m) { o.age_min_months = +m[1]; o.age_max_months = +m[2]; } else if (x !== '') o.age_min = Number(x); }); return o; }).filter(Boolean);
+        return api('campaignSave', { campaign: { campaign_id: v.campaign_id, name: v.name, clinic_id: v.clinic_id, active: v.active === '1', reserve_doses: Number(v.reserve_doses), reserve_pct: Number(v.reserve_pct), phases: phases, risk_groups: groups } })
+          .then(function (r) { if (r.ok) { S.campId = r.campaign.campaign_id; S.camp = r; if (!B.campaigns.some(function (c) { return c.campaign_id === r.campaign.campaign_id; })) B.campaigns.push(r.campaign); toast(r.message); drawTabs(); render(); } return r; });
+      });
+    if (cp.campaign_id) refs.campaign_id.disabled = true;
+  }
+
+  // ---------------- ตั้งค่า ----------------
+  function vSet() {
+    var bar = h('div', { class: 'toolbar' }, [h('b', { style: 'font-size:17px', text: 'ตั้งค่าคลินิก' })]);
+    if (B.me.isSuper) {
+      bar.appendChild(h('span', { class: 'mut', text: 'รับออนไลน์ทั้งระบบ' }));
+      bar.appendChild(h('button', { type: 'button', class: 'tg' + (B.on ? '' : ' off'), title: B.on ? 'เปิดอยู่' : 'ปิดอยู่', onclick: function () { if (!confirm(B.on ? 'ปิดรับลงทะเบียนออนไลน์ทั้งระบบ?' : 'เปิดรับลงทะเบียนออนไลน์?')) return; api('settingsSave', { on: !B.on }).then(function (r) { if (!r.ok) return fail(r); B = Object.assign(B, r); toast('บันทึกแล้ว'); render(); }); } }));
+    }
+    bar.appendChild(h('span', { style: 'flex:1' }));
+    bar.appendChild(btn('ปิด/เปลี่ยนจำนวนรายวัน', 'red', function () { closeDialog(); }));
+    if (B.me.isSuper) bar.appendChild(btn('+ เพิ่มคลินิก', '', function () { clinicDialog(null); }));
+    bar.appendChild(btn('QR (PNG/SVG)', 'out', function () { qrDialog(); }));
+    var desk = h('div', { class: 'desk' }, [bar]);
+    // ตารางสัปดาห์
+    var mon = addDays(B.today, -((new Date(B.today + 'T00:00:00Z').getUTCDay() + 6) % 7) + S.week * 7);
+    desk.appendChild(h('div', { class: 'toolbar' }, [h('b', { text: 'ตารางสัปดาห์' }), btn('‹', 'out', function () { S.week--; render(); }), h('span', { text: thaiDay(mon) + ' – ' + thaiDay(addDays(mon, 4)) }), btn('›', 'out', function () { S.week++; render(); }),
+      h('span', { class: 'mut', text: '(แตะช่องเพื่อปิด/เปิดรายวัน)' })]));
+    var tt = h('table', { class: 'tt2' }), hr = h('tr', {}, [h('th')]);
+    for (var i = 0; i < 5; i++) hr.appendChild(h('th', { text: thaiDay(addDays(mon, i)) }));
+    tt.appendChild(hr);
+    [['เช้า', function (s) { return String(s.start_time) < '12:00'; }], ['บ่าย', function (s) { return String(s.start_time) >= '12:00'; }]].forEach(function (part) {
+      var tr = h('tr', {}, [h('th', { text: part[0] })]);
+      for (var i = 0; i < 5; i++) {
+        var day = addDays(mon, i), wd = i + 1;
+        var allClosed = S.closures.filter(function (c) { return String(c.day).slice(0, 10) === day && !c.clinic_id && c.capacity === null; })[0];
+        var names = B.clinics.filter(function (c) { return !c.hidden && c.active; }).filter(function (c) { return B.sessions.some(function (s) { return s.clinic_id === c.clinic_id && s.weekday === wd && s.active && part[1](s); }); });
+        var closedC = function (c) { return S.closures.some(function (x) { return String(x.day).slice(0, 10) === day && x.clinic_id === c.clinic_id && x.capacity === null; }); };
+        var td = h('td', { class: allClosed ? 'cl' : (names.length ? 'has' : '') });
+        if (allClosed) td.textContent = '🚫 ' + (allClosed.reason || 'ปิดทั้งศูนย์');
+        else names.forEach(function (c, j) { td.appendChild(h('span', { style: closedC(c) ? 'text-decoration:line-through;color:var(--coral)' : '', text: (j ? ' · ' : '') + c.icon + ' ' + c.name.slice(0, 14) })); });
+        td.addEventListener('click', (function (d) { return function () { closeDialog(d); }; })(day));
+        tr.appendChild(td);
+      }
+      tt.appendChild(tr);
+    });
+    desk.appendChild(h('div', { style: 'overflow-x:auto' }, [tt]));
+    var up = S.closures.filter(function (c) { return String(c.day).slice(0, 10) >= B.today; });
+    if (up.length) {
+      desk.appendChild(h('div', { class: 'sec', text: 'วันที่ปิด / เปลี่ยนจำนวนรับ' }));
+      up.forEach(function (c) { var cl = c.clinic_id ? clinic(c.clinic_id) : null;
+        desk.appendChild(h('div', { class: 'toolbar', style: 'margin:0 0 4px' }, [h('span', { text: thaiDay(c.day) + ' · ' + (cl ? cl.icon + ' ' + cl.name : 'ทั้งศูนย์') + ' · ' + (c.capacity === null ? 'ปิด' : 'รับ ' + c.capacity) + (c.reason ? ' · ' + c.reason : '') }),
+          (B.me.isSuper || (cl && B.me.clinics.indexOf(c.clinic_id) >= 0)) ? btn('เปิดกลับ', 'out', function () { api('reopenDay', { day: String(c.day).slice(0, 10), clinic: c.clinic_id, session: c.session_id }).then(function (r) { if (!r.ok) return fail(r); toast(r.message); loadClosures(); }); }) : null])); });
+    }
+    // ตารางคลินิก
+    var tb = h('table', { class: 'ta', style: 'margin-top:12px' }, [h('tr', {}, ['คลินิก', 'ประเภทฟอร์ม', 'รอบ', 'รับ/รอบ', 'แจ้งเตือน', 'เปิดรับ', ''].map(function (x) { return h('th', { text: x }); }))]);
+    var FT = { normal: 'ปกติ', child: 'เด็ก + ผู้ปกครอง', couple: 'ภรรยา + สามี', pet: 'เจ้าของ + สัตว์ (นับเป็นตัว)', campaign: 'แคมเปญ' };
+    B.clinics.forEach(function (c) {
+      var ss = B.sessions.filter(function (s) { return s.clinic_id === c.clinic_id && s.active; }), wg = (B.workgroups || []).filter(function (w) { return w.group_key === c.notify_group; })[0];
+      tb.appendChild(h('tr', { style: c.hidden ? 'opacity:.45' : '' }, [h('td', { text: c.icon + ' ' + c.name + (c.hidden ? ' (ซ่อน)' : '') }), h('td', { text: FT[c.form_type] + (c.notice ? ' · ⚠ ' + c.notice : '') }),
+        h('td', { text: c.form_type === 'campaign' ? 'ตามรอบที่ OPD เปิด' : schedText(ss) }), h('td', { text: c.form_type === 'campaign' ? 'ตามรอบ' : uniq(ss.map(function (s) { return s.capacity; })).join('/') + (c.form_type === 'pet' ? ' ตัว' : '') }),
+        h('td', { text: wg ? wg.label : (c.notify_group || '-') }), h('td', { text: c.active ? '✓ เปิด' : 'ปิด' }), h('td', {}, [B.me.isSuper ? btn('แก้ไข', 'edit', function () { clinicDialog(c); }) : null])]));
+    });
+    desk.appendChild(tb);
+    main.appendChild(desk);
+  }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  function schedText(ss) {
+    var by = {}; ss.forEach(function (s) { var t = String(s.start_time).slice(0, 5) + '–' + String(s.end_time).slice(0, 5) + (s.queue_time ? ' (รับคิว ' + String(s.queue_time).slice(0, 5) + ')' : ''); (by[t] = by[t] || []).push(s.weekday); });
+    return Object.keys(by).map(function (t) { var w = by[t].sort(); return (w.join() === '1,2,3,4,5' ? 'จ–ศ' : w.map(function (x) { return WD[x]; }).join(', ')) + ' ' + t; }).join(' · ') || '-';
+  }
+  function loadClosures() { return api('closures', {}).then(function (r) { if (r.ok) S.closures = r.closures || []; render(); }); }
+  function closeDialog(day) {
+    var mine = B.clinics.filter(function (c) { return !c.hidden && (B.me.isSuper || B.me.clinics.indexOf(c.clinic_id) >= 0); });
+    var opts = (B.me.isSuper ? [['', 'ทั้งศูนย์ (ทุกคลินิก)']] : []).concat(mine.map(function (c) { return [c.clinic_id, c.icon + ' ' + c.name]; }));
+    if (!opts.length) return toast('ไม่มีคลินิกที่ปิดได้', 'err');
+    var info = h('div', { class: 'alert a-amb', text: 'เลือกวันและคลินิกเพื่อดูจำนวนผู้จองที่กระทบ' });
+    var refs = formDlg('ปิด / เปลี่ยนจำนวนรับรายวัน', [{ key: 'day', label: 'วันที่', type: 'date', value: day || B.today }, { key: 'clinic', label: 'คลินิก', type: 'select', options: opts },
+      { key: 'mode', label: 'ทำอะไร', type: 'select', options: [['close', 'ปิดวัน'], ['cap', 'เปลี่ยนจำนวนรับ']] }, { key: 'capacity', label: 'จำนวนรับ (ถ้าเปลี่ยนจำนวน)', type: 'number' },
+      { key: 'cancel', label: 'ผู้ที่จองแล้ว', type: 'select', options: [['1', 'ยกเลิก + แจ้งเหตุผล (ค่าตั้งต้น)'], ['0', 'คงไว้ (ปิดรับเพิ่มเท่านั้น)']] }, { key: 'reason', label: 'เหตุผล (ประชาชนเห็น)', full: true, value: 'วันหยุดราชการ' }],
+      function (v) {
+        return api('closeDay', { day: v.day, clinic: v.clinic || null, capacity: v.mode === 'cap' ? Number(v.capacity) : null, reason: v.reason, cancel: v.cancel === '1' })
+          .then(function (r) { if (r.ok) { toast(r.message); loadClosures(); } return r; });
+      });
+    var check = function () { api('affected', { day: refs.day.value, clinic: refs.clinic.value || null }).then(function (r) { info.textContent = r.ok ? 'มีผู้จองแล้ว ' + r.count + ' ราย' : (r.message || ''); }); };
+    refs.day.addEventListener('change', check); refs.clinic.addEventListener('change', check);
+    dlg.querySelector('.frm').appendChild(h('div', { class: 'full' }, [info])); check();
+  }
+  function clinicDialog(c) {
+    c = c || { clinic_id: '', name: '', icon: '🩺', form_type: 'normal', notify_group: 'opd', notice: '', sort_order: 200, active: true, hidden: false, advance_days: 90 };
+    var ss = B.sessions.filter(function (s) { return s.clinic_id === c.clinic_id && s.active; });
+    var refs = formDlg(c.clinic_id ? 'แก้ไขคลินิก' : 'เพิ่มคลินิก', [
+      { key: 'clinic_id', label: 'รหัส (a–z 0–9)', value: c.clinic_id }, { key: 'name', label: 'ชื่อ', value: c.name }, { key: 'icon', label: 'ไอคอน', value: c.icon },
+      { key: 'form_type', label: 'ประเภทฟอร์ม', type: 'select', options: [['normal', 'ปกติ'], ['child', 'เด็ก + ผู้ปกครอง'], ['couple', 'ภรรยา + สามี'], ['pet', 'เจ้าของ + สัตว์'], ['campaign', 'แคมเปญ (บริการตามรอบ)']], value: c.form_type },
+      { key: 'notify_group', label: 'กลุ่มงานที่รับแจ้งเตือน', type: 'select', options: [['', '—']].concat((B.workgroups || []).map(function (w) { return [w.group_key, w.label]; })), value: c.notify_group || '' },
+      { key: 'sort_order', label: 'ลำดับแสดง', type: 'number', value: c.sort_order }, { key: 'advance_days', label: 'รับล่วงหน้า (วัน)', type: 'number', value: c.advance_days },
+      { key: 'state', label: 'เปิดรับ', type: 'select', options: [['on', 'เปิดรับ'], ['off', 'ปิดรับ (ไม่แสดงให้ประชาชน)'], ['hidden', 'ปิดถาวร (ซ่อน · เก็บรายงาน)']], value: c.hidden ? 'hidden' : (c.active ? 'on' : 'off') },
+      { key: 'notice', label: 'ข้อความเตือน (เช่น งดน้ำงดอาหาร 8 ชั่วโมง)', full: true, value: c.notice || '' },
+      { key: 'sessions', label: 'รอบ (บรรทัดละรอบ: วัน(1=จ..7=อา),เริ่ม,จบ,จำนวนรับ,เวลารับคิว(ไม่ใส่ได้) เช่น 1-5,08:00,11:30,10)', type: 'textarea', full: true,
+        value: compactSessions(ss) }],
+      function (v) {
+        var sessions = [], bad = '';
+        v.sessions.split('\n').forEach(function (l) {
+          var p = l.split(',').map(function (x) { return x.trim(); }); if (p.length < 4) { if (l.trim()) bad = l; return; }
+          var days = []; p[0].split(/\s+|\//).forEach(function (t) { var m = /^(\d)-(\d)$/.exec(t); if (m) for (var i = +m[1]; i <= +m[2]; i++) days.push(i); else if (/^\d$/.test(t)) days.push(+t); });
+          days.forEach(function (w) { var old = ss.filter(function (s) { return s.weekday === w && String(s.start_time).slice(0, 5) === p[1]; })[0];
+            sessions.push({ session_id: old ? old.session_id : null, weekday: w, start_time: p[1], end_time: p[2], capacity: Number(p[3]), queue_time: p[4] || null }); });
+        });
+        if (bad) return Promise.resolve({ ok: false, message: 'บรรทัดรอบไม่ถูกต้อง: ' + bad });
+        return api('settingsSave', { clinic: { clinic_id: v.clinic_id, name: v.name, icon: v.icon, form_type: v.form_type, notify_group: v.notify_group, notice: v.notice, sort_order: Number(v.sort_order), advance_days: Number(v.advance_days),
+          active: v.state === 'on', hidden: v.state === 'hidden' }, sessions: v.form_type === 'campaign' ? [] : sessions }).then(function (r) { if (r.ok) { B = Object.assign(B, r); S.closures = r.closures || S.closures; toast(r.message); drawTabs(); render(); } return r; });
+      });
+    if (c.clinic_id) refs.clinic_id.disabled = true;
+  }
+  function compactSessions(ss) {
+    var by = {}; ss.forEach(function (s) { var k = [String(s.start_time).slice(0, 5), String(s.end_time).slice(0, 5), s.capacity, s.queue_time ? String(s.queue_time).slice(0, 5) : ''].join(','); (by[k] = by[k] || []).push(s.weekday); });
+    return Object.keys(by).map(function (k) { var w = by[k].sort(), txt = w.join() === '1,2,3,4,5' ? '1-5' : w.join(' '); return (txt + ',' + k).replace(/,$/, ''); }).join('\n');
+  }
+  function pubUrl() { var u = location.href.replace(/[^\/]*$/, ''); return u + 'omr.html'; }
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve(true);
+    return new Promise(function (res) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = function () { res(true); }; s.onerror = function () { res(false); }; document.head.appendChild(s); });
+  }
+  function qrDialog() {
+    loadQr().then(function (ok) {
+      if (!ok || !window.qrcode) return toast('โหลดตัวสร้าง QR ไม่ได้', 'err');
+      var q = window.qrcode(0, 'M'); q.addData(pubUrl()); q.make();
+      var svg = q.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+      dlg.textContent = '';
+      var box = h('div', { style: 'text-align:center' }, [h('h3', { text: 'QR ลงทะเบียนออนไลน์', style: 'margin:0 0 6px' }), h('div', { class: 'mut', text: pubUrl() }), h('div', { html: svg, style: 'width:240px;margin:10px auto' }),
+        h('p', { class: 'mut', text: 'ดาวน์โหลดไปออกแบบโปสเตอร์ใน Canva ต่อได้' }),
+        h('div', { style: 'display:flex;gap:8px;justify-content:center' }, [btn('PNG (2048 px)', '', function () { png(svg); }), btn('SVG', 'out', function () { dl(new Blob([svg], { type: 'image/svg+xml' }), 'omr-qr.svg'); }), btn('ปิด', 'out', function () { dlg.close(); })])]);
+      dlg.appendChild(box); dlg.showModal();
+    });
+  }
+  function dl(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+  function png(svg) {
+    var img = new Image(); img.onload = function () { var c = document.createElement('canvas'); c.width = c.height = 2048; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 2048, 2048); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 2048, 2048); c.toBlob(function (b) { dl(b, 'omr-qr.png'); }); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  // ---------------- รายงาน ----------------
+  function vRep() {
+    var f = h('input', { class: 'in', type: 'date', value: S.repFrom || addDays(B.today, -30) }), t = h('input', { class: 'in', type: 'date', value: S.repTo || B.today }), out = h('div');
+    var run = function () { S.repFrom = f.value; S.repTo = t.value; api('report', { from: f.value, to: t.value }).then(function (r) {
+      if (!r.ok) return fail(r); out.textContent = '';
+      var tb = h('table', { class: 'ta' }, [h('tr', {}, ['วันที่', 'คลินิก', 'ลงทะเบียน', 'ประวัติพร้อม/มา', 'ไม่มา', 'ยกเลิก', 'เฉลี่ยถึงประวัติพร้อม (นาที)'].map(function (x) { return h('th', { text: x }); }))]);
+      var sum = [0, 0, 0, 0];
+      r.rows.forEach(function (x) { var c = clinic(x.clinic_id); sum[0] += x.total; sum[1] += x.ready; sum[2] += x.noshow; sum[3] += x.cancelled;
+        tb.appendChild(h('tr', {}, [h('td', { text: thaiDay(x.day) }), h('td', { text: c.icon + ' ' + c.name }), h('td', { text: String(x.total) }), h('td', { text: String(x.ready) }), h('td', { text: String(x.noshow) }), h('td', { text: String(x.cancelled) }), h('td', { text: x.avg_ready_min === null ? '-' : String(x.avg_ready_min) })])); });
+      tb.appendChild(h('tr', { style: 'background:#f8fafc;font-weight:700' }, [h('td', { text: 'รวม' }), h('td'), h('td', { text: String(sum[0]) }), h('td', { text: String(sum[1]) }), h('td', { text: String(sum[2]) }), h('td', { text: String(sum[3]) }), h('td')]));
+      out.appendChild(tb);
+    }); };
+    main.appendChild(h('div', { class: 'desk' }, [h('div', { class: 'toolbar' }, [h('b', { style: 'font-size:17px', text: 'รายงาน' }), f, t, btn('ดูรายงาน', '', run)]), out]));
+    run();
+  }
+
+  document.getElementById('b-home').addEventListener('click', function () { try { P.goHome(); } catch (e) {} });
+  window.phc37OmrOpen = function (id) { S.tab = 'queue'; drawTabs(); var r = (S.rows || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (r) { S.day = String(r.day).slice(0, 10); } openDetail(Number(id)).then(function () { if (S.detail) { S.day = String(S.detail.day).slice(0, 10); loadQueue(true); } }); };
+  api('boot').then(function (r) {
+    if (!r.ok) { main.textContent = ''; main.appendChild(h('div', { class: 'empty', text: r.message || 'ไม่มีสิทธิ์' })); return; }
+    B = r; S.closures = [];
+    drawTabs();
+    var open = ''; try { open = sessionStorage.getItem('phc37.omrOpen') || ''; sessionStorage.removeItem('phc37.omrOpen'); } catch (e) {}
+    if ((B.me.isSuper || B.me.clinics.length) && S.tab === 'set') loadClosures();
+    if (open && B.me.isMR) window.phc37OmrOpen(open);
+    else if (S.tab === 'queue') loadQueue(); else if (S.tab === 'vac') loadCamp(); else if (S.tab === 'set') loadClosures(); else render();
+  }).catch(function (e) { main.textContent = ''; main.appendChild(h('div', { class: 'empty', text: e.message })); });
+  // แท็บตั้งค่าโหลดวันที่ปิดเมื่อเปิดแท็บ
+  tabs.addEventListener('click', function () { if (S.tab === 'set') loadClosures(); else if (S.tab === 'queue') loadQueue(); else if (S.tab === 'vac') loadCamp(); });
+})();
+</script>
+</body>
+</html>
