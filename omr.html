@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="robots" content="noindex">
-<title>ลงทะเบียนออนไลน์ · ศบส.37</title>
+<title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-1.0.0 · 2 ธ.ค. 2569) : ลงทะเบียนออนไลน์ของประชาชน (ระยะ 4 · เวชระเบียนออนไลน์)
+<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-1.1.0 · 2 ธ.ค. 2569) : ลงทะเบียนออนไลน์ของประชาชน (ระยะ 4 · เวชระเบียนออนไลน์)
      แบบ: claude/PHC37_OnlineMR_Draft.md · Mockup AB (สีแบบ A · หน้าประชาชนแบบ B)
      ไม่ต้องเข้าสู่ระบบ · ได้ "เลขติดตาม" (ไม่ใช่เลขคิว) · มาถึงแล้วเสียบบัตรประชาชนกดคิวที่ตู้ตามปกติ
      ลิงก์: omr.html (ลงทะเบียน) · omr.html?t=<เลขติดตาม> (ดูสถานะ) · ดูสถานะกดปุ่มเอง ไม่ดึงอัตโนมัติ -->
@@ -57,7 +57,7 @@ button,input,select,textarea{font:inherit}
 .track{height:14px;border-radius:9px;background:#e2e8f0;overflow:hidden;display:flex;margin:8px 0}.track i{display:block;height:100%}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px}.kv span:first-child{color:var(--mut);flex:none}.kv b{text-align:right}
 .ticket{background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 18px #0000000f}
-.ticket .tt{background:var(--ind);color:#fff;padding:16px 18px}.ticket .code{font-size:36px;font-weight:800;letter-spacing:4px}
+.ticket .tt{background:var(--ind);color:#fff;padding:16px 18px}.ticket .code{font-size:46px;font-weight:800;letter-spacing:6px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
 .ticket .cut{border-top:2px dashed var(--line);margin:0 14px}.ticket .tb{padding:14px 18px;font-size:15px}
 .jr{display:flex;align-items:center;margin:14px 0 6px}.jr .n{width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
 .jr .n.d{background:var(--mint);color:#fff}.jr .n.c{background:var(--ind);color:#fff;box-shadow:0 0 0 5px #14b8a633}.jr .l{flex:1;height:4px;background:#e2e8f0}.jr .l.d{background:var(--mint)}
@@ -117,8 +117,8 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
 
   // ---------------- หน้าแรก ----------------
   function vHome() {
-    app.appendChild(h('div', { class: 'hero' }, [h('small', { text: 'ศบส.37 ประสงค์-สุดสาคร ตู้จินดา' }), h('h2', { html: 'ลงทะเบียนล่วงหน้า<br>ไม่ต้องรอกรอกประวัติ' }),
-      h('p', { text: 'กรอกครั้งเดียว มาถึงเสียบบัตรประชาชนกดคิว รับใบหน้างานได้เลย' })]));
+    app.appendChild(h('div', { class: 'hero' }, [h('small', { text: 'ศบส.37 ประสงค์-สุดสาคร ตู้จินดา' }), h('h2', { html: 'เวชระเบียนออนไลน์' }),
+      h('p', { text: 'กรอกครั้งเดียว วันรับบริการติดต่อเจ้าหน้าที่เพื่อกดคิวตรวจ' })]));
     if (!B.on) app.appendChild(h('div', { class: 'alert a-red', text: 'ขณะนี้ปิดรับลงทะเบียนออนไลน์ชั่วคราว ท่านยังติดตามสถานะคำขอเดิมได้' }));
     app.appendChild(h('div', { class: 'panel', style: 'font-size:14px;line-height:1.6' }, [h('b', { text: 'ก่อนลงทะเบียนออนไลน์' }), h('br'),
       'ศูนย์บริการสาธารณสุข 37 ประสงค์-สุดสาคร ตู้จินดา สำนักอนามัย กรุงเทพมหานคร จะทำการเก็บข้อมูลที่ท่านกรอก ได้แก่ ข้อมูลระบุตัวตน ข้อมูลการขอรับบริการ สิทธิการรักษา และอาการเบื้องต้น เพื่อจัดเตรียมประวัติและให้บริการตามคลินิกที่ท่านเลือก',
@@ -127,13 +127,13 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
       [h('div', { class: 'box', text: S.ack ? '✓' : '' }), h('div', {}, ['ข้าพเจ้าได้อ่านและรับทราบ ', h('a', { href: '#', style: 'color:var(--ind)', onclick: function (e) { e.preventDefault(); privacy(); }, text: 'ประกาศความเป็นส่วนตัว' })])]);
     app.appendChild(tk);
     app.appendChild(btn('📝 เริ่มลงทะเบียน', '', function () { if (!S.ack) return alertBox('กรุณาติ๊กรับทราบประกาศความเป็นส่วนตัวก่อน'); S.clinic = null; go('pick'); }, !B.on));
-    app.appendChild(btn('🔎 ติดตามสถานะด้วยเลขตั๋ว', 'out', function () { go('track'); }));
+    app.appendChild(btn('🔎 ติดตามสถานะเวชระเบียน', 'out', function () { go('track'); }));
     var mine = tickets();
     if (mine.length) {
-      app.appendChild(h('div', { class: 'lbl', text: 'ตั๋วในเครื่องนี้' }));
+      app.appendChild(h('div', { class: 'lbl', text: 'เลขติดตามสถานะเวชระเบียน' }));
       mine.forEach(function (t) { app.appendChild(h('div', { class: 'mine', onclick: function () { loadStatus(t.code); } }, [h('div', {}, [h('b', { text: t.code }), h('div', { class: 'mut', text: (t.clinic || '') + ' · ' + thaiDay(t.day) })]), h('span', { text: '›', style: 'font-size:22px;color:var(--ind)' })])); });
     }
-    app.appendChild(h('p', { class: 'mut', style: 'margin-top:14px', text: '📌 เลขตั๋วใช้ดูสถานะเท่านั้น ไม่ใช่เลขคิว · มาถึงศูนย์แล้วกรุณาเสียบบัตรประชาชนกดคิวที่ตู้ตามปกติ' }));
+    app.appendChild(h('p', { class: 'mut', style: 'margin-top:14px', text: '📌 เลขสถานะเวชระเบียน ไม่ใช่คิว · วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ' }));
     setCta(null);
   }
   function privacy() {
@@ -419,15 +419,15 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
     }).catch(fail);
   }
 
-  // ---------------- ตั๋ว ----------------
+  // ---------------- เลขติดตาม ----------------
   function vTicket() {
     var t = S.ticket;
     app.appendChild(h('div', { class: 'q', style: 'text-align:center', text: '🎉 ส่งเรียบร้อย' }));
-    app.appendChild(h('div', { class: 'ticket' }, [h('div', { class: 'tt' }, [h('small', { text: 'เลขตั๋วติดตาม' }), h('div', { class: 'code', text: t.code }), h('small', { text: 'ใช้ดูสถานะเท่านั้น · ไม่ใช่เลขคิว' })]),
+    app.appendChild(h('div', { class: 'ticket' }, [h('div', { class: 'tt' }, [h('small', { text: 'เลขติดตามสถานะเวชระเบียน' }), h('div', { class: 'code', text: t.code }), h('small', { text: 'ใช้ดูสถานะเท่านั้น · ไม่ใช่เลขคิว' })]),
       h('div', { class: 'tb' }, [kv('บริการ', t.clinic.icon + ' ' + t.clinic.name), kv('วัน', t.dayText), kv('เวลา', t.time + (t.queue ? ' (รับคิว ' + t.queue + ')' : '')), kv('ผู้รับบริการ', t.name)]),
-      h('div', { class: 'cut' }), h('div', { class: 'tb', style: 'font-size:14px;line-height:1.6' }, ['📌 มาถึงแล้ว ', h('b', { text: 'เสียบบัตรประชาชนกดคิวที่ตู้' }), ' ตามปกติ',
+      h('div', { class: 'cut' }), h('div', { class: 'tb', style: 'font-size:14px;line-height:1.6' }, ['📌 วันมารับบริการ ', h('b', { text: 'กรุณาติดต่อเจ้าหน้าที่' }), ' เพื่อรับคิวตรวจ',
         t.clinic.notice ? h('div', { text: '⚠ ' + t.clinic.notice }) : null, t.message ? h('div', { class: 'alert a-amb', text: t.message }) : null])]));
-    app.appendChild(h('p', { class: 'mut', text: 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้ · เครื่องนี้จำเลขตั๋วไว้ให้แล้ว' }));
+    app.appendChild(h('p', { class: 'mut', text: 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้ · เครื่องนี้จำเลขติดตามไว้ให้แล้ว' }));
     setCta([btn('คัดลอกลิงก์', 'out', function () { copy(location.origin + location.pathname + '?t=' + t.code.replace('-', '')); }), btn('ดูสถานะ', '', function () { loadStatus(t.code); })]);
   }
   function kv(a, b) { return h('div', { class: 'kv' }, [h('span', { text: a }), h('b', { text: b || '-' })]); }
@@ -436,10 +436,10 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
   // ---------------- ติดตามสถานะ ----------------
   function vTrack() {
     app.appendChild(top(function () { go('home'); }));
-    app.appendChild(h('div', { class: 'q', text: 'ติดตามสถานะ' })); app.appendChild(h('div', { class: 'qs', text: 'กรอกเลขตั๋ว 6 ตัว เช่น K7M-4Q2' }));
-    var inp = h('input', { class: 'big', style: 'text-transform:uppercase;letter-spacing:3px;font-size:24px;text-align:center', maxlength: 7, autocomplete: 'off' });
+    app.appendChild(h('div', { class: 'q', text: 'ติดตามสถานะเวชระเบียน' })); app.appendChild(h('div', { class: 'qs', text: 'กรอกเลขติดตามสถานะเวชระเบียน 6 หลัก เช่น 482 913' }));
+    var inp = h('input', { class: 'big', style: 'text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center;font-variant-numeric:tabular-nums', maxlength: 9, inputmode: 'numeric', placeholder: '000 000', autocomplete: 'off' });
     app.appendChild(inp); var err = h('div', { class: 'err' }); app.appendChild(err);
-    setCta([btn('ดูสถานะ', '', function () { var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { err.textContent = 'เลขตั๋วต้องมี 6 ตัว'; return; } loadStatus(c, err); })]);
+    setCta([btn('ดูสถานะ', '', function () { var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { err.textContent = 'เลขติดตามต้องมี 6 หลัก'; return; } loadStatus(c, err); })]);
   }
   function loadStatus(code, err) {
     busy(true, 'กำลังดูสถานะ…');
@@ -449,7 +449,7 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
     var s = S.status, steps = s.steps, idx = steps.indexOf(s.status), dead = s.status === 'cancelled' || s.status === 'noshow';
     if (s.status === 'returned') idx = 1;
     app.appendChild(top(function () { go('home'); }));
-    app.appendChild(h('div', { class: 'qs', text: 'ตั๋ว ' + s.code + ' · ' + s.clinic.icon + ' ' + s.clinic.name + ' · ' + s.dayText }));
+    app.appendChild(h('div', { class: 'qs', text: 'เลขติดตาม ' + s.code + ' · ' + s.clinic.icon + ' ' + s.clinic.name + ' · ' + s.dayText }));
     var labels = s.clinic.form === 'pet' ? ['ส่งแล้ว', 'รับเรื่อง', 'ฉีดแล้ว'] : ['ส่งแล้ว', 'รับเรื่อง', 'ประวัติพร้อม', 'มาถึง', 'เข้าคลินิก'];
     var jr = h('div', { class: 'jr' });
     steps.forEach(function (x, i) {
@@ -463,7 +463,7 @@ dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(10
     if (s.status === 'returned') app.appendChild(h('div', { class: 'alert a-amb' }, [h('b', { text: 'ข้อความจากเจ้าหน้าที่: ' }), s.message || '-']));
     app.appendChild(h('div', { class: 'panel' }, [kv('ผู้รับบริการ', s.name), kv('วัน', s.dayText), kv('เวลา', s.time + (s.queue ? ' (รับคิว ' + s.queue + ')' : '')), s.units > 1 ? kv('จำนวนสัตว์', s.units + ' ตัว') : null,
       s.clinic.notice ? h('div', { class: 'alert a-amb', text: '⚠ ' + s.clinic.notice }) : null, h('div', { class: 'mut', text: 'อัปเดตล่าสุด ' + new Date(s.updated).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) })]));
-    if (!dead && s.status !== 'done') app.appendChild(h('p', { class: 'mut', text: '📌 มาถึงแล้วกรุณาเสียบบัตรประชาชนกดคิวที่ตู้ตามปกติ' }));
+    if (!dead && s.status !== 'done') app.appendChild(h('p', { class: 'mut', text: '📌 วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ' }));
     if (s.status === 'cancelled') app.appendChild(btn('จองวันใหม่', '', function () { var c = clinicById(s.clinic.id); S.ack = true; if (c) pickClinic(c); else go('pick'); }));
     var acts = [btn('🔄 ดูสถานะล่าสุด', 'out', function () { loadStatus(s.code); })];
     if (s.canEdit) acts.push(btn('แก้ไขข้อมูล', 'edit', function () { verify('edit'); }));

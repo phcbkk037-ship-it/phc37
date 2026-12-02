@@ -334,7 +334,7 @@ dialog h3{font-size:20px}
         return h('div', { class: 'col' }, [h('h4', {}, [c[1], h('span', { text: String(list.length) })])].concat(list.length ? list.map(card) : [h('div', { class: 'mut', style: 'text-align:center;padding:10px', text: '—' })]));
       })));
     } else {
-      var tb = h('table', { class: 'ta' }, [h('tr', {}, ['ส่ง', 'ตั๋ว', 'ชื่อ', 'บริการ', 'เวชระเบียนกลาง', 'สถานะ'].map(function (x) { return h('th', { text: x }); }))]);
+      var tb = h('table', { class: 'ta' }, [h('tr', {}, ['ส่ง', 'เลขติดตาม', 'ชื่อ', 'บริการ', 'เวชระเบียนกลาง', 'สถานะ'].map(function (x) { return h('th', { text: x }); }))]);
       rows.forEach(function (r) { var c = clinic(r.clinic); tb.appendChild(h('tr', { class: 'click', onclick: function () { openDetail(r.id); } }, [h('td', { text: hhmm(r.sentAt) }), h('td', { text: r.code }), h('td', { text: r.name }),
         h('td', { text: c.icon + ' ' + c.name + ' · ' + r.time + (r.pets ? ' · ' + petText(r.pets) : '') }), h('td', {}, r.badges.map(badgeOf)), h('td', {}, [h('span', { class: 'badge ' + ({ ready: 'b-ok', done: 'b-ok', sent: 'b-new', cancelled: 'b-red', noshow: 'b-red' }[r.status] || 'b-warn'), text: B.statusText[r.status] })])])); });
       if (!rows.length) tb.appendChild(h('tr', {}, [h('td', { colspan: 6, class: 'empty', text: 'ไม่มีคำขอของวันนี้' })]));
@@ -382,7 +382,7 @@ dialog h3{font-size:20px}
     body.appendChild(h('div', { class: 'sec', text: 'ประวัติ' }));
     d.events.forEach(function (e) { body.appendChild(h('div', { class: 'mut', text: new Date(e.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (e.toText || e.action) + ' (' + e.actor + ')' + (e.note ? ' · ' + e.note : '') })); });
     setTimeout(updateProg, 0);
-    return h('div', { class: 'drawer' }, [h('div', { class: 'dh' }, [h('div', { style: 'display:flex;justify-content:space-between' }, [h('small', { text: 'ตั๋ว ' + d.code }), h('button', { type: 'button', class: 'home', text: '✕', onclick: function () { S.sel = null; render(); } })]),
+    return h('div', { class: 'drawer' }, [h('div', { class: 'dh' }, [h('div', { style: 'display:flex;justify-content:space-between' }, [h('small', { text: 'เลขติดตาม ' + d.code }), h('button', { type: 'button', class: 'home', text: '✕', onclick: function () { S.sel = null; render(); } })]),
       h('b', { text: d.clinicInfo.icon + ' ' + d.clinicInfo.name + ' · ' + d.dayText + ' ' + d.time }), d.clinicInfo.notice ? h('div', { style: 'font-size:12px;opacity:.9', text: '⚠ ' + d.clinicInfo.notice }) : null]), body]);
   }
   function step(to, extra, b) {
