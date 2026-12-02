@@ -1,4 +1,5 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.3.0 · 2 ธ.ค. 2569) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.4.0 · 2 ธ.ค. 2569) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+ * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
  * 1.2.0: รอบ 2 — เปิดเคส LTC / IC ตรงจากแจ้งเตือน · เปิดระบบ WBC / ARV · ระบบที่ให้เด้ง เพิ่ม LTC / IC / WBC / ARV
  * 1.1.0 (ผู้ใช้ 2 ธ.ค.): หน้าหลักเหลือแถบสรุป "งานรอดำเนินการ" บรรทัดเดียว (รวมการ์ดงานมอบหมายเดิม · ไม่มีงาน = ซ่อน)
@@ -14,7 +15,7 @@
   if (!P) return;
   var $ = function (id) { return document.getElementById(id); };
   var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null };
-  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['material', 'เบิก–จ่ายวัสดุ']];
+  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['material', 'เบิก–จ่ายวัสดุ']];
   var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers';
 
   function el(tag, cls, text) {
@@ -203,7 +204,9 @@
     var menus = ((P.profile() || {}).menus) || [];
     var APPMENU = { ltc: ['ltc_hhc_palliativecare', 'PHC37Ltc', 'phc37.ltcOpenCase'], ic: ['ic_surveillance', 'PHC37Ic', 'phc37.icOpenCase'],
       wbc: ['opd_well_baby_clinic', 'PHC37Wbc', ''], arv: ['opd_arv_treatment_followup', 'PHC37Arv', ''],
-      ncd: ['ncd_care_management', 'PHC37Ncd', ''], adp: ['socialwork_adultdiapersupport', 'PHC37Adp', ''], imc: ['imc_rehab', 'PHC37Imc', ''] };
+      ncd: ['ncd_care_management', 'PHC37Ncd', ''], adp: ['socialwork_adultdiapersupport', 'PHC37Adp', ''], imc: ['imc_rehab', 'PHC37Imc', ''],
+      oss: ['oss_evaluation', 'PHC37Oss', ''], eld: ['elderly_care', 'PHC37Eld', ''], cdc: ['disease_control', 'PHC37Cdc', ''], cnr: ['community_ncd_risk', 'PHC37Cnr', ''],
+      lvs: ['larval_survey', 'PHC37Lvs', ''], ita: ['it_asset_repair', 'PHC37ItAsset', ''] };
     if (APPMENU[m[1]]) {   // 1.2.0 รอบ 2: LTC / IC (เปิดเคสตรง) · WBC / ARV (เปิดระบบ)
       var x = APPMENU[m[1]], am = menus.filter(function (y) { return String(y.key || '').toLowerCase() === x[0]; })[0];
       if (!am) { P.toast('บัญชีนี้ยังไม่มีสิทธิ์เข้าระบบนี้', 'err'); return; }
@@ -519,7 +522,7 @@
       }).catch(function () {});
     },
     openSettings: openPushDlg,
-    version: 'PHC37-PWA-NOTICE-1.3.0'
+    version: 'PHC37-PWA-NOTICE-1.4.0'
   };
   init();
 })();
