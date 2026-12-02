@@ -97,38 +97,9 @@
         <section id="view-home" class="view" hidden>
           <div id="home-maint" class="alert warn" role="status" hidden></div>
           <div id="home-svy" class="svy-home" role="status" hidden><span class="svy-home-ic" aria-hidden="true">📝</span><span id="home-svy-text" class="svy-home-text"></span><button type="button" id="home-svy-go" class="svy-home-go">ตอบเลย</button></div>
-          <div id="home-notice" class="nc-panel" hidden>
-            <div class="nc-head">
-              <h3>📬 สิ่งที่รอคุณ</h3>
-              <span id="nc-sub" class="nc-hsub"></span>
-              <button id="nc-settings" type="button" class="btn btn-ghost btn-sm nc-gear" aria-label="ตั้งค่าแจ้งเตือนของฉัน" title="ตั้งค่าแจ้งเตือนของฉัน">⚙️</button>
-            </div>
-            <p id="nc-empty" class="nc-empty">ไม่มีเรื่องรอคุณจากระบบส่งต่อ</p>
-            <div id="nc-body" hidden>
-              <div class="nc-tabs" role="tablist">
-                <button type="button" class="nc-tab" role="tab" data-nc-tab="group">ของกลุ่มงาน <span class="badge" hidden></span></button>
-                <button type="button" class="nc-tab" role="tab" data-nc-tab="mine">ของฉัน <span class="badge" hidden></span></button>
-              </div>
-              <div id="nc-list" class="nc-list"></div>
-            </div>
-            <div id="nc-push" class="nc-push" hidden></div>
-          </div>
-          <div id="home-tasks" class="gw-inbox" hidden>
-            <div class="gw-inbox-head">
-              <div id="home-tasks-ic" class="gw-inbox-ic" aria-hidden="true">✅</div>
-              <div class="gw-inbox-title">
-                <h3 id="home-tasks-title">ไม่มีงานค้าง</h3>
-                <p id="home-tasks-sub">ตอนนี้ยังไม่มีงานที่ได้รับมอบหมายค้างอยู่</p>
-              </div>
-              <div id="home-tasks-sum" class="gw-inbox-sum"></div>
-            </div>
-            <div class="gw-inbox-tabs">
-              <button type="button" class="gw-ttab" data-open-box="todo">🟠 ต้องทำ</button>
-              <button type="button" class="gw-ttab" data-open-box="sent">🔎 รอตรวจรับ</button>
-              <button type="button" class="gw-ttab" data-open-box="done">✅ ดำเนินการเรียบร้อย</button>
-              <button type="button" class="gw-ttab" data-open-box="review" data-assigner="1" hidden>📥 ผลงานรอฉันตรวจ <span class="badge" data-count="toReview" hidden></span></button>
-            </div>
-            <div class="gw-inbox-note">เลือกสถานะเพื่อดูรายการงาน</div>
+          <div id="home-pending" class="pd-strip" hidden>
+            <div class="pd-head"><h3>งานรอดำเนินการ</h3></div>
+            <div id="pd-chips" class="pd-chips"></div>
           </div>
           <div class="gw-card">
             <div class="gw-menu-head">
@@ -916,6 +887,7 @@
         <button id="np-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button>
       </div>
       <p id="np-state" class="np-state"></p>
+      <p id="np-swver" class="muted small"></p>
       <div id="np-ios" class="alert info" hidden>📱 iPhone/iPad (iOS 16.4 ขึ้นไป): แตะปุ่มแชร์ ⬆️ ใน Safari → "เพิ่มไปยังหน้าจอโฮม" → เปิดแอป PHC37 จากไอคอนบนหน้าจอโฮม แล้วกลับมาที่หน้านี้เพื่อเปิดแจ้งเตือน</div>
       <div id="np-body" hidden>
         <p class="muted small">แจ้งเตือนเด้งเฉพาะ จันทร์–ศุกร์ 08:00–16:00 (ไม่นับวันหยุดราชการ) · เรื่องที่เกิดนอกเวลาจะรวบส่งตอน 08:00 ของวันทำการถัดไป · ข้อความบนหน้าจอล็อกไม่มีชื่อผู้ป่วย</p>
@@ -939,7 +911,13 @@
         <h2>🔔 การแจ้งเตือน</h2>
         <button id="nf-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button>
       </div>
-      <div id="nf-notice" class="nc-bell"></div>
+      <div id="nf-push-hint" class="nc-push" hidden></div>
+      <div class="nc-tabs" role="tablist">
+        <button type="button" class="nc-tab" role="tab" data-nf-tab="group">ของกลุ่มงาน <span class="badge" hidden></span></button>
+        <button type="button" class="nc-tab" role="tab" data-nf-tab="mine">ของฉัน <span class="badge" hidden></span></button>
+        <button type="button" class="nc-tab" role="tab" data-nf-tab="other">อื่น ๆ <span class="badge" hidden></span></button>
+      </div>
+      <div id="nf-notice" class="nc-list"></div>
       <div id="nf-list"></div>
       <div class="dialog-actions"><button id="nf-push" type="button" class="btn btn-ghost btn-sm">⚙️ ตั้งค่าแจ้งเตือน</button><button id="nf-readall" type="button" class="btn btn-ghost btn-sm">✔️ อ่านทั้งหมด</button></div>
     </div>

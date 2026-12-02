@@ -1,4 +1,5 @@
-/* PHC37 PWA — tasks.js (PHC37-PWA-TASKS-1.3.1) : งานบุคคล — กล่องงาน · รายละเอียด · มอบหมาย · ตรวจรับ · แจ้งเตือน
+/* PHC37 PWA — tasks.js (PHC37-PWA-TASKS-1.4.0) : งานบุคคล — กล่องงาน · รายละเอียด · มอบหมาย · ตรวจรับ · แจ้งเตือน
+ * 1.4.0 (2 ธ.ค. 2569): การ์ดงานบนหน้าหลักรวมเข้าแถบ "งานรอดำเนินการ" · กระดิ่งแบ่งแท็บ (ศูนย์แจ้งเตือน) · ปุ่มกล่องงานอยู่ที่หน้างานของฉันที่เดียว
  * 1.3.1: ปุ่มงานเตือนการใช้ทรัพยากร → หน้าการใช้ทรัพยากร (#app:usage)
  * 1.3.0: งานจากระบบ (แบบสอบถามกลาง / ระบบเบิก–จ่ายวัสดุ) — สถานะตามระบบนั้น · ปุ่มเปิดระบบในแอพ */
 (function () {
@@ -69,25 +70,11 @@
     var b = $('bell-badge');
     if (window.PHC37Notice) window.PHC37Notice.badge();   // 2 ธ.ค. 2569 กระดิ่ง = แจ้งเตือนงาน + ผู้ป่วยที่มีเรื่องยังไม่เปิดดู (ศูนย์แจ้งเตือน)
     else { b.hidden = !s.unread; b.textContent = s.unread > 99 ? '99+' : s.unread; }
-    var parts = [];
-    if (s.todo) parts.push('ต้องทำ ' + s.todo + (s.newTasks ? ' (ใหม่ ' + s.newTasks + ')' : ''));
-    if (s.overdue) parts.push('เลยกำหนด ' + s.overdue);
-    if (s.waiting) parts.push('รอตรวจ ' + s.waiting);
-    if (s.toReview) parts.push('ต้องตรวจรับ ' + s.toReview);
-    // การ์ดงานของฉันบนหน้าหลัก (แบบ Gateway เดิม)
-    var box = $('home-tasks'), pending = (s.todo || 0) + (s.toReview || 0);
-    box.hidden = false;
-    box.className = 'gw-inbox' + (s.overdue ? ' alert' : (pending ? ' busy' : ''));
-    $('home-tasks-ic').textContent = s.overdue ? '⚠️' : (pending ? '📌' : '✅');
-    $('home-tasks-title').textContent = pending ? 'มีงานค้าง ' + pending + ' งาน' : 'ไม่มีงานค้าง';
-    $('home-tasks-sub').textContent = parts.length ? parts.join(' · ') : 'ตอนนี้ยังไม่มีงานที่ได้รับมอบหมายค้างอยู่';
-    var sum = $('home-tasks-sum'); sum.textContent = '';
-    [['📌 ต้องทำ', s.todo], ['⏱️ เลยกำหนด', s.overdue], ['🔎 รอตรวจรับ', s.waiting]].concat(s.canAssign ? [['📥 ต้องตรวจรับ', s.toReview]] : [])
-      .forEach(function (x) { var b = el('span', 'gw-mini', x[0] + ': '); b.appendChild(el('b', null, String(x[1] || 0))); sum.appendChild(b); });
+    // 2.27.1 การ์ดงานบนหน้าหลักรวมเข้าแถบ "งานรอดำเนินการ" (notice.js) — ไม่ซ้ำกับหน้างานของฉัน
+    if (window.PHC37Notice) window.PHC37Notice.renderStrip();
     Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (x) {
       var n = s[x.dataset.count] || 0; x.hidden = !n; x.textContent = n;
     });
-    Array.prototype.forEach.call(document.querySelectorAll('#home-tasks [data-assigner]'), function (x) { x.hidden = !s.canAssign; });
     var nb = $('nav-task-badge'); nb.hidden = !s.todo; nb.textContent = s.todo || '';
     var rb = $('nav-review-badge'); rb.hidden = !s.toReview; rb.textContent = s.toReview || '';
     $('nav-assign').hidden = !s.canAssign;
@@ -638,7 +625,7 @@
   // ---------- แจ้งเตือน ----------
   function openNotif() {
     var wrap = $('nf-list'); P.skeleton(wrap, 3);
-    if (window.PHC37Notice && $('nf-notice')) window.PHC37Notice.renderBell($('nf-notice'));
+    if (window.PHC37Notice) window.PHC37Notice.bellOpen();   // 1.4.0 แท็บ ของกลุ่มงาน / ของฉัน / อื่น ๆ
     openDlg($('dlg-notif'));
     call('notif.list', { limit: 40 }).then(function (r) {
       wrap.textContent = '';
@@ -674,9 +661,6 @@
   });
 
   // ---------- ปุ่ม / ผูกเหตุการณ์ ----------
-  Array.prototype.forEach.call(document.querySelectorAll('#home-tasks [data-open-box]'), function (b) {
-    b.addEventListener('click', function () { open(b.dataset.openBox, b.dataset.openBox === 'review'); });
-  });
   $('tk-refresh').addEventListener('click', function () { refreshSummary(true); loadList(true); });
   $('tk-back').addEventListener('click', function () {
     if (history.state && history.state.phc37View === 'tasks') { history.back(); return; }
@@ -697,5 +681,5 @@
 
   if (!$('view-home').hidden && P.token()) refreshSummary(true);   // หน้าหลักแสดงก่อนไฟล์นี้โหลด (ข้อมูลในเครื่อง)
 
-  window.PHC37Tasks = { open: open, openTask: openTask, refresh: refreshSummary, unread: function () { return (S.summary && S.summary.unread) || 0; }, reset: function () { S.summary = null; S.opts = null; S.sumAt = 0; $('home-tasks').hidden = true; $('bell-badge').hidden = true; $('nav-assign').hidden = true; $('nav-task-badge').hidden = true; $('nav-review-badge').hidden = true; } };
+  window.PHC37Tasks = { open: open, openTask: openTask, refresh: refreshSummary, unread: function () { return (S.summary && S.summary.unread) || 0; }, summary: function () { return S.summary; }, reset: function () { S.summary = null; S.opts = null; S.sumAt = 0; $('bell-badge').hidden = true; $('nav-assign').hidden = true; $('nav-task-badge').hidden = true; $('nav-review-badge').hidden = true; } };
 })();

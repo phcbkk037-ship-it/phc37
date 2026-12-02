@@ -445,3 +445,15 @@ body.maint-locked { overflow: hidden; }
 .nca-arow input, .nca-arow select { flex: 1 1 160px; min-width: 0; }
 @media (max-width: 480px) { .nca-keys { grid-template-columns: 1fr; } .nc-time { display: none; } }
 .nca-arow input, .nca-arow select { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--gw7-input); border-radius: 10px; background: #fff; color: var(--gw7-ink); }
+/* 2.27.1 แถบสรุป "งานรอดำเนินการ" บนหน้าหลัก (บรรทัดเดียว · ไม่มีงาน = ซ่อน) */
+.pd-strip { background: #fff; border: 1px solid var(--gw7-border); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.pd-head h3 { margin: 0; font-size: 16px; }
+.pd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-chip { font: inherit; font-size: 14px; min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--gw7-border); background: #F8FAFC; color: #0F172A; cursor: pointer; }
+.pd-chip:hover { background: #F1F5F9; }
+.pd-chip.accent { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+.pd-chip.danger { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
+#dlg-notif .nc-tabs { margin: 8px 0; }
+#nf-notice { margin-bottom: 6px; }
+#dlg-notif .nc-tab { white-space: nowrap; padding: 8px 6px; }
+@media (max-width: 420px) { #dlg-notif .nc-tab { font-size: 13px; } }
