@@ -97,6 +97,22 @@
         <section id="view-home" class="view" hidden>
           <div id="home-maint" class="alert warn" role="status" hidden></div>
           <div id="home-svy" class="svy-home" role="status" hidden><span class="svy-home-ic" aria-hidden="true">📝</span><span id="home-svy-text" class="svy-home-text"></span><button type="button" id="home-svy-go" class="svy-home-go">ตอบเลย</button></div>
+          <div id="home-notice" class="nc-panel" hidden>
+            <div class="nc-head">
+              <h3>📬 สิ่งที่รอคุณ</h3>
+              <span id="nc-sub" class="nc-hsub"></span>
+              <button id="nc-settings" type="button" class="btn btn-ghost btn-sm nc-gear" aria-label="ตั้งค่าแจ้งเตือนของฉัน" title="ตั้งค่าแจ้งเตือนของฉัน">⚙️</button>
+            </div>
+            <p id="nc-empty" class="nc-empty">ไม่มีเรื่องรอคุณจากระบบส่งต่อ</p>
+            <div id="nc-body" hidden>
+              <div class="nc-tabs" role="tablist">
+                <button type="button" class="nc-tab" role="tab" data-nc-tab="group">ของกลุ่มงาน <span class="badge" hidden></span></button>
+                <button type="button" class="nc-tab" role="tab" data-nc-tab="mine">ของฉัน <span class="badge" hidden></span></button>
+              </div>
+              <div id="nc-list" class="nc-list"></div>
+            </div>
+            <div id="nc-push" class="nc-push" hidden></div>
+          </div>
           <div id="home-tasks" class="gw-inbox" hidden>
             <div class="gw-inbox-head">
               <div id="home-tasks-ic" class="gw-inbox-ic" aria-hidden="true">✅</div>
@@ -396,6 +412,33 @@
             </div>
 
             <div id="tab-settings" class="tab-panel" hidden>
+              <div id="nc-admin" class="gw-panel" hidden>
+                <div class="gw-head"><h3>📬 ศูนย์แจ้งเตือนกลาง</h3></div>
+                <div id="nca-state" class="flags"></div>
+                <h4 class="nca-h">1) กุญแจแจ้งเตือนเด้ง (ตั้งครั้งเดียว)</h4>
+                <p class="muted small">กุญแจสร้างในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ใด · คัดลอก 2 ค่าไปวางใน Supabase → Edge Functions → <b>Secrets</b> (ชื่อ <code>VAPID_PUBLIC_KEY</code> และ <code>VAPID_PRIVATE_KEY</code>) แล้วกดบันทึก — ไม่ต้อง Deploy ใหม่ · <b>ห้ามส่งค่า PRIVATE ในแชตหรือที่อื่น</b> · เปลี่ยนกุญแจภายหลัง = ทุกเครื่องต้องกดเปิดแจ้งเตือนใหม่</p>
+                <div class="bulk-actions"><button id="nca-genkey" type="button" class="gbtn">🔑 สร้างกุญแจ</button>
+                  <a class="gbtn" href="https://supabase.com/dashboard/project/zduwjkwyabjhguxkhstd/functions/secrets" target="_blank" rel="noopener">เปิดหน้า Secrets ↗</a></div>
+                <div id="nca-keys" class="nca-keys" hidden>
+                  <label class="field"><span>VAPID_PUBLIC_KEY</span><input id="nca-pub" readonly></label>
+                  <button type="button" class="gbtn" data-nca-copy="nca-pub">คัดลอก</button>
+                  <label class="field"><span>VAPID_PRIVATE_KEY (ลับ)</span><input id="nca-prv" readonly></label>
+                  <button type="button" class="gbtn" data-nca-copy="nca-prv">คัดลอก</button>
+                </div>
+                <h4 class="nca-h">2) วันหยุดราชการ</h4>
+                <p class="muted small">วันที่ใส่ไว้: ไม่เด้งแจ้งเตือน และไม่นับเป็นวันทำการ (เตือน "ยังไม่มีผู้รับเกิน 2 วันทำการ") · ไม่ใส่ = นับเฉพาะเสาร์–อาทิตย์เป็นวันหยุด</p>
+                <div class="gw-filter"><label class="field"><span>เพิ่มวันหยุด</span><input id="nca-hday" type="date"></label><button id="nca-hadd" type="button" class="gbtn">เพิ่ม</button></div>
+                <div id="nca-hlist" class="flags"></div>
+                <h4 class="nca-h">3) ชื่อกลุ่มงานในใบส่งต่อ → กลุ่มงานที่ได้รับแจ้ง</h4>
+                <div id="nca-alias" class="nca-alias"></div>
+                <h4 class="nca-h">4) เปิด/ปิด</h4>
+                <label class="check"><input id="nca-on" type="checkbox"><span>สร้างเรื่องใหม่จากระบบส่งต่อเข้าศูนย์แจ้งเตือน</span></label>
+                <label class="check"><input id="nca-push" type="checkbox"><span>ส่งแจ้งเตือนเด้ง (ปิด = เก็บคิวไว้ ไม่ส่ง)</span></label>
+                <div class="bulk-actions">
+                  <button id="nca-save" type="button" class="gbtn gbtn-green">บันทึก</button>
+                  <button id="nca-seed" type="button" class="gbtn">นำเข้าเรื่องค้างจากระบบส่งต่อ</button>
+                </div>
+              </div>
               <div class="gw-panel">
                 <div class="gw-head"><h3>🔧 ปิดปรับปรุงทั้งระบบ</h3></div>
                 <div id="st-maint-state" class="flags"></div>
@@ -854,6 +897,41 @@
     </form>
   </dialog>
 
+  <!-- ศูนย์แจ้งเตือน: เรื่องของผู้ป่วย 1 ราย -->
+  <dialog id="dlg-notice" class="dialog">
+    <div class="dlg-pad">
+      <div class="tk-dlg-head">
+        <div><h2 id="ncd-title">ผู้ป่วย</h2><p id="ncd-meta" class="muted small"></p></div>
+        <button id="ncd-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button>
+      </div>
+      <div id="ncd-body" class="nc-entries"></div>
+    </div>
+  </dialog>
+
+  <!-- ตั้งค่าแจ้งเตือนของฉัน (แจ้งเตือนเด้ง) -->
+  <dialog id="dlg-push" class="dialog">
+    <div class="dlg-pad">
+      <div class="tk-dlg-head">
+        <h2>🔔 ตั้งค่าแจ้งเตือนของฉัน</h2>
+        <button id="np-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button>
+      </div>
+      <p id="np-state" class="np-state"></p>
+      <div id="np-ios" class="alert info" hidden>📱 iPhone/iPad (iOS 16.4 ขึ้นไป): แตะปุ่มแชร์ ⬆️ ใน Safari → "เพิ่มไปยังหน้าจอโฮม" → เปิดแอป PHC37 จากไอคอนบนหน้าจอโฮม แล้วกลับมาที่หน้านี้เพื่อเปิดแจ้งเตือน</div>
+      <div id="np-body" hidden>
+        <p class="muted small">แจ้งเตือนเด้งเฉพาะ จันทร์–ศุกร์ 08:00–16:00 (ไม่นับวันหยุดราชการ) · เรื่องที่เกิดนอกเวลาจะรวบส่งตอน 08:00 ของวันทำการถัดไป · ข้อความบนหน้าจอล็อกไม่มีชื่อผู้ป่วย</p>
+        <div class="dialog-actions np-acts">
+          <button id="np-toggle" type="button" class="btn btn-sm btn-primary">เปิดแจ้งเตือนในเครื่องนี้</button>
+          <button id="np-test" type="button" class="btn btn-sm btn-edit" hidden>ส่งทดสอบ</button>
+        </div>
+        <h3 class="np-h">ระบบที่ให้เด้งในเครื่องนี้</h3>
+        <div id="np-apps" class="np-apps"></div>
+        <div class="dialog-actions"><button id="np-save" type="button" class="btn btn-sm btn-ghost" hidden>บันทึกระบบที่เลือก</button></div>
+        <h3 class="np-h">เครื่องที่เปิดแจ้งเตือนไว้</h3>
+        <ul id="np-devs" class="np-devs"></ul>
+      </div>
+    </div>
+  </dialog>
+
   <!-- แจ้งเตือน -->
   <dialog id="dlg-notif" class="dialog">
     <div class="dlg-pad">
@@ -861,8 +939,9 @@
         <h2>🔔 การแจ้งเตือน</h2>
         <button id="nf-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button>
       </div>
+      <div id="nf-notice" class="nc-bell"></div>
       <div id="nf-list"></div>
-      <div class="dialog-actions"><button id="nf-readall" type="button" class="btn btn-ghost btn-sm">✔️ อ่านทั้งหมด</button></div>
+      <div class="dialog-actions"><button id="nf-push" type="button" class="btn btn-ghost btn-sm">⚙️ ตั้งค่าแจ้งเตือน</button><button id="nf-readall" type="button" class="btn btn-ghost btn-sm">✔️ อ่านทั้งหมด</button></div>
     </div>
   </dialog>
 
@@ -904,6 +983,7 @@
   <script src="public.js"></script>
   <script src="admin.js"></script>
   <script src="tasks.js"></script>
+  <script src="notice.js"></script>
   <script src="patient-form.js"></script>
   <script src="patients.js"></script>
   <script src="personnel.js"></script>

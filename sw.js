@@ -1,12 +1,12 @@
-/* PHC37 PWA — Service Worker (PHC37-PWA-2.26.0)
+/* PHC37 PWA — Service Worker (PHC37-PWA-2.27.0 · 2.27.0 แจ้งเตือนเด้ง Web Push: แสดงแจ้งเตือน · กดแล้วเปิดแอป · บอกหน้าที่เปิดอยู่ให้ดึงรายการใหม่)
  * - ไฟล์ของแอพ: ดึงจากเน็ตก่อนและตรวจกับเซิร์ฟเวอร์ทุกครั้ง (ได้เวอร์ชันล่าสุดเสมอ) ถ้าออฟไลน์ใช้ของที่เก็บไว้
  * - ฟอนต์ Google: ใช้ของที่เก็บไว้ก่อน
  * - API (script.google.com) และข้อมูลอื่น: ไม่เก็บเลย
  */
-var CACHE = 'phc37-shell-v2.26.0';
+var CACHE = 'phc37-shell-v2.27.0';
 var FONT_CACHE = 'phc37-fonts-v1';
 var SHELL = [
-  './', './index.html', './styles.css', './gw7.css', './app.js', './admin.js', './public.js', './tasks.js', './patient-form.js', './patients.js', './psn.css', './personnel.js', './svy.js', './svy.html', './svy-run.js', './svy-run.css', './survey.html', './material.js', './mr.html', './itasset.js', './it.html', './report.html', './cnr.js', './cnr.html', './ltc.js', './ltc.html', './oss.js', './oss.html', './cdc.js', './cdc.html', './lvs.js', './lvs.html', './eld.js', './eld.html', './ref.js', './ref.html', './imc.js', './imc.html', './adp.js', './adp.html', './scr.js', './scr.html', './ncd.js', './ncd.html', './wbc.js', './wbc.html', './wbcline.html', './ic.js', './ic.html', './icline.html', './arv.js', './arv.html', './arvline.html', './vol.html', './config.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './gw7.css', './app.js', './admin.js', './public.js', './tasks.js', './patient-form.js', './patients.js', './psn.css', './personnel.js', './svy.js', './svy.html', './svy-run.js', './svy-run.css', './survey.html', './material.js', './mr.html', './itasset.js', './it.html', './report.html', './cnr.js', './cnr.html', './ltc.js', './ltc.html', './oss.js', './oss.html', './cdc.js', './cdc.html', './lvs.js', './lvs.html', './eld.js', './eld.html', './ref.js', './ref.html', './notice.js', './imc.js', './imc.html', './adp.js', './adp.html', './scr.js', './scr.html', './ncd.js', './ncd.html', './wbc.js', './wbc.html', './wbcline.html', './ic.js', './ic.html', './icline.html', './arv.js', './arv.html', './arvline.html', './vol.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 
@@ -45,5 +45,36 @@ self.addEventListener('fetch', function (e) {
     return caches.match(req).then(function (hit) {
       return hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error());
     });
+  }));
+});
+
+// ---------- 2.27.0 แจ้งเตือนเด้ง (ศูนย์แจ้งเตือนกลาง) ----------
+// ข้อความเข้ารหัสมาจาก Edge (ไม่มีชื่อผู้ป่วย) · { t: หัวข้อ, b: ข้อความ, u: ลิงก์ในแอป, tag }
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { t: 'PHC37', b: e.data ? e.data.text() : '' }; }
+  var title = String(d.t || 'PHC37').slice(0, 120);
+  var opt = { body: String(d.b || 'มีการแจ้งเตือนใหม่').slice(0, 300), icon: './icons/icon-192.png', badge: './icons/icon-192.png',
+    tag: String(d.tag || 'phc37'), renotify: true, data: { u: String(d.u || './?open=notice') } };
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    list.forEach(function (c) { try { c.postMessage({ type: 'phc37-push' }); } catch (err) {} });
+    return self.registration.showNotification(title, opt);
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var u = new URL((e.notification.data && e.notification.data.u) || './?open=notice', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) { try { c.postMessage({ type: 'phc37-open-notice' }); } catch (err) {} return c.focus(); }
+    }
+    return self.clients.openWindow ? self.clients.openWindow(u) : null;
+  }));
+});
+// เบราว์เซอร์เปลี่ยนที่อยู่ส่งเอง → บอกหน้าที่เปิดอยู่ให้ลงทะเบียนใหม่ (ต้องใช้ token ของผู้ใช้ จึงทำในหน้า)
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    list.forEach(function (c) { try { c.postMessage({ type: 'phc37-push-resub' }); } catch (err) {} });
   }));
 });

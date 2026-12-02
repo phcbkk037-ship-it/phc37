@@ -67,7 +67,8 @@
   function renderSummary() {
     var s = S.summary; if (!s) return;
     var b = $('bell-badge');
-    b.hidden = !s.unread; b.textContent = s.unread > 99 ? '99+' : s.unread;
+    if (window.PHC37Notice) window.PHC37Notice.badge();   // 2 ธ.ค. 2569 กระดิ่ง = แจ้งเตือนงาน + ผู้ป่วยที่มีเรื่องยังไม่เปิดดู (ศูนย์แจ้งเตือน)
+    else { b.hidden = !s.unread; b.textContent = s.unread > 99 ? '99+' : s.unread; }
     var parts = [];
     if (s.todo) parts.push('ต้องทำ ' + s.todo + (s.newTasks ? ' (ใหม่ ' + s.newTasks + ')' : ''));
     if (s.overdue) parts.push('เลยกำหนด ' + s.overdue);
@@ -637,6 +638,7 @@
   // ---------- แจ้งเตือน ----------
   function openNotif() {
     var wrap = $('nf-list'); P.skeleton(wrap, 3);
+    if (window.PHC37Notice && $('nf-notice')) window.PHC37Notice.renderBell($('nf-notice'));
     openDlg($('dlg-notif'));
     call('notif.list', { limit: 40 }).then(function (r) {
       wrap.textContent = '';
@@ -695,5 +697,5 @@
 
   if (!$('view-home').hidden && P.token()) refreshSummary(true);   // หน้าหลักแสดงก่อนไฟล์นี้โหลด (ข้อมูลในเครื่อง)
 
-  window.PHC37Tasks = { open: open, openTask: openTask, refresh: refreshSummary, reset: function () { S.summary = null; S.opts = null; S.sumAt = 0; $('home-tasks').hidden = true; $('bell-badge').hidden = true; $('nav-assign').hidden = true; $('nav-task-badge').hidden = true; $('nav-review-badge').hidden = true; } };
+  window.PHC37Tasks = { open: open, openTask: openTask, refresh: refreshSummary, unread: function () { return (S.summary && S.summary.unread) || 0; }, reset: function () { S.summary = null; S.opts = null; S.sumAt = 0; $('home-tasks').hidden = true; $('bell-badge').hidden = true; $('nav-assign').hidden = true; $('nav-task-badge').hidden = true; $('nav-review-badge').hidden = true; } };
 })();

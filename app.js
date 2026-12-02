@@ -1,5 +1,5 @@
-/* PHC37 PWA — app.js (PHC37-PWA-2.26.0 · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
-var PHC37_APP_VERSION = '2.26.0';
+/* PHC37 PWA — app.js (PHC37-PWA-2.27.0 · 2.27.0 ศูนย์แจ้งเตือนกลาง: แผงสิ่งที่รอคุณบนหน้าหลัก · แจ้งเตือนเด้งในเครื่อง · เปิดจากแจ้งเตือน (?open=notice) · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
+var PHC37_APP_VERSION = '2.27.0';
 (function () {
   'use strict';
 
@@ -62,6 +62,7 @@ var PHC37_APP_VERSION = '2.26.0';
     cacheClear(); DASH.byView = {}; DASH.last = null; dashHide();
     sdel(KEY_TOKEN); sdel(KEY_EXP); sdel(KEY_PROFILE); state.profile = null;
     if (window.PHC37Tasks) window.PHC37Tasks.reset();
+    if (window.PHC37Notice) window.PHC37Notice.reset();
   }
   function saveToken(token, exp) { sset(KEY_TOKEN, token); sset(KEY_EXP, exp || ''); }
   function tokenValid() {
@@ -287,6 +288,7 @@ var PHC37_APP_VERSION = '2.26.0';
     $('shell').classList.toggle('gw7-child', CHILD_VIEWS.indexOf(view) >= 0);
     closeAccountMenu(); closeSide();
     if (view === 'view-home') setPage('home', 'หน้าหลัก');
+    try { document.dispatchEvent(new CustomEvent('phc37:view', { detail: view })); } catch (e) {}   // 2.27.0 ศูนย์แจ้งเตือน: เช็กเลขรุ่นเมื่อเปลี่ยนหน้า
     if (DASH.view !== view) {   // เปิดระบบใหม่ = ภาพรวมครั้งแรกรอปุ่ม/ใช้ชุดเดิม · กลับมาหน้าเดิม (หน้าไม่ได้โหลดใหม่) = แสดงแถบของหน้านั้นอีกครั้ง
       DASH.view = view; DASH.armed = {}; dashHide();
       DASH.last = DASH.byView[view] || null;
@@ -811,6 +813,7 @@ var PHC37_APP_VERSION = '2.26.0';
     show('view-home');
     if (window.PHC37Tasks) window.PHC37Tasks.refresh(true);
     if (window.PHC37Survey) window.PHC37Survey.refresh(true);
+    if (window.PHC37Notice) window.PHC37Notice.refresh(true);
     if (u.needsEmail) askEmail();
     else setTimeout(openPending, 0);
   }
@@ -1171,8 +1174,10 @@ var PHC37_APP_VERSION = '2.26.0';
 
   $('btn-logout').addEventListener('click', function () {
     var t = sget(KEY_TOKEN);
+    // 2.27.0 ยกเลิกแจ้งเตือนเด้งของเครื่องนี้ก่อนออก (เครื่องใช้ร่วม: คนถัดไปต้องเปิดเอง)
+    var bye = window.PHC37Notice && t ? window.PHC37Notice.logout(t) : Promise.resolve();
     clearSession();
-    if (t) api('auth.logout', { token: t });
+    if (t) bye.then(function () { api('auth.logout', { token: t }); });
     showLogin('ออกจากระบบแล้ว');
     $('login-alert').className = 'alert info';
   });
@@ -1256,6 +1261,7 @@ var PHC37_APP_VERSION = '2.26.0';
     try {
       var sp = new URLSearchParams(location.search), app = String(sp.get('open') || '').toLowerCase();
       if (!app) return;
+      if (app === 'notice') sessionStorage.setItem('phc37.openNotice', '1');   // 2.27.0 กดแจ้งเตือนเด้ง
       if (app === 'ic') {
         var c = String(sp.get('case') || '');
         sessionStorage.setItem(KEY_OPEN_APP, 'ic');
@@ -1265,6 +1271,7 @@ var PHC37_APP_VERSION = '2.26.0';
     } catch (e) {}
   })();
   function openPending() {
+    if (window.PHC37Notice && !$('view-home').hidden) window.PHC37Notice.openPending();
     var app = ''; try { app = sessionStorage.getItem(KEY_OPEN_APP) || ''; } catch (e) {}
     if (!app || openBusy || $('view-home').hidden) return;
     var menus = (state.profile && state.profile.menus) || [];
@@ -1390,6 +1397,7 @@ var PHC37_APP_VERSION = '2.26.0';
       state.groupKey = null; renderMenus(); show('view-home'); window.scrollTo(0, 0);
       if (window.PHC37Tasks) window.PHC37Tasks.refresh(false);
       if (window.PHC37Survey) window.PHC37Survey.refresh(false);
+      if (window.PHC37Notice) window.PHC37Notice.refresh(false);
     },
     refreshProfile: function () {
       return api('auth.me', { token: sget(KEY_TOKEN) }).then(function (res) {

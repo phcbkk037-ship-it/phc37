@@ -1,4 +1,4 @@
-/* PHC37 PWA — ref.js (PHC37-PWA-REF-1.0.0) : ระบบส่งต่อกลาง — หน้าเดิมทั้งหน้า (ref.html) ในแอปใหม่
+/* PHC37 PWA — ref.js (PHC37-PWA-REF-1.1.0 · 1.1.0 เปิดรายการตรงใบจากศูนย์แจ้งเตือน) : ระบบส่งต่อกลาง — หน้าเดิมทั้งหน้า (ref.html) ในแอปใหม่
  * ผู้ใช้เลือก 20 พ.ย.: ย้ายพร้อมกัน 4 ระบบ (ส่งต่อกลาง · IMC · ผ้าอ้อม · สังคมฯ) นำเข้าครั้งเดียวแล้วใช้จริงทันที · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge
  * เมนูซ้ายของระบบอยู่ในหน้า (ปุ่ม "กลับหน้าหลัก") → ซ่อนเมนู Gateway ระหว่างเปิด */
 (function () {
@@ -34,6 +34,9 @@
       banner(r);
       var f = $('ref-frame');
       if (!S.loaded) { f.src = 'ref.html?v=' + encodeURIComponent(r.version || ''); S.loaded = true; }
+      else {   // 2 ธ.ค. 2569 ศูนย์แจ้งเตือน: หน้าเปิดอยู่แล้ว → เปิดรายการตรงใบ
+        try { var k = sessionStorage.getItem('phc37.refOpen'); if (k && f.contentWindow && f.contentWindow.phc37OpenDetail) { sessionStorage.removeItem('phc37.refOpen'); f.contentWindow.phc37OpenDetail(k); } } catch (e) {}
+      }
       setTimeout(fit, 0);
     });
   }

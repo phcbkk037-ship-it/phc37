@@ -1245,6 +1245,15 @@ function refcPickResumeView_(urlView){
   };
 }
 
+/* PHC37 ศูนย์แจ้งเตือนกลาง (2 ธ.ค. 2569): หน้าแรกของแอปเปิดรายการส่งต่อตรงใบ (sessionStorage phc37.refOpen ตอนเปิดระบบ · phc37OpenDetail เมื่อหน้าเปิดอยู่แล้ว) */
+window.phc37OpenDetail=async function(k){
+  k=String(k||'').trim(); if(!/^[A-Za-z0-9_.\-]{1,100}$/.test(k)||!state.sessionToken)return false;
+  try{ setPage('history'); const input=$('histKey'); if(input)input.value=k; state.resumeDetailKey=k; refcSaveResumeView_(); await loadDetail(k,true); return true; }catch(e){ return false; }
+};
+async function phc37OpenPending(){
+  let k=''; try{ k=sessionStorage.getItem('phc37.refOpen')||''; sessionStorage.removeItem('phc37.refOpen'); }catch(e){}
+  if(k) await window.phc37OpenDetail(k);
+}
 async function refcRestoreResumeView_(urlView){
   const saved=refcPickResumeView_(urlView);
   state.workspaceRole=saved.workspaceRole||'received';
@@ -1552,6 +1561,7 @@ async function init(){
     alertBox('');
     if(window.PHC37Load) PHC37Load.boot.hide();
     await refcRestoreResumeView_(REFC_URL_RESUME_VIEW);
+    await phc37OpenPending();
   }catch(err){
     alertBox(err.message||String(err),'err');
     if(window.PHC37Load && !state.sessionToken){
