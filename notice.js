@@ -1,4 +1,5 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.1.0 · 2 ธ.ค. 2569) : ศูนย์แจ้งเตือนกลาง (ระยะ 2 รอบ 1)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.2.0 · 2 ธ.ค. 2569) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+ * 1.2.0: รอบ 2 — เปิดเคส LTC / IC ตรงจากแจ้งเตือน · เปิดระบบ WBC / ARV · ระบบที่ให้เด้ง เพิ่ม LTC / IC / WBC / ARV
  * 1.1.0 (ผู้ใช้ 2 ธ.ค.): หน้าหลักเหลือแถบสรุป "งานรอดำเนินการ" บรรทัดเดียว (รวมการ์ดงานมอบหมายเดิม · ไม่มีงาน = ซ่อน)
  *   · รายการอยู่ในกระดิ่ง แบ่งแท็บ ของกลุ่มงาน / ของฉัน / อื่น ๆ · เปิดแจ้งเตือนครั้งเดียวต่อคนต่อเครื่อง (ออกแล้วเข้าใหม่ไม่ต้องกด)
  *   · ปุ่มเปิดแจ้งเตือนอัปเดตตัวรับ (sw.js) ก่อน + แสดงรุ่นตัวรับในหน้าตั้งค่า
@@ -12,7 +13,7 @@
   if (!P) return;
   var $ = function (id) { return document.getElementById(id); };
   var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null };
-  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['material', 'เบิก–จ่ายวัสดุ']];
+  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['material', 'เบิก–จ่ายวัสดุ']];
   var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers';
 
   function el(tag, cls, text) {
@@ -170,7 +171,7 @@
       card.appendChild(el('p', 'muted small', P.fmtTime(e.at)));
       var acts = el('div', 'nc-eacts');
       if (e.canClaim) acts.appendChild(btn('btn btn-primary btn-sm', '✋ รับเรื่อง', function (ev) { claim(e, ev.currentTarget); }));
-      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', '➡️ เปิดใน' + g.appName, function () { openUrl(e.url); }));
+      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
       if (acts.childNodes.length) card.appendChild(acts);
       body.appendChild(card);
     });
@@ -199,6 +200,16 @@
     var m = /^#app:([a-z0-9]+)(?:\/(.*))?$/.exec(String(url || ''));
     if (!m) return;
     var menus = ((P.profile() || {}).menus) || [];
+    var APPMENU = { ltc: ['ltc_hhc_palliativecare', 'PHC37Ltc', 'phc37.ltcOpenCase'], ic: ['ic_surveillance', 'PHC37Ic', 'phc37.icOpenCase'],
+      wbc: ['opd_well_baby_clinic', 'PHC37Wbc', ''], arv: ['opd_arv_treatment_followup', 'PHC37Arv', ''] };
+    if (APPMENU[m[1]]) {   // 1.2.0 รอบ 2: LTC / IC (เปิดเคสตรง) · WBC / ARV (เปิดระบบ)
+      var x = APPMENU[m[1]], am = menus.filter(function (y) { return String(y.key || '').toLowerCase() === x[0]; })[0];
+      if (!am) { P.toast('บัญชีนี้ยังไม่มีสิทธิ์เข้าระบบนี้', 'err'); return; }
+      try { if (x[2] && m[2]) sessionStorage.setItem(x[2], decodeURIComponent(m[2])); } catch (e) {}
+      $('dlg-notice').close();
+      if (window[x[1]]) window[x[1]].open(am); else P.toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err');
+      return;
+    }
     if (m[1] === 'ref') {
       var mm = menus.filter(function (x) { return String(x.key || '').toLowerCase() === 'referral_center'; })[0];
       if (!mm) { P.toast('บัญชีนี้ยังไม่มีสิทธิ์เข้าระบบส่งต่อกลาง', 'err'); return; }
@@ -506,7 +517,7 @@
       }).catch(function () {});
     },
     openSettings: openPushDlg,
-    version: 'PHC37-PWA-NOTICE-1.1.0'
+    version: 'PHC37-PWA-NOTICE-1.2.0'
   };
   init();
 })();

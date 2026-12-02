@@ -1846,7 +1846,7 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
           <section class="card panel"><div class="panel-title"><div><h2>งานนัดและแผนเยี่ยม</h2></div><button class="btn small" onclick="showPage('visits')">เปิดนัดเยี่ยม</button></div><div class="ops-summary-strip" id="dashboardVisitSummary"></div><div style="height:10px"></div><div class="ops-summary-strip" id="dashboardPlanSummary"></div></section>
           <section class="card panel"><div class="panel-title"><div><h2>งานส่งต่อ</h2><p>สถานะที่ต้องติดตามจาก Referral Center</p></div><button class="btn small" onclick="showPage('referrals')">เปิดงานส่งต่อ</button></div><div class="ops-summary-strip" id="dashboardReferralSummary"></div></section>
         </div>
-        <section class="card panel" style="margin-bottom:14px"><div class="panel-title"><div><h2>รายการที่ต้องดำเนินการ</h2><p>คลิกเปิดงานต้นทางได้ทันที</p></div><button class="btn small" onclick="showPage('notifications')">ศูนย์แจ้งเตือน</button></div><div class="ops-action-list" id="dashboardActions"></div></section>
+        <section class="card panel" style="margin-bottom:14px"><div class="panel-title"><div><h2>รายการที่ต้องดำเนินการ</h2><p>คลิกเปิดงานต้นทางได้ทันที</p></div></div><div class="ops-action-list" id="dashboardActions"></div></section>
         <div class="ops-grid">
           <section class="card panel"><div class="panel-title"><div><h2>ผลการดำเนินงานรายวัน</h2><p>แถบสีฟ้าคืองานนัด สีเขียวคือบันทึกผลแล้ว</p></div></div><div class="ops-daily-bars" id="dashboardDaily"></div></section>
           <section class="card panel"><div class="panel-title"><div><h2>สรุปตามชุมชน</h2></div></div><div id="dashboardCommunityTable"></div></section>
@@ -2696,7 +2696,14 @@ function toggleSidebar(){ltcSetSidebarOpen_(!$('sidebar').classList.contains('op
 function closeSidebar(restoreFocus){ltcSetSidebarOpen_(false,!!restoreFocus)}
 /* LTC-REVIEW-1.0.0: เมนู 6 รายการ · หน้าเดิมที่รวมเข้าเมนูอื่น */
 function ltcNavOf_(name){ return (name==='route'||name==='planbuilder')?'routeplan':(name==='reports'?'dashboard':(name==='execution'?'visits':name)); }
+/* PHC37 ศูนย์แจ้งเตือนกลาง รอบ 2 (2 ธ.ค. 2569 · ผู้ใช้เลือก): แจ้งเตือนของ LTC ไปอยู่ที่กระดิ่งกลางของแอป
+   ซ่อนกระดิ่ง/หน้าแจ้งเตือนในระบบนี้ · เปิดระบบมาที่ทะเบียนผู้รับบริการ · ไม่ดึงตัวเลข/รายการแจ้งเตือนของ LTC เอง (ลดการดึงข้อมูล)
+   ระบบยังสร้าง/ปิดแจ้งเตือนเหมือนเดิม (รอบประเมินของระบบ + ตอนบันทึก) แล้วศูนย์กลางแปลงเป็นเรื่องของแต่ละคน */
+const LTC_CENTRAL_NOTICE=true;
+window.phc37OpenCase=function(k){try{k=String(k||'');if(state.sessionToken&&/^[A-Za-z0-9_.\-]{1,100}$/.test(k))openCase(k)}catch(e){}};
+(function(){try{const st=document.createElement('style');st.textContent='.notification-bell,.nav-btn[data-page="notifications"]{display:none!important}';document.head.appendChild(st)}catch(e){}})();
 function showPage(name){
+  if(LTC_CENTRAL_NOTICE&&name==='notifications')name='cases';
   if(name==='overview')name='dashboard';
   if(name==='routeplan')name='route';
   if(name==='system'&&!state.access.isAdmin){toast('ส่วนตรวจสอบระบบเปิดให้ผู้ดูแลระบบเท่านั้น','err');return}
@@ -2813,6 +2820,7 @@ async function boot(){
     }
     if(restored.notice)globalNotice(restored.notice,'warn');
     else globalNotice('เปิดระบบสำเร็จ','ok');
+    try{const oc=sessionStorage.getItem('phc37.ltcOpenCase')||'';sessionStorage.removeItem('phc37.ltcOpenCase');if(/^[A-Za-z0-9_.\-]{1,100}$/.test(oc))openCase(oc)}catch(e){}
 
     // Non-critical work is intentionally outside the boot critical path.
     ltcAfterIdle(()=>{
@@ -4558,6 +4566,7 @@ function notificationSeverityLabel(v){v=String(v||'info');if(v==='critical'||v==
 function notificationStatusLabel(v){v=String(v||'unread');if(v==='unread')return'ยังไม่อ่าน';if(v==='read')return'อ่านแล้ว';if(v==='dismissed')return'ซ่อนแล้ว';if(v==='resolved')return'ปิดอัตโนมัติแล้ว';return v}
 function setNotificationBadge(count){count=Math.max(0,Number(count||0));['notificationNavBadge','notificationBellBadge'].forEach(id=>{const el=$(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.classList.toggle('show',count>0)})}
 async function refreshNotificationBadge(force){
+  if(LTC_CENTRAL_NOTICE)return;
   if(!state.sessionToken||!state.access.hasScope)return;
   try{
     const args=[state.sessionToken,!!force];
@@ -4567,6 +4576,7 @@ async function refreshNotificationBadge(force){
   }catch(e){if(force)toast(errorText(e,'โหลดจำนวนแจ้งเตือนไม่สำเร็จ'),'err')}
 }
 async function loadNotifications(refresh,silent){
+  if(LTC_CENTRAL_NOTICE)return null;
   if(!state.sessionToken)return null;
   const requestKey='notifications';
   const seq=ltcBeginViewRequest(requestKey);

@@ -1,4 +1,4 @@
-/* PHC37 PWA — ltc.js (PHC37-PWA-LTC-1.0.0) : ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) — หน้าเดิมทั้งหน้า (ltc.html) ในแอปใหม่
+/* PHC37 PWA — ltc.js (PHC37-PWA-LTC-1.1.0 · 1.1.0 เปิดเคสตรงจากศูนย์แจ้งเตือนกลาง) : ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) — หน้าเดิมทั้งหน้า (ltc.html) ในแอปใหม่
  * ผู้ใช้เลือก 20 พ.ย.: ย้ายแบบเดิม (เลิกจำกัดชุมชนแล้วตั้งแต่ LTC-REVIEW) · นำเข้าครั้งเดียวแล้วใช้จริงทันที · ข้อมูลระบุตัวตน+พิกัดบ้านเข้ารหัสที่ Edge
  * เมนูซ้ายของระบบอยู่ในหน้า (ปุ่ม "กลับหน้าหลัก") → ซ่อนเมนู Gateway ระหว่างเปิด */
 (function () {
@@ -34,6 +34,9 @@
       banner(r);
       var f = $('ltc-frame');
       if (!S.loaded) { f.src = 'ltc.html?v=' + encodeURIComponent(r.version || ''); S.loaded = true; }
+      else {   // 2 ธ.ค. 2569 ศูนย์แจ้งเตือน: หน้าเปิดอยู่แล้ว → เปิดเคสตรงจากแจ้งเตือน
+        try { var k = sessionStorage.getItem('phc37.ltcOpenCase'); if (k && f.contentWindow && f.contentWindow.phc37OpenCase) { sessionStorage.removeItem('phc37.ltcOpenCase'); f.contentWindow.phc37OpenCase(k); } } catch (e) {}
+      }
       setTimeout(fit, 0);
     });
   }
