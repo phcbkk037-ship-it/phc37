@@ -1,4 +1,5 @@
-/* PHC37 PWA — svy.js (PHC37-PWA-SURVEY-1.0.2 · 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง — เปิดหน้า svy.html ในแอป + ป้าย "รอตอบ"
+/* PHC37 PWA — svy.js (PHC37-PWA-SURVEY-1.1.0 · 2 ธ.ค. 2569) : ระบบแบบสอบถามกลาง — เปิดหน้า svy.html ในแอป + ป้าย "รอตอบ"
+ * 1.1.0: เปิดหน้าตรง (เช่น review/<กลุ่มงาน> จากกระดิ่ง) · svy.html 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล
  * 1.0.2: จำนวนรอตอบเปลี่ยน (ตอบเสร็จ) → รีเฟรชตัวเลขงานของฉัน/กระดิ่งทันที (งานจากระบบ)
  * 1.0.1: มีเมนู survey_center ในหน้าสิทธิ์และเมนู — ปิดใช้งาน/ปิดปรับปรุง = ไม่นับป้ายรอตอบ (superadmin ยังเห็น)
  * ทุกคนที่เข้าสู่ระบบใช้ได้ (เมนู "แบบสอบถาม" ด้านซ้าย) · ป้ายตัวเลข = แบบสอบถามที่แจกถึงฉันและยังไม่ได้ตอบ
@@ -47,7 +48,7 @@
     try { history.pushState({ phc37View: 'svy' }, ''); } catch (e) {}
     var f = $('svy-frame');
     var want = view || (S.count ? 'inbox' : 'mine');
-    if (!S.loaded) { f.src = 'svy.html?v=2.19.0#' + want; S.loaded = true; }
+    if (!S.loaded) { f.src = 'svy.html?v=2.29.0#' + want; S.loaded = true; }
     else { try { f.contentWindow.SvyApp.go(want); } catch (e) { f.contentWindow.location.hash = want; } }
     setTimeout(fit, 0);
   }

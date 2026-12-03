@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.18.0 — svy.html (PHC37-SVY-APP-1.0.0 · 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.29.0 — svy.html (PHC37-SVY-APP-1.1.0 · 2 ธ.ค. 2569 · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -95,6 +95,27 @@ table.tb{width:100%;border-collapse:collapse}
 .masc button.on{border-color:var(--g2);background:var(--gl)}
 .masc svg{width:74px;height:80px}
 .masc span{display:block;font-size:12px;color:var(--mute)}
+/* 1.1.0 ธีม · ประเมินรายบุคคล */
+.thm{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.thm button{border:2px solid var(--line);border-radius:14px;padding:6px 6px 6px;cursor:pointer;text-align:center;background:#fff;position:relative}
+.thm button.on{border-color:var(--g2);box-shadow:0 0 0 3px var(--gl)}
+.thm svg{width:64px;height:70px;display:block;margin:0 auto}
+.thm span{display:block;font-size:12.5px;font-weight:600}.thm small{display:block;font-size:11px;color:var(--mute)}
+.thm i{position:absolute;left:6px;top:6px;width:14px;height:14px;border-radius:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+.tabs .bd{background:#E5484D;color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+.pmem td .ph{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#E9EEF0;display:inline-block;vertical-align:middle}
+.rank{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;background:#EEF3EF;color:var(--mute)}
+.rank.r1{background:#FFE08A;color:#7A5200}.rank.r2{background:#E3E8EC;color:#3F4A54}.rank.r3{background:#F2C7A5;color:#6B3A14}
+.cmt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;display:flex;gap:12px;align-items:flex-start}
+.cmt .tx{flex:1;white-space:pre-wrap;word-break:break-word}.cmt .tx small{display:block;color:var(--mute);margin-top:4px}
+.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.qrbox .q svg{width:180px;height:180px;display:block}
+.cmp{display:grid;grid-template-columns:170px 1fr 52px 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.cmp .tr{height:12px;border-radius:6px;background:#E3E8E4;position:relative;overflow:hidden}.cmp .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--g2);border-radius:6px}
+.cmp .tr b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#1F3326;border-radius:2px}
+@media (max-width:860px){.cmp{grid-template-columns:1fr 52px 52px}.cmp .tr{grid-column:1/-1}}
 .pick{border:1px dashed #C9D9CE;border-radius:12px;padding:10px;margin-top:8px;background:#FCFEFC}
 .pick .gl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:#fff;min-height:32px;padding:0 10px;cursor:pointer;font-size:13px}
@@ -204,6 +225,9 @@ table.tb{width:100%;border-collapse:collapse}
       <button type="button" data-v="create">➕ สร้างแบบสอบถาม</button>
       <button type="button" data-v="shared">🤝 ผลที่แชร์ถึงฉัน</button>
       <button type="button" data-v="all" id="nav-all" hidden>🌐 ภาพรวมทั้งหมด</button>
+      <button type="button" data-v="person" id="nav-person" hidden>👥 ประเมินรายบุคคล <span class="bd" id="bd-p" hidden></span></button>
+      <button type="button" data-v="me" id="nav-me" hidden>⭐ ผลประเมินของฉัน</button>
+      <button type="button" data-v="reviewers" id="nav-rv" hidden>🛡️ ผู้ดูแลผลประเมิน</button>
     </nav>
     <div class="side-foot">
       <div class="who" id="who"></div>
@@ -275,6 +299,7 @@ table.tb{width:100%;border-collapse:collapse}
     if (location.hash.slice(1) !== v) { try { history.replaceState(null, '', '#' + v); } catch (e) {} }
     ST.view = v;
     var base = v.split('/')[0];
+    if (base === 'review') base = 'person';
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === base || (base === 'edit' && b.dataset.v === 'create' && !v.split('/')[1])); });
     window.scrollTo(0, 0);
     var id = v.split('/')[1];
@@ -284,6 +309,10 @@ table.tb{width:100%;border-collapse:collapse}
     if (base === 'edit') return vEdit(id);
     if (base === 'sum') return vSum(id, 'all');
     if (base === 'answer') return vAnswer(id);
+    if (base === 'person') return vPerson(id, v.split('/')[2]);
+    if (base === 'review') return vPerson(id, 'cmt');
+    if (base === 'me') return vMe();
+    if (base === 'reviewers') return vReviewers();
     vList('mine');
   }
   window.SvyApp = { go: go };
@@ -513,7 +542,9 @@ table.tb{width:100%;border-collapse:collapse}
     var st = statusOf(S);
     head(S.id ? S.title || 'แก้ไขแบบสอบถาม' : 'สร้างแบบสอบถาม', S.id ? 'สถานะ: ' + st[1] + (locked ? ' · มีผู้ตอบแล้ว' : '') : 'ทุกคนในกลุ่มงานสร้างได้ · บันทึกเป็นร่างก่อน แล้วกด "เปิดรับคำตอบ"',
       S.id && S.status !== 'draft' ? [btn('ดูสรุป', 'view', function () { go('sum/' + S.id); })] : []);
-    var form = el('div', 'form'); main.appendChild(form);
+    var PERSON = S.kind === 'person';
+    var form = el('div', 'form' + (PERSON ? ' person' : '')); main.appendChild(form);
+    if (PERSON) form.appendChild(el('div', 'note info', '👥 ชุดประเมินรายบุคคลของ ' + gLabel(S.owner) + ' — ประชาชนสแกน QR ของเจ้าหน้าที่แต่ละคน · ผลเห็นเฉพาะเจ้าตัวและผู้ดูแลผลประเมิน · เปิดรับได้ทีละ 1 ชุดต่อกลุ่มงาน (การ์ด QR เดิมใช้ต่อได้)'));
     if (locked) form.appendChild(el('div', 'note lock', '🔒 มีผู้ตอบแล้ว — ล็อกคำถาม กลุ่มผู้ตอบ และโหมดตัวตนไว้ เพื่อไม่ให้ผลสรุปเพี้ยน · แก้ชื่อ วันที่ การแจก การแชร์ และหน้าตาได้ · ถ้าต้องเปลี่ยนคำถามให้ใช้ "คัดลอกเป็นชุดใหม่"'));
 
     // ข้อมูลทั่วไป
@@ -528,7 +559,8 @@ table.tb{width:100%;border-collapse:collapse}
     var ownList = ST.me.isSuper ? (ST.me.workgroups || []).map(function (g) { return g.group_key; }) : (ST.me.groups || []);
     if (S.owner && ownList.indexOf(S.owner) < 0) ownList = [S.owner].concat(ownList);
     ownList.forEach(function (k) { var o = el('option', null, gLabel(k)); o.value = k; if (k === S.owner) o.selected = true; gOwn.appendChild(o); });
-    gOwn.addEventListener('change', function () { S.owner = gOwn.value; dirty(); }); field(row, 'กลุ่มงานเจ้าของ', gOwn);
+    gOwn.addEventListener('change', function () { S.owner = gOwn.value; dirty(); if (typeof drawLook === 'function' && !S.theme) drawLook(); }); var fOwn = field(row, 'กลุ่มงานเจ้าของ', gOwn);
+    if (PERSON) { gOwn.disabled = true; }
     var dWrap = el('div', 'row2'); dWrap.style.gap = '6px';
     var dOpen = el('input', 'in'); dOpen.type = 'date'; dOpen.value = S.openOn || ''; dOpen.addEventListener('change', function () { S.openOn = dOpen.value || null; dirty(); });
     var dClose = el('input', 'in'); dClose.type = 'date'; dClose.value = S.closeOn || ''; dClose.addEventListener('change', function () { S.closeOn = dClose.value || null; dirty(); });
@@ -541,6 +573,7 @@ table.tb{width:100%;border-collapse:collapse}
 
     // ผู้ตอบ / การแจก
     var s2 = el('div', 'card sec'); s2.appendChild(el('h2', null, '2. ผู้ตอบและการแจก')); form.appendChild(s2);
+    if (PERSON) s2.hidden = true;
     function seg(items, cur, onPick, dis) {
       var w = el('div', 'seg');
       items.forEach(function (it) { var b = el('button', it[0] === cur ? 'on' : '', it[1]); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', function () { onPick(it[0]); }); w.appendChild(b); });
@@ -577,17 +610,34 @@ table.tb{width:100%;border-collapse:collapse}
     var lookBox = el('div'); s3.appendChild(lookBox);
     function drawLook() {
       lookBox.textContent = '';
-      field(lookBox, 'โหมด', seg([['fun', '🎈 สดใส'], ['plain', '📄 เรียบ']], S.mode, function (v) { S.mode = v; dirty(); drawLook(); }));
+      // 1.1.0 ธีมตามกลุ่มงาน (ว่าง = ตามกลุ่มงานเจ้าของ)
+      var GT = { opd: 'health', medical_records: 'health', bhz7: 'health', dental: 'tooth', pharmacy: 'pill', physical_therapy: 'move', mental_health: 'mind', social_work: 'mind', homecare: 'home', school_health: 'home', environment: 'drop', it: 'robot', admin_office: 'office', hr: 'office' };
+      var dflt = GT[S.owner] || 'health', used = S.theme || dflt;
+      var tg = el('div', 'thm');
+      [['', 'ตามกลุ่มงาน']].concat(SvyRun.themeList).forEach(function (t) {
+        var k = t[0] || dflt, b = el('button', (S.theme || '') === t[0] ? 'on' : ''); b.type = 'button';
+        var sw = el('i'); sw.style.background = SvyRun.themes[k].p; b.appendChild(sw);
+        b.insertAdjacentHTML('beforeend', SvyRun.themeMascot(k, 'hi'));
+        b.appendChild(el('span', null, t[0] ? t[1] : 'ตามกลุ่มงาน')); b.appendChild(el('small', null, t[0] ? '' : '(' + (SvyRun.themeList.filter(function (x) { return x[0] === dflt; })[0] || ['', ''])[1] + ')'));
+        b.addEventListener('click', function () { S.theme = t[0]; dirty(); drawLook(); }); tg.appendChild(b);
+      });
+      field(lookBox, 'ธีมหน้าตอบ', tg);
+      lookBox.appendChild(el('div', 'hint', 'สี ลายพื้น มาสคอต และไอคอนความคืบหน้าเปลี่ยนตามธีม · หน้าอารมณ์และดาวเหมือนกันทุกธีม (อ่านคะแนนได้เหมือนกัน)'));
+      var md = el('div'); md.style.marginTop = '12px'; lookBox.appendChild(md);
+      field(md, 'โหมด', seg([['fun', '🎈 สดใส'], ['plain', '📄 เรียบ']], S.mode, function (v) { S.mode = v; dirty(); drawLook(); }));
       lookBox.appendChild(el('div', 'hint', S.mode === 'fun' ? 'มีหมอน้อย ต้นกล้าแสดงความคืบหน้า เอฟเฟกต์ และพลุตอนจบ' : 'ไม่มีมาสคอตและพลุ เหมาะกับเรื่องจริงจังหรือเรื่องอ่อนไหว'));
       if (S.mode !== 'fun') return;
+      if (used !== 'health') { var rw0 = el('div'); rw0.style.marginTop = '6px'; lookBox.appendChild(rw0); drawReact(rw0); return; }
       var m = el('div', 'masc'); m.style.marginTop = '10px';
       ['A', 'B', 'D'].forEach(function (k) {
         var b = el('button', k === S.mascot ? 'on' : ''); b.type = 'button'; b.innerHTML = SvyRun.mascotSvg(k, 'hi'); b.appendChild(el('span', null, MASC_L[k]));
         b.addEventListener('click', function () { S.mascot = k; dirty(); drawLook(); }); m.appendChild(b);
       });
       field(lookBox, 'หมอน้อย', m);
-      var rw = el('div'); rw.style.marginTop = '6px'; lookBox.appendChild(rw);
-      rw.appendChild(el('div', 'hint', 'ข้อความที่หมอน้อยพูดหลังให้คะแนน (เว้นว่าง = ใช้ข้อความมาตรฐาน) · คะแนนต่ำควรเป็นคำขอบคุณ ไม่ทำให้ผู้ตอบรู้สึกผิด'));
+      var rw = el('div'); rw.style.marginTop = '6px'; lookBox.appendChild(rw); drawReact(rw);
+    }
+    function drawReact(rw) {
+      rw.appendChild(el('div', 'hint', 'ข้อความที่มาสคอตพูดหลังให้คะแนน (เว้นว่าง = ใช้ข้อความมาตรฐาน) · คะแนนต่ำควรเป็นคำขอบคุณ ไม่ทำให้ผู้ตอบรู้สึกผิด'));
       [['hi', 'คะแนนสูง (4–5)'], ['mid', 'คะแนนกลาง (3)'], ['lo', 'คะแนนต่ำ (1–2)']].forEach(function (a) {
         var i = el('input', 'in'); i.maxLength = 200; i.value = S.reactions[a[0]] && S.reactions[a[0]] !== REACT_D[a[0]] ? S.reactions[a[0]] : ''; i.placeholder = REACT_D[a[0]];
         i.addEventListener('input', function () { S.reactions[a[0]] = i.value; dirty(); }); field(rw, a[1], i);
@@ -597,6 +647,7 @@ table.tb{width:100%;border-collapse:collapse}
 
     // การแชร์ผล
     var s4 = el('div', 'card sec'); s4.appendChild(el('h2', null, '4. การแชร์ผลสรุป')); form.appendChild(s4);
+    if (PERSON) s4.hidden = true;
     var shBox = el('div'); s4.appendChild(shBox);
     function drawShare() {
       shBox.textContent = '';
@@ -716,7 +767,7 @@ table.tb{width:100%;border-collapse:collapse}
           if (!o.ok) { toast(o.message, true); main.textContent = ''; buildEditor(res); return; }
           toast('เปิดรับคำตอบแล้ว'); ST.view = 'edit/' + o.survey.id; try { history.replaceState(null, '', '#edit/' + o.survey.id); } catch (e) {}
           main.textContent = ''; buildEditor(o);
-          if (o.survey.audience !== 'staff') qr({ id: o.survey.id, code: o.survey.code, title: o.survey.title, status: 'open' });
+          if (o.survey.audience !== 'staff' && o.survey.kind !== 'person') qr({ id: o.survey.id, code: o.survey.code, title: o.survey.title, status: 'open' });
         });
       });
     }));
@@ -724,10 +775,11 @@ table.tb{width:100%;border-collapse:collapse}
       if (!window.confirm('ปิดรับคำตอบแบบสอบถามนี้? (ผลที่ตอบแล้วยังอยู่ครบ)')) return;
       api('svy.close', { id: S.id }).then(function (o) { if (!o.ok) return toast(o.message, true); toast('ปิดรับแล้ว'); main.textContent = ''; buildEditor(o); });
     }));
-    if (S.id && S.audience !== 'staff' && S.status !== 'draft') bar.appendChild(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status }); }));
+    if (S.id && S.audience !== 'staff' && S.status !== 'draft' && !PERSON) bar.appendChild(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status }); }));
+    if (PERSON) bar.insertBefore(btn('← กลับหน้าประเมินรายบุคคล', '', function () { go('person/' + S.owner + '/sets'); }), bar.children[2] || null);
     if (S.id && ((S.status === 'draft' && !locked) || ST.me.isSuper)) bar.appendChild(btn('ลบ', 'dan', function () {
       if (!window.confirm(locked ? 'ลบแบบสอบถามที่มีผู้ตอบแล้ว (ผู้ดูแลระบบสูงสุด)? ผลทั้งหมดจะไม่แสดงอีก' : 'ลบร่างแบบสอบถามนี้?')) return;
-      api('svy.remove', { id: S.id }).then(function (o) { if (!o.ok) return toast(o.message, true); ST.dirty = false; toast('ลบแล้ว'); go('mine'); });
+      api('svy.remove', { id: S.id }).then(function (o) { if (!o.ok) return toast(o.message, true); ST.dirty = false; toast('ลบแล้ว'); go(PERSON ? 'person/' + S.owner + '/sets' : 'mine'); });
     }));
     ST.dirty = false;
   }
@@ -735,8 +787,11 @@ table.tb{width:100%;border-collapse:collapse}
     var qs = QS.filter(function (q) { return String(q.title || '').trim(); }).map(function (q, i) { var c = JSON.parse(JSON.stringify(q)); c.id = 'p' + i; c.options = (c.options || []).filter(function (o) { return String(o.label || '').trim(); }); return c; });
     var w = el('div', 'runwrap'); w.style.minHeight = '82vh'; w.style.border = '0';
     modal(w, true);
-    SvyRun.mount(w, { survey: { title: S.title || 'ตัวอย่างแบบสอบถาม', description: S.description, mode: S.mode, mascot: S.mascot, reactions: S.reactions,
-      channel: S.audience === 'staff' ? 'staff' : 'public', identity: S.identity, breakdown: S.breakdown !== false && S.audience !== 'public', askAge: S.audience !== 'staff' }, questions: qs },
+    var GT2 = { opd: 'health', medical_records: 'health', bhz7: 'health', dental: 'tooth', pharmacy: 'pill', physical_therapy: 'move', mental_health: 'mind', social_work: 'mind', homecare: 'home', school_health: 'home', environment: 'drop', it: 'robot', admin_office: 'office', hr: 'office' };
+    var form = { survey: { title: S.title || 'ตัวอย่างแบบสอบถาม', description: S.description, mode: S.mode, mascot: S.mascot, reactions: S.reactions, theme: S.theme || GT2[S.owner] || 'health',
+      channel: S.audience === 'staff' ? 'staff' : 'public', identity: S.identity, breakdown: S.breakdown !== false && S.audience !== 'public', askAge: S.audience !== 'staff' }, questions: qs };
+    if (S.kind === 'person') form.person = { name: 'ชื่อ-สกุล ตัวอย่าง', position: 'ตำแหน่งตัวอย่าง', group: gLabel(S.owner) };
+    SvyRun.mount(w, form,
       { submit: function () { return Promise.resolve({ ok: true }); }, onDone: closeModal, doneLabel: 'ปิดตัวอย่าง' });
   }
 
@@ -833,6 +888,368 @@ table.tb{width:100%;border-collapse:collapse}
     });
   }
 
+  // =====================================================================
+  // 1.1.0 ประเมินความพึงพอใจเจ้าหน้าที่รายบุคคล (ผู้ใช้ตัดสินใจ 2 ธ.ค. 2569 · claude/PHC37_Survey_PersonEval.md)
+  //   ผู้ดูแลผลประเมินของกลุ่ม (superadmin กำหนด) จัดการชุดคำถาม · QR รายคน · รูปสำหรับการ์ด · ตารางเรียงคะแนน · กรองความคิดเห็น
+  //   เจ้าหน้าที่ทุกคน: ผลประเมินของฉัน (คะแนนทันที · ความคิดเห็นเฉพาะที่ผ่านการกรอง) + QR ของฉัน
+  // =====================================================================
+  var PB = null;   // ผล svy.pBoot
+  function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function avgTxt(v) { return v === null || v === undefined ? '–' : Number(v).toFixed(2); }
+  function monthRange(off) { var d = new Date(Date.now() + 7 * 3600000); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + off); var a = d.toISOString().slice(0, 10); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return [a, d.toISOString().slice(0, 10)]; }
+  function fyRange() { var d = new Date(Date.now() + 7 * 3600000), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; var s = m >= 10 ? y : y - 1; return [s + '-10-01', (s + 1) + '-09-30']; }
+  /** ตัวเลือกช่วงเวลา (เดือนนี้ · เดือนก่อน · ปีงบนี้ · ทั้งหมด) */
+  function rangeBar(cur, onPick) {
+    var bar = el('div', 'bar-row');
+    var opts = [['m0', 'เดือนนี้', monthRange(0)], ['m1', 'เดือนก่อน', monthRange(-1)], ['fy', 'ปีงบนี้', fyRange()], ['all', 'ทั้งหมด', [null, null]]];
+    opts.forEach(function (o) { var c = el('button', 'chip' + (cur === o[0] ? ' on' : ''), o[1]); c.type = 'button'; c.addEventListener('click', function () { onPick(o[0], o[2]); }); bar.appendChild(c); });
+    return bar;
+  }
+  function rangeOf(key) { return key === 'm0' ? monthRange(0) : key === 'm1' ? monthRange(-1) : key === 'fy' ? fyRange() : [null, null]; }
+  function pBoot() { if (PB) return Promise.resolve(PB); return api('svy.pBoot', {}).then(function (r) { if (r.ok) PB = r; return r; }); }
+
+  // ---------- หน้าผู้ดูแลผล: กลุ่มงาน ----------
+  function vPerson(group, tab) {
+    loading();
+    pBoot().then(function (b) {
+      if (!b.ok) { main.textContent = ''; main.appendChild(el('div', 'empty', b.message)); return; }
+      var groups = b.reviewGroups || [];
+      if (!groups.length) { main.textContent = ''; head('ประเมินรายบุคคล', 'เฉพาะผู้ดูแลผลประเมินของกลุ่มงาน (ผู้ดูแลระบบสูงสุดเป็นผู้กำหนด)'); main.appendChild(el('div', 'empty', 'บัญชีนี้ยังไม่ได้เป็นผู้ดูแลผลประเมินของกลุ่มงานใด')); return; }
+      if (!group || !groups.some(function (g) { return g.key === group; })) group = (groups.filter(function (g) { return (ST.me.groups || []).indexOf(g.key) >= 0; })[0] || groups[0]).key;
+      tab = tab || 'members';
+      api('svy.pGroup', { group: group }).then(function (r) {
+        main.textContent = '';
+        if (!r.ok) { main.appendChild(el('div', 'empty', r.message)); return; }
+        var sel = el('select', 'sel'); sel.style.width = 'auto';
+        groups.forEach(function (g) { var o = el('option', null, g.label); o.value = g.key; if (g.key === group) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', function () { go('person/' + sel.value + '/' + tab); });
+        var open = r.sets.filter(function (x) { return x.status === 'open'; })[0];
+        head('ประเมินรายบุคคล · ' + r.group.label, open ? 'ชุดที่เปิดรับ: ' + open.title : 'ยังไม่มีชุดที่เปิดรับ — ไปที่ "ชุดคำถาม" เพื่อสร้าง/เปิดรับ', groups.length > 1 ? [sel] : []);
+        var bp = $('bd-p'); if (bp) { bp.textContent = String(r.pending); bp.hidden = !r.pending; }
+        var tabs = el('div', 'tabs');
+        [['members', '👤 รายชื่อ · QR · รูป'], ['result', '📊 ผลการประเมิน'], ['cmt', '💬 ความคิดเห็น', r.pending], ['sets', '📝 ชุดคำถาม']].forEach(function (t) {
+          var b2 = el('button', tab === t[0] ? 'on' : '', t[1]); b2.type = 'button'; if (t[2]) b2.appendChild(el('span', 'bd', String(t[2])));
+          b2.addEventListener('click', function () { go('person/' + group + '/' + t[0]); }); tabs.appendChild(b2);
+        });
+        main.appendChild(tabs);
+        var box = el('div'); main.appendChild(box);
+        if (tab === 'members') pMembers(box, r);
+        else if (tab === 'result') pResult(box, r, null, 'm0');
+        else if (tab === 'cmt') pComments(box, r, 'pending');
+        else pSets(box, r);
+      });
+    });
+  }
+  function pMembers(box, r) {
+    var g = r.group.key;
+    var bar = el('div', 'bar-row');
+    var noCode = r.members.filter(function (m) { return !m.code; }).length;
+    bar.appendChild(btn('ออก QR ให้ทุกคนที่ยังไม่มี' + (noCode ? ' (' + noCode + ')' : ''), 'pri', function (e) {
+      e.target.disabled = true; api('svy.pQr', { group: g, action: 'issueAll' }).then(function (x) { if (!x.ok) { e.target.disabled = false; return toast(x.message, true); } toast('ออก QR แล้ว'); go('person/' + g + '/members'); });
+    }));
+    bar.appendChild(el('span', 'sp')).style.flex = '1';
+    bar.appendChild(btn('🖨️ บัตรห้อยคอ', '', function () { printCards(g, 'badge'); }));
+    bar.appendChild(btn('🖨️ ป้ายตั้งโต๊ะ', '', function () { printCards(g, 'stand'); }));
+    bar.appendChild(btn('🖨️ A4 12 ใบ/แผ่น', '', function () { printCards(g, 'a4'); }));
+    box.appendChild(bar);
+    box.appendChild(el('div', 'hint', 'QR ผูกกับเจ้าหน้าที่ + กลุ่มงาน (ไม่ผูกกับชุดคำถาม) — เปลี่ยนชุดคำถามแล้วการ์ดเดิมใช้ต่อได้ · "ออก QR ใหม่" = รหัสเดิมใช้ไม่ได้ทันที (ต้องพิมพ์การ์ดใหม่) · รูปใช้เฉพาะการ์ดที่พิมพ์ ประชาชนไม่เห็นรูป'));
+    var c = el('div', 'card'); c.style.marginTop = '10px'; box.appendChild(c);
+    if (!r.members.length) { c.appendChild(el('div', 'empty', 'กลุ่มงานนี้ยังไม่มีเจ้าหน้าที่ที่ปฏิบัติงานในทะเบียนบุคลากรกลาง')); return; }
+    var t = el('table', 'tb pmem'), th = el('thead'), tr = el('tr');
+    ['', 'เจ้าหน้าที่', 'QR', 'รูปบนการ์ด', ''].forEach(function (x) { tr.appendChild(el('th', null, x)); }); th.appendChild(tr); t.appendChild(th);
+    var tb = el('tbody'); t.appendChild(tb); c.appendChild(t);
+    r.members.forEach(function (m) {
+      var row = el('tr');
+      var td0 = el('td'); var av = el('span', 'ph'); td0.appendChild(av); row.appendChild(td0);
+      if (m.photo) { av.textContent = ''; av.style.background = 'var(--gl)'; av.title = 'มีรูปแล้ว'; av.textContent = '📷'; av.style.display = 'inline-flex'; av.style.alignItems = 'center'; av.style.justifyContent = 'center'; }
+      var td1 = el('td', 't'); td1.dataset.l = 'เจ้าหน้าที่'; td1.appendChild(el('b', null, m.name)); td1.appendChild(el('small', null, (m.position || '-') + (m.primary ? '' : ' · กลุ่มรอง'))); row.appendChild(td1);
+      var td2 = el('td'); td2.dataset.l = 'QR';
+      if (m.code) { var ac = el('div', 'acts'); ac.appendChild(btn('ดู QR', 'view sm', function () { showQr(m, r.group); }));
+        ac.appendChild(btn('ออก QR ใหม่', 'sm', function () { if (!window.confirm('ออก QR ใหม่ให้ ' + m.name + '? การ์ดเดิมจะใช้ไม่ได้ทันที')) return; api('svy.pQr', { group: r.group.key, personnel: m.id, action: 'issue' }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('ออก QR ใหม่แล้ว'); go('person/' + r.group.key + '/members'); }); }));
+        ac.appendChild(btn('ปิด QR', 'dan sm', function () { if (!window.confirm('ปิด QR ของ ' + m.name + '? (ประเมินไม่ได้จนกว่าจะออกใหม่)')) return; api('svy.pQr', { group: r.group.key, personnel: m.id, action: 'revoke' }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('ปิด QR แล้ว'); go('person/' + r.group.key + '/members'); }); }));
+        td2.appendChild(ac);
+      } else td2.appendChild(btn('ออก QR', 'pri sm', function () { api('svy.pQr', { group: r.group.key, personnel: m.id, action: 'issue' }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('ออก QR แล้ว'); go('person/' + r.group.key + '/members'); }); }));
+      row.appendChild(td2);
+      var td3 = el('td'); td3.dataset.l = 'รูปบนการ์ด';
+      var ac3 = el('div', 'acts');
+      ac3.appendChild(btn(m.photo ? 'เปลี่ยนรูป' : 'อัปโหลดรูป', 'sm', function () { pickPhoto(m, r.group.key); }));
+      if (m.photo) ac3.appendChild(btn('ลบรูป', 'dan sm', function () { if (!window.confirm('ลบรูปของ ' + m.name + '?')) return; api('svy.pPhoto', { personnel: m.id, photo: '' }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('ลบรูปแล้ว'); go('person/' + r.group.key + '/members'); }); }));
+      td3.appendChild(ac3); row.appendChild(td3);
+      var td4 = el('td'); if (m.code) td4.appendChild(btn('🖨️ การ์ด', 'sm', function () { printCards(r.group.key, 'badge', [m.id]); })); row.appendChild(td4);
+      tb.appendChild(row);
+    });
+  }
+  /** ย่อรูปในเครื่อง → JPEG สี่เหลี่ยมจัตุรัส 480 px (≈ 40–80 KB) */
+  function pickPhoto(m, group) {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+    f.addEventListener('change', function () {
+      var file = f.files && f.files[0]; if (!file) return;
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = Math.max(0, (img.naturalHeight - s) / 2 - s * 0.08);
+        var cv = document.createElement('canvas'); cv.width = cv.height = 480;
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 480, 480); ctx.drawImage(img, sx, sy, s, s, 0, 0, 480, 480);
+        URL.revokeObjectURL(url);
+        var q = 0.85, data = cv.toDataURL('image/jpeg', q);
+        while (data.length > 300000 && q > 0.4) { q -= 0.1; data = cv.toDataURL('image/jpeg', q); }
+        toast('กำลังอัปโหลดรูป…');
+        api('svy.pPhoto', { personnel: m.id, photo: data }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('บันทึกรูปของ ' + m.name + ' แล้ว'); go('person/' + group + '/members'); });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); toast('เปิดไฟล์รูปนี้ไม่ได้', true); };
+      img.src = url;
+    });
+    f.click();
+  }
+  function showQr(m, g) {
+    var d = el('div', 'mb');
+    d.appendChild(el('h2', null, 'QR ประเมิน · ' + m.name)); d.lastChild.style.margin = '0 0 4px';
+    d.appendChild(el('div', 'hint', (m.position || '') + ' · ' + g.label));
+    var wrap = el('div', 'qrbox'); wrap.style.marginTop = '12px'; var q = el('div', 'q', 'กำลังสร้าง QR…'); wrap.appendChild(q); d.appendChild(wrap);
+    var inp = el('input', 'in'); inp.readOnly = true; inp.value = m.link; inp.style.marginTop = '12px'; d.appendChild(inp);
+    var acts = el('div', 'acts'); acts.style.marginTop = '10px';
+    acts.appendChild(btn('คัดลอกลิงก์', '', function () { inp.select(); try { navigator.clipboard.writeText(m.link).then(function () { toast('คัดลอกแล้ว'); }); } catch (e) { document.execCommand('copy'); toast('คัดลอกแล้ว'); } }));
+    acts.appendChild(btn('เปิดดูหน้าประเมิน', '', function () { window.open(m.link, '_blank'); }));
+    d.appendChild(acts);
+    modal(d);
+    qrSvg(m.link, 6).then(function (svg) { q.innerHTML = svg || '<span class="hint">แสดง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน</span>'; });
+  }
+  /** พิมพ์การ์ด: badge = บัตรห้อยคอ 5.4×8.6 ซม. · stand = ป้ายตั้งโต๊ะ A6 แนวนอน · a4 = 12 ใบ/แผ่น */
+  function printCards(group, style, ids) {
+    toast('กำลังเตรียมการ์ด…');
+    var w = window.open('', '_blank');
+    if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป', true);
+    w.document.write('<p style="font-family:sans-serif;padding:20px">กำลังเตรียมการ์ด…</p>');
+    api('svy.pCards', { group: group, ids: ids || [] }).then(function (r) {
+      if (!r.ok) { w.close(); return toast(r.message, true); }
+      if (!r.cards.length) { w.close(); return toast('ยังไม่มีเจ้าหน้าที่ที่ออก QR แล้ว', true); }
+      var T = SvyRun.themes[r.group.theme] || SvyRun.themes.health, masc = SvyRun.themeMascot(r.group.theme, 'happy');
+      var jobs = r.cards.map(function (c) { return qrSvg(c.link, 8); });
+      Promise.all(jobs).then(function (qrs) {
+        if (qrs.some(function (x) { return !x; })) { w.close(); return toast('สร้าง QR ไม่ได้ (เน็ตไม่ออก)', true); }
+        var BR = 'ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา';
+        var photo = function (c, cls) { return c.photo ? '<img class="' + cls + '" src="' + c.photo + '" alt="">' : '<div class="' + cls + ' ini">' + esc(String(c.name || '?').replace(/^(นางสาว|นาย|นาง|ดร\.|ทพญ\.|ทพ\.|พญ\.|นพ\.|ภญ\.|ภก\.)/, '').trim().charAt(0)) + '</div>'; };
+        var css = 'body{margin:0;font-family:Sarabun,sans-serif;color:#17201A;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+          '.pg{display:flex;flex-wrap:wrap;gap:6mm;padding:8mm}.hd{background:' + T.p + ';color:#fff}' +
+          '.ini{display:flex;align-items:center;justify-content:center;background:' + T.tint + ';color:' + T.p + ';font-weight:800}' +
+          '.gp{display:inline-block;background:' + T.tint + ';color:' + T.p + ';font-weight:700;border-radius:99px}' +
+          // บัตรห้อยคอ
+          '.bd{width:54mm;height:86mm;border:0.3mm solid #ccc;border-radius:3mm;overflow:hidden;position:relative;text-align:center;break-inside:avoid;background:#fff}' +
+          '.bd .hd{height:19mm;padding-top:2mm;font-size:7.5pt;line-height:1.3}.bd .hd b{display:block;font-size:8.5pt}' +
+          '.bd .ph{width:20mm;height:20mm;border-radius:50%;object-fit:cover;border:1mm solid #fff;margin:-9mm auto 0;display:block;font-size:22pt;box-shadow:0 0.5mm 1.5mm #0003}' +
+          '.bd .nm{font-weight:800;font-size:9.5pt;margin:1.2mm 2mm 0;line-height:1.25}.bd .po{font-size:7.5pt;color:#4A5550;margin:0 2mm}.bd .gp{font-size:7pt;padding:0.3mm 2.5mm;margin-top:0.8mm}' +
+          '.bd .q svg{width:24mm;height:24mm;display:block;margin:1.2mm auto 0}.bd .sc{font-size:6.5pt;color:#4A5550}.bd .m{position:absolute;right:0;bottom:6mm;width:12mm;height:13mm}' +
+          // ป้ายตั้งโต๊ะ
+          '.st{width:148mm;height:105mm;border:0.3mm dashed #bbb;display:grid;grid-template-columns:1fr 62mm;break-inside:avoid;background:#fff}' +
+          '.st .l{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm}' +
+          '.st .ph{width:34mm;height:34mm;border-radius:50%;object-fit:cover;font-size:34pt}.st .nm{font-weight:800;font-size:15pt;margin-top:3mm;line-height:1.3}.st .po{font-size:10.5pt;color:#4A5550}.st .gp{font-size:9.5pt;padding:0.5mm 4mm;margin-top:2mm}' +
+          '.st .m{width:20mm;height:22mm;margin-top:2mm}.st .r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;padding:4mm;text-align:center}' +
+          '.st .r b{font-size:12pt}.st .r .qb{background:#fff;border-radius:3mm;padding:2mm}.st .r svg{width:42mm;height:42mm;display:block}.st .r span{font-size:8.5pt;opacity:.95}' +
+          // A4 12 ใบ
+          '.a4{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding:8mm;width:194mm}.c4{border:0.3mm dashed #bbb;border-radius:2mm;text-align:center;padding:3mm;height:66mm;break-inside:avoid;box-sizing:border-box;position:relative}' +
+          '.c4 .ph{width:16mm;height:16mm;border-radius:50%;object-fit:cover;margin:0 auto;display:block;font-size:16pt}.c4 .nm{font-weight:800;font-size:9pt;margin-top:1mm;line-height:1.25}.c4 .po{font-size:7pt;color:#4A5550}' +
+          '.c4 .gp{font-size:6.5pt;padding:0.2mm 2mm}.c4 svg.q4{width:28mm;height:28mm;display:block;margin:1mm auto 0}.c4 .sc{font-size:6.5pt;color:#4A5550}.c4 .bar{position:absolute;left:0;right:0;top:0;height:1.6mm;background:' + T.p + '}' +
+          '@page{size:A4;margin:0}@media print{.pg,.a4{padding:6mm}}';
+        var html = '';
+        r.cards.forEach(function (c, i) {
+          var qsvg = qrs[i];
+          if (style === 'badge') html += '<div class="bd"><div class="hd"><b>ประเมินความพึงพอใจ</b>การให้บริการรายบุคคล<br>' + BR + '</div>' + photo(c, 'ph') +
+            '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span><div class="q">' + qsvg + '</div><div class="sc">📱 สแกนเพื่อประเมิน · ไม่ถึง 1 นาที</div><div class="m">' + masc + '</div></div>';
+          else if (style === 'stand') html += '<div class="st"><div class="l">' + photo(c, 'ph') + '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span><div class="m">' + masc + '</div></div>' +
+            '<div class="r hd"><b>ช่วยประเมินการบริการ</b><div class="qb">' + qsvg + '</div><span>สแกนด้วยกล้องมือถือ<br>ไม่ต้องกรอกชื่อ · ไม่ถึง 1 นาที<br>' + BR + '</span></div></div>';
+          else html += '<div class="c4"><div class="bar"></div>' + photo(c, 'ph') + '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span>' + qsvg.replace('<svg ', '<svg class="q4" ') + '<div class="sc">สแกนเพื่อประเมินการให้บริการ</div></div>';
+        });
+        w.document.open();
+        w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>การ์ด QR ประเมินรายบุคคล · ' + esc(r.group.label) + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap"><style>' + css + '</style></head><body>' +
+          '<div class="' + (style === 'a4' ? 'a4' : 'pg') + '">' + html + '</div><script>document.fonts&&document.fonts.ready?document.fonts.ready.then(function(){setTimeout(function(){print()},300)}):setTimeout(function(){print()},800)<\/script></body></html>');
+        w.document.close();
+      });
+    });
+  }
+  function pResult(box, g, setId, rk) {
+    box.textContent = ''; box.appendChild(el('div', 'empty', 'กำลังโหลด…'));
+    var rg = rangeOf(rk);
+    api('svy.pSummary', { group: g.group.key, id: setId || '', from: rg[0], to: rg[1] }).then(function (r) {
+      box.textContent = '';
+      if (!r.ok) return box.appendChild(el('div', 'empty', r.message));
+      if (!r.set) return box.appendChild(el('div', 'empty', 'ยังไม่มีชุดประเมิน — ไปที่แท็บ "ชุดคำถาม" เพื่อสร้าง'));
+      var bar = rangeBar(rk, function (k) { pResult(box, g, r.set.id, k); });
+      if (r.sets.length > 1) { var ss = el('select', 'sel'); ss.style.width = 'auto'; r.sets.forEach(function (x) { var o = el('option', null, x.title + (x.status === 'open' ? ' (เปิดรับ)' : '')); o.value = x.id; if (x.id === r.set.id) o.selected = true; ss.appendChild(o); }); ss.addEventListener('change', function () { pResult(box, g, ss.value, rk); }); bar.appendChild(ss); }
+      bar.appendChild(el('span')).style.flex = '1';
+      bar.appendChild(btn('⬇️ ส่งออก Excel', '', function () { pCsv(r); }));
+      box.appendChild(bar);
+      var ga = r.groupAvg || {};
+      var k = el('div', 'kpis');
+      [['ค่าเฉลี่ยทั้งกลุ่ม', avgTxt(ga.avg), 'เต็ม 5'], ['จำนวนการประเมิน', String(r.total), (rg[0] ? thDate(rg[0]) + ' – ' + thDate(rg[1]) : 'ทุกช่วงเวลา')], ['พึงพอใจ (4–5)', ga.goodPct === null || ga.goodPct === undefined ? '–' : ga.goodPct + '%', 'ของคำตอบข้อคะแนนทั้งหมด'], ['เจ้าหน้าที่ที่มีผล', String(r.rows.filter(function (x) { return x.n; }).length) + ' / ' + r.rows.length, 'คน']]
+        .forEach(function (a) { var d = el('div', 'kpi'); d.appendChild(el('span', null, a[0])); d.appendChild(el('b', null, a[1])); d.appendChild(el('small', null, a[2])); k.appendChild(d); });
+      box.appendChild(k);
+      // ค่าเฉลี่ยกลุ่มรายข้อ
+      var qc = el('div', 'card'); qc.style.padding = '14px 16px'; qc.style.marginBottom = '14px';
+      qc.appendChild(el('h3', null, 'ค่าเฉลี่ยของกลุ่มรายข้อ')); qc.lastChild.style.margin = '0 0 6px';
+      r.questions.forEach(function (q, i) { var v = ga.per ? ga.per[i] : null, row = el('div', 'cmp'); row.appendChild(el('span', null, q.title)); var tr = el('div', 'tr'), ii = el('i'); ii.style.width = (v ? v / q.max * 100 : 0) + '%'; tr.appendChild(ii); row.appendChild(tr); row.appendChild(el('b', null, avgTxt(v))); row.appendChild(el('span')); qc.appendChild(row); });
+      var lowest = null; r.questions.forEach(function (q, i) { var v = ga.per ? ga.per[i] : null; if (v !== null && (lowest === null || v < lowest[1])) lowest = [q.title, v]; });
+      if (lowest) qc.appendChild(el('div', 'note warn', 'ข้อที่ได้คะแนนต่ำสุดของกลุ่ม: "' + lowest[0] + '" (' + avgTxt(lowest[1]) + ') — เป็นจุดที่ควรปรับปรุงก่อน'));
+      box.appendChild(qc);
+      // ตารางเรียงคะแนน
+      var c = el('div', 'card'); box.appendChild(c);
+      var t = el('table', 'tb'), th = el('thead'), tr0 = el('tr');
+      ['อันดับ', 'เจ้าหน้าที่', 'ผู้ประเมิน', 'เฉลี่ย', 'พึงพอใจ'].concat(r.questions.map(function (q, i) { return 'ข้อ ' + (i + 1); })).concat(['ความคิดเห็น']).forEach(function (x) { tr0.appendChild(el('th', null, x)); });
+      th.appendChild(tr0); t.appendChild(th); var tb = el('tbody'); t.appendChild(tb); c.appendChild(t);
+      r.rows.forEach(function (x) {
+        var tr = el('tr');
+        var td = function (l, node) { var d = el('td'); d.dataset.l = l; if (typeof node === 'string') d.textContent = node; else if (node) d.appendChild(node); tr.appendChild(d); return d; };
+        var rk2 = el('span', 'rank' + (x.rank && x.rank <= 3 ? ' r' + x.rank : ''), x.rank ? String(x.rank) : '–'); td('อันดับ', rk2);
+        var nm = el('div', 't'); nm.appendChild(el('b', null, x.name)); nm.appendChild(el('small', null, x.position || '')); td('เจ้าหน้าที่', nm);
+        td('ผู้ประเมิน', String(x.n)); var a = td('เฉลี่ย', avgTxt(x.avg)); a.style.fontWeight = '700';
+        if (x.avg !== null && ga.avg !== null) a.style.color = x.avg >= ga.avg ? 'var(--g)' : 'var(--warn)';
+        td('พึงพอใจ', x.goodPct === null ? '–' : x.goodPct + '%');
+        r.questions.forEach(function (q, i) { var v = x.per ? x.per[i] : null, d = td('ข้อ ' + (i + 1), avgTxt(v)); if (v !== null && ga.per && ga.per[i] !== null && v < ga.per[i] - 0.3) d.style.color = 'var(--warn)'; d.title = q.title; });
+        td('ความคิดเห็น', x.texts.ok + ' ผ่าน' + (x.texts.pending ? ' · ' + x.texts.pending + ' รอกรอง' : ''));
+        tb.appendChild(tr);
+      });
+      box.appendChild(el('div', 'hint', 'เรียงตามคะแนนเฉลี่ย (ทุกข้อคะแนนรวมกัน) · สีส้ม = ต่ำกว่าค่าเฉลี่ยกลุ่ม · ' + r.questions.map(function (q, i) { return 'ข้อ ' + (i + 1) + ' ' + q.title; }).join(' · ') + ' · QR ใครก็สแกนได้ ใช้ผลเป็นข้อมูลประกอบการพัฒนา'));
+    });
+  }
+  function pCsv(r) {
+    var q = function (v) { v = v === null || v === undefined ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var head2 = ['อันดับ', 'เจ้าหน้าที่', 'ตำแหน่ง', 'ผู้ประเมิน', 'เฉลี่ย', 'พึงพอใจ (%)'].concat(r.questions.map(function (x) { return x.title; })).concat(['ความคิดเห็นที่ผ่าน', 'รอกรอง']);
+    var lines = [head2.map(q).join(',')];
+    r.rows.forEach(function (x) { lines.push([x.rank || '', x.name, x.position, x.n, x.avg, x.goodPct].concat(r.questions.map(function (qq, i) { return x.per ? x.per[i] : ''; })).concat([x.texts.ok, x.texts.pending]).map(q).join(',')); });
+    lines.push(['', 'ค่าเฉลี่ยทั้งกลุ่ม', '', r.groupAvg.n, r.groupAvg.avg, r.groupAvg.goodPct].concat(r.questions.map(function (qq, i) { return r.groupAvg.per ? r.groupAvg.per[i] : ''; })).map(q).join(','));
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('ประเมินรายบุคคล_' + r.group.label + (r.from ? '_' + r.from + '_' + r.to : '')).replace(/[\\\/:*?"<>|]/g, '_') + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function pComments(box, g, state) {
+    box.textContent = '';
+    var bar = el('div', 'bar-row');
+    [['pending', 'รอกรอง'], ['ok', 'ผ่านแล้ว (เจ้าตัวเห็น)'], ['hidden', 'ซ่อน']].forEach(function (a) { var c = el('button', 'chip' + (a[0] === state ? ' on' : ''), a[1]); c.type = 'button'; c.addEventListener('click', function () { pComments(box, g, a[0]); }); bar.appendChild(c); });
+    box.appendChild(bar);
+    box.appendChild(el('div', 'hint', 'ความคิดเห็นจากประชาชนต้องผ่านการกรองก่อน เจ้าหน้าที่จึงจะเห็นในหน้า "ผลประเมินของฉัน" · คะแนนเจ้าตัวเห็นทันที'));
+    var list = el('div'); box.appendChild(list); list.appendChild(el('div', 'empty', 'กำลังโหลด…'));
+    api('svy.pComments', { group: g.group.key, state: state }).then(function (r) {
+      list.textContent = '';
+      if (!r.ok) return list.appendChild(el('div', 'empty', r.message));
+      if (!r.items.length) return list.appendChild(el('div', 'empty', state === 'pending' ? '✓ ไม่มีความคิดเห็นรอกรอง' : 'ไม่มีรายการ'));
+      if (state === 'pending' && r.items.length > 1) list.appendChild(btn('ผ่านทั้งหมด ' + r.items.length + ' รายการ', 'view', function () { mod(r.items.map(function (x) { return x.id; }), 'ok'); }));
+      r.items.forEach(function (x) {
+        var c = el('div', 'cmt'), tx = el('div', 'tx');
+        tx.appendChild(el('b', null, x.person + (x.position ? ' · ' + x.position : '')));
+        tx.appendChild(el('div', null, x.text)); tx.lastChild.style.marginTop = '4px';
+        tx.appendChild(el('small', null, thDate(x.date) + ' · อายุ ' + x.age + ' ปี · คะแนนเฉลี่ย ' + avgTxt(x.avg) + (x.by ? ' · กรองโดย ' + x.by : '')));
+        c.appendChild(tx);
+        var ac = el('div', 'acts');
+        if (state !== 'ok') ac.appendChild(btn('ผ่าน', 'view sm', function () { mod([x.id], 'ok'); }));
+        if (state !== 'hidden') ac.appendChild(btn('ซ่อน', 'dan sm', function () { mod([x.id], 'hidden'); }));
+        c.appendChild(ac); list.appendChild(c);
+      });
+    });
+    function mod(ids, st2) { api('svy.pModerate', { ids: ids, state: st2 }).then(function (x) { if (!x.ok) return toast(x.message, true); toast(st2 === 'ok' ? 'ผ่านแล้ว ' + x.n + ' รายการ' : 'ซ่อนแล้ว'); go('person/' + g.group.key + '/cmt'); }); }
+  }
+  function pSets(box, r) {
+    var g = r.group.key;
+    var bar = el('div', 'bar-row');
+    bar.appendChild(btn('+ สร้างชุดประเมิน (คำถามตั้งต้น 6 ข้อ)', 'pri', function (e) {
+      e.target.disabled = true;
+      api('svy.pCreate', { group: g }).then(function (x) { if (!x.ok) { e.target.disabled = false; return toast(x.message, true); } toast('สร้างชุดแล้ว แก้คำถามได้ก่อนเปิดรับ'); go('edit/' + x.survey.id); });
+    }));
+    box.appendChild(bar);
+    box.appendChild(el('div', 'hint', 'เปิดรับได้ทีละ 1 ชุดต่อกลุ่มงาน (เปิดชุดใหม่ = ปิดชุดเดิมให้อัตโนมัติ) · QR ของทุกคนชี้ไปที่ชุดที่เปิดอยู่ · มีผู้ประเมินแล้วแก้คำถามไม่ได้ ให้สร้างชุดใหม่'));
+    var c = el('div', 'card'); c.style.marginTop = '10px'; box.appendChild(c);
+    if (!r.sets.length) { c.appendChild(el('div', 'empty', 'ยังไม่มีชุดประเมิน')); return; }
+    var t = el('table', 'tb'), th = el('thead'), tr = el('tr');
+    ['ชุดประเมิน', 'ธีม', 'ผู้ประเมิน', 'สถานะ', ''].forEach(function (x) { tr.appendChild(el('th', null, x)); }); th.appendChild(tr); t.appendChild(th);
+    var tb = el('tbody'); t.appendChild(tb); c.appendChild(t);
+    r.sets.forEach(function (x) {
+      var row = el('tr'), st0 = statusOf(x);
+      var td1 = el('td', 't'); td1.dataset.l = 'ชุดประเมิน'; td1.appendChild(el('b', null, x.title)); td1.appendChild(el('small', null, 'สร้าง ' + thDate(x.created))); row.appendChild(td1);
+      var td2 = el('td', null, (SvyRun.themeList.filter(function (y) { return y[0] === x.theme; })[0] || ['', x.theme])[1]); td2.dataset.l = 'ธีม'; row.appendChild(td2);
+      var td3 = el('td', null, String(x.n)); td3.dataset.l = 'ผู้ประเมิน'; row.appendChild(td3);
+      var td4 = el('td'); td4.dataset.l = 'สถานะ'; td4.appendChild(el('span', 'st ' + st0[0], st0[1])); row.appendChild(td4);
+      var td5 = el('td'), ac = el('div', 'acts');
+      ac.appendChild(btn(x.locked ? 'ตั้งค่า' : 'แก้ไข', 'edit sm', function () { go('edit/' + x.id); }));
+      if (x.n) ac.appendChild(btn('ดูผล', 'view sm', function () { go('person/' + g + '/result'); }));
+      td5.appendChild(ac); row.appendChild(td5);
+      tb.appendChild(row);
+    });
+  }
+
+  // ---------- ผลประเมินของฉัน ----------
+  function vMe(rk) {
+    rk = rk || 'm0';
+    loading();
+    var rg = rangeOf(rk);
+    api('svy.pMine', { from: rg[0], to: rg[1] }).then(function (r) {
+      main.textContent = '';
+      if (!r.ok) { main.appendChild(el('div', 'empty', r.message)); return; }
+      if (!r.me) { head('ผลประเมินของฉัน'); main.appendChild(el('div', 'empty', 'บัญชีนี้ยังไม่ได้ผูกกับทะเบียนบุคลากรกลาง กรุณาติดต่อผู้ดูแลระบบ')); return; }
+      head('ผลประเมินของฉัน', r.me.name + (r.me.position ? ' · ' + r.me.position : ''));
+      main.appendChild(rangeBar(rk, function (k) { vMe(k); }));
+      if (r.qr.length) {
+        var qc = el('div', 'card'); qc.style.padding = '14px 16px'; qc.style.marginBottom = '14px';
+        qc.appendChild(el('h3', null, 'QR ของฉัน')); qc.lastChild.style.margin = '0 0 6px';
+        var row = el('div', 'acts');
+        r.qr.forEach(function (q) { row.appendChild(btn('📱 ' + q.label, 'view', function () { showQr({ name: r.me.name, position: r.me.position, link: q.link }, { label: q.label }); })); });
+        qc.appendChild(row); qc.appendChild(el('div', 'hint', 'ให้ผู้รับบริการสแกนเพื่อประเมินการให้บริการของคุณ'));
+        main.appendChild(qc);
+      }
+      if (!r.results.length) { main.appendChild(el('div', 'empty', 'ยังไม่มีผลการประเมินในช่วงเวลานี้')); return; }
+      r.results.forEach(function (x) {
+        var c = el('div', 'card'); c.style.padding = '14px 16px'; c.style.marginBottom = '14px';
+        c.appendChild(el('h3', null, x.group.label + ' · ' + x.set.title)); c.lastChild.style.margin = '0 0 10px';
+        var k = el('div', 'kpis');
+        [['คะแนนเฉลี่ยของฉัน', avgTxt(x.mine.avg), 'ค่าเฉลี่ยกลุ่ม ' + avgTxt(x.groupAvg.avg)], ['ผู้ประเมิน', String(x.mine.n), 'ครั้ง'], ['พึงพอใจ (4–5)', x.mine.goodPct === null ? '–' : x.mine.goodPct + '%', 'กลุ่ม ' + (x.groupAvg.goodPct === null ? '–' : x.groupAvg.goodPct + '%')], ['ความคิดเห็น', String(x.comments.length), x.waiting ? 'รอผู้ดูแลกรองอีก ' + x.waiting : 'ที่ผ่านการกรอง']]
+          .forEach(function (a) { var d = el('div', 'kpi'); d.appendChild(el('span', null, a[0])); d.appendChild(el('b', null, a[1])); d.appendChild(el('small', null, a[2])); k.appendChild(d); });
+        c.appendChild(k);
+        var hd = el('div', 'cmp'); hd.appendChild(el('small', 'hint', 'ข้อ')); hd.appendChild(el('small', 'hint', 'แถบ = ของฉัน · ขีดดำ = ค่าเฉลี่ยกลุ่ม')); hd.appendChild(el('small', 'hint', 'ฉัน')); hd.appendChild(el('small', 'hint', 'กลุ่ม')); c.appendChild(hd);
+        x.questions.forEach(function (q, i) {
+          var mv = x.mine.per[i], gv = x.groupAvg.per[i], row2 = el('div', 'cmp');
+          row2.appendChild(el('span', null, q.title));
+          var tr = el('div', 'tr'), ii = el('i'); ii.style.width = (mv ? mv / q.max * 100 : 0) + '%'; tr.appendChild(ii);
+          if (gv) { var bb = el('b'); bb.style.left = 'calc(' + (gv / q.max * 100) + '% - 1px)'; tr.appendChild(bb); }
+          row2.appendChild(tr); var me2 = el('b', null, avgTxt(mv)); if (mv !== null && gv !== null && mv < gv - 0.3) me2.style.color = 'var(--warn)'; row2.appendChild(me2); row2.appendChild(el('span', 'hint', avgTxt(gv)));
+          c.appendChild(row2);
+        });
+        if (x.comments.length) {
+          c.appendChild(el('h3', null, 'ความคิดเห็นถึงฉัน')); c.lastChild.style.margin = '14px 0 4px';
+          x.comments.forEach(function (m) { var d = el('div', 'cmt'), tx = el('div', 'tx'); tx.appendChild(el('div', null, m.text)); tx.appendChild(el('small', null, thDate(m.date) + ' · อายุ ' + m.age + ' ปี')); d.appendChild(tx); c.appendChild(d); });
+        }
+        main.appendChild(c);
+      });
+    });
+  }
+
+  // ---------- ผู้ดูแลผลประเมิน (superadmin) ----------
+  function vReviewers() {
+    loading();
+    api('svy.pReviewers', {}).then(function (r) {
+      main.textContent = '';
+      if (!r.ok) { main.appendChild(el('div', 'empty', r.message)); return; }
+      head('ผู้ดูแลผลประเมินรายกลุ่มงาน', 'เห็นตารางเรียงคะแนนของคนในกลุ่ม · กรองความคิดเห็นก่อนถึงเจ้าตัว · ออก QR · อัปโหลดรูป · พิมพ์การ์ด');
+      var c = el('div', 'card'); main.appendChild(c);
+      var t = el('table', 'tb'), th = el('thead'), tr = el('tr');
+      ['กลุ่มงาน', 'ผู้ดูแลผลประเมิน', ''].forEach(function (x) { tr.appendChild(el('th', null, x)); }); th.appendChild(tr); t.appendChild(th);
+      var tb = el('tbody'); t.appendChild(tb); c.appendChild(t);
+      r.groups.forEach(function (g) {
+        var row = el('tr'), list = g.reviewers.map(function (x) { return x.id; });
+        var td1 = el('td', null, g.label); td1.dataset.l = 'กลุ่มงาน'; td1.style.fontWeight = '600'; row.appendChild(td1);
+        var td2 = el('td'); td2.dataset.l = 'ผู้ดูแลผลประเมิน';
+        var chips = el('div', 'acts');
+        function draw() {
+          chips.textContent = '';
+          if (!list.length) chips.appendChild(el('span', 'hint', 'ยังไม่กำหนด (กระดิ่งความคิดเห็นจะส่งถึงผู้ดูแลระบบสูงสุด)'));
+          list.forEach(function (id) { var p = r.people.filter(function (x) { return x.id === id; })[0]; var ch = el('button', 'chip', (p ? p.name : 'ผู้ใช้') + ' ✕'); ch.type = 'button'; ch.addEventListener('click', function () { list.splice(list.indexOf(id), 1); save(); }); chips.appendChild(ch); });
+        }
+        var add = el('select', 'sel'); add.style.maxWidth = '260px'; add.appendChild(el('option', null, '+ เพิ่มผู้ดูแลผล…'));
+        r.people.forEach(function (p) { var o = el('option', null, p.name); o.value = p.id; add.appendChild(o); });
+        add.addEventListener('change', function () { if (add.value && list.indexOf(add.value) < 0) { list.push(add.value); save(); } add.selectedIndex = 0; });
+        function save() { draw(); api('svy.pReviewerSet', { group: g.key, users: list }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('บันทึกผู้ดูแลผล ' + g.label + ' แล้ว'); PB = null; }); }
+        draw(); td2.appendChild(chips); row.appendChild(td2);
+        var td3 = el('td'); td3.appendChild(add); row.appendChild(td3);
+        tb.appendChild(row);
+      });
+    });
+  }
+
   // ---------- เริ่ม ----------
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.addEventListener('click', function () { go(b.dataset.v); }); });
   $('home').addEventListener('click', function () { if (!confirmLeave()) return; ST.dirty = false; try { window.parent.PHC37.goHome(); } catch (e) {} });
@@ -843,10 +1260,14 @@ table.tb{width:100%;border-collapse:collapse}
     ST.me = r;
     $('who').textContent = 'เข้าใช้ในนาม: ' + r.user.name + ((r.groups || []).length ? ' · ' + r.groups.map(gLabel).join(', ') : '');
     $('nav-all').hidden = !r.isSuper;
+    $('nav-rv').hidden = !r.isSuper;
     badge(r.inboxCount);
-    hideBoot();
     var h = location.hash.slice(1);
-    go(h || (r.inboxCount ? 'inbox' : 'mine'));
+    pBoot().then(function (pb) {   // 1.1.0 ประเมินรายบุคคล: แสดงเมนูตามสิทธิ์
+      if (pb && pb.ok) { $('nav-person').hidden = !(pb.reviewGroups || []).length; $('nav-me').hidden = !pb.me; }
+      hideBoot();
+      go(h || (r.inboxCount ? 'inbox' : 'mine'));
+    });
   });
 })();
 </script>

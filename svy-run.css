@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.css (PHC37-SVY-RUN-1.0.0 · 23 พ.ย. 2569) : หน้าตอบแบบสอบถาม (ใช้ร่วม: survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.css (PHC37-SVY-RUN-1.1.0 · 2 ธ.ค. 2569 · ธีมตามกลุ่มงาน + หน้าประเมินรายบุคคล · 1.0.0 23 พ.ย. 2569) : หน้าตอบแบบสอบถาม (ใช้ร่วม: survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ทีละข้อ ทีละการ์ด · โหมดสดใส (หมอน้อย · ต้นกล้า · พลุ) / เรียบ · หน้าอารมณ์ + ดาวแบบมีมิติ · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" */
 .sr{--sr-ink:#1F3326;--sr-mute:#6B7A70;--sr-green:#15703A;--sr-green2:#3DA852;--sr-line:#DCE7DF;
   font-family:'Sarabun','Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--sr-ink);
@@ -112,3 +112,15 @@
 .sr-spin{width:36px;height:36px;border-radius:50%;border:4px solid #DDEBE0;border-top-color:var(--sr-green2);animation:srSpin .9s linear infinite}
 @keyframes srSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sr *{animation:none!important;transition:none!important}.sr-pt,.sr-ring,.sr-conf,.sr-cloud,.sr-drop{display:none}}
+
+/* ---------- 1.1.0 ธีมตามกลุ่มงาน (ตัวแปรตั้งจาก svy-run.js: --sr-green · --sr-green2 · --sr-tint · --sr-bg · --sr-line · --sr-pat · --sr-ps) ---------- */
+.sr.sr-fun{background-color:var(--sr-bg,#F3FBEF);background-image:var(--sr-pat,radial-gradient(#D9F0CF 1.5px,transparent 1.5px));background-size:var(--sr-ps,18px 18px)}
+.sr .sr-card{border-color:var(--sr-line,#E1EDE3);box-shadow:0 2px 0 color-mix(in srgb,var(--sr-green) 12%,transparent)}
+.sr .sr-chip.on{background:var(--sr-tint,#EAF6EC)}
+.sr .sr-age button{background:var(--sr-tint,#EAF6EC)}
+.sr .sr-age input,.sr .sr-bub,.sr .sr-go.sr-ghost{border-color:var(--sr-line,#CFE6D3)}
+.sr .sr-prog-t{color:var(--sr-ink)}
+.sr .sr-person{background:var(--sr-tint,#EAF6EC);border-radius:16px;padding:14px 16px;margin:4px 0 12px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.sr .sr-person b{font-size:22px;color:var(--sr-ink);line-height:1.35}
+.sr .sr-person span{font-size:16px;color:var(--sr-mute)}
+.sr .sr-person i{font-style:normal;font-size:14px;font-weight:600;color:var(--sr-green);margin-top:4px}

@@ -1,4 +1,4 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.5.0 · 2 ธ.ค. 2569) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.6.0 · 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
  * 1.5.0: เวชระเบียนออนไลน์ — เปิดคำขอตรงจากแจ้งเตือน · รับเรื่องจากกระดิ่ง
  * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
@@ -16,7 +16,7 @@
   if (!P) return;
   var $ = function (id) { return document.getElementById(id); };
   var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null };
-  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['omr', 'เวชระเบียนออนไลน์'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['material', 'เบิก–จ่ายวัสดุ']];
+  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['omr', 'เวชระเบียนออนไลน์'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['svy', 'ประเมินเจ้าหน้าที่รายบุคคล'], ['material', 'เบิก–จ่ายวัสดุ']];
   var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers';
 
   function el(tag, cls, text) {
@@ -214,6 +214,11 @@
       try { if (x[2] && m[2]) sessionStorage.setItem(x[2], decodeURIComponent(m[2])); } catch (e) {}
       $('dlg-notice').close();
       if (window[x[1]]) window[x[1]].open(am); else P.toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err');
+      return;
+    }
+    if (m[1] === 'svy') {   // 1.6.0 ประเมินเจ้าหน้าที่: #app:svy/review/<กลุ่มงาน> → หน้ากรองความคิดเห็น
+      $('dlg-notice').close();
+      if (window.PHC37Survey) window.PHC37Survey.open(m[2] ? decodeURIComponent(m[2]) : 'person'); else P.toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err');
       return;
     }
     if (m[1] === 'ref') {
@@ -523,7 +528,7 @@
       }).catch(function () {});
     },
     openSettings: openPushDlg,
-    version: 'PHC37-PWA-NOTICE-1.5.0'
+    version: 'PHC37-PWA-NOTICE-1.6.0'
   };
   init();
 })();
