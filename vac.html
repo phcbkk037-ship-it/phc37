@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>ระบบวัคซีน · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.0.1 · 9 ธ.ค. 2569 · 1.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
+<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.1.0 · 9 ธ.ค. 2569 · 1.1.0 วันปิดรับจอง (แท็บแคมเปญ) + ปุ่มวันหยุด 2570 + ยกเลิกจอง (แจ้งแล้ว) · 1.0.1 1.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
      ภาพรวม/สต็อก · รับจองวันนี้ (เลือก Lot ของวัน · มาแล้ว = ตัดคลัง) · รับ/จ่าย (ขวด/คน) · ประวัติ · แบบตรวจนับ · สรุปรายเดือน · รายงานไข้หวัดใหญ่ (A4)
      ผู้ดูแล: แคมเปญจอง · ตั้งค่า (วันตัดยอด · ผู้ลงนาม · กลุ่มเสี่ยง · Single/Multiple dose · ปิดงวด)
      แบบที่ผ่าน: claude/PHC37_Vaccine_Mockup.html (สร้างจากต้นแบบด้วย pwabuild/vac_build.py) · Edge vac.* (2.18.0) · หน่วยในฐานข้อมูล = โดส -->
@@ -134,12 +134,12 @@ body{background:#F4F6F4}
 <script>
 
 // ====================== ข้อมูลตัวอย่าง (สมมติทั้งหมด) ======================
-let TODAY='',USER='',CATS=[],VAC=[],AGENCIES=[],CLINICS=[],SET={rg:[],closed:[],cut:29,seatView:'num'},CAMP=[],TX=[],BK=[],LOTDAY={},STATS={pending:{},unmarked:[],used:{}},ME={},BOOT=null,PBK=[];
+let CLOS=[],TODAY='',USER='',CATS=[],VAC=[],AGENCIES=[],CLINICS=[],SET={rg:[],closed:[],cut:29,seatView:'num'},CAMP=[],TX=[],BK=[],LOTDAY={},STATS={pending:{},unmarked:[],used:{}},ME={},BOOT=null,PBK=[];
 const P0=(function(){try{return window.parent&&window.parent!==window?window.parent.PHC37:null}catch(e){return null}})();
 function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r||{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
 function D(v){return v?String(v).slice(0,10):''}
 function goHome(){try{if(P0&&P0.goHome)P0.goHome()}catch(e){}}
-function fromBoot(r){BOOT=r;TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
+function fromBoot(r){BOOT=r;CLOS=(r.closures||[]).map(x=>({id:x.cl_id,day:D(x.day),camp:x.camp_id||'',round:x.round||'',reason:x.reason||'',by:x.created_by||''}));TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
  CATS=r.cats.map(c=>({id:c.cat_id,name:c.name}));
  VAC=r.vaccines.filter(v=>v.active).map(v=>({id:v.vid,name:v.name,cat:v.cat_id,dpv:v.dpv,minq:v.minq,sort:v.sort}));
  AGENCIES=r.cfg.agencies||[];CLINICS=(r.cfg.clinics||[]).concat(['สูญเสีย']);
@@ -158,6 +158,28 @@ function mapBk(b){return{id:b.id,camp:S.deskCamp,date:S.deskDate,round:b.round,s
 function loadDesk(){S.deskLoading=1;return api('desk',{camp:S.deskCamp,day:S.deskDate}).then(r=>{S.deskLoading=0;if(!r.ok){toast(r.message||'โหลดไม่สำเร็จ');return}BK=r.list.map(mapBk);LOTDAY[S.deskCamp]=r.lotday?r.lotday.lot:'';if(S.scr==='s5')render()})}
 // ====================== คำนวณยอด ======================
 function campOf(b){return CAMP.find(c=>c.id===b.camp)}
+function closedAt(cid,d,r){const x=CLOS.find(x=>x.day===d&&(!x.camp||x.camp===cid)&&(!x.round||x.round===r));return x?x.reason||'ปิดบริการ':null}
+const HOL2570=[['2026-12-31','วันสิ้นปี'],['2027-01-01','วันขึ้นปีใหม่'],['2027-02-22','ชดเชยวันมาฆบูชา'],['2027-04-06','วันจักรี'],['2027-04-13','วันสงกรานต์'],['2027-04-14','วันสงกรานต์'],['2027-04-15','วันสงกรานต์'],
+ ['2027-05-03','ชดเชยวันแรงงานแห่งชาติ'],['2027-05-04','วันฉัตรมงคล'],['2027-05-20','วันวิสาขบูชา'],['2027-06-03','วันเฉลิมพระชนมพรรษาสมเด็จพระราชินี'],['2027-07-19','ชดเชยวันอาสาฬหบูชา'],
+ ['2027-07-28','วันเฉลิมพระชนมพรรษา ร.10'],['2027-08-12','วันแม่แห่งชาติ'],['2027-10-13','วันนวมินทรมหาราช'],['2027-10-25','ชดเชยวันปิยมหาราช'],['2027-12-06','ชดเชยวันพ่อแห่งชาติ'],['2027-12-10','วันรัฐธรรมนูญ'],['2027-12-31','วันสิ้นปี']];
+function closAdd(el){const g=k=>document.getElementById('cl_'+k).value;const from=g('from'),to=g('to')||from,camp=g('camp'),round=camp?g('round'):'',reason=g('reason').trim();
+ if(!from)return toast('เลือกวันที่');if(!reason)return toast('ใส่เหตุผล (ประชาชนจะเห็น)');el.disabled=true;
+ api('closureSave',{op:'add',from:from,to:to,camp:camp,round:round,reason:reason}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'ไม่สำเร็จ');fromBoot(r);S.clForm={};toast(r.message);render()})}
+function closHol(el){const list=HOL2570.filter(x=>x[0]>=TODAY);if(!confirm('เพิ่มวันหยุด '+list.length+' วัน (ปิดทุกแคมเปญ):\n'+list.map(x=>th(x[0])+' '+x[1]).join('\n')+'\n\nอ้างอิงประกาศ ธปท. ปี 2570 · ถ้า ครม. ประกาศวันหยุดพิเศษเพิ่ม ให้เพิ่มเอง'))return;el.disabled=true;
+ api('closureSave',{op:'add',days:list.map(x=>({day:x[0],reason:x[1]}))}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'ไม่สำเร็จ');fromBoot(r);toast(r.message);render()})}
+function closDel(ids,el){if(!confirm('เปิดรับจองคืน '+ids.length+' รายการ?'))return;if(el)el.disabled=true;api('closureSave',{op:'del',ids:ids}).then(r=>{if(!r.ok){if(el)el.disabled=false;return toast(r.message||'ไม่สำเร็จ')}fromBoot(r);toast(r.message);render()})}
+function staffCancel(id,el){if(!confirm('ยกเลิกการจองนี้ (โทรแจ้งผู้จองแล้ว)?'))return;el.disabled=true;api('cancel',{camp:S.deskCamp,day:S.deskDate,id:id}).then(r=>{if(!r.ok){el.disabled=false;return toast(r.message||'ไม่สำเร็จ')}BK=r.list.map(mapBk);toast(r.message);loadAll().then(render)})}
+function closBox(){const F=S.clForm||(S.clForm={});const cc=CAMP.find(x=>x.id===F.camp);const L=CLOS.filter(x=>x.day>=TODAY);
+ const camName=id=>id?(CAMP.find(x=>x.id===id)||{name:id}).name:'ทุกแคมเปญ (ทั้งศูนย์)';const rName=(cid,r)=>r?((CAMP.find(x=>x.id===cid)||{rounds:[]}).rounds.find(x=>x.id===r)||{name:r}).name:'ทั้งวัน';
+ return '<div class="box" style="margin-top:12px"><b>📅 วันปิดรับจอง (วันหยุด / ประชุม / ทีมไม่ว่าง)</b><div class="hint">ประชาชนเห็นวันปิดเป็นสีเทาพร้อมเหตุผล · ถ้ามีคนจองไว้แล้ว การจองยังอยู่ — เจ้าหน้าที่โทรแจ้ง และผู้จองเลื่อนนัดเองได้</div>'+
+  '<div class="fx" style="margin-top:8px"><label>ตั้งแต่</label><input type="date" class="in" id="cl_from" value="'+(F.from||'')+'" onchange="S.clForm.from=this.value"><label>ถึง</label><input type="date" class="in" id="cl_to" value="'+(F.to||'')+'" onchange="S.clForm.to=this.value">'+
+  '<select class="in" id="cl_camp" onchange="S.clForm.camp=this.value;S.clForm.round=\'\';render()"><option value="">ทุกแคมเปญ (ทั้งศูนย์)</option>'+CAMP.map(x=>'<option value="'+x.id+'" '+(F.camp===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
+  '<select class="in" id="cl_round" '+(cc?'':'disabled')+' onchange="S.clForm.round=this.value"><option value="">ทั้งวัน</option>'+(cc?cc.rounds.map(r=>'<option value="'+r.id+'" '+(F.round===r.id?'selected':'')+'>เฉพาะ'+esc(r.name)+'</option>').join(''):'')+'</select>'+
+  '<input class="in" id="cl_reason" style="flex:1;min-width:160px" placeholder="เหตุผล เช่น วันหยุดราชการ · ประชุมประจำเดือน" value="'+esc(F.reason||'')+'" onchange="S.clForm.reason=this.value"><button class="b p" onclick="closAdd(this)">ปิดรับจอง</button></div>'+
+  '<div style="margin-top:6px"><button class="b sm" onclick="closHol(this)">＋ เพิ่มวันหยุดปี 2570 (ตามประกาศ ธปท.)</button> <span class="hint">ถ้า ครม. ประกาศวันหยุดพิเศษเพิ่ม ให้เพิ่มเอง</span></div>'+
+  (L.length?'<table class="t" style="margin-top:8px"><tr><th>วันที่</th><th>แคมเปญ</th><th>รอบ</th><th>เหตุผล</th><th>ผู้จองค้าง</th><th></th></tr>'+L.map(x=>{const n=(STATS.affected||[]).filter(a=>a.day===x.day&&(!x.camp||a.camp===x.camp)&&(!x.round||a.round===x.round)).reduce((s,a)=>s+a.n,0);
+   return '<tr><td>'+TD[dow(x.day)]+' '+th(x.day)+'</td><td>'+esc(camName(x.camp))+'</td><td>'+esc(rName(x.camp,x.round))+'</td><td>'+esc(x.reason)+'</td><td>'+(n?'<span class="tag r">'+n+' ราย</span>':'-')+'</td><td><button class="b sm" onclick="closDel(['+x.id+'],this)">เปิดคืน</button></td></tr>'}).join('')+'</table>':'<div class="hint" style="margin-top:6px">ยังไม่มีวันปิด</div>')+'</div>'}
+
 function doses(b){return b.dz!=null?b.dz:(campOf(b)&&campOf(b).kind==='rab'?((b.animals||{}).dog||0)+((b.animals||{}).cat||0):1)}
 function petTxt(a){a=a||{};return [a.dog?'🐶 สุนัข '+a.dog+' ตัว':'',a.cat?'🐱 แมว '+a.cat+' ตัว':''].filter(Boolean).join(' · ')}
 function fmtCode(c){c=String(c||'');return c.slice(0,3)+' '+c.slice(3)}
@@ -227,6 +249,7 @@ V.s1=()=>{const st=stock();const ym=ymOf(TODAY),pr=period(ym);const mv=agg(pr.fr
   ls2.forEach((l,i)=>{const ex=expired(l),nr=!ex&&l.exp<=lim;rows+='<tr><td>'+(i?'':v.name+' <span class="hint">('+v.dpv+')</span>')+'</td><td>'+l.lot+'</td><td>'+l.brand+'</td><td>'+thS(l.exp)+' '+(ex?'<span class="tag r">หมดอายุ</span>':nr?'<span class="tag w">ใกล้หมด</span>':'')+'</td><td class="n"><b>'+l.balV+'</b></td><td class="n">'+(v.dpv>1?l.bal:'<span class="hint">-</span>')+'</td><td class="n">'+(i===0&&pend[v.id]!=null?'<span class="tag b">'+pend[v.id]+'</span>':'')+'</td></tr>'})})});
  return desk('s1','<div class="kpis"><div class="kpi"><small>คงเหลือรวม (ขวด)</small><b>'+tot+'</b></div><div class="kpi"><small>จำนวน Lot</small><b>'+nl+'</b></div><div class="kpi w"><small>ใกล้หมดอายุ ≤'+(+SET.nearDays||90)+' วัน</small><b>'+near+'</b></div><div class="kpi r"><small>หมดอายุแต่ยังมีของ</small><b>'+exq+'</b></div>'+
  '<div class="kpi"><small>ฉีดรอบนี้ ไทย / ต่างชาติ (คน)</small><b>'+ut+' / '+uf+'</b></div><div class="kpi"><small>สูญเสียรอบนี้ (ขวด)</small><b>'+ls+'</b></div><div class="kpi"><small>อีกกี่วันถึงวันตัดยอด</small><b>'+days+'</b></div><div class="kpi"><small>จองรอฉีด (ทุกแคมเปญ)</small><b style="color:var(--blue)">'+CAMP.reduce((s,c)=>s+pendingDoses(c.id),0)+'</b></div></div>'+
+ ((STATS.affected||[]).length?'<div class="bad">📅 มีผู้จองในวันปิดบริการ '+STATS.affected.reduce((s,a)=>s+a.n,0)+' ราย — โทรแจ้งให้เลื่อนนัด: '+STATS.affected.map(a=>'<a href="#" onclick="S.deskDate=\''+a.day+'\';S.deskCamp=\''+a.camp+'\';go(\'s5\');return false">'+th(a.day)+' '+esc((CAMP.find(c=>c.id===a.camp)||{name:''}).name.replace(/^วัคซีนป้องกันโรค/,''))+' '+a.n+' ราย</a>').join(' · ')+'</div>':'')+
  (low.length?'<div class="warn">⚠️ ต่ำกว่าขั้นต่ำ (ไม่นับ Lot หมดอายุ): '+low.join(' · ')+'</div>':'')+
  '<table class="t"><tr><th>วัคซีน (โดส/ขวด)</th><th>Lot</th><th>ยี่ห้อ</th><th>หมดอายุ</th><th class="n">คงเหลือ (ขวด)</th><th class="n">ฉีดได้ (โดส) · เฉพาะ Multiple</th><th class="n">จองรอฉีด (คน)</th></tr>'+rows+'</table>')};
 // ---- S5 รับจองวันนี้
@@ -243,12 +266,13 @@ V.s5=()=>{const c=CAMP.find(x=>x.id===S.deskCamp);const d=S.deskDate;const lots=
   (cur&&cur.bal<5?'<span class="tag r">Lot นี้เหลือ '+cur.bal+' โดส — เตรียมเปลี่ยน Lot</span>':'')+'<span class="hint">เปลี่ยนกลางวันได้ · กด "มาแล้ว" ตัดคลังจาก Lot ที่เลือกอยู่ ณ ตอนกด</span>'+(!LOTDAY[c.id]?'<span class="tag r">ยังไม่ได้เลือก Lot</span>':'')+'</div>';
  body+='<div class="kpis" style="margin-top:10px"><div class="kpi"><small>จองทั้งหมด (ไม่รวมยกเลิก)</small><b>'+list.filter(b=>b.status!=='cancel').length+'</b></div><div class="kpi"><small>มาแล้ว (โดสที่ตัดคลัง)</small><b style="color:var(--g)">'+cnt('came')+'</b></div>'+
   '<div class="kpi"><small>รอฉีด</small><b style="color:var(--blue)">'+cnt('wait')+'</b></div><div class="kpi"><small>ไม่มา / ที่อื่น / ป่วย</small><b>'+cnt('no')+' / '+cnt('else')+' / '+cnt('sick')+'</b></div></div>';
- c.rounds.forEach(r=>{const L=list.filter(b=>b.round===r.id);body+='<div class="sec">'+r.name+' <span class="hint">('+used(c,d,r.id)+'/'+r.seats+(c.mode==='day'?' ตัว':' ที่')+')</span></div>';
+ c.rounds.forEach(r=>{const L=list.filter(b=>b.round===r.id);const cl=closedAt(c.id,d,r.id);body+='<div class="sec">'+r.name+' <span class="hint">('+used(c,d,r.id)+'/'+r.seats+(c.mode==='day'?' ตัว':' ที่')+')</span>'+(cl!==null?' <span class="tag r">ปิดบริการ · '+esc(cl)+'</span>':'')+'</div>';
+  if(cl!==null&&L.some(b=>b.status==='wait'))body+='<div class="bad">รอบนี้ปิดบริการ แต่มีผู้จองค้าง '+L.filter(b=>b.status==='wait').length+' ราย — โทรแจ้งให้เลื่อนนัด (ผู้จองเลื่อนเองได้ด้วยเลขบัตร) หรือกด "ยกเลิก (แจ้งแล้ว)"</div>';
   if(!L.length)body+='<div class="hint">ไม่มีการจอง</div>';
   L.forEach(b=>{const done=b.status!=='wait';body+='<div class="bk '+(done?'done':'')+'"><div class="code" style="font-size:15px;letter-spacing:0;white-space:nowrap">'+fmtCode(b.code)+'</div><div class="nm"><b>'+esc(b.name)+'</b> '+stTag(b.status)+(b.isNew?' <span class="tag b">จองใหม่</span>':'')+
    '<small>'+b.cid+(b.cidBad?' <span class="tag r">เลขบัตรอาจผิด</span>':'')+' · '+esc(b.phone)+(c.kind==='flu'?' · '+(b.groups||[]).map(g=>rgName(g).split(' (')[0]).join(', ')+' · <b>กลุ่มหลัก: '+rgName(b.main||primary(b.groups)).split(' (')[0]+'</b>':' · '+petTxt(b.animals)+' ('+doses(b)+' โดส)')+
    (b.status==='came'?' · ตัดคลัง Lot '+b.lot:'')+'</small></div><div>'+
-   (b.status==='wait'?(['came','no','else','sick'].map(k=>'<button class="b sm '+(k==='came'?'p':'')+'" onclick="mark('+b.id+',\''+k+'\',this)">'+STN[k]+'</button>').join(' ')):b.status==='cancel'?'':'<button class="b sm" onclick="undo('+b.id+',this)">↺ แก้ผล</button>')+'</div></div>'})});
+   (b.status==='wait'?(['came','no','else','sick'].map(k=>'<button class="b sm '+(k==='came'?'p':'')+'" onclick="mark('+b.id+',\''+k+'\',this)">'+STN[k]+'</button>').join(' ')+' <button class="b sm r" title="ผู้จองแจ้งยกเลิก / วันปิดบริการ" onclick="staffCancel('+b.id+',this)">ยกเลิก (แจ้งแล้ว)</button>'):b.status==='cancel'?'':'<button class="b sm" onclick="undo('+b.id+',this)">↺ แก้ผล</button>')+'</div></div>'})});
  return desk('s5',body)};
 function setLot(lot){if(!lot)return;api('lotday',{camp:S.deskCamp,day:S.deskDate,lot:lot}).then(r=>{if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');LOTDAY[S.deskCamp]=lot;toast('เปลี่ยน Lot แล้ว · รายการที่กดหลังจากนี้ใช้ Lot ใหม่');render()})}
 function afterMark(r){if(!r.ok){toast(r.message||'บันทึกไม่สำเร็จ');return}BK=r.list.map(mapBk);LOTDAY[S.deskCamp]=r.lotday?r.lotday.lot:LOTDAY[S.deskCamp];toast(r.message||'บันทึกแล้ว');loadAll().then(render)}
@@ -337,8 +361,8 @@ V.a1=()=>{const c=CAMP.find(x=>x.id===S.campSel);const b=bookable(c);const dirty
   '<tr><td><b>= เปิดให้จองได้อีก</b></td><td class="n"><b style="font-size:20px;color:var(--g)">'+b.free+'</b></td></tr></table>'+
   '<div class="hint" style="margin-top:6px">ถ้าเหลือ 0 หน้าจองขึ้น "วัคซีนเต็มแล้ว" อัตโนมัติ แม้รอบยังมีที่ · รับวัคซีนเข้าเพิ่มที่ "รับวัคซีน" แล้วตัวเลขนี้เพิ่มทันที · ตัวเลขกันไว้ Walk-in คิดจากค่าที่บันทึกแล้ว</div>'+
   '<div class="sec">การจองรายวัน (14 วันข้างหน้า)</div><table class="t"><tr><th>วัน</th>'+c.rounds.map(r=>'<th class="n">'+r.name.split(' ')[0]+'</th>').join('')+'</tr>'+
-  (()=>{let s='',d=TODAY,n=0;while(n<8&&d<=addD(TODAY,30)){if(c.days.includes(dow(d))&&(!c.dayFrom||d>=c.dayFrom)&&(!c.dayTo||d<=c.dayTo)){n++;s+='<tr><td>'+TD[dow(d)]+' '+th(d)+'</td>'+c.rounds.map(r=>'<td class="n">'+used(c,d,r.id)+'/'+r.seats+'</td>').join('')+'</tr>'}d=addD(d,1)}return s})()+'</table></div></div>'+
- '<div class="box" style="margin-top:12px"><b>การแสดงที่ว่างให้ประชาชน (ใช้ทุกแคมเปญ)</b> <button class="b sm '+(SET.seatView==='num'?'on':'')+'" onclick="seatView(\'num\')">ตัวเลข "ว่าง 12/20"</button> <button class="b sm '+(SET.seatView==='lvl'?'on':'')+'" onclick="seatView(\'lvl\')">ระดับ "ว่าง / เหลือน้อย / เต็ม"</button> <span class="hint">มีผลทันทีกับหน้าจองของประชาชน</span></div>')};
+  (()=>{let s='',d=TODAY,n=0;while(n<8&&d<=addD(TODAY,30)){if(c.days.includes(dow(d))&&(!c.dayFrom||d>=c.dayFrom)&&(!c.dayTo||d<=c.dayTo)){n++;s+='<tr><td>'+TD[dow(d)]+' '+th(d)+'</td>'+c.rounds.map(r=>{const cl=closedAt(c.id,d,r.id);return cl!==null?'<td class="n"><span class="tag r" title="'+esc(cl)+'">ปิด</span></td>':'<td class="n">'+used(c,d,r.id)+'/'+r.seats+'</td>'}).join('')+'</tr>'}d=addD(d,1)}return s})()+'</table></div></div>'+
+ '<div class="box" style="margin-top:12px"><b>การแสดงที่ว่างให้ประชาชน (ใช้ทุกแคมเปญ)</b> <button class="b sm '+(SET.seatView==='num'?'on':'')+'" onclick="seatView(\'num\')">ตัวเลข "ว่าง 12/20"</button> <button class="b sm '+(SET.seatView==='lvl'?'on':'')+'" onclick="seatView(\'lvl\')">ระดับ "ว่าง / เหลือน้อย / เต็ม"</button> <span class="hint">มีผลทันทีกับหน้าจองของประชาชน</span></div>'+closBox())};
 function togDay(id,i){const c=CAMP.find(x=>x.id===id);const k=c.days.indexOf(i);k<0?c.days.push(i):c.days.splice(k,1);S.dirty.camp=1;render()}
 function rd(id,i,k,v){CAMP.find(x=>x.id===id).rounds[i][k]=v;S.dirty.camp=1;render()}
 function setRange(id,a,b){const c=CAMP.find(x=>x.id===id);if(a!==null)c.dayFrom=a;if(b!==null)c.dayTo=b;S.dirty.camp=1;render()}

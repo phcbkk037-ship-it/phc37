@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-2.0.2 · 9 ธ.ค. 2569 · 2.0.2 หน้าแรกเหลือคำถาม + ติดตามสถานะ (จองวัคซีนผ่าน เคยมาแล้ว / หลังส่งเวชระเบียน) · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุปทันที · 2.0.1 2.0.1 ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ไม่ตรวจหลักสุดท้ายเลขบัตรหน้าเว็บ) : บริการออนไลน์ของประชาชน (QR เดิม)
+<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-2.1.0 · 9 ธ.ค. 2569 · 2.1.0 ติดตามสถานะรวม (เลขบัตร = เวชระเบียน + จองวัคซีน · 6 หลัก = เวชระเบียน) · วันปิดบริการในหน้าจอง/การจอง · 2.0.2 2.0.2 หน้าแรกเหลือคำถาม + ติดตามสถานะ (จองวัคซีนผ่าน เคยมาแล้ว / หลังส่งเวชระเบียน) · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุปทันที · 2.0.1 2.0.1 ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ไม่ตรวจหลักสุดท้ายเลขบัตรหน้าเว็บ) : บริการออนไลน์ของประชาชน (QR เดิม)
      หน้าแรก "ท่านเคยมารับบริการที่ศูนย์บริการสาธารณสุขฯ แล้วหรือไม่" → ส่งเวชระเบียนล่วงหน้า (หลายคน · เลขติดตามเดียว) / แจ้งเปลี่ยนแปลงข้อมูล / จองฉีดวัคซีน
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · claude/PHC37_Vaccine_Mockup.html · Edge omr.pub* / vac.pub* (2.18.0)
      ลิงก์: omr.html · omr.html?t=<เลขติดตาม> (ดูสถานะเวชระเบียน) · omr.html?v=1 (เปิดหน้าจองวัคซีน)
@@ -111,7 +111,7 @@ button,input,select,textarea{font-family:inherit}
   var STEPS3 = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'เวชระเบียนพร้อมให้บริการ'], STEPS3U = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'แก้ไขข้อมูลเรียบร้อย'];
   var UITEMS = [['addr', '🏠', 'ที่อยู่'], ['phone', '📞', 'เบอร์โทร'], ['allergy', '💊', 'ประวัติการแพ้ยา'], ['dis', '🩺', 'โรคประจำตัว'], ['em', '🆘', 'ผู้ติดต่อกรณีฉุกเฉิน']];
   var FORDER = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f0'];   // 2.0.2 ลำดับข้อในฟอร์ม: คลินิก (f0) เป็นข้อสุดท้าย
-  var ORDER = ['home', 'oldp', 'pdpa', 'privacy', 'list', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f0', 'f7', 'review', 'u0', 'u1', 'u2', 'u3', 'done', 'status', 'edit', 'del', 'deleted',
+  var ORDER = ['home', 'oldp', 'pdpa', 'privacy', 'list', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f0', 'f7', 'review', 'u0', 'u1', 'u2', 'u3', 'done', 'mine', 'status', 'edit', 'del', 'deleted',
     'vhome', 'vpdpa', 'vday', 'vform', 'vreview', 'vdone', 'vfind'];
 
   // ---------------- พื้นฐาน ----------------
@@ -191,10 +191,22 @@ button,input,select,textarea{font-family:inherit}
 
   // ---------------- หน้าแรก ----------------
   function track() {
-    var ti = h('input', { class: 'big', style: 'margin-top:8px;text-align:center;letter-spacing:5px;font-size:20px', placeholder: '000 000', inputmode: 'numeric', maxlength: 7 }), mine = myCodes();
-    return [h('div', { class: 'card' }, [T('b', '🔎 ติดตามสถานะเวชระเบียน'), ti, T('div', 'เลขติดตามสถานะเวชระเบียน 6 หลัก', 'hint'),
-        btn('ดูสถานะ', 'out', function () { var v = digits(ti.value); if (v.length !== 6) { toast('กรอกเลขติดตาม 6 หลัก'); return; } openStatus(v.slice(0, 3) + ' ' + v.slice(3)); })]),
+    var ti = h('input', { class: 'big', style: 'margin-top:8px;text-align:center;letter-spacing:2px;font-size:20px', placeholder: 'เลขบัตรประชาชน / เลขติดตาม', inputmode: 'numeric', maxlength: 17 }), mine = myCodes();
+    return [h('div', { class: 'card' }, [T('b', '🔎 ติดตามสถานะ เวชระเบียน / การจองวัคซีน'), ti,
+        T('div', 'เลขบัตรประชาชน 13 หลัก = ดูได้ทั้งเวชระเบียนและการจองวัคซีน · เลขติดตาม 6 หลัก = ดูเวชระเบียน', 'hint'),
+        btn('ดูสถานะ', 'out', function (e) { var v = digits(ti.value);
+          if (v.length === 6) return openStatus(v.slice(0, 3) + ' ' + v.slice(3));
+          if (v.length !== 13) { toast('กรอกเลขบัตรประชาชน 13 หลัก หรือเลขติดตาม 6 หลัก'); return; }
+          var d = busy(e, 'กำลังค้นหา…'); findMine(v).then(d); })]),
       mine.length ? h('div', { class: 'card' }, [T('b', 'เลขติดตามในเครื่องนี้')].concat(mine.map(function (c) { return h('div', { class: 'kv', style: 'cursor:pointer', onclick: function () { openStatus(c.code); } }, [h('span', { text: c.code + ' · ' + c.n + ' คน' }), h('b', { style: 'color:var(--ind)', text: 'ดูสถานะ ›' })]); }))) : null];
+  }
+  /** ติดตามด้วยเลขบัตร: เวชระเบียน (omr.pubFindCid) + การจองวัคซีน (vac.pubFind) */
+  function findMine(cid) {
+    return Promise.all([api('omr.pubFindCid', { cid: cid }), api('vac.pubFind', { cid: cid }), S.vb ? Promise.resolve(S.vb) : api('vac.pubBoot', {})]).then(function (g) {
+      if (!g[0].ok && !g[1].ok) { toast(g[0].message || g[1].message || 'ค้นหาไม่สำเร็จ'); return; }
+      if (g[2] && g[2].ok) S.vb = g[2];
+      S.mine = { mr: g[0].ok ? g[0].list : [], err: g[0].ok ? '' : g[0].message }; S.find = { cid: cid, list: g[1].ok ? g[1].list : [] }; go('mine');
+    });
   }
   function vacTile(pre) { return h('button', { class: 'tile' + (pre ? ' main' : ''), onclick: function () { S.prefill = pre || null; openVac(); } }, [h('div', { class: 'ic', text: '💉' }), h('div', {}, [T('b', 'จองฉีดวัคซีน'), T('span', 'ไข้หวัดใหญ่ · พิษสุนัขบ้า (สุนัข/แมว) · ตรวจสอบ / เลื่อน / ยกเลิก')])]); }
   V.home = function () {
@@ -551,11 +563,12 @@ button,input,select,textarea{font-family:inherit}
   };
   function loadAvail() { var v = S.v; api('vac.pubAvail', { camp: v.camp, skip: v.resched || 0 }).then(function (r) { v.avail = r || { ok: false }; if (S.scr === 'vday') render(); }); }
   V.vday = function () {
-    var v = S.v, c = campOf(v.camp), kids = [vtop(v.resched ? 'vfind' : 'vpdpa', (v.resched ? 'เลื่อนนัด · ' : '') + c.name), T('div', 'เลือกวันและรอบ', 'q')];
+    var v = S.v, c = campOf(v.camp), kids = [vtop(v.resched ? (v.back || 'vfind') : 'vpdpa', (v.resched ? 'เลื่อนนัด · ' : '') + c.name), T('div', 'เลือกวันและรอบ', 'q')];
     if (!v.avail) return phone(kids.concat([h('div', { class: 'load', text: 'กำลังโหลดวันที่ว่าง…' })]));
     if (!v.avail.ok) return phone(kids.concat([h('div', { class: 'bad', text: v.avail.message || 'โหลดไม่สำเร็จ' })]), [btn('ลองใหม่', 'out', function () { v.avail = null; render(); loadAvail(); })]);
     if (!v.avail.days.length) kids.push(h('div', { class: 'warn', text: 'ยังไม่มีวันที่เปิดให้จอง' }));
     v.avail.days.forEach(function (d) {
+      if (d.closed !== null && d.closed !== undefined) { kids.push(h('div', { class: 'day', style: 'opacity:.6' }, [h('h4', { text: thDate(d.day) }), h('span', { class: 'tag t-gray', text: 'ปิดบริการ' + (d.closed ? ' · ' + d.closed : '') })])); return; }
       kids.push(h('div', { class: 'day' }, [h('h4', { text: thDate(d.day) }), h('div', { class: 'rd' }, d.rounds.map(function (r) {
         var on = v.day === d.day && v.round === r.id;
         return h('button', { class: 'rb' + (on ? ' on' : ''), disabled: !r.open, onclick: function () { v.day = d.day; v.round = r.id; v.max = r.max; v.roundName = r.name + (r.start ? ' ' + r.start + '–' + r.end + ' น.' : ''); render(); } }, [T('span', r.name + (r.start ? ' ' + r.start + '–' + r.end : '')), h('small', { text: r.text })]);
@@ -563,7 +576,7 @@ button,input,select,textarea{font-family:inherit}
     });
     if (v.resched) return phone(kids, [btn('ยืนยันเลื่อนนัด', '', function (e) { var dn = busy(e);
       api('vac.pubResched', { cid: S.find.cid, id: v.resched, day: v.day, round: v.round }).then(function (r) { dn(); if (!r || !r.ok) { toast((r && r.message) || 'เลื่อนนัดไม่สำเร็จ'); if (r && (r.code === 'full' || r.code === 'stock' || r.code === 'late')) { v.avail = null; render(); loadAvail(); } return; }
-        S.find.list = r.list; toast(r.message || 'เลื่อนนัดแล้ว'); S.v = null; go('vfind'); }); }, !v.day)]);
+        var bk = v.back || 'vfind'; S.find.list = r.list; toast(r.message || 'เลื่อนนัดแล้ว'); S.v = null; go(bk); }); }, !v.day)]);
     return phone(kids, [btn('ถัดไป', '', function () { v.err = ''; go('vform'); }, !v.day)]);
   };
   function dobIso(p) { if (!p.dd || !p.mm || !p.yy) return null; var y = +p.yy - 543, d = new Date(Date.UTC(y, +p.mm - 1, +p.dd)); if (d.getUTCDate() !== +p.dd) return null; return d.toISOString().slice(0, 10); }
@@ -643,6 +656,34 @@ button,input,select,textarea{font-family:inherit}
       [btn('กลับหน้าจอง', 'out', function () { S.v = null; openVac(); })]);
   };
   var VST = { wait: ['รอฉีด', 't-blue'], came: ['มาแล้ว', 't-mint'], no: ['ไม่มา', 't-red'], else: ['ฉีดที่อื่นแล้ว', 't-amb'], sick: ['ป่วย', 't-amb'], cancel: ['ยกเลิก', 't-gray'] };
+  var MST = { sent: ['บันทึกข้อมูลเสร็จสิ้น', 't-blue'], checking: ['เจ้าหน้าที่ตรวจสอบข้อมูล', 't-amb'], ready: ['เวชระเบียนพร้อมให้บริการ', 't-mint'], returned: ['ส่งกลับให้แก้', 't-amb'], delreq: ['ขอลบข้อมูล', 't-red'], deleted: ['ลบข้อมูลแล้ว', 't-gray'], expired: ['พร้อมแล้ว (ลบข้อมูลออนไลน์แล้ว)', 't-gray'] };
+  V.mine = function () {
+    var M = S.mine || { mr: [] }, kids = [back('home', 'ติดตามสถานะ'), T('div', 'สถานะของเลขบัตร x-xxxx-xxxxx-' + S.find.cid.slice(10, 12) + '-' + S.find.cid.slice(12), 'q'),
+      h('div', { style: 'font-weight:800;margin:6px 0;color:var(--ind);font-size:18px', text: '📝 เวชระเบียนออนไลน์' })];
+    if (!M.mr.length) kids.push(h('div', { class: 'hint', text: M.err || 'ไม่พบเวชระเบียนที่ส่งด้วยเลขบัตรนี้' }));
+    M.mr.forEach(function (g) {
+      var x = g.items.filter(function (y) { return y.name; })[0] || g.items[0], upd = g.items[0].kind === 'upd';
+      kids.push(h('div', { class: 'card', style: 'cursor:pointer', onclick: function () { openStatus(g.code); } }, [h('div', { style: 'display:flex;justify-content:space-between;gap:8px' }, [h('b', { text: 'เลขติดตาม ' + g.code }), h('b', { style: 'color:var(--ind)', text: 'ดูรายละเอียด ›' })]),
+        h('div', { class: 'qs', text: (upd ? '✏️ แจ้งเปลี่ยนแปลงข้อมูล' : 'ส่งเวชระเบียน') + ' · ' + g.items.length + ' คน' })].concat(g.items.map(function (y, i) { var st = MST[y.status] || ['', 't-gray'];
+          return h('div', { class: 'kv' }, [h('span', { text: 'คนที่ ' + (i + 1) + (y.name ? ' · ' + y.name : '') }), h('span', { class: 'tag ' + st[1], text: upd && y.status === 'ready' ? 'แก้ไขข้อมูลเรียบร้อย' : st[0] })]); }))));
+    });
+    kids.push(h('div', { style: 'font-weight:800;margin:16px 0 6px;color:var(--ind);font-size:18px', text: '💉 การจองฉีดวัคซีน' }));
+    if (!S.find.list.length) kids.push(h('div', { class: 'hint', text: 'ไม่พบการจอง (แสดงการจองที่รอฉีดและย้อนหลัง 7 วัน)' }));
+    S.find.list.forEach(function (b) { kids.push(bookCard(b, S.find, 'mine')); });
+    return phone(kids, [btn('🔄 ดูสถานะล่าสุด', 'out', function (e) { var d = busy(e, 'กำลังโหลด…'); findMine(S.find.cid).then(d); })]);
+  };
+  /** การ์ดการจอง (หน้าตรวจสอบการจอง / หน้าติดตามรวม) */
+  function bookCard(b, m, from) {
+    var st = VST[b.status] || ['', 't-gray'];
+    return h('div', { class: 'card' }, [h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, [h('b', { text: b.icon + ' ' + b.campName }), h('span', { class: 'tag ' + st[1], text: st[0] })]),
+      h('div', { text: thDate(b.day) }), h('div', { text: b.round + (b.start ? ' ' + b.start + '–' + b.end + ' น.' : '') }),
+      h('div', { class: 'hint', text: b.who + (b.pets ? ' · ' + b.pets : '') + ' · เลขจอง ' + b.code }),
+      b.closed !== null && b.closed !== undefined ? h('div', { class: 'bad', text: '📅 วันนัดนี้ปิดบริการ' + (b.closed ? ' (' + b.closed + ')' : '') + ' · กรุณาเลื่อนนัด' }) : null,
+      b.can ? h('div', { class: 'row2' }, [btn('เลื่อนนัด', 'out', function () { if (!S.vb) { toast('กรุณารอโหลดข้อมูล'); return; } S.v = vblank(b.camp); S.v.resched = b.id; S.v.max = b.doses; S.v.back = from; go('vday'); loadAvail(); }),
+        btn('ยกเลิก', 'red', function (e) { if (!confirm('ยืนยันยกเลิกการจองนี้?')) return; var d = busy(e, 'กำลังยกเลิก…');
+          api('vac.pubCancel', { cid: m.cid, id: b.id }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยกเลิกไม่สำเร็จ'); return; } m.list = r.list; toast('ยกเลิกแล้ว · ที่ว่างคืนเข้าระบบ'); render(); }); })])
+      : b.status === 'wait' ? h('div', { class: 'warn', style: 'margin-bottom:0', text: 'เลยเวลาเลื่อน/ยกเลิกแล้ว (ต้องทำก่อนเริ่มรอบ ' + b.cutoff + ' ชม.) กรุณาโทรแจ้งศูนย์ฯ ' + ((S.vb && S.vb.tel) || TEL) }) : null]);
+  }
   V.vfind = function () {
     var m = S.find, ci = h('input', { class: 'big', inputmode: 'numeric', maxlength: 13, placeholder: 'เลขบัตร 13 หลัก' }); ci.value = m.cid; ci.oninput = function () { m.cid = digits(ci.value); };
     var kids = [vtop('vhome', 'ตรวจสอบการจอง'), T('div', 'ตรวจสอบ / เลื่อน / ยกเลิก', 'q'), T('label', 'เลขบัตรประจำตัวประชาชน 13 หลัก', 'lbl'), ci, T('div', 'ใช้เลขบัตรของผู้รับวัคซีน (พิษสุนัขบ้า = เลขบัตรเจ้าของ)', 'hint'),
@@ -650,16 +691,7 @@ button,input,select,textarea{font-family:inherit}
     if (m.list) {
       if (!m.list.length) kids.push(h('div', { class: 'bad', text: 'ไม่พบการจองของเลขบัตรนี้ (แสดงการจองที่รอฉีดและย้อนหลัง 7 วัน)' }));
       else kids.push(h('div', { class: 'hint', style: 'margin:10px 0 6px', text: 'พบ ' + m.list.length + ' รายการ' }));
-      m.list.forEach(function (b) {
-        var st = VST[b.status] || ['', 't-gray'];
-        kids.push(h('div', { class: 'card' }, [h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, [h('b', { text: b.icon + ' ' + b.campName }), h('span', { class: 'tag ' + st[1], text: st[0] })]),
-          h('div', { text: thDate(b.day) }), h('div', { text: b.round + (b.start ? ' ' + b.start + '–' + b.end + ' น.' : '') }),
-          h('div', { class: 'hint', text: b.who + (b.pets ? ' · ' + b.pets : '') + ' · เลขจอง ' + b.code }),
-          b.can ? h('div', { class: 'row2' }, [btn('เลื่อนนัด', 'out', function () { if (!S.vb) { toast('กรุณารอโหลดข้อมูล'); return; } S.v = vblank(b.camp); S.v.resched = b.id; S.v.max = b.doses; go('vday'); loadAvail(); }),
-            btn('ยกเลิก', 'red', function (e) { if (!confirm('ยืนยันยกเลิกการจองนี้?')) return; var d = busy(e, 'กำลังยกเลิก…');
-              api('vac.pubCancel', { cid: m.cid, id: b.id }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยกเลิกไม่สำเร็จ'); return; } m.list = r.list; toast('ยกเลิกแล้ว · ที่ว่างคืนเข้าระบบ'); render(); }); })])
-          : b.status === 'wait' ? h('div', { class: 'warn', style: 'margin-bottom:0', text: 'เลยเวลาเลื่อน/ยกเลิกแล้ว (ต้องทำก่อนเริ่มรอบ ' + b.cutoff + ' ชม.) กรุณาโทรแจ้งศูนย์ฯ ' + ((S.vb && S.vb.tel) || TEL) }) : null]));
-      });
+      m.list.forEach(function (b) { kids.push(bookCard(b, m, 'vfind')); });
     }
     return phone(kids);
   };
