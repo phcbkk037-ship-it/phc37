@@ -166,7 +166,7 @@
       if (e.stale) chips.appendChild(el('span', 'chip danger', 'ยังไม่มีผู้รับเกิน 2 วันทำการ'));
       if (e.due) {
         var late = new Date(e.due).getTime() < Date.now();
-        chips.appendChild(el('span', 'chip ' + (late ? 'danger' : 'info'), (late ? 'เลยกำหนด ' : 'กำหนด ') + P.fmtTime(e.due).split(' ').slice(0, 3).join(' ')));
+        chips.appendChild(el('span', 'chip ' + (late ? 'danger' : 'info'), (late ? 'เลยกำหนด ' : 'กำหนด ') + P.fmtTime(e.due, true)));
       }
       head.appendChild(chips);
       card.appendChild(head);
@@ -447,10 +447,10 @@
   function wireAdmin() {
     if (!$('nc-admin')) return;
     $('nca-hadd').addEventListener('click', function () {
-      var v = $('nca-hday').value;
+      var v = P.dateGet($('nca-hday'));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { P.toast('เลือกวันที่ก่อน', 'err'); return; }
       if (A.holidays.indexOf(v) < 0) { A.holidays.push(v); A.holidays.sort(); }
-      $('nca-hday').value = ''; adminHolidays();
+      P.dateSet($('nca-hday'), ''); adminHolidays();
     });
     $('nca-save').addEventListener('click', function () {
       var b = $('nca-save'); b.disabled = true;
