@@ -460,7 +460,7 @@ window.PHC37Load = window.PHC37Load || (function() {
   }
   function thaiNow(){
     var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes());
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes())+' น.';
   }
 
   function baseCss(o){
@@ -958,7 +958,7 @@ const fmtQty = v => (v === '' || v == null) ? '-' : Number(v).toLocaleString('th
 
 /* ---------- วันที่ ---------- */
 function keyOf(v){ if(!v) return ''; if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; const d=new Date(v); if(isNaN(d)) return ''; const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); return p; }
-function thDate(v,full){ const k=keyOf(v); if(!k) return '-'; const [y,m,d]=k.split('-').map(Number); return d+' '+(full?TH_M:TH_MS)[m-1]+' '+(y+543); }
+function thDate(v,full){ const k=keyOf(v); if(!k) return '-'; const [y,m,d]=k.split('-'); return d+'/'+m+'/'+(Number(y)+543); }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
 function thDateTime(v){ if(!v) return '-'; const d=new Date(v); if(isNaN(d)) return '-'; const t=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false}).format(d); return thDate(v)+' '+t+' น.'; }
 function shortDate(v){ const k=keyOf(v); if(!k) return ''; const [y,m,d]=k.split('-'); return d+'/'+m+'/'+(Number(y)+543); }
 function todayKey(){ return keyOf(new Date()); }
@@ -1318,7 +1318,7 @@ function reqFormHtml(d,imgs){ imgs=imgs||{}; const sg=d.Signs||{};
   const blank='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
   const nPages=Math.max(1,Math.ceil(lines.length/PER)), pages=[];
   for(let p=0;p<nPages;p++){ const part=lines.slice(p*PER,(p+1)*PER); while(part.length<PER) part.push(blank); pages.push(part); }
-  const printed=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'short'}).format(new Date());
+  const printed=(function(){ const t=new Date(Date.now()+7*3600000), p=n=>String(n).padStart(2,'0'); return p(t.getUTCDate())+'/'+p(t.getUTCMonth()+1)+'/'+(t.getUTCFullYear()+543)+' '+p(t.getUTCHours())+':'+p(t.getUTCMinutes())+' น.'; })();   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
   const foot=JSON.stringify(('ระบบเบิก–จ่ายวัสดุ ศบส.37 · ใบเบิกเลขที่ '+d.ReqNo+' · พิมพ์โดย '+(S.user.fullName||'')+' '+printed).replace(/["\\]/g,''));
   const css=`@page{size:A4 portrait;margin:14mm 16mm 14mm 18mm;@bottom-left{content:${foot};font:7.5pt Sarabun,sans-serif;color:#555}@bottom-right{content:"หน้า " counter(page) "/" counter(pages);font:7.5pt Sarabun,sans-serif;color:#555}}
     *{box-sizing:border-box}body{margin:0;font-family:'Sarabun','TH Sarabun New',sans-serif;font-size:14.5px;color:#000;line-height:1.7}

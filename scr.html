@@ -467,7 +467,7 @@ window.PHC37Load = window.PHC37Load || (function() {
   }
   function thaiNow(){
     var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes());
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes())+' น.';
   }
 
   function baseCss(o){
@@ -950,7 +950,7 @@ function isKey(v){ const p=String(v||'').split('-'); return p.length===3&&p[0].l
 /** "dd/MM/yyyy(พ.ศ.) HH:mm:ss" → key */
 function beKey(t){ t=String(t||'').trim(); if(!t) return ''; if(isKey(t.slice(0,10))) return t.slice(0,10); const p=t.split(' ')[0].split('/'); if(p.length!==3) return ''; let y=Number(p[2]); if(y>2400) y-=543; if(!y) return ''; return y+'-'+pad2(Number(p[1]))+'-'+pad2(Number(p[0])); }
 function timeOf(t){ const p=String(t||'').trim().split(' '); return p.length>1?p[1].slice(0,5):''; }
-function thDate(k,full){ if(!k) return '-'; const p=k.split('-').map(Number); return p[2]+' '+(full?TH_M:TH_MS)[p[1]-1]+' '+(p[0]+543); }
+function thDate(k,full){ if(!k) return '-'; const p=String(k).slice(0,10).split('-'); return p[2]+'/'+p[1]+'/'+(Number(p[0])+543); }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
 function shortDate(k){ if(!k) return ''; const p=k.split('-'); return p[2]+'/'+p[1]+'/'+(Number(p[0])+543); }
 function keyToBE(k){ return k?shortDate(k):''; }
 function birthKeyFromBE(t){ t=String(t||'').trim(); if(!t) return ''; const p=t.split('/'); if(p.length!==3) return null; let d=Number(p[0]),m=Number(p[1]),y=Number(p[2]); if(!d||!m||!y) return null; if(y>2400) y-=543; if(y<1890||m<1||m>12||d<1||d>31) return null; const dt=new Date(Date.UTC(y,m-1,d)); if(dt.getUTCDate()!==d) return null; return y+'-'+pad2(m)+'-'+pad2(d); }
@@ -1682,5 +1682,6 @@ boot();
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="thdate.js" data-fixtime></script>
 </body>
 </html>

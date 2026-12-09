@@ -466,7 +466,7 @@ window.PHC37Load = window.PHC37Load || (function() {
   }
   function thaiNow(){
     var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes());
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes())+' น.';
   }
 
   function baseCss(o){
@@ -786,7 +786,7 @@ function pct(a, b) { return b > 0 ? Math.round(a * 1000 / b) / 10 : ''; }
 function showPct(v) { return v === '' || v == null ? '-' : String(v); }
 function normH(t) { t = String(t || '').toLowerCase(); var o = ''; for (var i = 0; i < t.length; i++) { var c = t[i]; if (c !== ' ' && c !== '\t' && c !== ' ') o += c; } return o; }
 function dayKey(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
-function thDate(k) { if (!k) return '-'; var p = String(k).split('-').map(Number); return p[2] + ' ' + TH_M[p[1] - 1] + ' ' + (p[0] + 543); }
+function thDate(k) { if (!k) return '-'; var p = String(k).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + (Number(p[0]) + 543); }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
 function lvChip(l) { return '<span class="lv lv-' + esc(l || 'NONE') + '">' + esc(LV_TH[l] || LV_TH.NONE) + '</span>'; }
 function lvPair(o) { return '<span class="lvp">HI ' + lvChip(o && o.levelHI) + ' CI ' + lvChip(o && o.levelCI) + '</span>'; }
 function stChip(s) { return '<span class="chip c-' + esc(s) + '">' + esc(ST_TH[s] || s) + '</span>'; }

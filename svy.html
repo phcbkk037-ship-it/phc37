@@ -256,7 +256,7 @@ table.tb{width:100%;border-collapse:collapse}
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function btn(text, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
   function toast(t, err) { var x = $('toast'); x.textContent = t; x.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { x.className = ''; }, 3200); }
-  function thDate(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return s; return (+p[2]) + ' ' + TH_M[+p[1] - 1] + ' ' + (+p[0] + 543); }
+  function thDate(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return s; return p[2] + '/' + p[1] + '/' + (+p[0] + 543); }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
   function range(a, b) { if (!a && !b) return 'ไม่กำหนด'; if (a && b) return thDate(a) + ' – ' + thDate(b); return a ? 'ตั้งแต่ ' + thDate(a) : 'ถึง ' + thDate(b); }
   function gLabel(k) { var w = (ST.me && ST.me.workgroups) || []; for (var i = 0; i < w.length; i++) if (w[i].group_key === k) return w[i].label; return k || ''; }
   function api(action, data) {

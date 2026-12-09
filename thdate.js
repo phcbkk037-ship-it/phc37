@@ -1,4 +1,4 @@
-/* PHC37 PWA — thdate.js (PHC37-THDATE-1.1.0 · 9 ธ.ค. 2569 · 1.1.0 ตั้งค่าช่องด้วยโค้ด → ช่อง พ.ศ. ตามทันที) : วันที่แบบ dd/mm/yyyy พ.ศ. สำหรับหน้าในแอป (iframe) และหน้าเดี่ยว
+/* PHC37 PWA — thdate.js (PHC37-THDATE-1.2.0 · 9 ธ.ค. 2569 · 1.2.0 data-fixtime: ข้อความ "dd/mm/yyyy HH:mm(:ss)" จากเซิร์ฟเวอร์ → "dd/mm/yyyy HH:mm น." ตอนแสดงผล · 1.1.0 ตั้งค่าช่องด้วยโค้ด → ช่อง พ.ศ. ตามทันที) : วันที่แบบ dd/mm/yyyy พ.ศ. สำหรับหน้าในแอป (iframe) และหน้าเดี่ยว
  * ผู้ใช้ 9 ธ.ค.: ทุกจุดที่เป็นวันเดือนปี = dd/mm/yyyy พ.ศ. · มีเวลา = "dd/mm/yyyy HH:mm น." · หัวรายงานพิมพ์ใช้แบบเต็มได้
  * - แปลง <input type="date"> ทุกช่องในหน้าให้อัตโนมัติ (รวมช่องที่สร้างทีหลัง): ซ่อนช่องเดิม (ยังเก็บค่า YYYY-MM-DD และยิง change เหมือนเดิม)
  *   แล้วแสดงช่องใหม่ "วว/ดด/ปปปป" พิมพ์ได้ (เติม / ให้เอง) + ปฏิทิน พ.ศ. · ยกเว้นช่องที่มี data-native
@@ -126,16 +126,33 @@
     vis.addEventListener('dblclick', function () { openPop(inp, vis); });
   }
   function scan(root) { var L = (root || document).querySelectorAll ? (root || document).querySelectorAll('input[type="date"]') : []; for (var i = 0; i < L.length; i++) enhance(L[i]); }
+  // 1.2.0 ผู้ใช้เลือก (9 ธ.ค. ข้อ ข.): แปลงเฉพาะตอนแสดงผล — ข้อมูลและค่าที่ส่งกลับเซิร์ฟเวอร์ไม่เปลี่ยน (ไม่แตะช่องกรอก)
+  var FIX = !!(document.currentScript && document.currentScript.hasAttribute('data-fixtime'));
+  var RX = /(\d{2}\/\d{2}\/2[45]\d{2})\s+(\d{1,2}):(\d{2})(?::\d{2})?(?![\d:])(?!\s*(?:น\.|[-–]))/g;
+  function fixTime(t) { return String(t).replace(RX, function (x, d, h, mi) { return d + ' ' + p2(+h) + ':' + mi + ' น.'; }); }
+  function fixNode(n) {
+    if (n.nodeType === 3) { var v = n.nodeValue; if (v && v.length > 15 && RX.test(v)) { RX.lastIndex = 0; var w = fixTime(v); if (w !== v) n.nodeValue = w; } RX.lastIndex = 0; return; }
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(n.nodeName) || n.isContentEditable) return;
+    var tw = document.createTreeWalker(n, 4, null), x, L = [];
+    while ((x = tw.nextNode())) { var pn = x.parentNode && x.parentNode.nodeName; if (pn !== 'SCRIPT' && pn !== 'STYLE' && pn !== 'TEXTAREA' && pn !== 'OPTION') L.push(x); }
+    for (var i = 0; i < L.length; i++) fixNode(L[i]);
+  }
   function start() {
     scan(document);
+    if (FIX) fixNode(document.body);
     new MutationObserver(function (ms) {
-      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
-        var n = ms[i].addedNodes[j]; if (n.nodeType !== 1) continue;
-        if (n.matches && n.matches('input[type="date"]')) enhance(n); else scan(n);
+      for (var i = 0; i < ms.length; i++) {
+        if (FIX && ms[i].type === 'characterData') { fixNode(ms[i].target); continue; }
+        for (var j = 0; j < ms[i].addedNodes.length; j++) {
+          var n = ms[i].addedNodes[j];
+          if (FIX) fixNode(n);
+          if (n.nodeType !== 1) continue;
+          if (n.matches && n.matches('input[type="date"]')) enhance(n); else scan(n);
+        }
       }
       if (POP && !document.body.contains(POP.inp)) closePop();
-    }).observe(document.body, { childList: true, subtree: true });
+    }).observe(document.body, { childList: true, subtree: true, characterData: FIX });
   }
-  window.THD = { fmt: fmt, fmtDT: fmtDT, full: full, parse: parse, mask: mask, enhance: enhance, scan: scan };
+  window.THD = { fmt: fmt, fmtDT: fmtDT, full: full, parse: parse, mask: mask, enhance: enhance, scan: scan, fixTime: fixTime };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
