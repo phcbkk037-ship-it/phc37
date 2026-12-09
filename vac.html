@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>ระบบวัคซีน · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.0.0 · 9 ธ.ค. 2569) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
+<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.0.1 · 9 ธ.ค. 2569 · 1.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
      ภาพรวม/สต็อก · รับจองวันนี้ (เลือก Lot ของวัน · มาแล้ว = ตัดคลัง) · รับ/จ่าย (ขวด/คน) · ประวัติ · แบบตรวจนับ · สรุปรายเดือน · รายงานไข้หวัดใหญ่ (A4)
      ผู้ดูแล: แคมเปญจอง · ตั้งค่า (วันตัดยอด · ผู้ลงนาม · กลุ่มเสี่ยง · Single/Multiple dose · ปิดงวด)
      แบบที่ผ่าน: claude/PHC37_Vaccine_Mockup.html (สร้างจากต้นแบบด้วย pwabuild/vac_build.py) · Edge vac.* (2.18.0) · หน่วยในฐานข้อมูล = โดส -->
@@ -138,6 +138,7 @@ let TODAY='',USER='',CATS=[],VAC=[],AGENCIES=[],CLINICS=[],SET={rg:[],closed:[],
 const P0=(function(){try{return window.parent&&window.parent!==window?window.parent.PHC37:null}catch(e){return null}})();
 function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r||{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
 function D(v){return v?String(v).slice(0,10):''}
+function goHome(){try{if(P0&&P0.goHome)P0.goHome()}catch(e){}}
 function fromBoot(r){BOOT=r;TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
  CATS=r.cats.map(c=>({id:c.cat_id,name:c.name}));
  VAC=r.vaccines.filter(v=>v.active).map(v=>({id:v.vid,name:v.name,cat:v.cat_id,dpv:v.dpv,minq:v.minq,sort:v.sort}));
@@ -153,7 +154,7 @@ function loadTx(){return api('period',{from:'2000-01-01',to:'2100-12-31'}).then(
   const m=lotsMeta();TX.forEach(t=>{if(t.type==='out'&&!m[t.vid+'|'+t.lot])t.orphan=1})})}
 function loadAll(){return api('boot',{}).then(r=>{if(!r.ok){document.getElementById('view').innerHTML='<div class="load">'+esc(r.message||'โหลดไม่สำเร็จ')+'</div>';return Promise.reject()}fromBoot(r);return loadTx()})}
 function refresh(msg){return loadAll().then(()=>{if(msg)toast(msg);render()},()=>{})}
-function mapBk(b){return{id:b.id,camp:S.deskCamp,date:S.deskDate,round:b.round,status:b.status,name:b.name,cid:b.cid?'x-xxxx-xxxxx-'+b.cid.slice(10,12)+'-'+b.cid.slice(12):'',cidFull:b.cid,phone:b.phone||'',dob:b.dob,groups:b.groups,main:b.main,animals:b.pets||{},code:b.code.replace(' ',''),lot:b.lot,dz:b.doses}}
+function mapBk(b){return{id:b.id,camp:S.deskCamp,date:S.deskDate,round:b.round,status:b.status,name:b.name,cid:b.cid?'x-xxxx-xxxxx-'+b.cid.slice(10,12)+'-'+b.cid.slice(12):'',cidFull:b.cid,cidBad:b.cidBad,phone:b.phone||'',dob:b.dob,groups:b.groups,main:b.main,animals:b.pets||{},code:b.code.replace(' ',''),lot:b.lot,dz:b.doses}}
 function loadDesk(){S.deskLoading=1;return api('desk',{camp:S.deskCamp,day:S.deskDate}).then(r=>{S.deskLoading=0;if(!r.ok){toast(r.message||'โหลดไม่สำเร็จ');return}BK=r.list.map(mapBk);LOTDAY[S.deskCamp]=r.lotday?r.lotday.lot:'';if(S.scr==='s5')render()})}
 // ====================== คำนวณยอด ======================
 function campOf(b){return CAMP.find(c=>c.id===b.camp)}
@@ -211,7 +212,7 @@ const STN={wait:'รอฉีด',came:'มาแล้ว',no:'ไม่มา'
 function stTag(s){const c={wait:'b',came:'g',no:'r',else:'w',sick:'w',cancel:''}[s];return '<span class="tag '+c+'">'+STN[s]+'</span>'}
 function desk(tab,body){const T=[['s1','ภาพรวม/สต็อก'],['s5','รับจองวันนี้'],['s2','รับวัคซีน'],['s3','จ่ายวัคซีน'],['s4','ประวัติรับ-จ่าย'],['r1','แบบตรวจนับ'],['r2','สรุปรายเดือน'],['r3','รายงานไข้หวัดใหญ่']].concat(ME.isAdmin?[['a1','แคมเปญจอง'],['a2','ตั้งค่า']]:[]);
  const un=unmarked().length;
- return '<div class="desk"><div class="dh"><b>💉 คลังวัคซีน + จองฉีดวัคซีน</b><span class="tag" style="background:#ffffff30;color:#fff">'+ymName(ymOf(TODAY))+' · ตัดยอด '+thF(period(ymOf(TODAY)).to)+'</span><span class="u">'+esc(USER)+(ME.isAdmin?' · ผู้ดูแล':'')+' <button class="b sm" style="margin-left:6px" onclick="refresh(\'อัปเดตแล้ว\')">🔄</button></span></div>'+
+ return '<div class="desk"><div class="dh"><button class="b sm" style="background:#ffffff26;color:#fff;border-color:#ffffff66" onclick="goHome()">↩️ กลับหน้าหลัก</button><b>💉 คลังวัคซีน + จองฉีดวัคซีน</b><span class="tag" style="background:#ffffff30;color:#fff">'+ymName(ymOf(TODAY))+' · ตัดยอด '+thF(period(ymOf(TODAY)).to)+'</span><span class="u">'+esc(USER)+(ME.isAdmin?' · ผู้ดูแล':'')+' <button class="b sm" style="margin-left:6px" onclick="refresh(\'อัปเดตแล้ว\')">🔄</button></span></div>'+
  '<div class="tabs">'+T.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='s5'&&un?' <span class="tag r">'+un+'</span>':'')+'</button>').join('')+'</div><div class="dc">'+body+'</div></div>'}
 function unmarked(){return STATS.unmarked.map(x=>({date:x.day,camp:x.camp}))}
 V.s1=()=>{const st=stock();const ym=ymOf(TODAY),pr=period(ym);const mv=agg(pr.from,pr.to);let tot=0,nl=0,near=0,exq=0,ut=0,uf=0,ls=0;
@@ -245,7 +246,7 @@ V.s5=()=>{const c=CAMP.find(x=>x.id===S.deskCamp);const d=S.deskDate;const lots=
  c.rounds.forEach(r=>{const L=list.filter(b=>b.round===r.id);body+='<div class="sec">'+r.name+' <span class="hint">('+used(c,d,r.id)+'/'+r.seats+(c.mode==='day'?' ตัว':' ที่')+')</span></div>';
   if(!L.length)body+='<div class="hint">ไม่มีการจอง</div>';
   L.forEach(b=>{const done=b.status!=='wait';body+='<div class="bk '+(done?'done':'')+'"><div class="code" style="font-size:15px;letter-spacing:0;white-space:nowrap">'+fmtCode(b.code)+'</div><div class="nm"><b>'+esc(b.name)+'</b> '+stTag(b.status)+(b.isNew?' <span class="tag b">จองใหม่</span>':'')+
-   '<small>'+b.cid+' · '+esc(b.phone)+(c.kind==='flu'?' · '+(b.groups||[]).map(g=>rgName(g).split(' (')[0]).join(', ')+' · <b>กลุ่มหลัก: '+rgName(b.main||primary(b.groups)).split(' (')[0]+'</b>':' · '+petTxt(b.animals)+' ('+doses(b)+' โดส)')+
+   '<small>'+b.cid+(b.cidBad?' <span class="tag r">เลขบัตรอาจผิด</span>':'')+' · '+esc(b.phone)+(c.kind==='flu'?' · '+(b.groups||[]).map(g=>rgName(g).split(' (')[0]).join(', ')+' · <b>กลุ่มหลัก: '+rgName(b.main||primary(b.groups)).split(' (')[0]+'</b>':' · '+petTxt(b.animals)+' ('+doses(b)+' โดส)')+
    (b.status==='came'?' · ตัดคลัง Lot '+b.lot:'')+'</small></div><div>'+
    (b.status==='wait'?(['came','no','else','sick'].map(k=>'<button class="b sm '+(k==='came'?'p':'')+'" onclick="mark('+b.id+',\''+k+'\',this)">'+STN[k]+'</button>').join(' ')):b.status==='cancel'?'':'<button class="b sm" onclick="undo('+b.id+',this)">↺ แก้ผล</button>')+'</div></div>'})});
  return desk('s5',body)};

@@ -9,14 +9,14 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-2.0.0 · 9 ธ.ค. 2569) : บริการออนไลน์ของประชาชน (QR เดิม)
+<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-2.0.1 · 9 ธ.ค. 2569 · 2.0.1 ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ไม่ตรวจหลักสุดท้ายเลขบัตรหน้าเว็บ) : บริการออนไลน์ของประชาชน (QR เดิม)
      หน้าแรก "ท่านเคยมารับบริการที่ศูนย์บริการสาธารณสุขฯ แล้วหรือไม่" → ส่งเวชระเบียนล่วงหน้า (หลายคน · เลขติดตามเดียว) / แจ้งเปลี่ยนแปลงข้อมูล / จองฉีดวัคซีน
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · claude/PHC37_Vaccine_Mockup.html · Edge omr.pub* / vac.pub* (2.18.0)
      ลิงก์: omr.html · omr.html?t=<เลขติดตาม> (ดูสถานะเวชระเบียน) · omr.html?v=1 (เปิดหน้าจองวัคซีน)
      ที่อยู่ 77 จังหวัด: geo/index.json + geo/p<รหัส>.json (kongvut/thai-province-data · MIT) · ไม่เก็บข้อมูลส่วนตัวในเครื่อง (จำเฉพาะเลขติดตาม) -->
 <style>
 :root{--ink:#1e293b;--mut:#64748b;--bg:#f1f5f4;--ind:#0f766e;--ind2:#14b8a6;--amb:#f59e0b;--coral:#dc2626;--mint:#16a34a;--line:#e2e8f0;--soft:#ecfdf5}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,Tahoma,system-ui,sans-serif;font-size:15px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,Tahoma,system-ui,sans-serif;font-size:17px;line-height:1.5}
 button,input,select,textarea{font-family:inherit}
 #view{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .scr{flex:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
@@ -75,6 +75,25 @@ button,input,select,textarea{font-family:inherit}
 .in-f{animation:inF .28s cubic-bezier(.2,.8,.2,1)}.in-b{animation:inB .28s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17201A;color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:92vw;text-align:center}
+/* 2.0.1 ตัวอักษรใหญ่ขึ้น (ผู้ใช้ 9 ธ.ค.) */
+.hero small{font-size:14px}.hero h3{font-size:28px}.hero p{font-size:15.5px}
+.tile b{font-size:19px}.tile span{font-size:15px}.tile .ic{font-size:34px}
+.btn{font-size:18px;padding:15px}.btn.sm{font-size:15.5px;padding:8px 14px}
+.top button{font-size:16px;padding:8px 14px}.top b{font-size:15.5px}
+.qs{font-size:14.5px}.q{font-size:23px}.lbl{font-size:15.5px;margin:12px 0 5px}
+.big{font-size:18px;padding:13px 14px}
+.chips button{font-size:16.5px;padding:10px 15px}
+.opt{font-size:17.5px;padding:14px}.opt .ic{font-size:24px}.opt small{font-size:14px}
+.hint{font-size:14.5px}.err{font-size:15px}.alert{font-size:15.5px;padding:11px 13px}
+.kv{font-size:16px;padding:4px 0}
+.step .s{font-size:13px}.step .n{width:32px;height:32px;font-size:15px}.step .s+.s::before{top:15px}
+.pc .tx b{font-size:17px}.pc .ac button{font-size:15px;padding:6px 11px}
+.tag{font-size:13px}
+.chk{font-size:16.5px;padding:12px}.day h4{font-size:17px}.rb{font-size:15.5px;padding:9px 12px}.rb small{font-size:13.5px}
+.ok,.warn,.bad{font-size:15.5px}.pv{font-size:15px}
+.miss{background:#FEF2F2;border:1px solid #fecaca;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15.5px}
+.miss b{display:block;margin-bottom:4px}.miss button{border:1.5px solid #fca5a5;background:#fff;color:#991b1b;border-radius:999px;padding:6px 12px;margin:4px 6px 0 0;font-size:15px;cursor:pointer}
+.toast{font-size:16px}
 </style>
 </head>
 <body>
@@ -116,7 +135,7 @@ button,input,select,textarea{font-family:inherit}
   /** ปุ่มที่เรียก API: กันกดซ้ำ + วงหมุน */
   function busy(e, label) { var b = e && e.currentTarget; if (!b) return function () {}; var t = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (label || 'กำลังส่ง…'); return function () { if (document.body.contains(b)) { b.disabled = false; b.textContent = t; } }; }
   function digits(v) { return String(v || '').replace(/\D/g, ''); }
-  function cidOk(v) { v = digits(v); if (v.length !== 13) return false; var s = 0; for (var i = 0; i < 12; i++) s += +v[i] * (13 - i); return (11 - s % 11) % 10 === +v[12]; }
+  function cidOk(v) { return digits(v).length === 13; }   // 2.0.1 ไม่ตรวจหลักสุดท้ายหน้าเว็บ (ตรวจหลังบ้าน · ติดป้ายให้เจ้าหน้าที่)
   function fmtCid(v) { v = digits(v); return v.length === 13 ? v.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5') : v; }
   function thDate(d) { if (!d) return ''; var p = String(d).slice(0, 10).split('-'); var w = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return WD[w] + ' ' + (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + (+p[0] + 543); }
 
@@ -143,7 +162,20 @@ button,input,select,textarea{font-family:inherit}
   function emOk(p) { return !!(p.emPrefix && p.emFn && p.emLn && p.emRel && digits(p.emPhone).length >= 9); }
   function emTxt(p) { return p.emFn ? p.emPrefix + p.emFn + ' ' + p.emLn + ' (' + p.emRel + ') ' + p.emPhone : '–'; }
   function birthOk(p) { var d = +p.bd, m = +p.bm, y = +p.by - 543; if (!d || !m || y < 1880) return false; var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCDate() === d && t.getUTCMonth() === m - 1 && t <= new Date(); }
-  function complete(p, i) { return !!(cidOk(p.cid) && birthOk(p) && p.prefix && p.fn && p.ln && p.gender && (i > 0 && p.same || (digits(p.phone).length >= 9 && p.house && p.subd)) && (p.allergy === 'no' || (p.allergy === 'yes' && p.drugs.some(Boolean))) && (p.disNone || p.dis.length || p.disOther) && emOk(p)); }
+  /** ช่องที่ยังขาดของคนที่ i → [[ชื่อช่อง, ข้อที่ต้องไปแก้]] */
+  function missing(p, i) {
+    var m = [];
+    if (!cidOk(p.cid)) m.push([digits(p.cid) ? 'เลขบัตรประชาชน (ต้องมี 13 หลัก)' : 'เลขบัตรประชาชน', 1]);
+    if (!birthOk(p)) m.push([p.bd || p.bm || p.by ? 'วันเกิด (วัน/เดือน/ปีไม่ถูกต้อง)' : 'วันเกิด', 1]);
+    if (!p.prefix) m.push(['คำนำหน้า', 2]); if (!p.fn) m.push(['ชื่อ', 2]); if (!p.ln) m.push(['นามสกุล', 2]); if (!p.gender) m.push(['เพศ', 2]);
+    if (!(i > 0 && p.same)) { if (digits(p.phone).length < 9) m.push(['เบอร์โทร', 3]); if (!p.house) m.push(['บ้านเลขที่', 3]); if (!p.dist) m.push(['เขต / อำเภอ', 3]); if (!p.subd) m.push(['แขวง / ตำบล', 3]); }
+    if (p.allergy !== 'no' && !(p.allergy === 'yes' && p.drugs.some(Boolean))) m.push([p.allergy === 'yes' ? 'ชื่อยาที่แพ้' : 'ประวัติการแพ้ยา', 4]);
+    if (!(p.disNone || p.dis.length || p.disOther)) m.push(['โรคประจำตัว', 5]);
+    if (!emOk(p)) { var e = []; if (!p.emPrefix) e.push('คำนำหน้า'); if (!p.emFn) e.push('ชื่อ'); if (!p.emLn) e.push('นามสกุล'); if (!p.emRel) e.push('ความเกี่ยวข้อง'); if (digits(p.emPhone).length < 9) e.push('เบอร์'); m.push(['ผู้ติดต่อฉุกเฉิน (' + e.join(' · ') + ')', 6]); }
+    return m;
+  }
+  function missBox(m, jump) { return h('div', { class: 'miss' }, [h('b', { text: 'ยังไม่ได้กรอก ' + m.length + ' ช่อง · แตะเพื่อไปกรอก' })].concat(m.map(function (x) { return h('button', { text: x[0] + ' ›', onclick: function () { jump(x[1]); } }); }))); }
+  function complete(p, i) { return !missing(p, i).length; }
   function inp(p, k, ph, o) { o = o || {}; var e = h('input', { class: 'big', placeholder: ph || '', inputmode: o.num ? 'numeric' : null, maxlength: o.max || null });
     e.value = p[k] || ''; e.addEventListener('input', function () { p[k] = e.value; if (o.after) o.after(); }); return e; }
   function monthSel(p) { var m = h('select', { class: 'big' }, [h('option', { value: '', text: 'เดือน' })].concat(MON.map(function (x, i) { return h('option', { value: String(i + 1), text: x }); })));
@@ -163,24 +195,17 @@ button,input,select,textarea{font-family:inherit}
         btn('ดูสถานะ', 'out', function () { var v = digits(ti.value); if (v.length !== 6) { toast('กรอกเลขติดตาม 6 หลัก'); return; } openStatus(v.slice(0, 3) + ' ' + v.slice(3)); })]),
       mine.length ? h('div', { class: 'card' }, [T('b', 'เลขติดตามในเครื่องนี้')].concat(mine.map(function (c) { return h('div', { class: 'kv', style: 'cursor:pointer', onclick: function () { openStatus(c.code); } }, [h('span', { text: c.code + ' · ' + c.n + ' คน' }), h('b', { style: 'color:var(--ind)', text: 'ดูสถานะ ›' })]); }))) : null];
   }
-  function vacTile() { return h('button', { class: 'tile', onclick: function () { openVac(); } }, [h('div', { class: 'ic', text: '💉' }), h('div', {}, [T('b', 'จองฉีดวัคซีน'), T('span', 'ไข้หวัดใหญ่ · พิษสุนัขบ้า (สุนัข/แมว) · ตรวจสอบ / เลื่อน / ยกเลิก')])]); }
+  function vacTile(pre) { return h('button', { class: 'tile' + (pre ? ' main' : ''), onclick: function () { S.prefill = pre || null; openVac(); } }, [h('div', { class: 'ic', text: '💉' }), h('div', {}, [T('b', 'จองฉีดวัคซีน'), T('span', 'ไข้หวัดใหญ่ · พิษสุนัขบ้า (สุนัข/แมว) · ตรวจสอบ / เลื่อน / ยกเลิก')])]); }
   V.home = function () {
     var off = S.boot && S.boot.on === false;
     return phone([
       h('div', { class: 'hero' }, [T('small', 'ศบส.37 ประสงค์-สุดสาคร ตู้จินดา'), T('h3', 'บริการออนไลน์'), T('p', 'ส่งเวชระเบียนล่วงหน้า หรือจองฉีดวัคซีน')]),
       off ? h('div', { class: 'alert a-amb', text: 'ปิดรับเวชระเบียนออนไลน์ชั่วคราว · มารับบริการได้ตามปกติ' }) : h('div', { class: 'card', style: 'border:2px solid var(--ind)' }, [T('div', 'ท่านเคยมารับบริการที่ศูนย์บริการสาธารณสุขฯ แล้วหรือไม่', 'q'),
         h('div', { class: 'row2' }, [
-          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'new'; go('newp'); } }, [h('span', { class: 'ic', text: '🙋' }), h('span', {}, [T('span', 'ไม่แน่ใจ/ไม่เคย')])]),
-          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'old'; go('oldp'); } }, [h('span', { class: 'ic', text: '🪪' }), h('span', {}, [T('span', 'เคยมาแล้ว'), h('small', { text: 'มีประวัติที่ศูนย์ฯ' })])])])]),
+          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'new'; S.pdpaOk = false; go('pdpa'); } }, [h('span', { class: 'ic', text: '🙋' }), h('span', {}, [T('span', 'ไม่แน่ใจ/ไม่เคย')])]),
+          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'old'; S.pdpaOk = false; go('oldp'); } }, [h('span', { class: 'ic', text: '🪪' }), h('span', {}, [T('span', 'เคยมาแล้ว'), h('small', { text: 'มีประวัติที่ศูนย์ฯ' })])])])]),
       vacTile()
     ].concat(track()));
-  };
-  V.newp = function () {
-    S.path = 'new';
-    return phone([back('home', 'มาครั้งแรก / ไม่แน่ใจ'),
-      h('div', { class: 'alert a-mint' }, [T('span', 'แนะนำให้ส่งเวชระเบียนล่วงหน้า เจ้าหน้าที่จะจัดทำเวชระเบียนให้ก่อนท่านมาถึง ไม่ต้องรอกรอกประวัติที่ศูนย์ฯ · ถ้าไม่แน่ใจว่าเคยมา เจ้าหน้าที่จะตรวจสอบให้')]),
-      h('button', { class: 'tile main', onclick: function () { go('pdpa'); } }, [h('div', { class: 'ic', text: '📝' }), h('div', {}, [T('b', 'ส่งเวชระเบียนล่วงหน้า'), T('span', 'กรอกประวัติครั้งเดียว ส่งได้หลายคนพร้อมกัน')])]),
-      vacTile()]);
   };
   V.oldp = function () {
     S.path = 'old';
@@ -191,8 +216,9 @@ button,input,select,textarea{font-family:inherit}
   };
   V.pdpa = function () {
     var ok = S.pdpaOk;
-    return phone([back(S.path === 'old' ? 'oldp' : 'newp'),
-      h('div', { class: 'card', style: 'line-height:1.7;font-size:14.5px' }, [T('b', S.path === 'old' ? 'ก่อนแจ้งเปลี่ยนแปลงข้อมูล' : 'ก่อนส่งเวชระเบียนออนไลน์'), h('br'),
+    return phone([back(S.path === 'old' ? 'oldp' : 'home', S.path === 'old' ? 'แจ้งเปลี่ยนแปลงข้อมูล' : 'ส่งเวชระเบียนล่วงหน้า'),
+      S.path === 'old' ? null : h('div', { class: 'alert a-mint' }, [T('span', 'ส่งเวชระเบียนล่วงหน้า เจ้าหน้าที่จะจัดทำเวชระเบียนให้ก่อนท่านมาถึง ไม่ต้องรอกรอกประวัติที่ศูนย์ฯ · ถ้าไม่แน่ใจว่าเคยมา เจ้าหน้าที่จะตรวจสอบให้ · ส่งเสร็จแล้วจองฉีดวัคซีนต่อได้')]),
+      h('div', { class: 'card', style: 'line-height:1.7' }, [T('b', S.path === 'old' ? 'ก่อนแจ้งเปลี่ยนแปลงข้อมูล' : 'ก่อนส่งเวชระเบียนออนไลน์'), h('br'),
         T('span', UNIT + ' สำนักอนามัย กรุงเทพมหานคร จะทำการเก็บข้อมูลที่ท่านกรอก ได้แก่ ข้อมูลระบุตัวตน ข้อมูลการขอรับบริการ ประวัติการแพ้ยา โรคประจำตัว และอาการเบื้องต้น เพื่อจัดเตรียมเวชระเบียนและให้บริการตามคลินิกที่ท่านเลือก')]),
       h('div', { class: 'alert a-blue' }, [T('span', 'ระยะเวลาเก็บข้อมูลและสิทธิของท่าน อยู่ใน "ประกาศความเป็นส่วนตัว"')]),
       h('button', { class: 'opt' + (ok ? ' on' : ''), onclick: function () { S.pdpaOk = !S.pdpaOk; render(); } }, [h('span', { class: 'ic', text: ok ? '☑️' : '⬜' }), h('span', {}, [T('span', 'ข้าพเจ้าได้อ่านและรับทราบ '), h('u', { style: 'color:var(--ind)', text: 'ประกาศความเป็นส่วนตัว', onclick: function (e) { e.stopPropagation(); go('privacy'); } }), T('span', ' และยินยอมให้เก็บและใช้ข้อมูลตามที่ระบุ')])])
@@ -219,12 +245,12 @@ button,input,select,textarea{font-family:inherit}
       kids.push(h('div', { class: 'pc' + (x.sel ? ' sel' : '') }, [
         h('div', { class: 'cb', text: x.sel ? '✓' : '', onclick: function () { x.sel = !x.sel; render(); } }),
         h('div', { class: 'tx' }, [h('b', { text: 'คนที่ ' + (i + 1) + ' · ' + (x.p.fn ? full(x.p) : 'ยังไม่ได้กรอก') }),
-          h('span', { class: 'tag ' + (c ? 't-mint' : 't-amb'), text: c ? 'กรอกครบแล้ว' : 'ยังกรอกไม่ครบ' }), h('span', { class: 'tag t-gray', text: clinTxt(x.p) })]),
+          h('span', { class: 'tag ' + (c ? 't-mint' : 't-amb'), text: c ? 'กรอกครบแล้ว' : 'ยังไม่ได้กรอก: ' + missing(x.p, i).map(function (y) { return y[0].split(' (')[0]; }).slice(0, 3).join(' · ') + (missing(x.p, i).length > 3 ? ' …' : '') }), h('span', { class: 'tag t-gray', text: clinTxt(x.p) })]),
         h('div', { class: 'ac' }, [h('button', { text: 'แก้ไข', onclick: function () { S.editing = i; go('f0'); } }), S.list.length > 1 ? h('button', { class: 'd', text: 'ลบ', onclick: function () { S.list.splice(i, 1); render(); } }) : null])]));
     });
     if (S.list.length < 10) kids.push(h('button', { class: 'tile', style: 'justify-content:center;border-style:dashed;color:var(--ind);font-weight:700', onclick: function () { S.list.push({ p: blank(), sel: true }); S.editing = S.list.length - 1; go('f0'); } }, [T('span', '＋ เพิ่มคน')]));
     if (S.list.length > 1) kids.push(h('div', { class: 'alert a-amb' }, [T('span', 'ท่านที่ไม่ได้เลือกจะไม่ถูกส่งข้อมูล')]));
-    if (sel.length && !okSel) kids.push(h('div', { class: 'err', text: 'คนที่เลือกยังกรอกไม่ครบ กด "แก้ไข" เพื่อกรอกให้ครบ' }));
+    if (sel.length && !okSel) kids.push(h('div', { class: 'err', text: 'คนที่เลือกยังกรอกไม่ครบ กด "แก้ไข" ของคนนั้นเพื่อกรอกช่องที่ขาด' }));
     return phone(kids, [btn(sel.length ? 'ตรวจทานและส่ง ' + sel.length + ' คน' : 'เลือกอย่างน้อย 1 คน', '', function () { go('review'); }, !okSel)]);
   };
   function formShell(title, body, nextOk) {
@@ -242,10 +268,8 @@ button,input,select,textarea{font-family:inherit}
     return formShell('ต้องการรับบริการคลินิกใด', body);
   };
   V.f1 = function () {
-    var p = S.list[S.editing].p, okc = h('div', { class: 'alert a-mint', text: '✓ เลขถูกต้องตามหลักตรวจสอบ' }), bad = h('div', { class: 'err', text: 'เลขบัตรไม่ถูกต้อง กรุณาตรวจอีกครั้ง' });
-    var chk = function () { okc.hidden = !cidOk(p.cid); bad.hidden = digits(p.cid).length !== 13 || cidOk(p.cid); };
-    var c = inp(p, 'cid', 'x-xxxx-xxxxx-xx-x', { num: true, max: 17, after: chk }); chk();
-    return formShell('เลขประจำตัวประชาชน และวันเกิด', [T('label', 'เลขประจำตัวประชาชน 13 หลัก', 'lbl'), c, okc, bad, T('label', 'วันเกิด', 'lbl'), birthRow(p)]);
+    var p = S.list[S.editing].p;
+    return formShell('เลขประจำตัวประชาชน และวันเกิด', [T('label', 'เลขประจำตัวประชาชน 13 หลัก', 'lbl'), inp(p, 'cid', 'x-xxxx-xxxxx-xx-x', { num: true, max: 17 }), T('label', 'วันเกิด', 'lbl'), birthRow(p)]);
   };
   V.f2 = function () {
     var p = S.list[S.editing].p, pre = h('div', { class: 'chips' });
@@ -329,8 +353,8 @@ button,input,select,textarea{font-family:inherit}
   V.f7 = function () {
     var i = S.editing, p = S.list[i].p, ok = complete(p, i);
     return phone([h('div', { class: 'top' }, [h('button', { text: '‹ แก้ไข', onclick: function () { go('f6'); } }), h('b', { text: 'สรุปข้อมูลคนที่ ' + (i + 1) })]),
-      T('div', 'ตรวจข้อมูลคนนี้', 'q'), summary(p, i, S.list), ok ? null : h('div', { class: 'err', text: 'ยังกรอกไม่ครบหรือไม่ถูกต้อง (ช่องที่บังคับ: เลขบัตร · วันเกิด · คำนำหน้า · ชื่อ · เพศ · เบอร์โทร · ที่อยู่ · แพ้ยา · โรคประจำตัว · ผู้ติดต่อฉุกเฉิน)' })],
-      [btn('✓ บันทึกคนนี้ไว้ในรายการ', '', function () { S.list[i].sel = true; go('list'); }), S.list.length < 10 ? btn('＋ บันทึกและเพิ่มคนถัดไป', 'out', function () { S.list[i].sel = true; S.list.push({ p: blank(), sel: true }); S.editing = S.list.length - 1; go('f0'); }) : null]);
+      T('div', 'ตรวจข้อมูลคนนี้', 'q'), ok ? null : missBox(missing(p, i), function (n) { go('f' + n); }), summary(p, i, S.list)],
+      [btn('✓ บันทึกคนนี้ไว้ในรายการ', '', function () { S.list[i].sel = true; go('list'); }), ok && S.list.length < 10 ? btn('＋ บันทึกและเพิ่มคนถัดไป', 'out', function () { S.list[i].sel = true; S.list.push({ p: blank(), sel: true }); S.editing = S.list.length - 1; go('f0'); }) : null]);
   };
   V.review = function () {
     var sel = S.list.filter(function (x) { return x.sel; }), kids = [back('list', 'ตรวจทานก่อนส่ง'), T('div', 'ส่งเวชระเบียน ' + sel.length + ' คน', 'q')];
@@ -353,6 +377,12 @@ button,input,select,textarea{font-family:inherit}
   function U() { if (!S.upds) { S.upds = [newU()]; S.ui = 0; } if (!S.upds[S.ui]) S.ui = 0; return S.upds[S.ui]; }
   function uChanges(u) { var p = u.p, ch = []; if (u.items.phone) ch.push(['เบอร์โทร', p.phone]); if (u.items.addr) ch.push(['ที่อยู่', addrTxt(p)]); if (u.items.allergy) ch.push(['แพ้ยา', allergyTxt(p)]); if (u.items.dis) ch.push(['โรคประจำตัว', disTxt(p)]); if (u.items.em) ch.push(['ผู้ติดต่อฉุกเฉิน', emTxt(p)]); return ch; }
   function uKeys(u) { return UITEMS.filter(function (x) { return u.items[x[0]]; }).map(function (x) { return x[0]; }); }
+  function uMissing(u) { var p = u.p, m = [];
+    if (!cidOk(p.cid)) m.push(['เลขบัตรประชาชน', 0]); if (!birthOk(p)) m.push(['วันเกิด', 0]); if (!p.fn) m.push(['ชื่อ', 0]); if (!p.ln) m.push(['นามสกุล', 0]);
+    if (!uKeys(u).length) m.push(['เรื่องที่ต้องการเปลี่ยน', 1]);
+    if (u.items.phone && digits(p.phone).length < 9) m.push(['เบอร์โทรใหม่', 2]); if (u.items.addr && !p.house) m.push(['บ้านเลขที่', 2]); if (u.items.addr && !p.subd) m.push(['แขวง / ตำบล', 2]);
+    if (u.items.allergy && !(p.allergy === 'no' || (p.allergy === 'yes' && p.drugs.some(Boolean)))) m.push(['ประวัติการแพ้ยา', 2]); if (u.items.dis && !(p.disNone || p.dis.length || p.disOther)) m.push(['โรคประจำตัว', 2]);
+    if (u.items.em && !emOk(p)) m.push(['ผู้ติดต่อฉุกเฉิน', 2]); return m; }
   function uOk(u) { var p = u.p; if (!cidOk(p.cid) || !birthOk(p) || !p.fn || !p.ln) return false; var k = uKeys(u); if (!k.length) return false;
     if (u.items.phone && digits(p.phone).length < 9) return false; if (u.items.addr && (!p.house || !p.subd)) return false;
     if (u.items.allergy && !(p.allergy === 'no' || (p.allergy === 'yes' && p.drugs.some(Boolean)))) return false; if (u.items.dis && !(p.disNone || p.dis.length || p.disOther)) return false; if (u.items.em && !emOk(p)) return false; return true; }
@@ -370,7 +400,7 @@ button,input,select,textarea{font-family:inherit}
       T('label', 'วันเกิด', 'lbl'), birthRow(p), T('label', 'คำนำหน้า', 'lbl'), pre,
       h('div', { class: 'row2' }, [h('div', {}, [T('label', 'ชื่อ', 'lbl'), inp(p, 'fn')]), h('div', {}, [T('label', 'นามสกุล', 'lbl'), inp(p, 'ln')])]),
       T('label', 'เลขประจำตัวผู้ป่วย (HN) ถ้าทราบ', 'lbl'), hn, T('div', 'ดูได้จากบัตรนัดหรือสมุดประจำตัวผู้ป่วย · ไม่ทราบก็ส่งได้', 'hint')],
-      function () { if (!cidOk(p.cid)) { toast('เลขบัตรประชาชนไม่ถูกต้อง'); return; } if (!birthOk(p)) { toast('วันเกิดไม่ถูกต้อง'); return; } if (!p.fn || !p.ln) { toast('กรุณากรอกชื่อและนามสกุล'); return; } go('u1'); });
+      function () { var m = uMissing(u).filter(function (x) { return x[1] === 0; }); if (m.length) { toast('ยังไม่ได้กรอก: ' + m.map(function (x) { return x[0]; }).join(' · ')); return; } go('u1'); });
   };
   V.u1 = function () {
     var u = U(), any = UITEMS.some(function (x) { return u.items[x[0]]; });
@@ -386,7 +416,7 @@ button,input,select,textarea{font-family:inherit}
     if (u.items.allergy) { sec('💊 ประวัติการแพ้ยา (ปัจจุบัน)'); allergyBlock(p, body); }
     if (u.items.dis) { sec('🩺 โรคประจำตัว (ปัจจุบันทั้งหมด)'); disBlock(p, body); }
     if (u.items.em) { sec('🆘 ผู้ติดต่อกรณีฉุกเฉิน'); body = body.concat(emBlock(p, function () {})); }
-    return ushell(2, 'กรอกข้อมูลใหม่', body, function () { if (!uOk(u)) { toast('กรอกข้อมูลที่เลือกให้ครบ'); return; } go('u3'); });
+    return ushell(2, 'กรอกข้อมูลใหม่', body, function () { var m = uMissing(u); if (m.length) { toast('ยังไม่ได้กรอก: ' + m.map(function (x) { return x[0]; }).join(' · ')); return; } go('u3'); });
   };
   V.u3 = function () {
     U(); var kids = [T('div', 'ส่งพร้อมกันได้หลายคน · ได้เลขติดตามเลขเดียว', 'qs')];
@@ -394,7 +424,7 @@ button,input,select,textarea{font-family:inherit}
       kids.push(h('div', { class: 'card', style: 'border-color:#c4b5fd' }, [h('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, [h('div', {}, [h('b', { text: 'คนที่ ' + (k + 1) + ' · ' + full(p) }), h('div', { class: 'qs', text: 'เลขบัตร ' + (fmtCid(p.cid) || '–') + ' · HN ' + (u.hn || 'ไม่ระบุ') })]),
           h('div', { style: 'display:flex;gap:4px' }, [h('button', { class: 'btn sm out', style: 'margin:0', text: 'แก้ไข', onclick: function () { S.ui = k; go('u0'); } }), S.upds.length > 1 ? h('button', { class: 'btn sm red', style: 'margin:0', text: 'ลบ', onclick: function () { S.upds.splice(k, 1); S.ui = 0; render(); } }) : null])]),
         h('div', { style: 'margin-top:6px' }, ch.length ? ch.map(function (c) { return h('div', { class: 'kv' }, [h('span', { text: c[0] }), h('b', { text: c[1] || '–' })]); }) : [h('div', { class: 'err', text: 'ยังไม่ได้เลือกเรื่องที่เปลี่ยน' })]),
-        uOk(u) ? null : h('div', { class: 'err', text: 'ข้อมูลคนนี้ยังไม่ครบ กด "แก้ไข"' })])); });
+        uOk(u) ? null : missBox(uMissing(u), function (n) { S.ui = k; go('u' + n); })])); });
     if (S.upds.length < 10) kids.push(h('button', { class: 'tile', style: 'justify-content:center;border-style:dashed;color:var(--ind);font-weight:700', onclick: function () { S.upds.push(newU()); S.ui = S.upds.length - 1; go('u0'); } }, [T('span', '＋ แจ้งเปลี่ยนข้อมูลของอีกคน')]));
     var ok = S.upds.every(uOk);
     return ushell(3, 'ตรวจทานก่อนส่ง', kids, function (e) {
@@ -411,7 +441,7 @@ button,input,select,textarea{font-family:inherit}
     return phone([h('div', { class: 'hero', style: 'text-align:center' }, [T('div', 'เลขติดตามสถานะเวชระเบียน', 'dl1'), T('div', 'ใช้ดูสถานะเท่านั้น ไม่ใช่เลขคิว', 'dl2'), codeEl]),
       h('div', { class: 'card' }, S.sent.map(function (p, i) { return h('div', { class: 'kv' }, [h('span', { text: (S.sentType === 'upd' ? 'แจ้งเปลี่ยน · ' : '') + 'คนที่ ' + (i + 1) }), h('b', { text: mask(p) + (S.sentType === 'upd' ? '' : ' · ' + clinTxt(p)) })]); })),
       h('div', { class: 'alert a-amb' }, [T('span', '📌 วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ')]),
-      vacTile(),
+      vacTile(S.sent.map(function (p, i) { var q = JSON.parse(JSON.stringify(p)); if (!q.phone && S.sent[0]) q.phone = S.sent[0].phone; return q; })),
       T('div', 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้ · เครื่องนี้จำเลขติดตามไว้ให้แล้ว', 'hint')],
       [h('div', { class: 'row2' }, [btn('คัดลอกลิงก์', 'out', function () { copyLink(S.code); }), btn('ดูสถานะ', '', function () { openStatus(S.code); })])]);
   };
@@ -539,14 +569,24 @@ button,input,select,textarea{font-family:inherit}
   function dobIso(p) { if (!p.dd || !p.mm || !p.yy) return null; var y = +p.yy - 543, d = new Date(Date.UTC(y, +p.mm - 1, +p.dd)); if (d.getUTCDate() !== +p.dd) return null; return d.toISOString().slice(0, 10); }
   function ageAt(dob, day) { var b = dob.split('-').map(Number), d = day.split('-').map(Number); var m = (d[0] - b[0]) * 12 + (d[1] - b[1]) - (d[2] < b[2] ? 1 : 0); return { y: Math.floor(m / 12), m: m }; }
   function autoGroups() { var v = S.v, d = dobIso(v.p); if (!d) return; var a = ageAt(d, v.day); (S.vb.groups || []).forEach(function (g) { if (!g.auto) return; var on = g.auto === 'old' ? a.y >= 65 : a.m >= 6 && a.m <= 24; var i = v.groups.indexOf(g.id); if (on && i < 0) v.groups.push(g.id); if (!on && i >= 0) v.groups.splice(i, 1); }); }
+  var PRE = { 'เด็กชาย': 'ด.ช.', 'เด็กหญิง': 'ด.ญ.' };
+  function fillFrom(v, q) { var p = v.p; p.prefix = PRE[q.prefix] || q.prefix || 'นาย'; p.fn = q.fn || ''; p.ln = q.ln || ''; p.cid = digits(q.cid); p.phone = digits(q.phone); p.dd = q.bd || ''; p.mm = q.bm || ''; p.yy = q.by || ''; v.from = q.cid; if (campOf(v.camp).kind === 'flu') autoGroups(); }
+  function prefillBar(v) {
+    if (!S.prefill || !S.prefill.length || v.resched) return null;
+    var row = h('div', { class: 'chips', style: 'margin-bottom:4px' }, S.prefill.map(function (q, i) { return h('button', { class: v.from === q.cid ? 'on' : '', text: (S.prefill.length > 1 ? 'คนที่ ' + (i + 1) + ' · ' : '') + (q.prefix || '') + (q.fn || ''), onclick: function () { fillFrom(v, q); render(); } }); })
+      .concat([h('button', { class: !v.from ? 'on' : '', text: 'กรอกใหม่', onclick: function () { v.from = ''; Object.assign(v.p, { fn: '', ln: '', cid: '', phone: '', dd: '', mm: '', yy: '' }); v.groups = []; render(); } })]));
+    return h('div', { class: 'card', style: 'background:var(--soft);border-color:#a7f3d0' }, [T('b', 'ใช้ข้อมูลที่เพิ่งส่งเวชระเบียน'), row]);
+  }
   function personBlock(p) {
-    var pre = h('select', { class: 'big' }, ['นาย', 'นาง', 'นางสาว', 'ด.ช.', 'ด.ญ.'].map(function (x) { return h('option', { text: x, value: x }); })); pre.value = p.prefix; pre.onchange = function () { p.prefix = pre.value; };
+    var pre = h('select', { class: 'big' }, ['นาย', 'นาง', 'นางสาว', 'ด.ช.', 'ด.ญ.'].concat(['นาย', 'นาง', 'นางสาว', 'ด.ช.', 'ด.ญ.'].indexOf(p.prefix) < 0 && p.prefix ? [p.prefix] : []).map(function (x) { return h('option', { text: x, value: x }); })); pre.value = p.prefix; pre.onchange = function () { p.prefix = pre.value; };
     return [T('label', 'คำนำหน้า · ชื่อ · นามสกุล', 'lbl'), h('div', { style: 'display:grid;grid-template-columns:90px 1fr;gap:6px' }, [pre, inp(p, 'fn', 'ชื่อ')]), (function () { var e = inp(p, 'ln', 'นามสกุล'); e.style.marginTop = '6px'; return e; })(),
       T('label', 'เลขบัตรประจำตัวประชาชน 13 หลัก', 'lbl'), inp(p, 'cid', '', { num: true, max: 13 }), T('label', 'เบอร์โทรศัพท์', 'lbl'), inp(p, 'phone', '', { num: true, max: 12 })];
   }
-  function basicErr(p) { if (!p.fn.trim() || !p.ln.trim()) return 'กรุณากรอกชื่อและนามสกุล'; if (!cidOk(p.cid)) return 'เลขบัตรประชาชนไม่ถูกต้อง'; if (digits(p.phone).length < 9) return 'กรุณากรอกเบอร์โทรศัพท์'; return ''; }
+  function basicErr(p) { if (!p.fn.trim() || !p.ln.trim()) return 'กรุณากรอกชื่อและนามสกุล'; if (!cidOk(p.cid)) return 'เลขบัตรประชาชนต้องมี 13 หลัก'; if (digits(p.phone).length < 9) return 'กรุณากรอกเบอร์โทรศัพท์'; return ''; }
   V.vform = function () {
     var v = S.v, c = campOf(v.camp), p = v.p, kids = [vtop('vday', c.name + ' · ' + thDate(v.day))];
+    if (v.from === undefined && S.prefill && S.prefill.length && !v.resched) fillFrom(v, S.prefill[0]);
+    kids.push(prefillBar(v));
     if (c.kind === 'flu') {
       var d = dobIso(p);
       var dd = h('select', { class: 'big' }, [h('option', { value: '', text: 'วัน' })].concat(Array.from({ length: 31 }, function (_, i) { return h('option', { value: String(i + 1), text: String(i + 1) }); })));
@@ -606,7 +646,7 @@ button,input,select,textarea{font-family:inherit}
   V.vfind = function () {
     var m = S.find, ci = h('input', { class: 'big', inputmode: 'numeric', maxlength: 13, placeholder: 'เลขบัตร 13 หลัก' }); ci.value = m.cid; ci.oninput = function () { m.cid = digits(ci.value); };
     var kids = [vtop('vhome', 'ตรวจสอบการจอง'), T('div', 'ตรวจสอบ / เลื่อน / ยกเลิก', 'q'), T('label', 'เลขบัตรประจำตัวประชาชน 13 หลัก', 'lbl'), ci, T('div', 'ใช้เลขบัตรของผู้รับวัคซีน (พิษสุนัขบ้า = เลขบัตรเจ้าของ)', 'hint'),
-      btn('ค้นหาการจอง', 'out', function (e) { if (!cidOk(m.cid)) { toast('เลขบัตรประชาชนไม่ถูกต้อง'); return; } var d = busy(e, 'กำลังค้นหา…'); api('vac.pubFind', { cid: m.cid }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ค้นหาไม่สำเร็จ'); return; } m.list = r.list; render(); }); })];
+      btn('ค้นหาการจอง', 'out', function (e) { if (!cidOk(m.cid)) { toast('กรอกเลขบัตรประชาชน 13 หลัก'); return; } var d = busy(e, 'กำลังค้นหา…'); api('vac.pubFind', { cid: m.cid }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ค้นหาไม่สำเร็จ'); return; } m.list = r.list; render(); }); })];
     if (m.list) {
       if (!m.list.length) kids.push(h('div', { class: 'bad', text: 'ไม่พบการจองของเลขบัตรนี้ (แสดงการจองที่รอฉีดและย้อนหลัง 7 วัน)' }));
       else kids.push(h('div', { class: 'hint', style: 'margin:10px 0 6px', text: 'พบ ' + m.list.length + ' รายการ' }));

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.0.0 · 9 ธ.ค. 2569) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.0.1 · 9 ธ.ค. 2569 · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
      กระดาน 3 คอลัมน์: บันทึกข้อมูลเสร็จสิ้น → เจ้าหน้าที่ตรวจสอบข้อมูล → เวชระเบียนพร้อมให้บริการ (แจ้งเปลี่ยน: แก้ไขข้อมูลเรียบร้อย)
      ส่งกลับให้แก้ (ข้อความถึงประชาชน) · แก้ข้อมูลแทน (ประชาชนโทรมา) · ขอลบ → ลบ · พร้อม = ลงทะเบียนกลาง (ใหม่ = สร้างด้วย HN · พบแล้ว = อัปเดตที่อยู่/เบอร์)
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · Edge omr.* 2.0.0 · แตะบรรทัด = คัดลอก -->
@@ -129,7 +129,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       x.kind === 'upd' ? h('span', { class: 'tag t-pur', text: '✏️ แจ้งเปลี่ยน: ' + x.changes.map(function (c) { return CHG[c] || c; }).join(' · ') }) : x.clinic ? h('div', { class: 'm', text: CLIN[x.clinic] }) : null,
       x.status === 'returned' ? h('div', { class: 'm', text: '"' + x.msg + '"' }) : null,
       x.match ? h('span', { class: 'tag t-mint', text: 'พบในทะเบียน' + (x.match.hn ? ' HN ' + x.match.hn : '') }) : x.kind === 'new' && x.status !== 'delreq' ? h('span', { class: 'tag t-blue', text: 'ใหม่ในทะเบียน' }) : null,
-      x.match && !x.match.birthOk ? h('span', { class: 'tag t-red', text: 'วันเกิดไม่ตรงทะเบียน' }) : null,
+      x.match && !x.match.birthOk ? h('span', { class: 'tag t-red', text: 'วันเกิดไม่ตรงทะเบียน' }) : null, x.cidBad ? h('span', { class: 'tag t-red', text: 'เลขบัตรอาจผิด' }) : null,
       p.allergy === 'yes' ? h('span', { class: 'tag t-red', text: 'แพ้ยา' }) : null, (p.dis || []).length ? h('span', { class: 'tag t-pur', text: 'โรคประจำตัว ' + p.dis.length }) : null]);
   }
   function drawer(x) {
@@ -162,7 +162,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
     return h('div', { class: 'dr' }, [h('div', { class: 'dh' }, [h('b', { text: x.name }), h('br'), h('span', { style: 'font-size:13px;opacity:.9', text: x.code + (x.total > 1 ? ' · คนที่ ' + x.seq + '/' + x.total : '') + ' · ส่ง ' + at(x.sentAt) })]),
       h('div', { class: 'db' }, [st >= 0 ? stepper(st, upd) : x.status === 'returned' ? h('div', { class: 'alert a-amb', text: 'ส่งกลับให้แก้แล้ว: "' + x.msg + '" · รอประชาชนแก้' }) : h('div', { class: 'alert a-red', text: 'ประชาชนขอลบข้อมูล · ' + at(x.delreqAt) }),
         x.checkingBy ? h('div', { class: 'm', style: 'font-size:12px;color:var(--k2)', text: 'ตรวจสอบโดย ' + x.checkingBy + ' · ' + at(x.checkingAt) + (x.readyBy ? ' · พร้อมโดย ' + x.readyBy + ' ' + at(x.readyAt) : '') + (x.hn ? ' · HN ' + x.hn : '') }) : null,
-        reg].concat(info).concat([h('div', { style: 'margin-top:10px' }, acts)]))]);
+        reg, x.cidBad && x.status !== 'delreq' ? h('div', { class: 'alert a-red', text: '⚠️ เลขบัตรประชาชนหลักสุดท้ายไม่ถูกต้องตามหลักตรวจสอบ · ตรวจกับประชาชน แล้ว "แก้ไขข้อมูลแทน" หรือ "ส่งกลับให้แก้"' }) : null].concat(info).concat([h('div', { style: 'margin-top:10px' }, acts)]))]);
   }
 
   // ---------------- กล่องโต้ตอบ ----------------
@@ -209,6 +209,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
     return kids;
   }
   function closeDlg() { S.dlg = null; render(); }
+  function goHome() { try { if (P && P.goHome) P.goHome(); } catch (e) {} }
 
   // ---------------- หน้า ----------------
   function vReq() {
@@ -268,7 +269,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
     var n = function (st) { return S.rows.filter(function (x) { return x.status === st; }).length; };
     var nav = [['req', '📋 คำขอเวชระเบียน', n('sent')], ['set', '⚙️ ตั้งค่า / QR', 0], ['rep', '📈 รายงาน', 0]];
     var body = S.nav === 'set' ? vSet() : S.nav === 'rep' ? vRep() : vReq();
-    app.appendChild(h('div', { class: 'desk' }, [h('aside', { class: 'sb' }, [h('div', { class: 'br' }, [h('i', { text: '37' }), h('div', {}, [h('b', { text: 'เวชระเบียนออนไลน์' }), h('span', { text: 'ส่งเวชระเบียนล่วงหน้า' })])])]
+    app.appendChild(h('div', { class: 'desk' }, [h('aside', { class: 'sb' }, [h('div', { class: 'br' }, [h('i', { text: '37' }), h('div', {}, [h('b', { text: 'เวชระเบียนออนไลน์' }), h('span', { text: 'ส่งเวชระเบียนล่วงหน้า' })])]), h('button', { class: 'nv', text: '↩️ กลับหน้าหลัก', onclick: goHome })]
       .concat(nav.map(function (x) { return h('button', { class: 'nv' + (S.nav === x[0] ? ' on' : ''), onclick: function () { S.nav = x[0]; render(); } }, [x[1], x[2] ? h('span', { class: 'cnt', text: String(x[2]) }) : null]); }))
       .concat([n('delreq') ? h('div', { class: 'nv', style: 'color:#B42318;cursor:default', text: '🗑️ ขอลบข้อมูล ' + n('delreq') }) : null,
         h('div', { class: 'me' }, [h('b', { text: S.boot.me.name }), h('br'), h('span', { style: 'color:var(--k2)', text: S.boot.on ? 'เปิดรับอยู่' : '⏸ ปิดรับชั่วคราว' })])])),
