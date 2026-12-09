@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ระบบวัคซีน · ศบส.37</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
+<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.0.0 · 9 ธ.ค. 2569) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
+     ภาพรวม/สต็อก · รับจองวันนี้ (เลือก Lot ของวัน · มาแล้ว = ตัดคลัง) · รับ/จ่าย (ขวด/คน) · ประวัติ · แบบตรวจนับ · สรุปรายเดือน · รายงานไข้หวัดใหญ่ (A4)
+     ผู้ดูแล: แคมเปญจอง · ตั้งค่า (วันตัดยอด · ผู้ลงนาม · กลุ่มเสี่ยง · Single/Multiple dose · ปิดงวด)
+     แบบที่ผ่าน: claude/PHC37_Vaccine_Mockup.html (สร้างจากต้นแบบด้วย pwabuild/vac_build.py) · Edge vac.* (2.18.0) · หน่วยในฐานข้อมูล = โดส -->
+<style>
+:root{--ink:#17201A;--mut:#5b6660;--bg:#f1f5f4;--g:#15703A;--g2:#3DA852;--gt:#EAF6EC;--line:#D8DED9;--soft:#F4F6F4;--amb:#E07B00;--red:#dc2626;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,Tahoma,sans-serif;background:#E6ECE9;color:var(--ink);font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+
+
+.map{background:#fff;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:14px 12px;box-shadow:inset 0 4px 0 var(--g2)}
+.map h1{font-size:16px;margin:2px 4px}.map p{margin:0 4px 8px;font-size:12px;color:var(--mut)}
+.map .grp{font-size:12px;font-weight:800;color:var(--mut);margin:12px 6px 4px}
+.map button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.map button:hover{background:var(--soft)}.map button.on{background:var(--gt);color:#0E5A2E;font-weight:700;box-shadow:inset 3px 0 0 var(--g)}
+.map button i{font-style:normal;min-width:28px;height:20px;border-radius:6px;background:#EEF1EF;font-size:11px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+.map button .c{margin-left:auto;background:var(--amb);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+.stage{padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.sid{font-size:13px;color:var(--mut);text-align:center}.sid b{color:var(--ink);font-size:15px}
+#view{width:100%;display:flex;justify-content:center;min-width:0}
+/* โทรศัพท์ */
+.ph{width:380px;max-width:100%;border-radius:38px;background:#111;padding:10px;box-shadow:0 14px 34px #0003}
+.scr{border-radius:28px;overflow:hidden;height:740px;background:var(--bg);display:flex;flex-direction:column}
+.body{flex:1;overflow-y:auto;padding:14px}.body::-webkit-scrollbar{width:0}
+.foot{padding:10px 14px 14px;border-top:1px solid #dde5e1;background:var(--bg)}
+.hero{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
+.hero small{opacity:.9;font-size:12.5px}.hero h3{margin:4px 0 2px;font-size:22px}.hero p{margin:0;font-size:13.5px}
+.tile{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;border:2px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.tile .ic{font-size:30px}.tile b{display:block;font-size:16.5px}.tile span{font-size:13px;color:var(--mut)}
+.tile.off{opacity:.55;cursor:not-allowed}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top button{border:0;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;color:#0f766e;cursor:pointer}.top b{font-size:14px;color:var(--mut)}
+.q{font-size:19px;font-weight:800;margin:2px 0 10px;line-height:1.35}
+.lbl{display:block;font-size:13.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.big{width:100%;border:1.5px solid #cbd5d1;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:12px;font-weight:700;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:default}.btn.out{background:#fff;color:#0f766e;border:2px solid #0f766e}.btn.red{background:#fff;color:var(--red);border:2px solid var(--red)}
+.card{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border:1px solid #e2e8f0}
+.chk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer;font-size:14.5px}
+.chk.on{border-color:#0f766e;background:#f0fdfa}.chk input{margin-top:3px;transform:scale(1.2)}
+.chk small{display:block;color:var(--mut);font-size:12px}
+.day{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px}
+.day h4{margin:0 0 6px;font-size:15px}
+.rd{display:flex;gap:6px;flex-wrap:wrap}
+.rb{border:1.5px solid #cbd5d1;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13.5px;text-align:left}
+.rb small{display:block;font-size:12px;color:var(--mut)}.rb.on{border-color:#0f766e;background:#0f766e;color:#fff}.rb.on small{color:#e0fffa}
+.rb:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.code{font-size:34px;font-weight:800;letter-spacing:3px;text-align:center;color:#0f766e;margin:4px 0}
+.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+/* เดสก์ท็อป */
+.desk{width:1080px;max-width:100%;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0002;overflow:hidden;border:1px solid var(--line)}
+.dh{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--g);color:#fff}
+.dh b{font-size:16px}.dh .u{margin-left:auto;font-size:13px;opacity:.9}
+.tabs{display:flex;gap:2px;padding:6px 10px 0;background:#f4f6f4;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--g);font-weight:700;box-shadow:0 -2px 0 var(--g) inset}
+.dc{padding:14px 16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.kpi small{color:var(--mut);font-size:12.5px;display:block}.kpi b{font-size:22px}
+.kpi.w b{color:var(--amb)}.kpi.r b{color:var(--red)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{background:#f4f6f4;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-weight:700;color:#33403a;white-space:nowrap}
+table.t td{padding:6px 8px;border-bottom:1px solid #eef1ef;vertical-align:top}
+table.t td.n,table.t th.n{text-align:right}
+table.t tr.cat td{background:#fafbfa;font-weight:800;color:var(--g)}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;background:#eef1ef;color:#33403a;white-space:nowrap}
+.tag.r{background:#fee2e2;color:#991b1b}.tag.w{background:#ffedd5;color:#9a3412}.tag.g{background:#dcfce7;color:#166534}.tag.b{background:#dbeafe;color:#1e40af}
+.fx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.fx label{font-size:13px;color:var(--mut)}
+.in{border:1px solid #cbd5d1;border-radius:8px;padding:6px 8px;background:#fff;min-width:0}
+.b{border:1px solid #cbd5d1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+.b.p{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}.b.r{color:var(--red);border-color:#fecaca}.b.a{background:var(--amb);border-color:var(--amb);color:#fff}
+.b:disabled{opacity:.4;cursor:not-allowed}.b.sm{padding:3px 8px;font-size:12.5px}
+.b.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.sec{font-size:15px;font-weight:800;margin:14px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.bk{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.bk .nm b{font-size:15px}.bk .nm small{display:block;color:var(--mut);font-size:12.5px}
+.bk.done{background:#f8fafc}
+.hint{font-size:12.5px;color:var(--mut)}
+/* กระดาษ A4 */
+.paperwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.ctl{width:794px;max-width:100%;background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.paper{width:794px;height:1123px;background:#fff;box-shadow:0 8px 24px #0003;padding:38px 42px;overflow:hidden;position:relative;font-family:Sarabun,Tahoma,sans-serif;color:#000}
+.paper .in2{font-size:16pt}
+.paper h2{text-align:center;margin:0 0 .2em;font-size:1.15em}
+.paper .c{text-align:center}
+.paper table{width:100%;border-collapse:collapse;margin-top:.4em}
+.paper th,.paper td{border:1px solid #000;padding:.12em .3em;font-size:.72em;vertical-align:top}
+.paper th{background:#eee;text-align:center}
+.paper td.n{text-align:right}.paper td.cc{text-align:center}
+.paper .sg{display:grid;gap:1.2em;margin-top:1.6em;font-size:.75em;text-align:center}
+.paper .sm{font-size:.62em;color:#333}
+.fitinfo{position:absolute;right:8px;bottom:6px;font-size:10px;color:#999}
+.below{width:794px;max-width:100%;background:#fff;border-radius:12px;padding:12px;border:1px solid var(--line)}
+/* โน้ต */
+.notes{background:#fff;border-left:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:14px}
+.notes h3{margin:0 0 4px;font-size:15px}.notes p{font-size:12.5px;color:var(--mut);margin:0 0 8px}
+.notes textarea{width:100%;min-height:150px;border:1px solid #cbd5d1;border-radius:10px;padding:8px;font-size:14px}
+.notes .dsc{font-size:13px;background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17201A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .map,.notes,.sid,.ctl,.below,.toast{display:none!important}
+  .stage{padding:0}
+  .paper{box-shadow:none;margin:0}
+  .fitinfo{display:none}
+}
+
+body{background:#F4F6F4}
+.desk{width:100%;max-width:none;border-radius:0;box-shadow:none;border:0;min-height:100vh;overflow:visible}
+.dh{position:sticky;top:0;z-index:3}.tabs{position:sticky;top:44px;z-index:3}
+.load{padding:40px;text-align:center;color:var(--mut)}
+.paperwrap{padding-bottom:20px}
+.dlg{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:20}.dlg>div{background:#fff;border-radius:14px;padding:16px;width:min(520px,94%);max-height:90vh;overflow:auto}
+@media print{.desk>.dh,.desk>.tabs,.toast{display:none!important}.dc{padding:0!important}.desk{min-height:0}}
+</style>
+</head>
+<body>
+<div id="view"><div class="load">กำลังโหลดระบบวัคซีน…</div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+// ====================== ข้อมูลตัวอย่าง (สมมติทั้งหมด) ======================
+let TODAY='',USER='',CATS=[],VAC=[],AGENCIES=[],CLINICS=[],SET={rg:[],closed:[],cut:29,seatView:'num'},CAMP=[],TX=[],BK=[],LOTDAY={},STATS={pending:{},unmarked:[],used:{}},ME={},BOOT=null,PBK=[];
+const P0=(function(){try{return window.parent&&window.parent!==window?window.parent.PHC37:null}catch(e){return null}})();
+function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r||{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
+function D(v){return v?String(v).slice(0,10):''}
+function fromBoot(r){BOOT=r;TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
+ CATS=r.cats.map(c=>({id:c.cat_id,name:c.name}));
+ VAC=r.vaccines.filter(v=>v.active).map(v=>({id:v.vid,name:v.name,cat:v.cat_id,dpv:v.dpv,minq:v.minq,sort:v.sort}));
+ AGENCIES=r.cfg.agencies||[];CLINICS=(r.cfg.clinics||[]).concat(['สูญเสีย']);
+ SET=Object.assign({},r.cfg,{rg:r.groups.filter(g=>g.active).map(g=>({id:g.gkey,name:g.label,auto:g.auto||''})),allg:r.groups,closed:r.closed.map(x=>x.ym)});
+ CAMP=r.camps.map(c=>({id:c.camp_id,kind:c.kind,vid:c.vid,name:c.name,icon:c.icon,open:c.active,from:D(c.day_from)||'2000-01-01',to:D(c.day_to)||'2100-12-31',dayFrom:D(c.day_from),dayTo:D(c.day_to),
+  mode:c.mode,days:c.weekdays||[],rounds:(c.rounds||[]).map(x=>({id:x.id,name:x.name,start:x.start,end:x.end,seats:x.seats})),cutoff:c.cutoff_hours,reserve:c.reserve,clinic:c.clinic}));
+ if(!CAMP.find(c=>c.id===S.deskCamp)&&CAMP[0])S.deskCamp=CAMP[0].id;if(!CAMP.find(c=>c.id===S.campSel)&&CAMP[0])S.campSel=CAMP[0].id;
+ if(!S.deskDate)S.deskDate=TODAY;if(!S.r1.asof){S.r1.asof=TODAY;S.r1.cdate=TODAY;const p=P(TODAY);S.r1.fy=p.m>=10?p.y+544:p.y+543}
+ if(!S.r2.ym){S.r2.ym=ymOf(TODAY);S.r3.ym=ymOf(TODAY)}}
+function mapTx(t){return{id:t.tx_id,type:t.kind,date:D(t.day),agency:t.agency||'',clinic:t.clinic||'',vid:t.vid,lot:t.lot,brand:t.brand||'-',exp:D(t.exp),qty:t.qty,thai:t.thai,foreign:t.foreign_n,loss:t.loss,groups:t.groups,note:t.note||'',user:t.created_by||'',ref:t.bk_id?String(t.bk_id):'',bk:t.bk_id}}
+function loadTx(){return api('period',{from:'2000-01-01',to:'2100-12-31'}).then(r=>{if(!r.ok){toast(r.message||'โหลดรายการไม่สำเร็จ');return}TX=r.tx.map(mapTx);
+  const m=lotsMeta();TX.forEach(t=>{if(t.type==='out'&&!m[t.vid+'|'+t.lot])t.orphan=1})})}
+function loadAll(){return api('boot',{}).then(r=>{if(!r.ok){document.getElementById('view').innerHTML='<div class="load">'+esc(r.message||'โหลดไม่สำเร็จ')+'</div>';return Promise.reject()}fromBoot(r);return loadTx()})}
+function refresh(msg){return loadAll().then(()=>{if(msg)toast(msg);render()},()=>{})}
+function mapBk(b){return{id:b.id,camp:S.deskCamp,date:S.deskDate,round:b.round,status:b.status,name:b.name,cid:b.cid?'x-xxxx-xxxxx-'+b.cid.slice(10,12)+'-'+b.cid.slice(12):'',cidFull:b.cid,phone:b.phone||'',dob:b.dob,groups:b.groups,main:b.main,animals:b.pets||{},code:b.code.replace(' ',''),lot:b.lot,dz:b.doses}}
+function loadDesk(){S.deskLoading=1;return api('desk',{camp:S.deskCamp,day:S.deskDate}).then(r=>{S.deskLoading=0;if(!r.ok){toast(r.message||'โหลดไม่สำเร็จ');return}BK=r.list.map(mapBk);LOTDAY[S.deskCamp]=r.lotday?r.lotday.lot:'';if(S.scr==='s5')render()})}
+// ====================== คำนวณยอด ======================
+function campOf(b){return CAMP.find(c=>c.id===b.camp)}
+function doses(b){return b.dz!=null?b.dz:(campOf(b)&&campOf(b).kind==='rab'?((b.animals||{}).dog||0)+((b.animals||{}).cat||0):1)}
+function petTxt(a){a=a||{};return [a.dog?'🐶 สุนัข '+a.dog+' ตัว':'',a.cat?'🐱 แมว '+a.cat+' ตัว':''].filter(Boolean).join(' · ')}
+function fmtCode(c){c=String(c||'');return c.slice(0,3)+' '+c.slice(3)}
+function primary(gs){for(const r of SET.rg)if((gs||[]).includes(r.id))return r.id;return (gs||[])[0]}
+function rgName(id){return (SET.rg.find(r=>r.id===id)||{name:id||'-'}).name}
+const vOf=id=>VAC.find(v=>v.id===id)||{id:id,name:id,dpv:1,minq:0};
+function lotsMeta(){const m={};TX.filter(t=>t.type==='in').forEach(t=>{const k=t.vid+'|'+t.lot;if(!m[k])m[k]={vid:t.vid,lot:t.lot,brand:t.brand,exp:t.exp}});return m}
+function autoLoss(list){const g={};list.filter(t=>t.type==='out'&&t.clinic!=='สูญเสีย').forEach(t=>{const k=t.vid+'|'+t.lot+'|'+t.date;g[k]=(g[k]||0)+(+t.thai||0)+(+t.foreign||0)});
+ const r={},det=[];for(const k in g){const[v,l,d]=k.split('|');const dpv=vOf(v).dpv;if(dpv>1&&g[k]>0){const vi=Math.ceil(g[k]/dpv),ls=vi*dpv-g[k];r[v+'|'+l]=(r[v+'|'+l]||0)+ls;det.push({vid:v,lot:l,date:d,used:g[k],vials:vi,loss:ls})}}return{r,det}}
+function agg(from,to){const list=TX.filter(t=>(!from||t.date>=from)&&(!to||t.date<=to));const m=lotsMeta(),o={};
+ for(const k in m)o[k]={...m[k],in:0,thai:0,foreign:0,loss:0,auto:0};
+ list.forEach(t=>{const k=t.vid+'|'+t.lot;if(!o[k])return;if(t.type==='in')o[k].in+=+t.qty;else{o[k].thai+=+t.thai||0;o[k].foreign+=+t.foreign||0;o[k].loss+=+t.loss||0}});
+ const a=autoLoss(list);for(const k in a.r)if(o[k])o[k].auto=a.r[k];
+ for(const k in o){const x=o[k];const d=vOf(x.vid).dpv;x.bal=x.in-x.thai-x.foreign-x.loss-x.auto;x.inV=VV(x.in,d);x.usedV=VV(x.thai+x.foreign+x.auto,d);x.lossV=VV(x.loss,d);x.balV=VV(x.bal,d)}return o}
+function stock(asof){return agg(null,asof||'9999-12-31')}
+const expired=(l,d)=>l.exp<(d||TODAY);
+function pendingDoses(cid){return STATS.pending[cid]||0}
+function bookable(c){const st=stock();let s=0;for(const k in st){const l=st[k];if(l.vid===c.vid&&!expired(l)&&l.bal>0)s+=l.bal}
+ const p=pendingDoses(c.id);return{stock:s,pend:p,res:c.reserve,free:Math.max(0,s-p-c.reserve)}}
+function used(c,d,r){if(d>=TODAY&&!(S.scr==='s5'&&d===S.deskDate&&c.id===S.deskCamp))return STATS.used[c.id+'|'+d+'|'+(r==null||c.mode==='day'?'*':r)]||0;return BK.filter(b=>b.camp===c.id&&b.date===d&&(r==null||c.mode==='day'||b.round===r)&&b.status!=='cancel').reduce((s,b)=>s+doses(b),0)}
+// ====================== วันที่ ======================
+const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+function P(d){const[y,m,dd]=d.split('-').map(Number);return{y,m,d:dd}}
+function th(d){const p=P(d);return p.d+' '+TM[p.m-1]+' '+String(p.y+543).slice(-2)}
+function thF(d){const p=P(d);return p.d+' '+TMF[p.m-1]+' '+(p.y+543)}
+function thS(d){const p=P(d);return String(p.d).padStart(2,'0')+'/'+String(p.m).padStart(2,'0')+'/'+String(p.y+543).slice(-2)}
+function dow(d){return new Date(d+'T00:00:00Z').getUTCDay()}
+function addD(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function iso(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function lastDay(y,m){return new Date(y,m,0).getDate()}
+function cutOf(y,m){return iso(y,m,Math.min(SET.cut,lastDay(y,m)))}
+function period(ym){const[y,m]=ym.split('-').map(Number);const py=m===1?y-1:y,pm=m===1?12:m-1;return{from:addD(cutOf(py,pm),1),to:cutOf(y,m)}}
+function ymOf(d){const p=P(d);const c=cutOf(p.y,p.m);if(d<=c)return iso(p.y,p.m,1).slice(0,7);return p.m===12?(p.y+1)+'-01':iso(p.y,p.m+1,1).slice(0,7)}
+function ymName(ym){const[y,m]=ym.split('-').map(Number);return TMF[m-1]+' '+(y+543)}
+function isClosed(d){return SET.closed.includes(ymOf(d))}
+function ageY0(dob){const b=new Date(dob+'T00:00:00'),t=new Date(TODAY+'T00:00:00');let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function ageM(dob){const b=new Date(dob+'T00:00:00'),t=new Date(TODAY+'T00:00:00');return (t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth()-(t.getDate()<b.getDate()?1:0)}
+function VV(doses,dpv){return Math.round(doses/(dpv||1)*100)/100}
+function vialTxt(doses,dpv){return VV(doses,dpv)+' ขวด'}
+// ====================== สถานะหน้าจอ ======================
+const S={scr:'s1',deskQ:'',deskCamp:'flu',deskDate:'',outRows:null,inRows:null,hist:{type:'',vid:'',from:'',to:''},r1:{fy:0,asof:'',cdate:'',zero:false},r2:{ym:'',idle:false},r3:{mode:'month',ym:''},campSel:'flu',dirty:{}};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function go(id){if(S.scr==='a1'&&S.dirty.camp&&!confirm('ยังไม่ได้บันทึกแคมเปญ · ออกจากหน้านี้?'))return;if(S.scr==='a2'&&S.dirty.set&&!confirm('ยังไม่ได้บันทึกการตั้งค่า · ออกจากหน้านี้?'))return;S.dirty={};S.scr=id;S.top=1;if(id==='s5')loadDesk();render()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let RQ=0;function render(){if(RQ)return;RQ=1;Promise.resolve().then(()=>{RQ=0;draw()})}   // วาดหลังเหตุการณ์ปัจจุบันจบ (กันวาดซ้อนตอน change จาก blur)
+function draw(){if(!BOOT)return;if(!ME.isAdmin&&/^a/.test(S.scr))S.scr='s1';const f=V[S.scr]||V.s1;const y=window.scrollY;const out=f();document.getElementById('view').innerHTML=/^r/.test(S.scr)?desk(S.scr,out):out;if(AFTER[S.scr])AFTER[S.scr]();window.scrollTo(0,S.top?0:y);S.top=0}
+const V={},AFTER={};
+// ====================== เจ้าหน้าที่ ======================
+const STN={wait:'รอฉีด',came:'มาแล้ว',no:'ไม่มา',else:'ฉีดที่อื่นแล้ว',sick:'ป่วย',cancel:'ยกเลิก'};
+function stTag(s){const c={wait:'b',came:'g',no:'r',else:'w',sick:'w',cancel:''}[s];return '<span class="tag '+c+'">'+STN[s]+'</span>'}
+function desk(tab,body){const T=[['s1','ภาพรวม/สต็อก'],['s5','รับจองวันนี้'],['s2','รับวัคซีน'],['s3','จ่ายวัคซีน'],['s4','ประวัติรับ-จ่าย'],['r1','แบบตรวจนับ'],['r2','สรุปรายเดือน'],['r3','รายงานไข้หวัดใหญ่']].concat(ME.isAdmin?[['a1','แคมเปญจอง'],['a2','ตั้งค่า']]:[]);
+ const un=unmarked().length;
+ return '<div class="desk"><div class="dh"><b>💉 คลังวัคซีน + จองฉีดวัคซีน</b><span class="tag" style="background:#ffffff30;color:#fff">'+ymName(ymOf(TODAY))+' · ตัดยอด '+thF(period(ymOf(TODAY)).to)+'</span><span class="u">'+esc(USER)+(ME.isAdmin?' · ผู้ดูแล':'')+' <button class="b sm" style="margin-left:6px" onclick="refresh(\'อัปเดตแล้ว\')">🔄</button></span></div>'+
+ '<div class="tabs">'+T.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='s5'&&un?' <span class="tag r">'+un+'</span>':'')+'</button>').join('')+'</div><div class="dc">'+body+'</div></div>'}
+function unmarked(){return STATS.unmarked.map(x=>({date:x.day,camp:x.camp}))}
+V.s1=()=>{const st=stock();const ym=ymOf(TODAY),pr=period(ym);const mv=agg(pr.from,pr.to);let tot=0,nl=0,near=0,exq=0,ut=0,uf=0,ls=0;
+ const lim=addD(TODAY,+SET.nearDays||90);const low=[];
+ for(const k in st){const l=st[k];if(l.bal>0){tot+=l.balV;nl++;if(expired(l))exq++;else if(l.exp<=lim)near++}}
+ for(const k in mv){ut+=mv[k].thai;uf+=mv[k].foreign;ls+=mv[k].lossV}
+ VAC.forEach(v=>{let s=0;for(const k in st){const l=st[k];if(l.vid===v.id&&!expired(l))s+=l.balV}if(v.minq&&s<v.minq)low.push(v.name+' ('+s+'/'+v.minq+' ขวด)')});
+ const days=Math.round((new Date(pr.to+'T00:00:00Z')-new Date(TODAY+'T00:00:00Z'))/864e5);
+ const pend={};CAMP.forEach(c=>pend[c.vid]=pendingDoses(c.id));
+ let rows='';CATS.forEach(c=>{rows+='<tr class="cat"><td colspan="9">'+c.name+'</td></tr>';VAC.filter(v=>v.cat===c.id).forEach(v=>{const ls2=Object.values(st).filter(l=>l.vid===v.id&&l.bal>0).sort((a,b)=>a.exp<b.exp?-1:1);
+  if(!ls2.length)rows+='<tr><td>'+v.name+' <span class="hint">('+v.dpv+')</span></td><td colspan="6" class="hint">ไม่มีคงเหลือ</td></tr>';
+  ls2.forEach((l,i)=>{const ex=expired(l),nr=!ex&&l.exp<=lim;rows+='<tr><td>'+(i?'':v.name+' <span class="hint">('+v.dpv+')</span>')+'</td><td>'+l.lot+'</td><td>'+l.brand+'</td><td>'+thS(l.exp)+' '+(ex?'<span class="tag r">หมดอายุ</span>':nr?'<span class="tag w">ใกล้หมด</span>':'')+'</td><td class="n"><b>'+l.balV+'</b></td><td class="n">'+(v.dpv>1?l.bal:'<span class="hint">-</span>')+'</td><td class="n">'+(i===0&&pend[v.id]!=null?'<span class="tag b">'+pend[v.id]+'</span>':'')+'</td></tr>'})})});
+ return desk('s1','<div class="kpis"><div class="kpi"><small>คงเหลือรวม (ขวด)</small><b>'+tot+'</b></div><div class="kpi"><small>จำนวน Lot</small><b>'+nl+'</b></div><div class="kpi w"><small>ใกล้หมดอายุ ≤'+(+SET.nearDays||90)+' วัน</small><b>'+near+'</b></div><div class="kpi r"><small>หมดอายุแต่ยังมีของ</small><b>'+exq+'</b></div>'+
+ '<div class="kpi"><small>ฉีดรอบนี้ ไทย / ต่างชาติ (คน)</small><b>'+ut+' / '+uf+'</b></div><div class="kpi"><small>สูญเสียรอบนี้ (ขวด)</small><b>'+ls+'</b></div><div class="kpi"><small>อีกกี่วันถึงวันตัดยอด</small><b>'+days+'</b></div><div class="kpi"><small>จองรอฉีด (ทุกแคมเปญ)</small><b style="color:var(--blue)">'+CAMP.reduce((s,c)=>s+pendingDoses(c.id),0)+'</b></div></div>'+
+ (low.length?'<div class="warn">⚠️ ต่ำกว่าขั้นต่ำ (ไม่นับ Lot หมดอายุ): '+low.join(' · ')+'</div>':'')+
+ '<table class="t"><tr><th>วัคซีน (โดส/ขวด)</th><th>Lot</th><th>ยี่ห้อ</th><th>หมดอายุ</th><th class="n">คงเหลือ (ขวด)</th><th class="n">ฉีดได้ (โดส) · เฉพาะ Multiple</th><th class="n">จองรอฉีด (คน)</th></tr>'+rows+'</table>')};
+// ---- S5 รับจองวันนี้
+function lotsFor(vid){const st=stock();return Object.values(st).filter(l=>l.vid===vid&&l.bal>0&&!expired(l)).sort((a,b)=>a.exp<b.exp?-1:1)}
+V.s5=()=>{const c=CAMP.find(x=>x.id===S.deskCamp);const d=S.deskDate;const lots=lotsFor(c.vid);
+ const cur=lots.find(l=>l.lot===LOTDAY[c.id]);const q=S.deskQ.replace(/\s/g,'');const list=BK.filter(b=>b.camp===c.id&&b.date===d&&(!q||b.code.includes(q)||b.name.includes(q)||(b.cidFull||'').endsWith(q)||String(b.phone).replace(/\D/g,'').endsWith(q))).sort((a,b)=>a.round<b.round?-1:1);
+ const cnt=k=>list.filter(b=>b.status===k).reduce((s,b)=>s+(k==='came'?doses(b):1),0);
+ const um=unmarked();
+ let body='<div class="fx">'+CAMP.map(x=>'<button class="b '+(x.id===c.id?'on':'')+'" onclick="S.deskCamp=\''+x.id+'\';loadDesk()">'+x.icon+' '+x.name+'</button>').join('')+
+  '<input class="in" style="margin-left:auto;width:230px" placeholder="🔎 เลขจอง / ชื่อ / เลขบัตรท้าย / เบอร์ท้าย" value="'+esc(S.deskQ)+'" onchange="S.deskQ=this.value;render()"><label>วันที่</label><input type="date" class="in" value="'+d+'" onchange="S.deskDate=this.value;loadDesk()"><button class="b" onclick="loadDesk()">🔄</button><button class="b" onclick="printDesk()">🖨 พิมพ์รายชื่อ</button></div>'+(S.deskLoading?'<div class="hint">กำลังโหลด…</div>':'');
+ if(um.length)body+='<div class="bad">⚠️ มีการจองที่ <b>ยังไม่บันทึกผล</b> '+um.length+' รายการ (วันที่ผ่านมาแล้ว): '+[...new Set(um.map(b=>th(b.date)))].map(x=>'<a href="#" onclick="S.deskDate=\''+um.find(b=>th(b.date)===x).date+'\';S.deskCamp=\''+um.find(b=>th(b.date)===x).camp+'\';loadDesk();return false">'+x+'</a>').join(' · ')+'</div>';
+ body+='<div class="box" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f0fdf4;border-color:#bbf7d0"><b>Lot ที่ใช้วันนี้</b><select class="in" onchange="setLot(this.value)"><option value="">— เลือก Lot ก่อนเริ่มรอบ —</option>'+
+  lots.map(l=>'<option value="'+l.lot+'" '+(l.lot===LOTDAY[c.id]?'selected':'')+'>'+l.lot+' · Exp '+thS(l.exp)+' · เหลือ '+l.bal+'</option>').join('')+'</select>'+
+  (cur&&cur.bal<5?'<span class="tag r">Lot นี้เหลือ '+cur.bal+' โดส — เตรียมเปลี่ยน Lot</span>':'')+'<span class="hint">เปลี่ยนกลางวันได้ · กด "มาแล้ว" ตัดคลังจาก Lot ที่เลือกอยู่ ณ ตอนกด</span>'+(!LOTDAY[c.id]?'<span class="tag r">ยังไม่ได้เลือก Lot</span>':'')+'</div>';
+ body+='<div class="kpis" style="margin-top:10px"><div class="kpi"><small>จองทั้งหมด (ไม่รวมยกเลิก)</small><b>'+list.filter(b=>b.status!=='cancel').length+'</b></div><div class="kpi"><small>มาแล้ว (โดสที่ตัดคลัง)</small><b style="color:var(--g)">'+cnt('came')+'</b></div>'+
+  '<div class="kpi"><small>รอฉีด</small><b style="color:var(--blue)">'+cnt('wait')+'</b></div><div class="kpi"><small>ไม่มา / ที่อื่น / ป่วย</small><b>'+cnt('no')+' / '+cnt('else')+' / '+cnt('sick')+'</b></div></div>';
+ c.rounds.forEach(r=>{const L=list.filter(b=>b.round===r.id);body+='<div class="sec">'+r.name+' <span class="hint">('+used(c,d,r.id)+'/'+r.seats+(c.mode==='day'?' ตัว':' ที่')+')</span></div>';
+  if(!L.length)body+='<div class="hint">ไม่มีการจอง</div>';
+  L.forEach(b=>{const done=b.status!=='wait';body+='<div class="bk '+(done?'done':'')+'"><div class="code" style="font-size:15px;letter-spacing:0;white-space:nowrap">'+fmtCode(b.code)+'</div><div class="nm"><b>'+esc(b.name)+'</b> '+stTag(b.status)+(b.isNew?' <span class="tag b">จองใหม่</span>':'')+
+   '<small>'+b.cid+' · '+esc(b.phone)+(c.kind==='flu'?' · '+(b.groups||[]).map(g=>rgName(g).split(' (')[0]).join(', ')+' · <b>กลุ่มหลัก: '+rgName(b.main||primary(b.groups)).split(' (')[0]+'</b>':' · '+petTxt(b.animals)+' ('+doses(b)+' โดส)')+
+   (b.status==='came'?' · ตัดคลัง Lot '+b.lot:'')+'</small></div><div>'+
+   (b.status==='wait'?(['came','no','else','sick'].map(k=>'<button class="b sm '+(k==='came'?'p':'')+'" onclick="mark('+b.id+',\''+k+'\',this)">'+STN[k]+'</button>').join(' ')):b.status==='cancel'?'':'<button class="b sm" onclick="undo('+b.id+',this)">↺ แก้ผล</button>')+'</div></div>'})});
+ return desk('s5',body)};
+function setLot(lot){if(!lot)return;api('lotday',{camp:S.deskCamp,day:S.deskDate,lot:lot}).then(r=>{if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');LOTDAY[S.deskCamp]=lot;toast('เปลี่ยน Lot แล้ว · รายการที่กดหลังจากนี้ใช้ Lot ใหม่');render()})}
+function afterMark(r){if(!r.ok){toast(r.message||'บันทึกไม่สำเร็จ');return}BK=r.list.map(mapBk);LOTDAY[S.deskCamp]=r.lotday?r.lotday.lot:LOTDAY[S.deskCamp];toast(r.message||'บันทึกแล้ว');loadAll().then(render)}
+function mark(id,k,el){const b=BK.find(x=>x.id===id);const c=campOf(b);
+ if(k==='came'){if(!LOTDAY[c.id])return toast('เลือก Lot ที่ใช้วันนี้ก่อน');const l=lotsFor(c.vid).find(x=>x.lot===LOTDAY[c.id]);if(!l||l.bal<doses(b))return toast('Lot นี้ไม่พอ กรุณาเปลี่ยน Lot');if(isClosed(b.date))return toast('งวดนี้ปิดแล้ว')}
+ if(el)el.disabled=true;api('mark',{camp:S.deskCamp,day:S.deskDate,id:id,to:k,lot:k==='came'?LOTDAY[c.id]:''}).then(afterMark)}
+function undo(id,el){const b=BK.find(x=>x.id===id);if(b.status==='came'&&isClosed(b.date))return toast('งวดนี้ปิดแล้ว แก้ไม่ได้');if(!confirm('คืนสถานะเป็น "รอฉีด"'+(b.status==='came'?' และคืนยอดคลัง':'')+'?'))return;if(el)el.disabled=true;api('mark',{camp:S.deskCamp,day:S.deskDate,id:id,to:'wait'}).then(afterMark)}
+function printDesk(){const c=CAMP.find(x=>x.id===S.deskCamp);const L=BK.slice().sort((a,b)=>a.round<b.round?-1:a.round>b.round?1:0);const w=window.open('','_blank');if(!w)return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์');
+ w.document.write('<html><head><meta charset="utf-8"><title>รายชื่อจอง</title><style>body{font-family:Sarabun,Tahoma,sans-serif;font-size:13pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 5px;font-size:11pt}h3{text-align:center;margin:0 0 6px}@page{size:A4;margin:12mm}</style></head><body><h3>รายชื่อผู้จอง '+esc(c.name)+' · '+thF(S.deskDate)+'</h3><table><tr><th>#</th><th>รอบ</th><th>เลขจอง</th><th>ชื่อ-นามสกุล</th><th>เลขบัตร</th><th>โทร</th><th>'+(c.kind==='flu'?'กลุ่มเสี่ยง':'สัตว์')+'</th><th>ผล</th></tr>'+
+  L.map((b,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc((c.rounds.find(r=>r.id===b.round)||{name:b.round}).name)+'</td><td>'+fmtCode(b.code)+'</td><td>'+esc(b.name)+'</td><td>'+b.cid+'</td><td>'+esc(b.phone)+'</td><td>'+(c.kind==='flu'?(b.groups||[]).map(g=>esc(rgName(g).split(' (')[0])).join(', '):petTxt(b.animals))+'</td><td>'+(b.status==='wait'?'':STN[b.status])+'</td></tr>').join('')+'</table></body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+// ---- S2 รับวัคซีน
+V.s2=()=>{if(!S.inRows)S.inRows=[{vid:(VAC[0]||{}).id,agency:AGENCIES[0]||'',lot:'',brand:'',exp:'',qty:''}];
+ const rows=S.inRows.map((r,i)=>'<tr><td><select class="in" onchange="S.inRows['+i+'].vid=this.value;render()">'+VAC.map(v=>'<option value="'+v.id+'" '+(v.id===r.vid?'selected':'')+'>'+v.name+'</option>').join('')+'</select></td>'+
+  '<td><select class="in" onchange="S.inRows['+i+'].agency=this.value">'+AGENCIES.map(a=>'<option '+(a===r.agency?'selected':'')+'>'+a+'</option>').join('')+'</select></td>'+
+  ['lot','brand'].map(f=>'<td><input class="in" style="width:100px" value="'+esc(r[f])+'" oninput="S.inRows['+i+'].'+f+'=this.value"></td>').join('')+
+  '<td><input type="date" class="in" value="'+r.exp+'" onchange="S.inRows['+i+'].exp=this.value"></td><td><input class="in" style="width:70px" inputmode="numeric" value="'+r.qty+'" onchange="S.inRows['+i+'].qty=this.value;render()">'+(vOf(r.vid).dpv>1&&+r.qty?'<div class="hint">= '+(+r.qty*vOf(r.vid).dpv)+' โดส</div>':'')+'</td>'+
+  '<td>'+(S.inRows.length>1?'<button class="b sm r" onclick="S.inRows.splice('+i+',1);render()">ลบ</button>':'')+'</td></tr>').join('');
+ return desk('s2','<div class="fx"><label>วันที่รับ</label><input type="date" class="in" id="indate" value="'+TODAY+'"></div><table class="t"><tr><th>วัคซีน</th><th>หน่วยงาน</th><th>Lot</th><th>ยี่ห้อ</th><th>วันหมดอายุ</th><th>จำนวน (ขวด)</th><th></th></tr>'+rows+'</table>'+
+ '<div class="fx" style="margin-top:10px"><button class="b" onclick="S.inRows.push({vid:S.inRows[S.inRows.length-1].vid,agency:S.inRows[S.inRows.length-1].agency,lot:\'\',brand:\'\',exp:\'\',qty:\'\'});render()">＋ เพิ่มรายการ</button><button class="b p" onclick="saveIn(this)">บันทึกรับเข้า</button><span class="hint">ครั้งละไม่เกิน 50 รายการ · บังคับ Lot ยี่ห้อ วันหมดอายุ จำนวน · <b>กรอกเป็นขวด</b></span></div>')};
+function saveIn(el){const d=document.getElementById('indate').value;if(isClosed(d))return toast('วันที่นี้อยู่ในงวดที่ปิดแล้ว');
+ for(const r of S.inRows)if(!r.lot||!r.brand||!r.exp||!(+r.qty>0))return toast('กรอก Lot ยี่ห้อ วันหมดอายุ และจำนวนให้ครบทุกแถว');
+ el.disabled=true;api('tx',{op:'add',rows:S.inRows.map(r=>({kind:'in',day:d,agency:r.agency,vid:r.vid,lot:r.lot.trim(),brand:r.brand,exp:r.exp,qty:+r.qty*vOf(r.vid).dpv}))}).then(r=>{el.disabled=false;
+  if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');const n=S.inRows.length;S.inRows=null;S.scr='s1';refresh('บันทึกรับเข้า '+n+' รายการ')})}
+// ---- S3 จ่ายวัคซีน
+V.s3=()=>{if(!S.outRows)S.outRows=[{clinic:CLINICS[0],vid:(VAC[0]||{}).id,lot:'',thai:'',foreign:'',loss:'',note:'',groups:{}}];const st=stock();
+ const today=TX.filter(t=>t.ref&&t.date===TODAY);const byV={};today.forEach(t=>byV[t.vid]=(byV[t.vid]||0)+t.thai);
+ const rows=S.outRows.map((r,i)=>{const v=vOf(r.vid);const lots=Object.values(st).filter(l=>l.vid===r.vid&&l.bal>0);if(!lots.find(l=>l.lot===r.lot))r.lot=(lots.find(l=>!expired(l))||lots[0]||{}).lot||'';
+  const l=st[r.vid+'|'+r.lot];const use=(+r.thai||0)+(+r.foreign||0);let pv='';
+  if(l){const vi=Math.ceil(use/v.dpv);const lossA=vi*v.dpv-use;const lv=+r.loss||0;pv='คงเหลือ '+l.balV+' ขวด → <b>'+VV(l.bal-vi*v.dpv-lv*v.dpv,v.dpv)+' ขวด</b>'+(v.dpv>1&&use?' · ฉีด '+use+' คน = เปิด '+vi+' ขวด (เหลือทิ้งเมื่อจบวัน '+lossA+' โดส)':'')+(lv?' · สูญเสีย '+lv+' ขวด':'')}
+  const flu=isFlu(r.vid)&&r.clinic!=='สูญเสีย';const gs=Object.values(r.groups).reduce((s,x)=>s+(+x||0),0);
+  return '<div class="box" style="margin-bottom:8px"><div class="fx" style="margin:0"><select class="in" onchange="S.outRows['+i+'].clinic=this.value;render()">'+CLINICS.map(c=>'<option '+(c===r.clinic?'selected':'')+'>'+c+'</option>').join('')+'</select>'+
+  '<select class="in" onchange="S.outRows['+i+'].vid=this.value;render()">'+VAC.map(x=>'<option value="'+x.id+'" '+(x.id===r.vid?'selected':'')+'>'+x.name+'</option>').join('')+'</select>'+
+  '<select class="in" onchange="S.outRows['+i+'].lot=this.value;render()">'+lots.map(x=>'<option value="'+x.lot+'" '+(x.lot===r.lot?'selected':'')+'>'+x.lot+' · '+thS(x.exp)+(expired(x)?' หมดอายุ':'')+' · '+x.bal+'</option>').join('')+'</select>'+
+  (r.clinic==='สูญเสีย'?'<label>สูญเสีย (ขวด)</label><input class="in" style="width:60px" value="'+r.loss+'" onchange="S.outRows['+i+'].loss=this.value;render()"><input class="in" placeholder="สาเหตุ" value="'+esc(r.note)+'" oninput="S.outRows['+i+'].note=this.value">':
+   '<label>คนไทย (คน)</label><input class="in" style="width:60px" value="'+r.thai+'" onchange="S.outRows['+i+'].thai=this.value;render()"><label>ต่างชาติ (คน)</label><input class="in" style="width:60px" value="'+r.foreign+'" onchange="S.outRows['+i+'].foreign=this.value;render()">')+
+  (S.outRows.length>1?'<button class="b sm r" onclick="S.outRows.splice('+i+',1);render()">ลบ</button>':'')+'</div><div class="hint" style="margin-top:4px">'+pv+'</div>'+
+  (flu?'<div style="margin-top:8px;background:#eff6ff;border-radius:10px;padding:8px"><b style="font-size:13.5px">Influenza: จำนวนคนไทยแยกตามกลุ่มเสี่ยงหลัก</b> <span class="hint">(รวมต้องเท่ากับคนไทย = '+(+r.thai||0)+' · ตอนนี้ '+gs+')</span>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:4px">'+SET.rg.map(g=>'<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input class="in" style="width:52px" value="'+(r.groups[g.id]||'')+'" onchange="S.outRows['+i+'].groups[\''+g.id+'\']=this.value;render()">'+g.name.split(' (')[0]+'</label>').join('')+'</div>'+
+   (gs!==(+r.thai||0)?'<div class="bad" style="margin:6px 0 0">ผลรวมกลุ่มเสี่ยง ('+gs+') ไม่เท่ากับจำนวนคนไทย ('+(+r.thai||0)+')</div>':'')+'</div>':'')+'</div>'}).join('');
+ return desk('s3','<div class="fx"><label>วันที่จ่าย</label><input type="date" class="in" id="outdate" value="'+TODAY+'"></div>'+
+  (Object.keys(byV).length?'<div class="ok">ℹ️ วันนี้ตัดคลังจากการจองแล้ว (กด "มาแล้ว" ที่ S5) — <b>ไม่ต้องบันทึกซ้ำ</b>: '+Object.keys(byV).map(v=>vOf(v).name.split(' (')[0]+' '+byV[v]+' โดส').join(' · ')+'</div>':'')+rows+
+  '<div class="fx"><button class="b" onclick="S.outRows.push({clinic:S.outRows[S.outRows.length-1].clinic,vid:S.outRows[S.outRows.length-1].vid,lot:\'\',thai:\'\',foreign:\'\',loss:\'\',note:\'\',groups:{}});render()">＋ เพิ่มรายการ</button><button class="b p" onclick="saveOut(this)">บันทึกจ่าย</button><span class="hint">ฉีดกรอกเป็นจำนวนคน · สูญเสียกรอกเป็นขวด · ขวดที่เปิดแล้วทิ้งเมื่อจบวัน ระบบคิดให้ · กันยอดติดลบ</span></div>')};
+function isFlu(vid){return CAMP.some(c=>c.kind==='flu'&&c.vid===vid)}
+function saveOut(el){const d=document.getElementById('outdate').value;if(isClosed(d))return toast('วันที่นี้อยู่ในงวดที่ปิดแล้ว');const st=stock();
+ for(const r of S.outRows){const l=st[r.vid+'|'+r.lot];const v=vOf(r.vid);const ppl=(+r.thai||0)+(+r.foreign||0);if(!l||ppl+(+r.loss||0)<=0)return toast('กรอกจำนวนให้ครบ');
+  const need=Math.ceil(ppl/v.dpv)*v.dpv+(+r.loss||0)*v.dpv;if(need>l.bal)return toast('ยอดไม่พอ · '+v.name+' Lot '+r.lot+' เหลือ '+l.balV+' ขวด');
+  if(isFlu(r.vid)&&r.clinic!=='สูญเสีย'&&Object.values(r.groups).reduce((s,x)=>s+(+x||0),0)!==(+r.thai||0))return toast('ผลรวมกลุ่มเสี่ยงต้องเท่ากับจำนวนคนไทย')}
+ el.disabled=true;api('tx',{op:'add',rows:S.outRows.map(r=>{const g={};for(const k in r.groups)if(+r.groups[k])g[k]=+r.groups[k];const ls=r.clinic==='สูญเสีย';
+  return{kind:'out',day:d,clinic:r.clinic,vid:r.vid,lot:r.lot,thai:ls?0:+r.thai||0,foreign:ls?0:+r.foreign||0,loss:ls?(+r.loss||0)*vOf(r.vid).dpv:0,note:r.note,groups:isFlu(r.vid)&&!ls?g:null}})}).then(r=>{el.disabled=false;
+  if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');const n=S.outRows.length;S.outRows=null;S.scr='s4';refresh('บันทึกจ่าย '+n+' รายการ')})}
+// ---- S4 ประวัติ
+V.s4=()=>{const h=S.hist;const L=TX.filter(t=>(!h.type||t.type===h.type)&&(!h.vid||t.vid===h.vid)&&(!h.from||t.date>=h.from)&&(!h.to||t.date<=h.to)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
+ const rows=L.slice(0,300).map(t=>{const lk=isClosed(t.date);const own=t.user===USER||ME.isAdmin;const v=vOf(t.vid);
+  return '<tr><td>'+thS(t.date)+(lk?' 🔒':'')+'</td><td>'+(t.type==='in'?'<span class="tag g">รับ</span>':'<span class="tag b">จ่าย</span>')+'</td><td>'+(t.type==='in'?t.agency:t.clinic)+'</td><td>'+v.name.split(' (')[0]+'</td><td>'+t.lot+'</td>'+
+  '<td class="n">'+(t.type==='in'?VV(t.qty,v.dpv):'')+'</td><td class="n">'+(t.thai||'')+'</td><td class="n">'+(t.foreign||'')+'</td><td class="n">'+(t.loss?VV(t.loss,v.dpv):'')+'</td><td>'+(t.ref?'<span class="tag b">จาก'+esc(t.note||'การจอง')+'</span> ':'')+(t.groups&&Object.keys(t.groups).length&&!t.ref?'<span class="hint">'+Object.entries(t.groups).map(([k,n])=>rgName(k).split(' ')[0]+' '+n).join(', ')+'</span> ':'')+esc(t.note||'')+'</td><td>'+t.user+'</td>'+
+  '<td>'+(lk?'<span class="hint">ปิดงวด</span>':t.ref?'<span class="hint">แก้ที่ S5</span>':own?'<button class="b sm" onclick="editTx('+t.id+')">แก้</button> <button class="b sm r" onclick="delTx('+t.id+',this)">ลบ</button>':'<span class="hint">ของผู้อื่น</span>')+'</td></tr>'}).join('');
+ return desk('s4','<div class="fx"><select class="in" onchange="S.hist.type=this.value;render()"><option value="">ทุกประเภท</option><option value="in" '+(h.type==='in'?'selected':'')+'>รับ</option><option value="out" '+(h.type==='out'?'selected':'')+'>จ่าย</option></select>'+
+  '<select class="in" onchange="S.hist.vid=this.value;render()"><option value="">ทุกวัคซีน</option>'+VAC.map(v=>'<option value="'+v.id+'" '+(h.vid===v.id?'selected':'')+'>'+v.name+'</option>').join('')+'</select><label>ตั้งแต่</label><input type="date" class="in" value="'+(h.from||'')+'" onchange="S.hist.from=this.value;render()"><label>ถึง</label><input type="date" class="in" value="'+(h.to||'')+'" onchange="S.hist.to=this.value;render()"><span class="hint">แสดงล่าสุด 300 รายการ ('+L.length+')</span></div>'+
+  '<table class="t"><tr><th>วันที่</th><th>ประเภท</th><th>หน่วยงาน/คลินิก</th><th>วัคซีน</th><th>Lot</th><th class="n">รับ (ขวด)</th><th class="n">ไทย (คน)</th><th class="n">ต่างชาติ (คน)</th><th class="n">สูญเสีย (ขวด)</th><th>หมายเหตุ</th><th>ผู้บันทึก</th><th></th></tr>'+rows+'</table>')};
+function delTx(id,el){if(!confirm('ลบรายการนี้?'))return;el.disabled=true;api('tx',{op:'del',id:id}).then(r=>{if(!r.ok){el.disabled=false;return toast(r.message||'ลบไม่ได้')}refresh('ลบแล้ว')})}
+function editTx(id){const t=TX.find(x=>x.id===id);const v=vOf(t.vid);S.edit={id:id,day:t.date,qty:t.type==='in'?VV(t.qty,v.dpv):'',thai:t.thai,foreign:t.foreign,loss:t.loss?VV(t.loss,v.dpv):'',brand:t.brand,exp:t.exp,note:t.note,type:t.type,clinic:t.clinic};
+ const e=S.edit,f=(l,h)=>'<label class="lbl" style="display:block;margin:8px 0 3px">'+l+'</label>'+h;
+ const box=document.createElement('div');box.className='dlg';box.innerHTML='<div><b>แก้รายการ '+(t.type==='in'?'รับ':'จ่าย')+' · '+esc(v.name)+' Lot '+esc(t.lot)+'</b>'+f('วันที่','<input type="date" class="in" id="e_day" value="'+e.day+'">')+
+  (t.type==='in'?f('จำนวน (ขวด)','<input class="in" id="e_qty" value="'+e.qty+'">')+f('ยี่ห้อ','<input class="in" id="e_brand" value="'+esc(e.brand)+'">')+f('วันหมดอายุ (ทั้ง Lot)','<input type="date" class="in" id="e_exp" value="'+e.exp+'">')
+   :t.clinic==='สูญเสีย'?f('สูญเสีย (ขวด)','<input class="in" id="e_loss" value="'+e.loss+'">'):f('คนไทย (คน)','<input class="in" id="e_thai" value="'+e.thai+'">')+f('ต่างชาติ (คน)','<input class="in" id="e_foreign" value="'+e.foreign+'">')+(isFlu(t.vid)?'<div class="hint">Influenza: ถ้าแก้จำนวน ให้ลบแล้วบันทึกใหม่เพื่อแยกกลุ่มเสี่ยงให้ตรง</div>':''))+
+  f('หมายเหตุ','<input class="in" style="width:100%" id="e_note" value="'+esc(e.note)+'">')+'<div style="text-align:right;margin-top:12px"><button class="b" id="e_x">ยกเลิก</button> <button class="b p" id="e_ok">บันทึก</button></div></div>';
+ document.body.appendChild(box);const g=k=>{const x=document.getElementById('e_'+k);return x?x.value:undefined};
+ box.querySelector('#e_x').onclick=()=>box.remove();
+ box.querySelector('#e_ok').onclick=ev=>{const row={day:g('day'),note:g('note')};if(t.type==='in'){row.qty=Math.round(+g('qty')*v.dpv);row.brand=g('brand');row.exp=g('exp')}else if(t.clinic==='สูญเสีย')row.loss=Math.round(+g('loss')*v.dpv);else{row.thai=+g('thai')||0;row.foreign=+g('foreign')||0;if(isFlu(t.vid)&&row.thai!==t.thai&&t.groups&&Object.keys(t.groups).length)return toast('Influenza: ลบแล้วบันทึกใหม่เพื่อแยกกลุ่มเสี่ยง')}
+  ev.target.disabled=true;api('tx',{op:'edit',id:id,row:row}).then(r=>{ev.target.disabled=false;if(!r.ok)return toast(r.message||'แก้ไม่ได้');box.remove();refresh('บันทึกการแก้ไขแล้ว')})}}
+// ====================== admin ======================
+V.a1=()=>{const c=CAMP.find(x=>x.id===S.campSel);const b=bookable(c);const dirty=()=>'S.dirty.camp=1;';
+ const f=(lab,inp)=>'<div style="margin-bottom:8px"><label class="lbl" style="margin:0 0 3px">'+lab+'</label>'+inp+'</div>';
+ return desk('a1','<div class="fx">'+CAMP.map(x=>'<button class="b '+(x.id===c.id?'on':'')+'" onclick="if(S.dirty.camp&&!confirm(\'ยังไม่ได้บันทึก · เปลี่ยนแคมเปญ?\'))return;S.dirty.camp=0;S.campSel=\''+x.id+'\';refresh()">'+x.icon+' '+x.name+' '+(x.open?'<span class="tag g">เปิด</span>':'<span class="tag r">ปิด</span>')+'</button>').join('')+'<button class="b p" style="margin-left:auto" onclick="saveCamp(this)">💾 บันทึกแคมเปญ'+(S.dirty.camp?' •':'')+'</button></div>'+(S.dirty.camp?'<div class="warn">มีการแก้ไขที่ยังไม่บันทึก</div>':'')+
+ '<div class="grid2"><div class="box">'+
+  f('สถานะ','<button class="b '+(c.open?'p':'r')+'" onclick="campOf({camp:\''+c.id+'\'}).open=!campOf({camp:\''+c.id+'\'}).open;S.dirty.camp=1;render()">'+(c.open?'● เปิดรับจองอยู่ — กดเพื่อปิด':'○ ปิดอยู่ — กดเพื่อเปิด')+'</button>')+
+  f('ช่วงเปิดจอง (เว้นว่าง = ไม่จำกัด)','<input type="date" class="in" value="'+c.dayFrom+'" onchange="setRange(\''+c.id+'\',this.value,null)"> ถึง <input type="date" class="in" value="'+c.dayTo+'" onchange="setRange(\''+c.id+'\',null,this.value)"> <button class="b sm" onclick="fyRange(\''+c.id+'\')">ทั้งปีงบปัจจุบัน</button>')+
+  f('วันที่เปิดในสัปดาห์','<div class="rd">'+TD.map((x,i)=>'<button class="b sm '+(c.days.includes(i)?'on':'')+'" onclick="togDay(\''+c.id+'\','+i+')">'+x+'</button>').join('')+'</div>')+
+  f('การนับที่นั่ง','<div class="rd"><button class="b sm '+(c.mode==='round'?'on':'')+'" onclick="setMode(\''+c.id+'\',\'round\')">นับต่อรอบ</button><button class="b sm '+(c.mode==='day'?'on':'')+'" onclick="setMode(\''+c.id+'\',\'day\')">นับต่อวัน</button></div>')+
+  f('รอบ / เวลา / ที่นั่ง'+(c.kind==='rab'?' (หน่วย = ตัว)':''),c.rounds.map((r,i)=>'<div class="fx" style="margin:0 0 4px"><input class="in" style="flex:1" value="'+esc(r.name)+'" onchange="rd(\''+c.id+'\','+i+',\'name\',this.value)"><input type="time" class="in" value="'+(r.start||'')+'" onchange="rd(\''+c.id+'\','+i+',\'start\',this.value)">–<input type="time" class="in" value="'+(r.end||'')+'" onchange="rd(\''+c.id+'\','+i+',\'end\',this.value)"><input class="in" style="width:64px" value="'+r.seats+'" onchange="rd(\''+c.id+'\','+i+',\'seats\',+this.value)"> ที่'+(c.rounds.length>1?' <button class="b sm r" onclick="CAMP.find(x=>x.id===\''+c.id+'\').rounds.splice('+i+',1);S.dirty.camp=1;render()">ลบ</button>':'')+'</div>').join('')+
+   (c.mode==='round'?'<button class="b sm" onclick="CAMP.find(x=>x.id===\''+c.id+'\').rounds.push({id:\'r\'+Date.now().toString(36).slice(-5),name:\'รอบใหม่\',start:\'13:00\',end:\'15:00\',seats:10});S.dirty.camp=1;render()">＋ เพิ่มรอบ</button>':''))+
+  f('เลื่อน/ยกเลิกได้ก่อนเริ่มรอบ (ชั่วโมง)','<input class="in" style="width:70px" value="'+c.cutoff+'" onchange="CAMP.find(x=>x.id===\''+c.id+'\').cutoff=+this.value;S.dirty.camp=1;render()">')+
+  f('กันวัคซีนไว้Walk-in (โดส · ไม่เปิดให้จอง)','<input class="in" style="width:70px" value="'+c.reserve+'" onchange="CAMP.find(x=>x.id===\''+c.id+'\').reserve=+this.value;S.dirty.camp=1;render()">')+
+ '</div><div class="box"><b>ยอดวัคซีนสำหรับการจอง (คำนวณสด)</b><table class="t" style="margin-top:6px">'+
+  '<tr><td>คงเหลือในคลัง (Lot ไม่หมดอายุ)</td><td class="n">'+b.stock+'</td></tr><tr><td>− จองรอฉีด (ตั้งแต่วันนี้)</td><td class="n">'+b.pend+'</td></tr><tr><td>− กันไว้Walk-in</td><td class="n">'+b.res+'</td></tr>'+
+  '<tr><td><b>= เปิดให้จองได้อีก</b></td><td class="n"><b style="font-size:20px;color:var(--g)">'+b.free+'</b></td></tr></table>'+
+  '<div class="hint" style="margin-top:6px">ถ้าเหลือ 0 หน้าจองขึ้น "วัคซีนเต็มแล้ว" อัตโนมัติ แม้รอบยังมีที่ · รับวัคซีนเข้าเพิ่มที่ "รับวัคซีน" แล้วตัวเลขนี้เพิ่มทันที · ตัวเลขกันไว้ Walk-in คิดจากค่าที่บันทึกแล้ว</div>'+
+  '<div class="sec">การจองรายวัน (14 วันข้างหน้า)</div><table class="t"><tr><th>วัน</th>'+c.rounds.map(r=>'<th class="n">'+r.name.split(' ')[0]+'</th>').join('')+'</tr>'+
+  (()=>{let s='',d=TODAY,n=0;while(n<8&&d<=addD(TODAY,30)){if(c.days.includes(dow(d))&&(!c.dayFrom||d>=c.dayFrom)&&(!c.dayTo||d<=c.dayTo)){n++;s+='<tr><td>'+TD[dow(d)]+' '+th(d)+'</td>'+c.rounds.map(r=>'<td class="n">'+used(c,d,r.id)+'/'+r.seats+'</td>').join('')+'</tr>'}d=addD(d,1)}return s})()+'</table></div></div>'+
+ '<div class="box" style="margin-top:12px"><b>การแสดงที่ว่างให้ประชาชน (ใช้ทุกแคมเปญ)</b> <button class="b sm '+(SET.seatView==='num'?'on':'')+'" onclick="seatView(\'num\')">ตัวเลข "ว่าง 12/20"</button> <button class="b sm '+(SET.seatView==='lvl'?'on':'')+'" onclick="seatView(\'lvl\')">ระดับ "ว่าง / เหลือน้อย / เต็ม"</button> <span class="hint">มีผลทันทีกับหน้าจองของประชาชน</span></div>')};
+function togDay(id,i){const c=CAMP.find(x=>x.id===id);const k=c.days.indexOf(i);k<0?c.days.push(i):c.days.splice(k,1);S.dirty.camp=1;render()}
+function rd(id,i,k,v){CAMP.find(x=>x.id===id).rounds[i][k]=v;S.dirty.camp=1;render()}
+function setRange(id,a,b){const c=CAMP.find(x=>x.id===id);if(a!==null)c.dayFrom=a;if(b!==null)c.dayTo=b;S.dirty.camp=1;render()}
+function fyRange(id){const p=P(TODAY),y=p.m>=10?p.y:p.y-1;setRange(id,y+'-10-01',(y+1)+'-09-30')}
+function saveCamp(el){const c=CAMP.find(x=>x.id===S.campSel);for(const r of c.rounds){if(!r.start||!r.end||r.end<=r.start)return toast('เวลาเริ่ม/สิ้นสุดของ "'+r.name+'" ไม่ถูกต้อง')}
+ el.disabled=true;api('campaignSave',{id:c.id,camp:{active:c.open,day_from:c.dayFrom||'',day_to:c.dayTo||'',weekdays:c.days,mode:c.mode,cutoff_hours:c.cutoff,reserve:c.reserve,rounds:c.rounds}}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');S.dirty={};fromBoot(r);toast('บันทึกแคมเปญแล้ว');render()})}
+function seatView(v){api('settingsSave',{cfg:{seatView:v}}).then(r=>{if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');fromBoot(r);toast('เปลี่ยนการแสดงที่ว่างแล้ว');render()})}
+function setMode(id,m){const c=CAMP.find(x=>x.id===id);c.mode=m;if(m==='day'&&c.rounds.length>1){c.rounds=[{id:c.rounds[0].id,name:'ทั้งวัน',start:c.rounds[0].start,end:c.rounds[c.rounds.length-1].end,seats:c.rounds.reduce((s,r)=>s+r.seats,0)}]}S.dirty.camp=1;render()}
+V.a2=()=>{const cur=ymOf(TODAY),[cy,cm]=cur.split('-').map(Number);const yms=[-3,-2,-1,0].map(k=>{const d=new Date(Date.UTC(cy,cm-1+k,1));return d.toISOString().slice(0,7)});
+ return desk('a2','<div class="grid2"><div class="box"><b>หน่วยงาน / วันตัดยอด</b>'+
+  '<label class="lbl">ชื่อหน่วยบริการ</label><input class="in" style="width:100%" value="'+esc(SET.unit)+'" onchange="SET.unit=this.value;S.dirty.set=1">'+
+  '<label class="lbl">โทรศัพท์ (หัวแบบตรวจนับ)</label><input class="in" value="'+esc(SET.tel)+'" onchange="SET.tel=this.value;S.dirty.set=1">'+
+  '<label class="lbl">วันตัดยอดของทุกเดือน</label><select class="in" onchange="SET.cut=+this.value;S.dirty.set=1;render()">'+Array.from({length:31},(_,i)=>'<option '+(SET.cut===i+1?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select> <span class="hint">เดือนที่สั้นกว่าใช้วันสุดท้ายของเดือน · รอบนี้ '+th(period(ymOf(TODAY)).from)+' – '+th(period(ymOf(TODAY)).to)+'</span>'+
+  '<div class="sec">ผู้ลงนามแบบตรวจนับ (เว้นว่าง = เส้นจุด)</div>'+[['nurse','พยาบาลห้องปฏิบัติการ'],['pharm','เภสัชกร'],['director','ผู้อำนวยการ']].map(([k,l])=>'<label class="lbl">'+l+'</label><input class="in" style="width:100%" value="'+esc(SET[k])+'" onchange="SET.'+k+'=this.value;S.dirty.set=1">').join('')+
+  '<div class="sec">ปิดงวด (ไม่บังคับ)</div><table class="t">'+yms.map(y=>{const c=SET.closed.includes(y);const p=period(y);return '<tr><td>'+ymName(y)+' <span class="hint">('+th(p.from)+' – '+th(p.to)+')</span></td><td>'+(c?'<span class="tag r">🔒 ปิดแล้ว</span>':'<span class="tag">เปิด</span>')+'</td><td><button class="b sm" onclick="togClose(\''+y+'\')">'+(c?'เปิดงวดคืน':'ปิดงวด')+'</button></td></tr>'}).join('')+'</table>'+
+  '<div class="hint">ปิดแล้ว: รับ/จ่าย/แก้/ลบ/ผลจองที่ลงวันในงวดนั้นทำไม่ได้ · เปิดคืนได้เฉพาะ admin · บันทึกประวัติทุกครั้ง</div></div>'+
+ '<div class="box"><b>กลุ่มเสี่ยงไข้หวัดใหญ่</b><div class="hint">ลำดับบน = สำคัญกว่า ใช้หา "กลุ่มหลัก" ของคนที่เลือกหลายกลุ่ม (รายงาน R3 ตาราง 1 ไม่นับซ้ำ)</div>'+
+  SET.rg.map((r,i)=>'<div class="fx" style="margin:6px 0"><b style="width:18px">'+(i+1)+'</b><input class="in" style="flex:1" value="'+esc(r.name)+'" onchange="SET.rg['+i+'].name=this.value;S.dirty.set=1"><button class="b sm" '+(i?'':'disabled')+' onclick="mvRg('+i+',-1)">▲</button><button class="b sm" '+(i<SET.rg.length-1?'':'disabled')+' onclick="mvRg('+i+',1)">▼</button>'+(r.auto?'<span class="tag b">อายุอัตโนมัติ</span>':'')+'</div>').join('')+
+  '<button class="b sm" onclick="SET.rg.push({id:\'g\'+Date.now().toString(36).slice(-5),name:\'กลุ่มใหม่\'});S.dirty.set=1;render()">＋ เพิ่มกลุ่ม</button>'+
+  '<div class="sec">ชนิดวัคซีน (Single / Multiple dose)</div><table class="t"><tr><th>วัคซีน</th><th>ชนิด</th><th>โดส/ขวด</th><th>ขั้นต่ำ (ขวด)</th></tr>'+VAC.map((v,i)=>{const has=Object.values(stock()).some(l=>l.vid===v.id&&l.bal>0);return '<tr><td>'+v.name.split(' (R')[0]+'</td><td><button class="b sm '+(v.dpv===1?'on':'')+'" onclick="setDpv('+i+',1)">Single</button> <button class="b sm '+(v.dpv>1?'on':'')+'" onclick="setDpv('+i+',VAC['+i+'].dpv>1?VAC['+i+'].dpv:10)">Multiple</button></td>'+'<td>'+(v.dpv>1?'<input class="in" style="width:54px" value="'+v.dpv+'" onchange="setDpv('+i+',+this.value)">':'1')+(has?' <span class="hint">🔒 มีคงเหลือ</span>':'')+'</td><td><input class="in" style="width:54px" value="'+v.minq+'" onchange="setMinq('+i+',+this.value)"></td></tr>'}).join('')+'</table>'+'<div class="hint">เปลี่ยนชนิด/โดสต่อขวดได้เฉพาะวัคซีนที่ยังไม่เคยมีรายการรับ-จ่าย (กันยอดเพี้ยน) · บันทึกทันที</div>'+'<div class="sec">แหล่งที่รับ / คลินิกที่จ่าย</div><label class="lbl">แหล่งที่รับ (คั่นด้วย ,)</label><input class="in" style="width:100%" value="'+esc((SET.agencies||[]).join(', '))+'" onchange="SET.agencies=this.value.split(\',\').map(s=>s.trim()).filter(Boolean);S.dirty.set=1">'+
+  '<label class="lbl">คลินิก (คั่นด้วย ,)</label><input class="in" style="width:100%" value="'+esc((SET.clinics||[]).join(', '))+'" onchange="SET.clinics=this.value.split(\',\').map(s=>s.trim()).filter(Boolean);S.dirty.set=1">'+
+  '<label class="lbl">แจ้งเตือน "ใกล้หมดอายุ" ล่วงหน้า (วัน)</label><input class="in" style="width:70px" value="'+(SET.nearDays||90)+'" onchange="SET.nearDays=+this.value;S.dirty.set=1">'+
+  '<div class="hint" style="margin-top:6px">ผู้ใช้และสิทธิ์ (OPD · เภสัชกรรม · admin) ตั้งที่ Gateway กลาง · ประวัติการแก้ไขอยู่ในประวัติการใช้งานกลาง</div></div></div>'+
+  '<div class="fx" style="margin-top:12px"><button class="b p" onclick="saveSet(this)">💾 บันทึกการตั้งค่า'+(S.dirty.set?' •':'')+'</button>'+(S.dirty.set?'<span class="tag w">มีการแก้ไขที่ยังไม่บันทึก</span>':'')+'</div>')};
+function saveSet(el){el.disabled=true;const allg=SET.allg||[];const groups=SET.rg.map(r=>({gkey:r.id,label:r.name,auto:r.auto||null,active:true})).concat(allg.filter(g=>!SET.rg.find(r=>r.id===g.gkey)).map(g=>({gkey:g.gkey,label:g.label,auto:g.auto,active:false})));
+ api('settingsSave',{cfg:{unit:SET.unit,tel:SET.tel,cut:SET.cut,nurse:SET.nurse,pharm:SET.pharm,director:SET.director,agencies:SET.agencies,clinics:SET.clinics,nearDays:SET.nearDays},groups:groups}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'บันทึกไม่สำเร็จ');S.dirty={};fromBoot(r);toast('บันทึกการตั้งค่าแล้ว');render()})}
+function saveVac(i){const v=VAC[i];api('vaccineSave',{vaccine:{vid:v.id,name:v.name,cat_id:v.cat,dpv:v.dpv,minq:v.minq,sort:v.sort}}).then(r=>{if(!r.ok){toast(r.message||'บันทึกไม่สำเร็จ');return refresh()}fromBoot(r);toast('บันทึกแล้ว');render()})}
+function setMinq(i,n){VAC[i].minq=Math.max(0,n|0);saveVac(i)}
+function setDpv(i,n){const v=VAC[i];if(!(n>=1))return;if(TX.some(t=>t.vid===v.id)&&n!==v.dpv){toast('มีรายการรับ-จ่ายแล้ว เปลี่ยนโดส/ขวดไม่ได้');return render()}v.dpv=n;saveVac(i)}
+function togClose(y){const c=SET.closed.includes(y);if(!confirm((c?'เปิดงวด ':'ปิดงวด ')+ymName(y)+'?'))return;api('close',{ym:y,open:c}).then(r=>{if(!r.ok)return toast(r.message||'ไม่สำเร็จ');fromBoot(r);toast(c?'เปิดงวด '+ymName(y)+' คืนแล้ว':'ปิดงวด '+ymName(y)+' แล้ว');render()})}
+function mvRg(i,d){const a=SET.rg;[a[i],a[i+d]]=[a[i+d],a[i]];S.dirty.set=1;render()}
+// ====================== รายงาน ======================
+function paperWrap(ctl,paper,below){return '<div class="paperwrap"><div class="ctl">'+ctl+'</div><div class="paper" id="paper"><div class="in2" id="pin">'+paper+'</div><div class="fitinfo" id="fit"></div></div>'+(below?'<div class="below">'+below+'</div>':'')+'</div>'}
+function printFit(){const p=document.getElementById('paper'),i=document.getElementById('pin');if(!p)return;let s=16;i.style.fontSize=s+'pt';const max=p.clientHeight-76;
+ while(i.scrollHeight>max&&s>9){s-=.5;i.style.fontSize=s+'pt'}document.getElementById('fit').textContent='ขนาดอักษร '+s+' pt'+(i.scrollHeight>max?' · ยังเกิน 1 แผ่น':'');
+ const w=document.getElementById('fitwarn');if(w)w.style.display=i.scrollHeight>max?'block':'none'}
+const PBTN='<button class="b p" onclick="window.print()">🖨 พิมพ์ (A4)</button>';
+function signs(list){return '<div class="sg" style="grid-template-columns:repeat('+list.length+',1fr)">'+list.map(([n,t])=>'<div>ลงชื่อ.......................................<br>('+(n||'.......................................')+')<br>'+t+'</div>').join('')+'</div>'}
+V.r1=()=>{const o=S.r1;const st=stock(o.asof);let rows='',no=0;
+ CATS.forEach(c=>{const vs=VAC.filter(v=>v.cat===c.id);const lines=[];vs.forEach(v=>{no++;const ls=Object.values(st).filter(l=>l.vid===v.id&&l.bal>0).sort((a,b)=>a.exp<b.exp?-1:1);
+   if(ls.length)ls.forEach((l,i)=>lines.push([i?'':no+'. '+v.name+' ('+v.dpv+')',l.lot,thS(l.exp)+(expired(l,o.asof)?' <b>(หมดอายุ)</b>':''),l.balV+' ขวด']));else if(o.zero)lines.push([no+'. '+v.name+' ('+v.dpv+')','-','-','-'])});
+  lines.forEach((ln,i)=>{rows+='<tr>'+(i===0?'<td rowspan="'+lines.length+'" class="cc">'+c.name+'</td>':'')+'<td>'+ln[0]+'</td><td class="cc">'+ln[1]+'</td><td class="cc">'+ln[2]+'</td><td class="n">'+ln[3]+'</td></tr>'})});
+ return paperWrap('<div class="fx" style="margin:0"><label>ปีงบประมาณ</label><input class="in" style="width:70px" value="'+o.fy+'" onchange="S.r1.fy=this.value;render()"><label>ยอด ณ วันที่</label><input type="date" class="in" value="'+o.asof+'" onchange="S.r1.asof=this.value;render()">'+
+  '<label>วันที่ตรวจนับ</label><input type="date" class="in" value="'+o.cdate+'" onchange="S.r1.cdate=this.value;render()"><label><input type="checkbox" '+(o.zero?'checked':'')+' onchange="S.r1.zero=!S.r1.zero;render()"> แสดงวัคซีนที่ไม่มีคงเหลือ</label>'+PBTN+'</div><div class="warn" id="fitwarn" style="display:none">ยังเกิน 1 แผ่น · ลองเอา "แสดงวัคซีนที่ไม่มีคงเหลือ" ออก</div>',
+  '<h2>แบบตรวจนับจำนวนวัคซีนคงเหลือ ประจำปีงบประมาณ '+o.fy+'</h2><div class="c" style="font-size:.8em">วันที่ตรวจนับ '+thF(o.cdate)+'</div><div class="c" style="font-size:.8em">'+esc(SET.unit)+' โทร '+esc(SET.tel)+'</div>'+
+  '<table><tr><th style="width:17%">กลุ่มเป้าหมาย</th><th>วัคซีน</th><th>เลขที่ผลิต</th><th>วันหมดอายุ</th><th>จำนวนวัคซีนคงเหลือ</th></tr>'+rows+'</table>'+
+  signs([[SET.nurse,'พยาบาลห้องปฏิบัติการ'],[SET.pharm,'เภสัชกร'],[SET.director,'ผู้อำนวยการศูนย์บริการสาธารณสุข 37']]))};
+AFTER.r1=AFTER.r2=AFTER.r3=printFit;
+function monthOpts(sel,on){const[cy,cm]=ymOf(TODAY).split('-').map(Number);const L=[];for(let k=-24;k<=1;k++){L.push(new Date(Date.UTC(cy,cm-1+k,1)).toISOString().slice(0,7))}return '<select class="in" onchange="'+on+'">'+L.reverse().map(y=>'<option value="'+y+'" '+(y===sel?'selected':'')+'>'+ymName(y)+'</option>').join('')+'</select>'}
+V.r2=()=>{const o=S.r2,pr=period(o.ym);const pre=agg(null,addD(pr.from,-1)),mv=agg(pr.from,pr.to);let rows='',T={c:0,i:0,t:0,f:0,u:0,l:0,b:0,w:0};
+ const z=n=>n?n:'-';
+ CATS.forEach(c=>{let cr='';VAC.filter(v=>v.cat===c.id).forEach(v=>{Object.keys(mv).filter(k=>mv[k].vid===v.id).sort((a,b)=>mv[a].exp<mv[b].exp?-1:1).forEach(k=>{const m=mv[k],p=pre[k];const car=p.balV,ls=m.lossV,bal=Math.round((car+m.inV-m.usedV-ls)*100)/100;
+  if(!o.idle&&!m.in&&!m.thai&&!m.foreign&&!m.loss)return;if(o.idle&&!car&&!m.in&&!m.thai&&!m.foreign&&!m.loss&&!bal)return;
+  T.c+=car;T.i+=m.inV;T.t+=m.thai;T.f+=m.foreign;T.u+=m.usedV;T.l+=ls;T.b+=bal;T.w+=m.auto;
+  cr+='<tr><td>'+v.name+' ('+v.dpv+')</td><td class="cc">'+m.brand+'</td><td class="cc">'+m.lot+'</td><td class="cc">'+thS(m.exp)+'</td>'+[car,m.inV,m.thai,m.foreign,m.usedV,ls,bal].map(n=>'<td class="n">'+z(n)+'</td>').join('')+'</tr>'})});
+  if(cr)rows+='<tr><td colspan="11" style="font-weight:700;background:#f6f6f6">'+c.name+'</td></tr>'+cr});
+ const det=autoLoss(TX.filter(t=>t.date>=pr.from&&t.date<=pr.to)).det;const man=TX.filter(t=>t.date>=pr.from&&t.date<=pr.to&&t.loss);
+ const below='<b>รายละเอียดการสูญเสีย</b> <span class="hint">(แสดงบนจอ + CSV เท่านั้น ไม่อยู่ในใบพิมพ์ · แบบเดิม)</span> <button class="b sm" onclick="csv2()">⬇ CSV</button>'+
+  '<table class="t" style="margin-top:6px"><tr><th>วันที่</th><th>วัคซีน</th><th>Lot</th><th>ประเภท</th><th class="n">ฉีด (คน)</th><th class="n">ขวดที่เปิด</th><th class="n">สูญเสีย</th><th>หมายเหตุ</th></tr>'+
+  det.map(d=>'<tr><td>'+thS(d.date)+'</td><td>'+vOf(d.vid).name+'</td><td>'+d.lot+'</td><td>เปิดขวด</td><td class="n">'+d.used+'</td><td class="n">'+d.vials+'</td><td class="n">'+d.loss+' โดส (เหลือทิ้ง)</td><td></td></tr>').join('')+
+  man.map(t=>'<tr><td>'+thS(t.date)+'</td><td>'+vOf(t.vid).name+'</td><td>'+t.lot+'</td><td>บันทึก</td><td></td><td></td><td class="n">'+VV(t.loss,vOf(t.vid).dpv)+' ขวด</td><td>'+esc(t.note)+'</td></tr>').join('')+'</table>';
+ return paperWrap('<div class="fx" style="margin:0"><label>เดือน</label>'+monthOpts(o.ym,'S.r2.ym=this.value;render()')+'<span class="hint">รอบ '+th(pr.from)+' – '+th(pr.to)+' (วันตัดยอด '+SET.cut+')</span><label><input type="checkbox" '+(o.idle?'checked':'')+' onchange="S.r2.idle=!S.r2.idle;render()"> แสดงแถวที่ไม่มีความเคลื่อนไหว</label>'+PBTN+(SET.closed.includes(o.ym)?'<span class="tag r">🔒 งวดนี้ปิดแล้ว</span>':'<span class="tag">งวดยังไม่ปิด</span>')+'</div>',
+  '<h2>รายงานสรุปการรับ-จ่ายวัคซีน ประจำเดือน'+ymName(o.ym)+'</h2><div class="c" style="font-size:.8em">หน่วยบริการ '+esc(SET.unit)+'</div><div class="c" style="font-size:.8em">ระหว่างวันที่ '+thF(pr.from)+' ถึง '+thF(pr.to)+'</div>'+
+  '<table><tr><th rowspan="2">วัคซีน</th><th rowspan="2">ยี่ห้อ</th><th rowspan="2">Lot</th><th rowspan="2">Exp</th><th rowspan="2">ยกมา<br>(ขวด)</th><th rowspan="2">รับเข้า<br>(ขวด)</th><th colspan="2">จ่าย (คน)</th><th rowspan="2">ขวด<br>ที่ใช้</th><th rowspan="2">สูญเสีย<br>(ขวด)</th><th rowspan="2">คงเหลือ<br>(ขวด)</th></tr><tr><th>คนไทย</th><th>ต่างชาติ</th></tr>'+rows+
+  '<tr style="font-weight:700"><td colspan="4" class="cc">รวมทั้งสิ้น</td>'+[T.c,T.i,T.t,T.f,T.u,T.l,T.b].map(n=>'<td class="n">'+z(n)+'</td>').join('')+'</tr></table>'+
+  '<div class="sm" style="margin-top:.5em">หมายเหตุ: ฉีดรวม '+(T.t+T.f)+' คน (คนไทย '+T.t+' · ต่างชาติ '+T.f+') · ยกมา + รับเข้า − ขวดที่ใช้ − สูญเสีย = คงเหลือ · ขวดที่ใช้ = ขวดที่เปิดฉีด (เปิดแล้วทิ้งเมื่อจบวัน) · สูญเสีย = ขวดแตก/หมดอายุที่บันทึก · วัคซีนพิษสุนัขบ้านับจำนวนสัตว์ในช่องคนไทย</div>'+
+  signs([['','ผู้จัดทำ'],['','ผู้ตรวจสอบ']])+'<div class="sm" style="margin-top:1em;text-align:right">พิมพ์เมื่อ '+thF(TODAY)+' '+nowHm()+' น. โดย '+esc(USER)+'</div>',below)};
+function nowHm(){return new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false})}
+function csv2(){const pr=period(S.r2.ym);const det=autoLoss(TX.filter(t=>t.date>=pr.from&&t.date<=pr.to)).det;let s='﻿วันที่,วัคซีน,Lot,ประเภท,ใช้,ขวด,สูญเสีย\n'+det.map(d=>[thS(d.date),vOf(d.vid).name,d.lot,'เปิดขวด',d.used,d.vials,d.loss].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='loss_'+S.r2.ym+'.csv';a.click()}
+V.r3=()=>{const o=S.r3;const fc=CAMP.find(c=>c.kind==='flu')||{vid:'V10',dayFrom:'',dayTo:''};let from,to,lab;if(o.mode==='month'){const p=period(o.ym);from=p.from;to=p.to;lab='ประจำเดือน'+ymName(o.ym)}else if(o.mode==='camp'&&fc.dayFrom){from=fc.dayFrom;to=fc.dayTo||TODAY;lab='แคมเปญ '+th(from)+' – '+th(to)}else{const p=P(TODAY),y=p.m>=10?p.y:p.y-1;from=y+'-10-01';to=(y+1)+'-09-30';lab='ปีงบประมาณ '+(y+544)}
+ if(!S.r3bk||S.r3bk.k!==from+to){S.r3bk={k:from+to,list:null};api('period',{from:from,to:to,bk:true}).then(r=>{if(r.ok&&S.r3bk&&S.r3bk.k===from+to){S.r3bk.list=r.bk.filter(b=>b.camp_id===(fc.id||'flu')).map(b=>({status:b.status,date:D(b.day),groups:b.groups||[]}));if(S.scr==='r3')render()}})}
+ const outs=TX.filter(t=>t.vid===fc.vid&&t.type==='out'&&t.clinic!=='สูญเสีย'&&t.date>=from&&t.date<=to);
+ const bks=(S.r3bk&&S.r3bk.list)||[];
+ const t1={};SET.rg.forEach(r=>t1[r.id]={b:0,w:0});let unk=0;
+ outs.forEach(t=>{const g=t.groups||{};let s=0;for(const k in g){if(t1[k]){t1[k][t.ref?'b':'w']+=+g[k];s+=+g[k]}}unk+=t.thai-s});
+ const t2={};SET.rg.forEach(r=>t2[r.id]=0);bks.filter(b=>b.status==='came').forEach(b=>(b.groups||[]).forEach(g=>{if(t2[g]!=null)t2[g]++}));
+ const cnt=k=>bks.filter(b=>b.status===k).length;const lots={};outs.forEach(t=>{lots[t.lot]=(lots[t.lot]||0)+t.thai+t.foreign});const st=lotsMeta();
+ let sb=0,sw=0;const r1=SET.rg.map((r,i)=>{sb+=t1[r.id].b;sw+=t1[r.id].w;return '<tr><td class="cc">'+(i+1)+'</td><td>'+r.name+'</td><td class="n">'+(t1[r.id].b||'-')+'</td><td class="n">'+(t1[r.id].w||'-')+'</td><td class="n">'+((t1[r.id].b+t1[r.id].w)||'-')+'</td></tr>'}).join('');
+ const fr=outs.reduce((s,t)=>s+t.foreign,0);
+ return paperWrap('<div class="fx" style="margin:0"><label>ช่วงเวลา</label>'+[['month','รายเดือน'],['camp','ตามแคมเปญ'],['fy','ทั้งปีงบ']].map(([k,l])=>'<button class="b sm '+(o.mode===k?'on':'')+'" onclick="S.r3.mode=\''+k+'\';render()">'+l+'</button>').join('')+
+  (o.mode==='month'?monthOpts(o.ym,'S.r3.ym=this.value;render()'):'')+PBTN+'</div><div class="hint" style="margin-top:4px">ตาราง 1 ยอดรวมตรงกับช่องจ่าย Influenza (คนไทย) ในรายงานรายเดือน'+(S.r3bk&&!S.r3bk.list?' · กำลังโหลดผลการจอง…':'')+'</div>',
+  '<h2>รายงานการให้บริการวัคซีนป้องกันโรคไข้หวัดใหญ่</h2><div class="c" style="font-size:.8em">'+lab+' · ระหว่างวันที่ '+thF(from)+' ถึง '+thF(to)+'</div><div class="c" style="font-size:.8em">หน่วยบริการ '+esc(SET.unit)+'</div>'+
+  '<div style="font-size:.78em;font-weight:700;margin-top:.6em">ตารางที่ 1 จำนวนผู้รับวัคซีนแยกตามกลุ่มเสี่ยง (นับกลุ่มหลัก 1 คน = 1 กลุ่ม)</div>'+
+  '<table><tr><th style="width:6%">ที่</th><th>กลุ่มเสี่ยง</th><th style="width:13%">จองล่วงหน้า</th><th style="width:13%">Walk-in</th><th style="width:11%">รวม</th></tr>'+r1+
+  (unk?'<tr><td></td><td>ไม่ระบุกลุ่ม</td><td></td><td class="n">'+unk+'</td><td class="n">'+unk+'</td></tr>':'')+'<tr style="font-weight:700"><td colspan="2" class="cc">รวมคนไทย</td><td class="n">'+sb+'</td><td class="n">'+(sw+unk)+'</td><td class="n">'+(sb+sw+unk)+'</td></tr>'+
+  (fr?'<tr><td colspan="4">ชาวต่างชาติ (Walk-in)</td><td class="n">'+fr+'</td></tr>':'')+'</table>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1em"><div><div style="font-size:.78em;font-weight:700;margin-top:.6em">ตารางที่ 2 นับตามกลุ่ม (คนเดียวนับได้หลายกลุ่ม · เฉพาะผู้จอง)</div><table><tr><th>กลุ่มเสี่ยง</th><th>คน</th></tr>'+
+   SET.rg.map(r=>'<tr><td>'+r.name.split(' (')[0]+'</td><td class="n">'+(t2[r.id]||'-')+'</td></tr>').join('')+'</table></div>'+
+  '<div><div style="font-size:.78em;font-weight:700;margin-top:.6em">ตารางที่ 3 ผลการจอง</div><table><tr><th>รายการ</th><th>คน</th></tr>'+
+   [['จองทั้งหมด',bks.length],['มารับวัคซีน',cnt('came')],['ไม่มา',cnt('no')],['ฉีดที่อื่นแล้ว',cnt('else')],['ป่วย',cnt('sick')],['ยกเลิกเอง',cnt('cancel')],['รอรับวัคซีน (ยังไม่ถึงวัน)',bks.filter(b=>b.status==='wait'&&b.date>=TODAY).length],['ยังไม่บันทึกผล',bks.filter(b=>b.status==='wait'&&b.date<TODAY).length]].map(([a,b])=>'<tr><td>'+a+'</td><td class="n">'+(b||'-')+'</td></tr>').join('')+'</table>'+
+  '<div style="font-size:.78em;font-weight:700;margin-top:.6em">ตารางที่ 4 Lot ที่ใช้</div><table><tr><th>Lot</th><th>Exp</th><th>โดส</th></tr>'+Object.keys(lots).map(l=>'<tr><td class="cc">'+l+'</td><td class="cc">'+thS((st[fc.vid+'|'+l]||{}).exp||'')+'</td><td class="n">'+lots[l]+'</td></tr>').join('')+'</table></div></div>'+
+  signs([['','ผู้จัดทำ'],['','ผู้ตรวจสอบ']])+'<div class="sm" style="margin-top:1em;text-align:right">พิมพ์เมื่อ '+thF(TODAY)+' '+nowHm()+' น. โดย '+esc(USER)+'</div>')};
+
+window.phc37VacOpen=function(k){if(k==='desk')go('s5');else if(k==='stock')go('s1')};
+loadAll().then(()=>{let k='';try{k=sessionStorage.getItem('phc37.vacOpen')||'';sessionStorage.removeItem('phc37.vacOpen')}catch(e){}if(k)window.phc37VacOpen(k);else render()},()=>{});
+
+</script>
+</body>
+</html>

@@ -207,7 +207,7 @@
       wbc: ['opd_well_baby_clinic', 'PHC37Wbc', ''], arv: ['opd_arv_treatment_followup', 'PHC37Arv', ''],
       ncd: ['ncd_care_management', 'PHC37Ncd', ''], adp: ['socialwork_adultdiapersupport', 'PHC37Adp', ''], imc: ['imc_rehab', 'PHC37Imc', ''],
       oss: ['oss_evaluation', 'PHC37Oss', ''], eld: ['elderly_care', 'PHC37Eld', ''], cdc: ['disease_control', 'PHC37Cdc', ''], cnr: ['community_ncd_risk', 'PHC37Cnr', ''],
-      lvs: ['larval_survey', 'PHC37Lvs', ''], ita: ['it_asset_repair', 'PHC37ItAsset', ''], omr: ['online_mr', 'PHC37Omr', 'phc37.omrOpen'] };
+      lvs: ['larval_survey', 'PHC37Lvs', ''], ita: ['it_asset_repair', 'PHC37ItAsset', ''], omr: ['online_mr', 'PHC37Omr', 'phc37.omrOpen'], vac: ['vaccine', 'PHC37Vac', 'phc37.vacOpen'] };
     if (APPMENU[m[1]]) {   // 1.2.0 รอบ 2: LTC / IC (เปิดเคสตรง) · WBC / ARV (เปิดระบบ)
       var x = APPMENU[m[1]], am = menus.filter(function (y) { return String(y.key || '').toLowerCase() === x[0]; })[0];
       if (!am) { P.toast('บัญชีนี้ยังไม่มีสิทธิ์เข้าระบบนี้', 'err'); return; }

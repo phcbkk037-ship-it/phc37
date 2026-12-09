@@ -5,509 +5,639 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="robots" content="noindex">
-<title>เวชระเบียนออนไลน์ · ศบส.37</title>
+<title>บริการออนไลน์ · ศบส.37</title>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-1.1.0 · 2 ธ.ค. 2569) : ลงทะเบียนออนไลน์ของประชาชน (ระยะ 4 · เวชระเบียนออนไลน์)
-     แบบ: claude/PHC37_OnlineMR_Draft.md · Mockup AB (สีแบบ A · หน้าประชาชนแบบ B)
-     ไม่ต้องเข้าสู่ระบบ · ได้ "เลขติดตาม" (ไม่ใช่เลขคิว) · มาถึงแล้วเสียบบัตรประชาชนกดคิวที่ตู้ตามปกติ
-     ลิงก์: omr.html (ลงทะเบียน) · omr.html?t=<เลขติดตาม> (ดูสถานะ) · ดูสถานะกดปุ่มเอง ไม่ดึงอัตโนมัติ -->
+<!-- PHC37 PWA — omr.html (PHC37-OMR-PUBLIC-2.0.0 · 9 ธ.ค. 2569) : บริการออนไลน์ของประชาชน (QR เดิม)
+     หน้าแรก "ท่านเคยมารับบริการที่ศูนย์บริการสาธารณสุขฯ แล้วหรือไม่" → ส่งเวชระเบียนล่วงหน้า (หลายคน · เลขติดตามเดียว) / แจ้งเปลี่ยนแปลงข้อมูล / จองฉีดวัคซีน
+     แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · claude/PHC37_Vaccine_Mockup.html · Edge omr.pub* / vac.pub* (2.18.0)
+     ลิงก์: omr.html · omr.html?t=<เลขติดตาม> (ดูสถานะเวชระเบียน) · omr.html?v=1 (เปิดหน้าจองวัคซีน)
+     ที่อยู่ 77 จังหวัด: geo/index.json + geo/p<รหัส>.json (kongvut/thai-province-data · MIT) · ไม่เก็บข้อมูลส่วนตัวในเครื่อง (จำเฉพาะเลขติดตาม) -->
 <style>
-:root{--ink:#1e293b;--mut:#64748b;--bg:#f1f5f4;--ind:#0f766e;--ind2:#14b8a6;--amb:#f59e0b;--coral:#dc2626;--mint:#16a34a;--line:#e2e8f0;--edit:#fb923c;--soft:#ecfdf5}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,Tahoma,system-ui,sans-serif;font-size:16px}
-button,input,select,textarea{font:inherit}
-#app{max-width:480px;margin:0 auto;min-height:100vh;padding:16px 16px 120px;position:relative}
-.p37b{position:fixed;inset:0;z-index:50;background:#F4F6F4;display:flex;align-items:center;justify-content:center;transition:opacity .25s}
-.p37b.out{opacity:0;pointer-events:none}.p37b div{text-align:center;color:var(--ind);font-weight:700}
-.p37b span{display:block;width:84px;height:84px;margin:0 auto 12px;border-radius:20px;border:1px solid #D8DED9;background:#fff url(icons/icon-192.png) center/88% no-repeat}
-.hero{background:linear-gradient(135deg,var(--ind),var(--ind2));color:#fff;border-radius:22px;padding:20px;margin-bottom:14px}
-.hero h2{margin:6px 0;font-size:22px;line-height:1.3}.hero p{margin:0;opacity:.92;font-size:14px;line-height:1.5}.hero small{opacity:.85}
-.panel{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
-.q{font-size:22px;font-weight:800;line-height:1.3;margin:4px 0}.qs{color:var(--mut);font-size:14px;margin-bottom:12px}
-.lbl{font-size:14px;color:var(--mut);margin:10px 0 4px;display:block}
-.big{width:100%;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:18px;margin-bottom:6px;color:var(--ink)}
-.big:focus{outline:none;border-color:var(--ind)}select.big{appearance:auto}
-.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
-.btn{display:block;width:100%;border:none;border-radius:16px;padding:15px;font-size:17px;font-weight:700;background:var(--ind);color:#fff;cursor:pointer;text-align:center;margin-top:8px}
-.btn.amb{background:var(--amb);color:var(--ink)}.btn.out{background:#fff;color:var(--ind);border:2px solid var(--ind)}.btn.dis,.btn:disabled{background:#cbd5e1;color:#fff;cursor:default}
-.btn.sm{display:inline-block;width:auto;padding:7px 14px;font-size:14px;border-radius:10px;margin:0}.btn.edit{background:var(--edit)}.btn.red{background:#fff;color:var(--coral);border:2px solid var(--coral)}
-.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(241,245,244,0),var(--bg) 30%);z-index:5}
-.cta>div{max-width:448px;margin:0 auto;display:flex;gap:8px}.cta .btn{margin:0}
-.prog{display:flex;gap:4px;margin-bottom:10px}.prog i{flex:1;height:5px;border-radius:9px;background:#e2e8f0}.prog i.on{background:var(--ind)}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top button{border:none;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font-size:15px;color:var(--ind);font-weight:700}
-.tick{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;cursor:pointer}
-.tick.on{border-color:var(--ind);background:var(--soft)}.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--ind);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
-.tick.on .box{background:var(--ind)}.tick small{color:var(--mut)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;min-height:100px;position:relative;cursor:pointer;text-align:left;color:var(--ink)}
-.tile .ic{font-size:28px}.tile b{display:block;font-size:15px;line-height:1.25;margin-top:4px}.tile small{color:var(--mut);font-size:12px}
-.tile.off{opacity:.4;cursor:default}.tile .tag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;background:var(--amb);color:var(--ink);border-radius:999px;padding:1px 8px}
-.tile.wide{grid-column:1/3;border-color:var(--amb);background:#fffbeb}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px}
-.cal .h{font-size:12px;color:var(--mut)}.cal button{border:1px solid transparent;background:none;padding:8px 0;border-radius:10px;color:#cbd5e1;font-size:14px}
-.cal .o{background:#fff;border-color:var(--line);color:var(--ink);cursor:pointer}.cal .s{background:var(--ind);color:#fff;font-weight:700}.cal .f{background:#fee2e2;color:var(--coral);text-decoration:line-through}
-.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mhead button{border:none;background:var(--soft);border-radius:10px;padding:6px 12px;font-size:18px;color:var(--ind);cursor:pointer}.mhead button:disabled{opacity:.3}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--mut);margin-top:8px}
-.seg{display:flex;flex-direction:column;gap:6px;margin:8px 0}.seg button{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;font-size:15px;cursor:pointer;color:var(--ink)}
-.seg button.on{border-color:var(--ind);background:var(--soft)}.seg button:disabled{opacity:.45;cursor:default}.seg b{font-size:16px}
-.alert{border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0;line-height:1.5}.a-amb{background:#fffbeb;border:1px solid #fde68a}.a-red{background:#fee2e2}.a-mint{background:#dcfce7}
-.err{color:var(--coral);font-size:14px;min-height:20px;margin:4px 0}
-.gauge{background:#fff;border-radius:18px;padding:14px;border:1px solid var(--line);margin-bottom:10px}.big2{font-size:38px;font-weight:800;color:var(--ind);line-height:1}
-.track{height:14px;border-radius:9px;background:#e2e8f0;overflow:hidden;display:flex;margin:8px 0}.track i{display:block;height:100%}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px}.kv span:first-child{color:var(--mut);flex:none}.kv b{text-align:right}
-.ticket{background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 18px #0000000f}
-.ticket .tt{background:var(--ind);color:#fff;padding:16px 18px}.ticket .code{font-size:46px;font-weight:800;letter-spacing:6px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
-.ticket .cut{border-top:2px dashed var(--line);margin:0 14px}.ticket .tb{padding:14px 18px;font-size:15px}
-.jr{display:flex;align-items:center;margin:14px 0 6px}.jr .n{width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:var(--mut);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
-.jr .n.d{background:var(--mint);color:#fff}.jr .n.c{background:var(--ind);color:#fff;box-shadow:0 0 0 5px #14b8a633}.jr .l{flex:1;height:4px;background:#e2e8f0}.jr .l.d{background:var(--mint)}
-.jl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.jl span{width:58px;text-align:center}
-.mut{color:var(--mut);font-size:13px}.pet{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:#fff}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}.chips button.on{border-color:var(--ind);background:var(--soft);color:var(--ind);font-weight:700}
-dialog{border:none;border-radius:20px;padding:18px;max-width:440px;width:calc(100% - 24px)}dialog::backdrop{background:#0006}
-.notice h3{margin:12px 0 4px;font-size:16px}.notice p,.notice li{font-size:14px;line-height:1.6}
-.mine{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer}
+:root{--ink:#1e293b;--mut:#64748b;--bg:#f1f5f4;--ind:#0f766e;--ind2:#14b8a6;--amb:#f59e0b;--coral:#dc2626;--mint:#16a34a;--line:#e2e8f0;--soft:#ecfdf5}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,Tahoma,system-ui,sans-serif;font-size:15px}
+button,input,select,textarea{font-family:inherit}
+#view{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.body{flex:1;padding:14px 14px 10px}
+.foot{position:sticky;bottom:0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #dde5e1}
+.hero{background:linear-gradient(135deg,var(--ind),var(--ind2));color:#fff;border-radius:20px;padding:18px;margin-bottom:12px}
+.hero small{opacity:.9;font-size:12.5px}.hero h3{margin:4px 0 2px;font-size:24px}.hero p{margin:0;font-size:13.5px;opacity:.95}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
+.tile{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:16px;margin-bottom:10px;border:2px solid var(--line);position:relative;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.tile.main{border-color:var(--ind)}.tile .ic{font-size:30px}.tile b{display:block;font-size:17px}.tile span{font-size:13px;color:var(--mut)}
+.tile.off{opacity:.55;cursor:not-allowed}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-weight:700;font-size:16px;background:var(--ind);color:#fff;text-align:center;margin-top:8px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}.btn.out{background:#fff;color:var(--ind);border:2px solid var(--ind)}.btn.red{background:#fff;color:var(--coral);border:2px solid var(--coral)}.btn.redf{background:var(--coral)}
+.btn.sm{padding:7px 12px;font-size:14px;display:inline-block;width:auto;margin:4px 4px 0 0}.btn.amb{background:#E07B00}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.top button{border:0;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;color:var(--ind);font-size:14px;cursor:pointer}.top b{font-size:14px;color:var(--mut)}
+.prog{display:flex;gap:4px;margin:6px 0 8px}.prog i{flex:1;height:5px;border-radius:3px;background:#d9e3df}.prog i.on{background:var(--ind)}
+.qs{font-size:12.5px;color:var(--mut)}.q{font-size:20px;font-weight:800;margin:2px 0 10px;line-height:1.35}
+.lbl{display:block;font-size:13.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.big{width:100%;border:1.5px solid #cbd5d1;border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{border:1.5px solid #cbd5d1;border-radius:999px;padding:8px 13px;font-size:14.5px;background:#fff;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--ind);border-color:var(--ind);color:#fff;font-weight:700}
+.opt{display:flex;gap:10px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;margin:7px 0;cursor:pointer;width:100%;text-align:left;font-size:15.5px;color:var(--ink)}
+.opt.on{border-color:var(--ind);background:var(--soft);font-weight:700}.opt .ic{font-size:22px}.opt small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:6px}.err{color:var(--coral);font-size:13px;margin-top:6px}
+.alert{border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0;line-height:1.5}.a-amb{background:#FFF7E6;color:#6b4300}.a-mint{background:var(--soft);color:#14532d}.a-red{background:#FEF2F2;color:#7f1d1d}.a-blue{background:#EFF6FF;color:#1e3a8a}
+.drug{display:flex;gap:6px;margin-top:6px}.drug .big{flex:1}.drug button{border:0;background:#FEF2F2;color:var(--coral);border-radius:10px;padding:0 12px;font-size:18px;cursor:pointer}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.kv span:first-child{color:var(--mut);flex:none}.kv b{text-align:right}
+.dl1{font-size:18px;font-weight:800}.dl2{font-size:15px;opacity:.95;margin-bottom:4px}
+.code{font-size:46px;line-height:1.15;font-weight:800;letter-spacing:5px;font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:flex-start;margin:8px 0 2px;position:relative;z-index:0}.step .s{flex:1;text-align:center;font-size:11.5px;color:var(--mut);line-height:1.25;position:relative}
+.step .n{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--mut);position:relative;z-index:1}
+.step .d .n{background:var(--mint);color:#fff}.step .c .n{background:var(--ind);color:#fff;box-shadow:0 0 0 4px #14b8a640}.step .c{color:var(--ink);font-weight:700}
+.step .s+.s::before{content:'';position:absolute;top:13px;right:50%;width:100%;height:3px;background:#e2e8f0;z-index:0}
+.step .s.d+.s::before{background:var(--mint)}
+.pc{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;background:#fff}
+.pc.sel{border-color:var(--ind);background:#F5FFFB}.pc .cb{width:24px;height:24px;border:2px solid var(--ind);border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;cursor:pointer;margin-top:2px}
+.pc.sel .cb{background:var(--ind)}.pc .tx{flex:1}.pc .tx b{font-size:15px;display:block}.pc .ac{display:flex;flex-direction:column;gap:4px}
+.pc .ac button{border:0;background:#EEF4F2;color:var(--ind);border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer}.pc .ac button.d{background:#FEF2F2;color:var(--coral)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin:3px 3px 0 0}
+.t-gray{background:#eef2f1;color:#475569}.t-mint{background:var(--soft);color:#15803d}.t-amb{background:#FFF4E5;color:#8A4B00}.t-red{background:#FEF2F2;color:#b91c1c}.t-blue{background:#E8F0FC;color:#1D5FBF}.t-pur{background:#F1ECFC;color:#5B3BA8}
+.chk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:6px;cursor:pointer;font-size:14.5px}
+.chk.on{border-color:#0f766e;background:#f0fdfa}.chk input{margin-top:3px;transform:scale(1.2)}.chk small{display:block;color:var(--mut);font-size:12px}
+.day{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px}.day h4{margin:0 0 6px;font-size:15px}.rd{display:flex;flex-wrap:wrap;gap:6px}
+.rb{border:1.5px solid #cbd5d1;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13.5px;text-align:left;color:var(--ink)}.rb small{display:block;font-size:12px;color:var(--mut)}
+.rb.on{border-color:#0f766e;background:#0f766e;color:#fff}.rb.on small{color:#e0fffa}.rb:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.stp{display:flex;align-items:center;gap:12px}.stp .b{width:44px;height:44px;font-size:22px;border-radius:12px;border:1.5px solid #cbd5d1;background:#fff;cursor:pointer}.stp .b:disabled{opacity:.4}
+.pv{font-size:13.5px;line-height:1.6}.pv b{display:block;margin-top:8px}
+.load{text-align:center;color:var(--mut);padding:40px 0}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid #fff8;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes inF{from{transform:translateX(42px);opacity:0}to{transform:none;opacity:1}}@keyframes inB{from{transform:translateX(-42px);opacity:0}to{transform:none;opacity:1}}
+.in-f{animation:inF .28s cubic-bezier(.2,.8,.2,1)}.in-b{animation:inB .28s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17201A;color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:92vw;text-align:center}
 </style>
 </head>
 <body>
-<div id="p37b" class="p37b"><div><span></span>กำลังเปิดหน้าลงทะเบียน…</div></div>
-<div id="app"></div>
-<div class="cta" id="cta" hidden><div id="ctab"></div></div>
-<dialog id="dlg"></dialog>
+<div id="view"><div class="load">กำลังโหลด…</div></div>
+<div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
 (function () {
   'use strict';
-  var CFG = window.PHC37_CONFIG || {}, app = document.getElementById('app'), cta = document.getElementById('cta'), ctab = document.getElementById('ctab'), dlg = document.getElementById('dlg');
-  var B = null, S = { view: 'home', ack: false, clinic: null, month: '', avail: null, round: null, form: null, step: 0, steps: [], risk: [], reason: '', pets: [], ticket: null, status: null, edit: null };
-  var MON = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-  var MON3 = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var CFG = window.PHC37_CONFIG || {};
+  var TEL = '02-362 5238', UNIT = 'ศูนย์บริการสาธารณสุข 37 ประสงค์-สุดสาคร ตู้จินดา';
+  var CLIN = [{ k: 'gen', ic: '🩺', n: 'คลินิกตรวจโรคทั่วไป' }, { k: 'den', ic: '🦷', n: 'คลินิกทันตกรรม' }, { k: 'pro', ic: '👨‍👩‍👧', n: 'คลินิกส่งเสริมสุขภาพ' }];
+  var DIS = ['เบาหวาน', 'ความดันโลหิตสูง', 'ไขมันในเลือดสูง', 'โรคหัวใจ', 'โรคไต', 'หอบหืด / โรคปอด', 'หลอดเลือดสมอง', 'มะเร็ง', 'ไทรอยด์', 'ลมชัก'];
+  var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  var STEPS3 = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'เวชระเบียนพร้อมให้บริการ'], STEPS3U = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'แก้ไขข้อมูลเรียบร้อย'];
+  var UITEMS = [['addr', '🏠', 'ที่อยู่'], ['phone', '📞', 'เบอร์โทร'], ['allergy', '💊', 'ประวัติการแพ้ยา'], ['dis', '🩺', 'โรคประจำตัว'], ['em', '🆘', 'ผู้ติดต่อกรณีฉุกเฉิน']];
+  var ORDER = ['home', 'newp', 'oldp', 'pdpa', 'privacy', 'list', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'review', 'u0', 'u1', 'u2', 'u3', 'done', 'status', 'edit', 'del', 'deleted',
+    'vhome', 'vpdpa', 'vday', 'vform', 'vreview', 'vdone', 'vfind'];
+
+  // ---------------- พื้นฐาน ----------------
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function device() { var d = store('omr.dev'); if (!d) { d = ''; var a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 24; i++) d += a[Math.floor(Math.random() * a.length)]; store('omr.dev', d); } return d; }
   function api(action, data) {
-    if (!CFG.API_URL) return Promise.reject(new Error('ยังไม่ได้ตั้งค่าระบบ'));
+    if (!CFG.API_URL) return Promise.resolve({ ok: false, message: 'ยังไม่ได้ตั้งค่าระบบ (config.js)' });
     return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data || {} }) })
-      .then(function (r) { return r.json(); });
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, message: 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่' }; });
   }
   function h(tag, attrs, kids) {
-    var e = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      var v = attrs[k]; if (v === null || v === undefined || v === false) return;
-      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v === true ? '' : v);
-    });
+    var e = document.createElement(tag); attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) { var v = attrs[k]; if (v === null || v === undefined || v === false) return; if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); });
     (kids || []).forEach(function (c) { if (c === null || c === undefined || c === false) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
-  function btn(text, cls, fn, dis) { return h('button', { type: 'button', class: 'btn ' + (cls || ''), onclick: fn, disabled: !!dis, text: text }); }
-  function setCta(list) { ctab.textContent = ''; (list || []).forEach(function (b) { ctab.appendChild(b); }); cta.hidden = !list || !list.length; }
-  function top(back, title) { return h('div', { class: 'top' }, [back ? h('button', { type: 'button', onclick: back, text: '‹ ย้อนกลับ' }) : null, h('span', { class: 'mut', text: title || '' })]); }
-  function thaiDay(day) { if (!day) return ''; var p = day.slice(0, 10).split('-'), wd = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; return wd + ' ' + Number(p[2]) + ' ' + MON3[+p[1] - 1] + ' ' + (+p[0] + 543); }
-  function cidOk(c) { c = String(c || '').replace(/\D/g, ''); if (c.length !== 13) return false; var s = 0; for (var i = 0; i < 12; i++) s += +c[i] * (13 - i); return (11 - s % 11) % 10 === +c[12]; }
-  function busy(on, text) { var b = document.getElementById('p37b'); b.style.display = on ? 'flex' : 'none'; b.classList.toggle('out', !on); if (text) b.querySelector('div').lastChild.textContent = text; }
-  function fail(e) { busy(false); alertBox((e && e.message) || 'เชื่อมต่อไม่ได้ กรุณาลองใหม่'); }
-  function alertBox(msg, title) {
-    dlg.textContent = '';
-    dlg.appendChild(h('div', {}, [h('h3', { text: title || 'แจ้งเตือน', style: 'margin:0 0 8px' }), h('p', { text: msg, style: 'line-height:1.6' }), btn('ตกลง', '', function () { dlg.close(); })]));
-    if (!dlg.open) dlg.showModal();
-  }
-  function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
-  function clinicById(id) { return (B.clinics || []).filter(function (c) { return c.id === id; })[0]; }
-  function tickets() { return store('omr.tickets') || []; }
-  function saveTicket(t) { var l = tickets().filter(function (x) { return x.code !== t.code; }); l.unshift({ code: t.code, clinic: t.clinic, day: t.day }); store('omr.tickets', l.slice(0, 6)); }
+  function T(tag, text, cls) { return h(tag, { class: cls || null, text: text }); }
+  function toast(t) { var x = document.getElementById('toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { x.style.display = 'none'; }, 2600); }
+  function phone(body, foot) { return h('div', { class: 'scr' }, [h('div', { class: 'body' }, body), foot ? h('div', { class: 'foot' }, foot) : null]); }
+  function back(to, title) { return h('div', { class: 'top' }, [h('button', { text: '‹ ย้อนกลับ', onclick: function () { go(to); } }), h('b', { text: title || 'ส่งเวชระเบียนล่วงหน้า' })]); }
+  function btn(t, cls, fn, dis) { return h('button', { class: 'btn ' + (cls || ''), text: t, onclick: fn, disabled: !!dis }); }
+  /** ปุ่มที่เรียก API: กันกดซ้ำ + วงหมุน */
+  function busy(e, label) { var b = e && e.currentTarget; if (!b) return function () {}; var t = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>' + (label || 'กำลังส่ง…'); return function () { if (document.body.contains(b)) { b.disabled = false; b.textContent = t; } }; }
+  function digits(v) { return String(v || '').replace(/\D/g, ''); }
+  function cidOk(v) { v = digits(v); if (v.length !== 13) return false; var s = 0; for (var i = 0; i < 12; i++) s += +v[i] * (13 - i); return (11 - s % 11) % 10 === +v[12]; }
+  function fmtCid(v) { v = digits(v); return v.length === 13 ? v.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5') : v; }
+  function thDate(d) { if (!d) return ''; var p = String(d).slice(0, 10).split('-'); var w = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); return WD[w] + ' ' + (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + (+p[0] + 543); }
+
+  var S = { scr: 'home', anim: '', list: [], editing: 0, pstep: 0, path: 'new', pdpaOk: false, code: '', sent: [], sentType: 'new', upds: null, ui: 0, boot: null,
+    st: null, fixId: 0, fix: null, verify: false, delWho: 'all', v: null, vb: null, find: { cid: '', list: null } };
+  var V = {};
+  function go(s) { var a = ORDER.indexOf(S.scr), b = ORDER.indexOf(s); S.anim = b < a ? 'in-b' : 'in-f'; S.scr = s; if (/^f\d$/.test(s)) S.pstep = +s.slice(1); render(); }
+
+  // ---------------- ที่อยู่ 77 จังหวัด ----------------
+  var GEO = {}, PROVS = null;
+  function loadProvs() { if (PROVS) return Promise.resolve(PROVS); return fetch('geo/index.json').then(function (r) { return r.json(); }).then(function (j) { PROVS = j.provinces.map(function (x) { return [String(x[0]), x[1]]; }); return PROVS; }).catch(function () { PROVS = [['1', 'กรุงเทพมหานคร']]; return PROVS; }); }
+  function loadProv(id) { if (GEO[id]) return Promise.resolve(GEO[id]); return fetch('geo/p' + id + '.json').then(function (r) { return r.json(); }).then(function (j) { GEO[id] = j; return j; }).catch(function () { return []; }); }
+  function provName(id) { var x = (PROVS || []).filter(function (y) { return y[0] === String(id); })[0]; return x ? x[1] : ''; }
+
+  // ---------------- ข้อมูลคน ----------------
+  function blank() { return { clinic: '', reason: '', cid: '', bd: '', bm: '', by: '', prefix: '', fn: '', ln: '', gender: '', phone: '', house: '', moo: '', soi: '', road: '', prov: '1', provName: 'กรุงเทพมหานคร', dist: '', subd: '', zip: '', same: false, allergy: '', drugs: [''], dis: [], disOther: '', disNone: false, emPrefix: '', emFn: '', emLn: '', emRel: '', emPhone: '' }; }
+  function mask(p) { return (p.prefix || '') + (p.fn ? p.fn.charAt(0) + '***' : '') + ' ' + (p.ln ? p.ln.charAt(0) + '***' : ''); }
+  function full(p) { return (p.prefix || '') + (p.fn || '…') + ' ' + (p.ln || ''); }
+  function clinTxt(p) { var c = CLIN.filter(function (x) { return x.k === (p.clinic || p); })[0]; return c ? c.ic + ' ' + c.n : 'ไม่ระบุคลินิก'; }
+  function addrTxt(p, list) { var q = p.same && list && list[0] && list[0].p !== p ? list[0].p : p; var bkk = q.prov === '1';
+    return [q.house, q.moo ? 'หมู่ ' + q.moo : '', q.soi ? 'ซ.' + q.soi : '', q.road ? 'ถ.' + q.road : '', q.subd ? (bkk ? 'แขวง' : 'ต.') + q.subd : '', q.dist ? (bkk ? 'เขต' : 'อ.') + q.dist : '', bkk ? 'กรุงเทพฯ' : (q.provName ? 'จ.' + q.provName : ''), q.zip].filter(Boolean).join(' ') + (p.same && list && list[0] && list[0].p !== p ? ' (เดียวกับคนแรก)' : ''); }
+  function allergyTxt(p) { return p.allergy === 'yes' ? 'แพ้: ' + p.drugs.filter(Boolean).join(', ') : p.allergy === 'no' ? 'ไม่แพ้' : '–'; }
+  function disTxt(p) { return p.disNone ? 'ไม่มี' : (p.dis.concat(p.disOther ? [p.disOther] : [])).join(' · ') || '–'; }
+  function emOk(p) { return !!(p.emPrefix && p.emFn && p.emLn && p.emRel && digits(p.emPhone).length >= 9); }
+  function emTxt(p) { return p.emFn ? p.emPrefix + p.emFn + ' ' + p.emLn + ' (' + p.emRel + ') ' + p.emPhone : '–'; }
+  function birthOk(p) { var d = +p.bd, m = +p.bm, y = +p.by - 543; if (!d || !m || y < 1880) return false; var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCDate() === d && t.getUTCMonth() === m - 1 && t <= new Date(); }
+  function complete(p, i) { return !!(cidOk(p.cid) && birthOk(p) && p.prefix && p.fn && p.ln && p.gender && (i > 0 && p.same || (digits(p.phone).length >= 9 && p.house && p.subd)) && (p.allergy === 'no' || (p.allergy === 'yes' && p.drugs.some(Boolean))) && (p.disNone || p.dis.length || p.disOther) && emOk(p)); }
+  function inp(p, k, ph, o) { o = o || {}; var e = h('input', { class: 'big', placeholder: ph || '', inputmode: o.num ? 'numeric' : null, maxlength: o.max || null });
+    e.value = p[k] || ''; e.addEventListener('input', function () { p[k] = e.value; if (o.after) o.after(); }); return e; }
+  function monthSel(p) { var m = h('select', { class: 'big' }, [h('option', { value: '', text: 'เดือน' })].concat(MON.map(function (x, i) { return h('option', { value: String(i + 1), text: x }); })));
+    m.value = p.bm; m.onchange = function () { p.bm = m.value; }; return m; }
+  function birthRow(p) { return h('div', { style: 'display:grid;grid-template-columns:70px 1fr 100px;gap:6px' }, [inp(p, 'bd', 'วัน', { num: true, max: 2 }), monthSel(p), inp(p, 'by', 'ปี พ.ศ.', { num: true, max: 4 })]); }
+  /** ส่งไปเซิร์ฟเวอร์: ตัดช่องที่ใช้ในหน้าจออย่างเดียว */
+  function clean(p) { var o = JSON.parse(JSON.stringify(p)); o.cid = digits(o.cid); o.phone = digits(o.phone); o.emPhone = digits(o.emPhone); o.drugs = (o.drugs || []).filter(Boolean); delete o.prefixO; delete o.emPrefixO; delete o.emRelO; return o; }
+
+  // ---------------- เลขติดตามในเครื่อง ----------------
+  function myCodes() { return store('omr.codes') || []; }
+  function remember(code, n) { var L = myCodes().filter(function (x) { return x.code !== code; }); L.unshift({ code: code, n: n }); store('omr.codes', L.slice(0, 5)); }
 
   // ---------------- หน้าแรก ----------------
-  function vHome() {
-    app.appendChild(h('div', { class: 'hero' }, [h('small', { text: 'ศบส.37 ประสงค์-สุดสาคร ตู้จินดา' }), h('h2', { html: 'เวชระเบียนออนไลน์' }),
-      h('p', { text: 'กรอกครั้งเดียว วันรับบริการติดต่อเจ้าหน้าที่เพื่อกดคิวตรวจ' })]));
-    if (!B.on) app.appendChild(h('div', { class: 'alert a-red', text: 'ขณะนี้ปิดรับลงทะเบียนออนไลน์ชั่วคราว ท่านยังติดตามสถานะคำขอเดิมได้' }));
-    app.appendChild(h('div', { class: 'panel', style: 'font-size:14px;line-height:1.6' }, [h('b', { text: 'ก่อนลงทะเบียนออนไลน์' }), h('br'),
-      'ศูนย์บริการสาธารณสุข 37 ประสงค์-สุดสาคร ตู้จินดา สำนักอนามัย กรุงเทพมหานคร จะทำการเก็บข้อมูลที่ท่านกรอก ได้แก่ ข้อมูลระบุตัวตน ข้อมูลการขอรับบริการ สิทธิการรักษา และอาการเบื้องต้น เพื่อจัดเตรียมประวัติและให้บริการตามคลินิกที่ท่านเลือก',
-      h('br'), h('br'), 'ทั้งนี้หากท่านไม่มารับบริการตามวันที่เลือก ระบบจะลบข้อมูลโดยอัตโนมัติภายใน 7 วันหลังวันดังกล่าว']));
-    var tk = h('div', { class: 'tick' + (S.ack ? ' on' : ''), role: 'checkbox', 'aria-checked': S.ack ? 'true' : 'false', tabindex: '0', onclick: function (e) { if (e.target.tagName === 'A') return; S.ack = !S.ack; render(); } },
-      [h('div', { class: 'box', text: S.ack ? '✓' : '' }), h('div', {}, ['ข้าพเจ้าได้อ่านและรับทราบ ', h('a', { href: '#', style: 'color:var(--ind)', onclick: function (e) { e.preventDefault(); privacy(); }, text: 'ประกาศความเป็นส่วนตัว' })])]);
-    app.appendChild(tk);
-    app.appendChild(btn('📝 เริ่มลงทะเบียน', '', function () { if (!S.ack) return alertBox('กรุณาติ๊กรับทราบประกาศความเป็นส่วนตัวก่อน'); S.clinic = null; go('pick'); }, !B.on));
-    app.appendChild(btn('🔎 ติดตามสถานะเวชระเบียน', 'out', function () { go('track'); }));
-    var mine = tickets();
-    if (mine.length) {
-      app.appendChild(h('div', { class: 'lbl', text: 'เลขติดตามสถานะเวชระเบียน' }));
-      mine.forEach(function (t) { app.appendChild(h('div', { class: 'mine', onclick: function () { loadStatus(t.code); } }, [h('div', {}, [h('b', { text: t.code }), h('div', { class: 'mut', text: (t.clinic || '') + ' · ' + thaiDay(t.day) })]), h('span', { text: '›', style: 'font-size:22px;color:var(--ind)' })])); });
-    }
-    app.appendChild(h('p', { class: 'mut', style: 'margin-top:14px', text: '📌 เลขสถานะเวชระเบียน ไม่ใช่คิว · วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ' }));
-    setCta(null);
+  function track() {
+    var ti = h('input', { class: 'big', style: 'margin-top:8px;text-align:center;letter-spacing:5px;font-size:20px', placeholder: '000 000', inputmode: 'numeric', maxlength: 7 }), mine = myCodes();
+    return [h('div', { class: 'card' }, [T('b', '🔎 ติดตามสถานะเวชระเบียน'), ti, T('div', 'เลขติดตามสถานะเวชระเบียน 6 หลัก', 'hint'),
+        btn('ดูสถานะ', 'out', function () { var v = digits(ti.value); if (v.length !== 6) { toast('กรอกเลขติดตาม 6 หลัก'); return; } openStatus(v.slice(0, 3) + ' ' + v.slice(3)); })]),
+      mine.length ? h('div', { class: 'card' }, [T('b', 'เลขติดตามในเครื่องนี้')].concat(mine.map(function (c) { return h('div', { class: 'kv', style: 'cursor:pointer', onclick: function () { openStatus(c.code); } }, [h('span', { text: c.code + ' · ' + c.n + ' คน' }), h('b', { style: 'color:var(--ind)', text: 'ดูสถานะ ›' })]); }))) : null];
   }
-  function privacy() {
-    dlg.textContent = '';
-    var d = h('div', { class: 'notice', style: 'max-height:75vh;overflow:auto' }, [h('h2', { text: 'ประกาศความเป็นส่วนตัว บริการลงทะเบียนออนไลน์', style: 'font-size:18px;margin:0' }),
-      h('p', { class: 'mut', text: 'ศูนย์บริการสาธารณสุข 37 ประสงค์-สุดสาคร ตู้จินดา สำนักอนามัย กรุงเทพมหานคร' })]);
-    var sec = [['1. ข้อมูลที่เก็บ', ['ผู้รับบริการ: คำนำหน้า ชื่อ นามสกุล เลขประจำตัวประชาชน เพศ วันเกิด เบอร์โทรศัพท์ ที่อยู่ สิทธิการรักษา ผู้ติดต่อกรณีฉุกเฉิน คลินิกและวันที่เลือก อาการหรือเหตุผลที่มารับบริการ',
-        'คลินิกสุขภาพเด็กดี: ข้อมูลเด็ก และข้อมูลผู้ปกครอง', 'คลินิกฝากครรภ์: ข้อมูลผู้รับบริการ และข้อมูลสามี', 'วัคซีนป้องกันโรคพิษสุนัขบ้าในสัตว์เลี้ยง: ข้อมูลเจ้าของ (ชื่อ เบอร์ ที่อยู่) และข้อมูลสัตว์',
-        'ข้อมูลทางเทคนิคที่จำเป็น: เวลาที่ส่ง และรหัสอุปกรณ์แบบสุ่ม (ใช้กันการส่งซ้ำ / ส่งเกินจำนวน)']],
-      ['2. วัตถุประสงค์', ['เตรียมประวัติผู้รับบริการในระบบของศูนย์ก่อนมาถึง', 'ยืนยันตัวตนเมื่อมารับบริการ (ตรวจบัตรประชาชนตัวจริง)', 'ติดต่อกลับเมื่อข้อมูลไม่ครบหรือต้องแก้ไข', 'แจ้งสถานะคำขอผ่านเลขติดตาม',
-        'เตรียมวัคซีนและจัดการจำนวนผู้รับบริการต่อรอบ', 'จัดทำสถิติการให้บริการ (ไม่ระบุตัวบุคคล)']],
-      ['3. ฐานทางกฎหมาย', ['ข้อมูลทั่วไป: เพื่อให้บริการตามที่ท่านขอ และเพื่อปฏิบัติหน้าที่ตามกฎหมายของหน่วยบริการสาธารณสุข',
-        'ข้อมูลสุขภาพ (เช่น อาการ คลินิกที่เลือก การฝากครรภ์): เพื่อการให้บริการด้านสุขภาพ ตามมาตรา 26 (5) (ก) พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ภายใต้หน้าที่รักษาความลับของเจ้าหน้าที่',
-        'ข้อมูลของผู้อื่นที่ท่านกรอกให้ (ผู้ปกครอง สามี ผู้ติดต่อฉุกเฉิน): ใช้เพื่อการติดต่อและให้บริการเท่านั้น ท่านควรแจ้งให้บุคคลนั้นทราบ']],
-      ['4. ผู้ที่เข้าถึงข้อมูล', ['รายชื่อและรายละเอียด: เจ้าหน้าที่ของศูนย์ที่ได้รับสิทธิ์งานเวชระเบียน', 'กลุ่มงานของคลินิกที่ท่านเลือก: ได้รับแจ้งเตือนว่ามีผู้ลงทะเบียน (คลินิก + วันที่)',
-        'ผู้ให้บริการระบบคลาวด์ที่ศูนย์ใช้: เก็บข้อมูลในรูปแบบเข้ารหัส', 'ไม่เปิดเผยข้อมูลแก่บุคคลภายนอก เว้นแต่กฎหมายกำหนด']],
-      ['5. ระยะเวลาเก็บ', ['คำขอที่ไม่ได้มารับบริการตามวันที่เลือก / ยกเลิก: ลบข้อมูลระบุตัวตนโดยอัตโนมัติภายใน 7 วันหลังวันที่เลือก',
-        'เมื่อมารับบริการแล้ว: ข้อมูลเข้าสู่เวชระเบียนของศูนย์ และเก็บตามระยะเวลาที่กฎหมายและระเบียบของกรุงเทพมหานครกำหนด', 'สถิติไม่ระบุตัวบุคคล: เก็บต่อได้']],
-      ['6. ความปลอดภัย', ['ข้อมูลระบุตัวตนถูกเข้ารหัสก่อนบันทึก', 'หน้าดูสถานะแสดงเพียงคลินิก วันที่ และชื่อแบบปิดบังบางส่วน ไม่แสดงเลขประจำตัวประชาชน ที่อยู่ หรือเบอร์โทรศัพท์', 'ท่านควรเก็บเลขติดตามไว้เป็นความลับ']],
-      ['7. สิทธิของท่าน', ['ขอเข้าถึง ขอรับสำเนา ขอแก้ไข ขอลบ ขอระงับการใช้ หรือคัดค้านการใช้ข้อมูล ตามที่กฎหมายกำหนด', 'ยกเลิกคำขอได้เองก่อนเจ้าหน้าที่รับเรื่อง', 'ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้']],
-      ['8. ติดต่อ', ['ศูนย์บริการสาธารณสุข 37 ประสงค์-สุดสาคร ตู้จินดา 2044 ถ.พัฒนาการ แขวงสวนหลวง เขตสวนหลวง กรุงเทพมหานคร 10250 โทร 02-362 5238']]];
-    sec.forEach(function (s) { d.appendChild(h('h3', { text: s[0] })); d.appendChild(h('ul', { style: 'padding-left:18px;margin:0' }, s[1].map(function (x) { return h('li', { text: x }); }))); });
-    dlg.appendChild(d); dlg.appendChild(btn('ปิด', '', function () { dlg.close(); }));
-    dlg.showModal();
-  }
+  function vacTile() { return h('button', { class: 'tile', onclick: function () { openVac(); } }, [h('div', { class: 'ic', text: '💉' }), h('div', {}, [T('b', 'จองฉีดวัคซีน'), T('span', 'ไข้หวัดใหญ่ · พิษสุนัขบ้า (สุนัข/แมว) · ตรวจสอบ / เลื่อน / ยกเลิก')])]); }
+  V.home = function () {
+    var off = S.boot && S.boot.on === false;
+    return phone([
+      h('div', { class: 'hero' }, [T('small', 'ศบส.37 ประสงค์-สุดสาคร ตู้จินดา'), T('h3', 'บริการออนไลน์'), T('p', 'ส่งเวชระเบียนล่วงหน้า หรือจองฉีดวัคซีน')]),
+      off ? h('div', { class: 'alert a-amb', text: 'ปิดรับเวชระเบียนออนไลน์ชั่วคราว · มารับบริการได้ตามปกติ' }) : h('div', { class: 'card', style: 'border:2px solid var(--ind)' }, [T('div', 'ท่านเคยมารับบริการที่ศูนย์บริการสาธารณสุขฯ แล้วหรือไม่', 'q'),
+        h('div', { class: 'row2' }, [
+          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'new'; go('newp'); } }, [h('span', { class: 'ic', text: '🙋' }), h('span', {}, [T('span', 'ไม่แน่ใจ/ไม่เคย')])]),
+          h('button', { class: 'opt', style: 'flex-direction:column;text-align:center;justify-content:center;margin:0', onclick: function () { S.path = 'old'; go('oldp'); } }, [h('span', { class: 'ic', text: '🪪' }), h('span', {}, [T('span', 'เคยมาแล้ว'), h('small', { text: 'มีประวัติที่ศูนย์ฯ' })])])])]),
+      vacTile()
+    ].concat(track()));
+  };
+  V.newp = function () {
+    S.path = 'new';
+    return phone([back('home', 'มาครั้งแรก / ไม่แน่ใจ'),
+      h('div', { class: 'alert a-mint' }, [T('span', 'แนะนำให้ส่งเวชระเบียนล่วงหน้า เจ้าหน้าที่จะจัดทำเวชระเบียนให้ก่อนท่านมาถึง ไม่ต้องรอกรอกประวัติที่ศูนย์ฯ · ถ้าไม่แน่ใจว่าเคยมา เจ้าหน้าที่จะตรวจสอบให้')]),
+      h('button', { class: 'tile main', onclick: function () { go('pdpa'); } }, [h('div', { class: 'ic', text: '📝' }), h('div', {}, [T('b', 'ส่งเวชระเบียนล่วงหน้า'), T('span', 'กรอกประวัติครั้งเดียว ส่งได้หลายคนพร้อมกัน')])]),
+      vacTile()]);
+  };
+  V.oldp = function () {
+    S.path = 'old';
+    return phone([back('home', 'เคยมารับบริการแล้ว'),
+      h('div', { class: 'card', style: 'background:var(--soft);border-color:#a7f3d0' }, [T('b', 'ท่านไม่ต้องส่งเวชระเบียนล่วงหน้า'), h('div', { style: 'font-size:14.5px;line-height:1.65;margin-top:4px' }, [T('span', 'มารับบริการได้ตามปกติ กรุณานำบัตรประจำตัวประชาชนมาทุกครั้ง'), h('br'), T('span', 'วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่เพื่อรับคิวตรวจ')])]),
+      vacTile(),
+      h('button', { class: 'tile', onclick: function () { go('pdpa'); } }, [h('div', { class: 'ic', text: '✏️' }), h('div', {}, [T('b', 'แจ้งเปลี่ยนแปลงข้อมูล'), T('span', 'ที่อยู่ · เบอร์โทร · แพ้ยา · โรคประจำตัว · ผู้ติดต่อฉุกเฉิน')])])]);
+  };
+  V.pdpa = function () {
+    var ok = S.pdpaOk;
+    return phone([back(S.path === 'old' ? 'oldp' : 'newp'),
+      h('div', { class: 'card', style: 'line-height:1.7;font-size:14.5px' }, [T('b', S.path === 'old' ? 'ก่อนแจ้งเปลี่ยนแปลงข้อมูล' : 'ก่อนส่งเวชระเบียนออนไลน์'), h('br'),
+        T('span', UNIT + ' สำนักอนามัย กรุงเทพมหานคร จะทำการเก็บข้อมูลที่ท่านกรอก ได้แก่ ข้อมูลระบุตัวตน ข้อมูลการขอรับบริการ ประวัติการแพ้ยา โรคประจำตัว และอาการเบื้องต้น เพื่อจัดเตรียมเวชระเบียนและให้บริการตามคลินิกที่ท่านเลือก')]),
+      h('div', { class: 'alert a-blue' }, [T('span', 'ระยะเวลาเก็บข้อมูลและสิทธิของท่าน อยู่ใน "ประกาศความเป็นส่วนตัว"')]),
+      h('button', { class: 'opt' + (ok ? ' on' : ''), onclick: function () { S.pdpaOk = !S.pdpaOk; render(); } }, [h('span', { class: 'ic', text: ok ? '☑️' : '⬜' }), h('span', {}, [T('span', 'ข้าพเจ้าได้อ่านและรับทราบ '), h('u', { style: 'color:var(--ind)', text: 'ประกาศความเป็นส่วนตัว', onclick: function (e) { e.stopPropagation(); go('privacy'); } }), T('span', ' และยินยอมให้เก็บและใช้ข้อมูลตามที่ระบุ')])])
+    ], [btn(S.path === 'old' ? 'เริ่มแจ้งเปลี่ยนแปลงข้อมูล' : 'เริ่มกรอกประวัติ', '', function () { if (S.path === 'old') { if (!S.upds) { S.upds = [newU()]; S.ui = 0; } go('u0'); } else { if (!S.list.length) S.list = [{ p: blank(), sel: true }]; go('list'); } }, !ok)]);
+  };
+  V.privacy = function () {
+    return phone([back('pdpa', 'ประกาศความเป็นส่วนตัว'),
+      h('div', { class: 'card pv' }, [T('b', 'ประกาศความเป็นส่วนตัว · เวชระเบียนออนไลน์'),
+        T('b', '1. ข้อมูลที่เก็บ'), T('span', 'เลขประจำตัวประชาชน วันเกิด ชื่อ-นามสกุล เพศ เบอร์โทร ที่อยู่ ผู้ติดต่อฉุกเฉิน ประวัติการแพ้ยา โรคประจำตัว คลินิกที่ต้องการและอาการเบื้องต้น'),
+        T('b', '2. วัตถุประสงค์'), T('span', 'เพื่อจัดเตรียมเวชระเบียนก่อนท่านมารับบริการ'),
+        T('b', '3. ระยะเวลาเก็บ'), T('span', 'ระบบจะลบข้อมูลออนไลน์โดยอัตโนมัติภายใน 7 วันหลังเวชระเบียนพร้อมให้บริการ หรือภายใน 30 วันหลังส่ง หากยังไม่ได้ดำเนินการ'),
+        T('b', '4. ผู้ที่เข้าถึงข้อมูล'), T('span', 'เจ้าหน้าที่เวชระเบียนของศูนย์ที่ได้รับสิทธิ์ · ข้อมูลถูกเข้ารหัสก่อนบันทึก · ไม่เปิดเผยแก่บุคคลภายนอก เว้นแต่กฎหมายกำหนด'),
+        T('b', '5. สิทธิของท่าน'), T('span', 'ขอแก้ไขหรือขอลบข้อมูลได้ทุกเมื่อผ่านเลขติดตามสถานะ'),
+        T('b', '6. ติดต่อ'), T('span', UNIT + ' 2044 ถ.พัฒนาการ แขวงสวนหลวง เขตสวนหลวง กรุงเทพมหานคร 10250 โทร ' + TEL)])]);
+  };
 
-  // ---------------- เลือกบริการ ----------------
-  function vPick() {
-    app.appendChild(top(function () { go('home'); }));
-    app.appendChild(h('div', { class: 'q', text: 'มารับบริการอะไร?' })); app.appendChild(h('div', { class: 'qs', text: 'เลือก 1 บริการ' }));
-    var tiles = h('div', { class: 'tiles' });
-    B.clinics.forEach(function (c) {
-      var tag = c.form === 'couple' ? '2 คน' : c.form === 'child' ? 'เด็ก' : c.form === 'pet' ? 'สัตว์' : '';
-      var off = !c.active || (c.campaign && c.campaign.available <= 0);
-      if (c.campaign) tag = c.campaign.available > 0 ? 'เหลือ ' + c.campaign.available + ' โดส' : 'วัคซีนเต็ม';
-      tiles.appendChild(h('button', { type: 'button', class: 'tile' + (off ? ' off' : '') + (c.campaign ? ' wide' : ''), onclick: off ? null : function () { pickClinic(c); } },
-        [tag ? h('span', { class: 'tag', text: tag }) : null, h('div', { class: 'ic', text: c.icon }), h('b', { text: c.name }), h('small', { text: !c.active ? 'ปิดรับชั่วคราว' : c.schedule })]));
+  // ---------------- ส่งเวชระเบียนล่วงหน้า ----------------
+  V.list = function () {
+    S.path = 'new';
+    var sel = S.list.filter(function (x) { return x.sel; }), okSel = sel.length && sel.every(function (x) { return complete(x.p, S.list.indexOf(x)); });
+    var kids = [back('pdpa'), T('div', 'รายการประวัติ', 'q'), T('div', 'กรอกไว้ได้หลายคน แล้วเลือกเฉพาะคนที่จะส่งจริง · ส่งครั้งเดียวได้เลขติดตามเลขเดียว', 'qs')];
+    S.list.forEach(function (x, i) {
+      var c = complete(x.p, i);
+      kids.push(h('div', { class: 'pc' + (x.sel ? ' sel' : '') }, [
+        h('div', { class: 'cb', text: x.sel ? '✓' : '', onclick: function () { x.sel = !x.sel; render(); } }),
+        h('div', { class: 'tx' }, [h('b', { text: 'คนที่ ' + (i + 1) + ' · ' + (x.p.fn ? full(x.p) : 'ยังไม่ได้กรอก') }),
+          h('span', { class: 'tag ' + (c ? 't-mint' : 't-amb'), text: c ? 'กรอกครบแล้ว' : 'ยังกรอกไม่ครบ' }), h('span', { class: 'tag t-gray', text: clinTxt(x.p) })]),
+        h('div', { class: 'ac' }, [h('button', { text: 'แก้ไข', onclick: function () { S.editing = i; go('f0'); } }), S.list.length > 1 ? h('button', { class: 'd', text: 'ลบ', onclick: function () { S.list.splice(i, 1); render(); } }) : null])]));
     });
-    app.appendChild(tiles);
-    setCta(null);
+    if (S.list.length < 10) kids.push(h('button', { class: 'tile', style: 'justify-content:center;border-style:dashed;color:var(--ind);font-weight:700', onclick: function () { S.list.push({ p: blank(), sel: true }); S.editing = S.list.length - 1; go('f0'); } }, [T('span', '＋ เพิ่มคน')]));
+    if (S.list.length > 1) kids.push(h('div', { class: 'alert a-amb' }, [T('span', 'ท่านที่ไม่ได้เลือกจะไม่ถูกส่งข้อมูล')]));
+    if (sel.length && !okSel) kids.push(h('div', { class: 'err', text: 'คนที่เลือกยังกรอกไม่ครบ กด "แก้ไข" เพื่อกรอกให้ครบ' }));
+    return phone(kids, [btn(sel.length ? 'ตรวจทานและส่ง ' + sel.length + ' คน' : 'เลือกอย่างน้อย 1 คน', '', function () { go('review'); }, !okSel)]);
+  };
+  function formShell(title, body, nextOk) {
+    var i = S.editing, p = S.list[i].p, n = S.pstep;
+    var top = h('div', { class: 'top' }, [h('button', { text: '‹ ย้อนกลับ', onclick: function () { if (n === 0) go('list'); else go('f' + (n - 1)); } }), h('b', { text: 'คนที่ ' + (i + 1) + (p.fn ? ' · ' + p.fn : '') })]);
+    var prog = h('div', { class: 'prog' }, [0, 1, 2, 3, 4, 5, 6].map(function (k) { return h('i', { class: k <= n ? 'on' : '' }); }));
+    return phone([top, prog, h('div', { class: 'qs', text: 'ข้อ ' + (n + 1) + ' จาก 7' }), T('div', title, 'q')].concat(body),
+      [btn(n === 6 ? 'ดูสรุปข้อมูลคนนี้' : 'ถัดไป', '', function () { go(n === 6 ? 'f7' : 'f' + (n + 1)); }, nextOk === false)]);
   }
-  function pickClinic(c) {
-    S.clinic = c; S.round = null; S.risk = []; S.pets = [{ type: '' }]; S.reason = '';
-    S.form = { persons: initPersons(c.form) };
-    var t = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7);
-    S.month = t; loadMonth(function () { go('date'); });
+  V.f0 = function () {
+    var p = S.list[S.editing].p, body = [h('div', { class: 'alert a-blue' }, [T('span', 'ไม่ใช่การจองคิว · แค่บอกเจ้าหน้าที่ว่าต้องการรับบริการคลินิกใด เพื่อเตรียมเวชระเบียนให้ตรง')])];
+    CLIN.forEach(function (c) { body.push(h('button', { class: 'opt' + (p.clinic === c.k ? ' on' : ''), onclick: function () { if (p.clinic === c.k) { p.clinic = ''; p.reason = ''; } else p.clinic = c.k; render(); } }, [h('span', { class: 'ic', text: c.ic }), T('span', c.n)])); });
+    if (p.clinic) { var ta = h('textarea', { class: 'big', rows: 3, placeholder: 'ไม่บังคับ', maxlength: 300 }); ta.value = p.reason; ta.oninput = function () { p.reason = ta.value; }; body.push(T('label', 'อาการหรือเหตุผลที่มา (ไม่บังคับ)', 'lbl'), ta); }
+    body.push(T('div', 'ไม่บังคับ · เลือกได้ 1 คลินิก · กดซ้ำเพื่อยกเลิก', 'hint'));
+    return formShell('ต้องการรับบริการคลินิกใด', body);
+  };
+  V.f1 = function () {
+    var p = S.list[S.editing].p, okc = h('div', { class: 'alert a-mint', text: '✓ เลขถูกต้องตามหลักตรวจสอบ' }), bad = h('div', { class: 'err', text: 'เลขบัตรไม่ถูกต้อง กรุณาตรวจอีกครั้ง' });
+    var chk = function () { okc.hidden = !cidOk(p.cid); bad.hidden = digits(p.cid).length !== 13 || cidOk(p.cid); };
+    var c = inp(p, 'cid', 'x-xxxx-xxxxx-xx-x', { num: true, max: 17, after: chk }); chk();
+    return formShell('เลขประจำตัวประชาชน และวันเกิด', [T('label', 'เลขประจำตัวประชาชน 13 หลัก', 'lbl'), c, okc, bad, T('label', 'วันเกิด', 'lbl'), birthRow(p)]);
+  };
+  V.f2 = function () {
+    var p = S.list[S.editing].p, pre = h('div', { class: 'chips' });
+    ['นาย', 'นาง', 'นางสาว', 'เด็กชาย', 'เด็กหญิง'].forEach(function (x) { pre.appendChild(h('button', { class: !p.prefixO && p.prefix === x ? 'on' : '', text: x, onclick: function () { p.prefixO = false; p.prefix = x; if (/ชาย|นาย/.test(x)) p.gender = 'ชาย'; if (/หญิง|นาง/.test(x)) p.gender = 'หญิง'; render(); } })); });
+    pre.appendChild(h('button', { class: p.prefixO ? 'on' : '', text: 'อื่น ๆ', onclick: function () { if (!p.prefixO) { p.prefixO = true; p.prefix = ''; } render(); var e = document.getElementById('preO'); if (e) e.focus(); } }));
+    var preO = null; if (p.prefixO) { preO = inp(p, 'prefix', 'พิมพ์คำนำหน้า เช่น ว่าที่ร้อยตรี · พระ · ดร.'); preO.id = 'preO'; preO.style.marginTop = '8px'; }
+    var g = h('div', { class: 'chips' }); ['ชาย', 'หญิง'].forEach(function (x) { g.appendChild(h('button', { class: p.gender === x ? 'on' : '', text: x, onclick: function () { p.gender = x; render(); } })); });
+    return formShell('ชื่อ-นามสกุล', [T('label', 'คำนำหน้า', 'lbl'), pre, preO, T('label', 'ชื่อ', 'lbl'), inp(p, 'fn'), T('label', 'นามสกุล', 'lbl'), inp(p, 'ln'), T('label', 'เพศ', 'lbl'), g]);
+  };
+  function addrBlock(p) {
+    var box = h('div');
+    var P = h('select', { class: 'big' }), D = h('select', { class: 'big' }), Sd = h('select', { class: 'big' }), Z = h('input', { class: 'big', maxlength: 5, inputmode: 'numeric' });
+    function bkk() { return p.prov === '1'; }
+    function fillP() { P.textContent = ''; (PROVS || [['1', 'กรุงเทพมหานคร']]).forEach(function (x) { P.appendChild(h('option', { value: x[0], text: x[1] })); }); P.value = p.prov; }
+    function fillD() { D.textContent = ''; D.appendChild(h('option', { value: '', text: bkk() ? '— เลือกเขต —' : '— เลือกอำเภอ —' })); (GEO[p.prov] || []).forEach(function (x) { D.appendChild(h('option', { value: x[0], text: (bkk() ? 'เขต' : 'อำเภอ') + x[0] })); }); D.value = p.dist; fillS(); }
+    function fillS() { Sd.textContent = ''; Sd.appendChild(h('option', { value: '', text: bkk() ? '— เลือกแขวง —' : '— เลือกตำบล —' })); var d = (GEO[p.prov] || []).filter(function (x) { return x[0] === p.dist; })[0]; (d ? d[1] : []).forEach(function (x) { Sd.appendChild(h('option', { value: x[0], text: (bkk() ? 'แขวง' : 'ตำบล') + x[0] })); }); Sd.value = p.subd; Z.value = p.zip; }
+    P.onchange = function () { p.prov = P.value; p.provName = provName(P.value); p.dist = p.subd = p.zip = ''; loadProv(p.prov).then(fillD); };
+    D.onchange = function () { p.dist = D.value; p.subd = p.zip = ''; fillS(); };
+    Sd.onchange = function () { p.subd = Sd.value; var d = (GEO[p.prov] || []).filter(function (x) { return x[0] === p.dist; })[0]; var s = d ? d[1].filter(function (x) { return x[0] === p.subd; })[0] : null; p.zip = s ? s[1] : ''; Z.value = p.zip; };
+    Z.oninput = function () { p.zip = digits(Z.value); };
+    fillP(); fillD();
+    loadProvs().then(function () { fillP(); return loadProv(p.prov); }).then(fillD);
+    box.appendChild(h('div', { class: 'row2' }, [h('div', {}, [T('label', 'บ้านเลขที่', 'lbl'), inp(p, 'house')]), h('div', {}, [T('label', 'หมู่ (ถ้ามี)', 'lbl'), inp(p, 'moo')])]));
+    box.appendChild(h('div', { class: 'row2' }, [h('div', {}, [T('label', 'ซอย', 'lbl'), inp(p, 'soi')]), h('div', {}, [T('label', 'ถนน', 'lbl'), inp(p, 'road')])]));
+    box.appendChild(T('label', 'จังหวัด', 'lbl')); box.appendChild(P);
+    box.appendChild(T('label', 'เขต / อำเภอ', 'lbl')); box.appendChild(D);
+    box.appendChild(T('label', 'แขวง / ตำบล', 'lbl')); box.appendChild(Sd);
+    box.appendChild(T('label', 'รหัสไปรษณีย์ (เติมให้อัตโนมัติ · แก้ได้)', 'lbl')); box.appendChild(Z);
+    return box;
   }
-  function initPersons(form) {
-    if (form === 'child') return [{ role: 'child' }, { role: 'guardian' }];
-    if (form === 'couple') return [{ role: 'wife', Gender: 'หญิง' }, { role: 'husband', Gender: 'ชาย' }];
-    if (form === 'pet') return [{ role: 'owner' }];
-    return [{ role: 'patient' }];
-  }
-  function loadMonth(next) {
-    busy(true, 'กำลังดูวันที่ว่าง…');
-    api('omr.pubAvail', { clinic: S.clinic.id, month: S.month }).then(function (r) { busy(false); if (!r.ok) return fail(r); S.avail = r; if (next) next(); else render(); }).catch(fail);
-  }
-
-  // ---------------- เลือกวัน ----------------
-  function vDate() {
-    var c = S.clinic;
-    app.appendChild(top(function () { go('pick'); }, c.icon + ' ' + c.name));
-    app.appendChild(h('div', { class: 'q', text: 'มาวันไหน?' })); app.appendChild(h('div', { class: 'qs', text: c.icon + ' ' + c.name + ' · ' + c.schedule }));
-    if (c.campaign) {
-      var cp = c.campaign, tot = Math.max(1, cp.shot + cp.booked + cp.available);
-      app.appendChild(h('div', { class: 'gauge' }, [h('div', { class: 'mut', text: 'วัคซีนว่างให้จอง' }), h('div', { class: 'big2' }, [String(cp.available), h('span', { style: 'font-size:16px', text: ' โดส' })]),
-        h('div', { class: 'track' }, [h('i', { style: 'width:' + (cp.shot * 100 / tot) + '%;background:var(--coral)' }), h('i', { style: 'width:' + (cp.booked * 100 / tot) + '%;background:var(--amb)' }), h('i', { style: 'width:' + (cp.available * 100 / tot) + '%;background:var(--ind2)' })]),
-        h('div', { class: 'mut', text: 'ฉีดแล้ว · จองแล้ว · ว่าง' })]));
-      if (cp.phases.length) app.appendChild(h('div', { class: 'panel', style: 'font-size:14px' }, [h('b', { text: 'ช่วงเกณฑ์' })].concat(cp.phases.map(function (p) {
-        return h('div', { class: 'kv' }, [h('span', { text: thaiDay(p.from) + ' – ' + thaiDay(p.to) }), h('b', { text: p.mode === 'risk' ? 'เฉพาะกลุ่มเสี่ยง' : 'ทุกคน' })]); }))));
+  V.f3 = function () {
+    var i = S.editing, p = S.list[i].p, body = [];
+    if (i > 0) body.push(h('button', { class: 'opt' + (p.same ? ' on' : ''), onclick: function () { p.same = !p.same; render(); } }, [h('span', { class: 'ic', text: p.same ? '☑️' : '⬜' }), h('span', {}, [T('span', 'ใช้เบอร์โทรและที่อยู่เดียวกับคนที่ 1'), h('small', { text: S.list[0].p.fn ? full(S.list[0].p) + ' · ' + addrTxt(S.list[0].p) : '' })])]));
+    if (!p.same || i === 0) { body.push(T('label', 'เบอร์โทรที่ติดต่อได้', 'lbl'), inp(p, 'phone', '08x-xxx-xxxx', { num: true, max: 12 })); body.push(addrBlock(p)); }
+    return formShell('เบอร์โทร และที่อยู่', body);
+  };
+  function allergyBlock(p, body) {
+    var ch = h('div', { class: 'chips' }); body.push(ch);
+    [['no', 'ไม่แพ้'], ['yes', 'แพ้ยา']].forEach(function (x) { ch.appendChild(h('button', { class: p.allergy === x[0] ? 'on' : '', text: x[1], onclick: function () { p.allergy = x[0]; if (!p.drugs.length) p.drugs = ['']; render(); } })); });
+    if (p.allergy === 'yes') {
+      body.push(T('label', 'ชื่อยาที่แพ้', 'lbl'));
+      p.drugs.forEach(function (d, k) { var e = h('input', { class: 'big', placeholder: 'เช่น เพนิซิลลิน' }); e.value = d; e.oninput = function () { p.drugs[k] = e.value; };
+        body.push(h('div', { class: 'drug' }, [e, p.drugs.length > 1 ? h('button', { text: '×', onclick: function () { p.drugs.splice(k, 1); render(); } }) : null])); });
+      body.push(h('button', { class: 'btn out', text: '＋ เพิ่มยาที่แพ้', onclick: function () { p.drugs.push(''); render(); } }));
     }
-    var y = +S.month.slice(0, 4), m = +S.month.slice(5, 7), first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    var byDay = {}; (S.avail.rounds || []).forEach(function (r) { var k = r.day.slice(0, 10); (byDay[k] = byDay[k] || []).push(r); });
-    var thisMonth = B.today.slice(0, 7), maxMonth = new Date(Date.UTC(+B.today.slice(0, 4), +B.today.slice(5, 7) + 2, 1)).toISOString().slice(0, 7);
-    var cal = h('div', { class: 'cal' }, ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].map(function (x) { return h('span', { class: 'h', text: x }); }));
-    var lead = (first.getUTCDay() + 6) % 7; for (var i = 0; i < lead; i++) cal.appendChild(h('span'));
-    for (var dd = 1; dd <= days; dd++) {
-      var k = S.month + '-' + (dd < 10 ? '0' : '') + dd, rs = byDay[k] || [], any = rs.some(function (r) { return r.open; }), cls = '';
-      if (rs.length) cls = any ? 'o' : 'f';
-      if (S.round && S.round.day.slice(0, 10) === k) cls = 's';
-      cal.appendChild(h('button', { type: 'button', class: cls, disabled: !any, text: String(dd), 'aria-label': thaiDay(k), onclick: (function (kk) { return function () { selectDay(kk); }; })(k) }));
-    }
-    app.appendChild(h('div', { class: 'panel' }, [h('div', { class: 'mhead' }, [h('button', { type: 'button', disabled: S.month <= thisMonth, text: '‹', onclick: function () { S.month = shiftMonth(S.month, -1); S.round = null; loadMonth(); } }),
-      h('b', { text: MON[m - 1] + ' ' + (y + 543) }), h('button', { type: 'button', disabled: S.month >= maxMonth, text: '›', onclick: function () { S.month = shiftMonth(S.month, 1); S.round = null; loadMonth(); } })]),
-      cal, h('div', { class: 'legend' }, [h('span', { text: '▢ ว่าง' }), h('span', { style: 'color:var(--coral)', text: '■ เต็ม/ปิด' }), h('span', { style: 'color:var(--ind)', text: '■ ที่เลือก' })])]));
-    if (S.selDay) {
-      var list = byDay[S.selDay] || [];
-      app.appendChild(h('div', { class: 'lbl', text: 'รอบ ' + thaiDay(S.selDay) }));
-      app.appendChild(h('div', { class: 'seg' }, list.map(function (r) {
-        var on = S.round && S.round === r;
-        var sub = r.open ? (c.form === 'pet' ? 'ว่าง ' + r.left + ' ตัว' : 'ว่าง ' + r.left + ' จาก ' + r.cap) : (r.why || 'เต็ม');
-        return h('button', { type: 'button', class: on ? 'on' : '', disabled: !r.open, onclick: function () { S.round = r; render(); } }, [h('b', { text: r.start + '–' + r.end }), h('br'), h('span', { class: 'mut', text: sub + (r.queue ? ' · รับคิว ' + r.queue : '') })]);
-      })));
-      if (S.round && S.round.started) app.appendChild(h('div', { class: 'alert a-amb', text: 'รอบนี้เริ่มแล้ว เวชระเบียนอาจเตรียมประวัติไม่ทันก่อนท่านมาถึง อาจต้องรอเตรียมประวัติที่เคาน์เตอร์' }));
-    }
-    if (c.notice) app.appendChild(h('div', { class: 'alert a-amb', text: '⚠ ' + c.notice }));
-    setCta([btn('ถัดไป →', '', function () { if (!S.round) return alertBox('กรุณาเลือกวันและรอบ'); buildSteps(); S.step = 0; go('form'); }, !S.round)]);
   }
-  function shiftMonth(mo, n) { var y = +mo.slice(0, 4), m = +mo.slice(5, 7) - 1 + n; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); }
-  function selectDay(k) { S.selDay = k; var rs = (S.avail.rounds || []).filter(function (r) { return r.day.slice(0, 10) === k && r.open; }); S.round = rs.length === 1 ? rs[0] : null; render(); }
-
-  // ---------------- ฟอร์มถามทีละเรื่อง ----------------
-  var ROLE_TH = { patient: 'ผู้รับบริการ', child: 'เด็ก', guardian: 'ผู้ปกครอง', wife: 'ผู้รับบริการ (ภรรยา)', husband: 'สามี', owner: 'เจ้าของสัตว์' };
-  function buildSteps() {
-    var st = [], f = S.clinic.form;
-    S.form.persons.forEach(function (p, i) {
-      var who = ROLE_TH[p.role];
-      if (p.role === 'owner') { st.push({ i: i, k: 'owner', t: 'ข้อมูลเจ้าของสัตว์' }); return; }
-      if (p.role === 'guardian') { st.push({ i: i, k: 'guardian', t: 'ข้อมูลผู้ปกครอง' }); return; }
-      st.push({ i: i, k: 'id', t: 'เลขประจำตัวประชาชน และวันเกิด', who: who });
-      st.push({ i: i, k: 'name', t: 'ชื่อ-นามสกุล', who: who });
-      if (p.role !== 'husband') st.push({ i: i, k: 'contact', t: 'เบอร์โทร และที่อยู่', who: who });
-      else st.push({ i: i, k: 'phone', t: 'เบอร์โทร', who: who });
-      st.push({ i: i, k: 'right', t: 'สิทธิการรักษา', who: who });
-      if (p.role === 'patient' || p.role === 'wife') st.push({ i: i, k: 'em', t: 'ผู้ติดต่อกรณีฉุกเฉิน', who: who });
-    });
-    if (f === 'pet') st.push({ k: 'pets', t: 'ข้อมูลสัตว์เลี้ยง' });
-    if (S.clinic.campaign) st.push({ k: 'risk', t: 'กลุ่มที่ท่านอยู่' });
-    if (f !== 'pet') st.push({ k: 'reason', t: 'อาการหรือเหตุผลที่มา' });
-    S.steps = st;
+  function disBlock(p, body) {
+    var ch = h('div', { class: 'chips' });
+    ch.appendChild(h('button', { class: p.disNone ? 'on' : '', text: 'ไม่มี', onclick: function () { p.disNone = !p.disNone; if (p.disNone) { p.dis = []; p.disOther = ''; } render(); } }));
+    DIS.forEach(function (d) { ch.appendChild(h('button', { class: p.dis.indexOf(d) >= 0 ? 'on' : '', text: d, onclick: function () { var k = p.dis.indexOf(d); if (k >= 0) p.dis.splice(k, 1); else p.dis.push(d); p.disNone = false; render(); } })); });
+    var o = inp(p, 'disOther', 'ไม่บังคับ'); o.addEventListener('input', function () { if (p.disOther) p.disNone = false; });
+    body.push(T('div', 'เลือกได้หลายข้อ', 'qs'), ch, T('label', 'อื่น ๆ (ระบุ)', 'lbl'), o);
   }
-  function field(p, key, label, opts) {
-    opts = opts || {};
-    var inp;
-    if (opts.list) {
-      inp = h('select', { class: 'big', onchange: function () { p[key] = inp.value; if (opts.change) opts.change(); } }, [h('option', { value: '', text: '— เลือก —' })].concat(opts.list.map(function (v) { return h('option', { value: v, text: v }); })));
-      inp.value = p[key] || '';
-    } else {
-      inp = h('input', { class: 'big', type: 'text', inputmode: opts.num ? 'numeric' : null, autocomplete: 'off', placeholder: opts.ph || '', maxlength: opts.max || 120,
-        oninput: function () { p[key] = inp.value; if (opts.input) opts.input(inp.value); } });
-      inp.value = p[key] || '';
-    }
-    return h('div', {}, [h('label', { class: 'lbl', text: label }), inp]);
+  function emBlock(p, chk) {
+    var rel = h('div', { class: 'chips' }), pre = h('div', { class: 'chips' });
+    ['นาย', 'นาง', 'นางสาว'].forEach(function (x) { pre.appendChild(h('button', { class: !p.emPrefixO && p.emPrefix === x ? 'on' : '', text: x, onclick: function () { p.emPrefixO = false; p.emPrefix = x; render(); } })); });
+    pre.appendChild(h('button', { class: p.emPrefixO ? 'on' : '', text: 'อื่น ๆ', onclick: function () { if (!p.emPrefixO) { p.emPrefixO = true; p.emPrefix = ''; } render(); var e = document.getElementById('emPreO'); if (e) e.focus(); } }));
+    ['คู่สมรส', 'บุตร', 'บิดา', 'มารดา', 'พี่น้อง', 'ญาติ'].forEach(function (x) { rel.appendChild(h('button', { class: !p.emRelO && p.emRel === x ? 'on' : '', text: x, onclick: function () { p.emRelO = false; p.emRel = x; render(); } })); });
+    rel.appendChild(h('button', { class: p.emRelO ? 'on' : '', text: 'อื่น ๆ', onclick: function () { if (!p.emRelO) { p.emRelO = true; p.emRel = ''; } render(); var e = document.getElementById('emRelO'); if (e) e.focus(); } }));
+    return [T('label', 'คำนำหน้า', 'lbl'), pre, p.emPrefixO ? (function () { var e = inp(p, 'emPrefix', 'พิมพ์คำนำหน้า เช่น ว่าที่ร้อยตรี · พระ · ดร.', { after: chk }); e.id = 'emPreO'; e.style.marginTop = '8px'; return e; })() : null,
+      h('div', { class: 'row2' }, [h('div', {}, [T('label', 'ชื่อ', 'lbl'), inp(p, 'emFn', '', { after: chk })]), h('div', {}, [T('label', 'นามสกุล', 'lbl'), inp(p, 'emLn', '', { after: chk })])]),
+      T('label', 'ความเกี่ยวข้อง', 'lbl'), rel, p.emRelO ? (function () { var e = inp(p, 'emRel', 'พิมพ์ความเกี่ยวข้อง เช่น หลาน · เพื่อนบ้าน · ผู้ดูแล', { after: chk }); e.id = 'emRelO'; e.style.marginTop = '8px'; return e; })() : null,
+      T('label', 'เบอร์ผู้ติดต่อ', 'lbl'), inp(p, 'emPhone', '08x-xxx-xxxx', { num: true, max: 12, after: chk })];
   }
-  function chips(p, key, label, list) {
-    var box = h('div', { class: 'chips' });
-    var draw = function () { box.textContent = ''; list.forEach(function (v) { box.appendChild(h('button', { type: 'button', class: p[key] === v ? 'on' : '', text: v, onclick: function () { p[key] = v; draw(); } })); }); };
-    draw();
-    return h('div', {}, [h('label', { class: 'lbl', text: label }), box]);
+  V.f4 = function () { var p = S.list[S.editing].p, body = []; allergyBlock(p, body); return formShell('ประวัติการแพ้ยา', body, p.allergy === 'no' || (p.allergy === 'yes')); };
+  V.f5 = function () { var p = S.list[S.editing].p, body = []; disBlock(p, body); return formShell('โรคประจำตัว', body); };
+  V.f6 = function () {
+    var p = S.list[S.editing].p, chk = function () { var b = document.querySelector('.foot .btn'); if (b) b.disabled = !emOk(p); };
+    return formShell('ผู้ติดต่อกรณีฉุกเฉิน', [T('div', 'บังคับกรอกทุกช่อง', 'qs')].concat(emBlock(p, chk)), emOk(p));
+  };
+  function summary(p, i, list) {
+    return h('div', { class: 'card' }, [
+      h('div', { class: 'kv' }, [h('span', { text: 'คลินิก' }), h('b', { text: clinTxt(p) })]), p.reason ? h('div', { class: 'kv' }, [h('span', { text: 'อาการ' }), h('b', { text: p.reason })]) : null,
+      h('div', { class: 'kv' }, [h('span', { text: 'ชื่อ' }), h('b', { text: full(p) + (p.gender ? ' (' + p.gender + ')' : '') })]), h('div', { class: 'kv' }, [h('span', { text: 'เลขบัตร' }), h('b', { text: fmtCid(p.cid) || '–' })]),
+      h('div', { class: 'kv' }, [h('span', { text: 'วันเกิด' }), h('b', { text: p.bd ? p.bd + ' ' + (MON[+p.bm - 1] || '') + ' ' + p.by : '–' })]),
+      h('div', { class: 'kv' }, [h('span', { text: 'เบอร์โทร' }), h('b', { text: p.same && list && list[0] && list[0].p !== p ? list[0].p.phone + ' (เดียวกับคนแรก)' : (p.phone || '–') })]),
+      h('div', { class: 'kv' }, [h('span', { text: 'ที่อยู่' }), h('b', { text: addrTxt(p, list) || '–' })]),
+      h('div', { class: 'kv' }, [h('span', { text: 'แพ้ยา' }), h('b', { text: allergyTxt(p) })]), h('div', { class: 'kv' }, [h('span', { text: 'โรคประจำตัว' }), h('b', { text: disTxt(p) })]),
+      h('div', { class: 'kv' }, [h('span', { text: 'ผู้ติดต่อฉุกเฉิน' }), h('b', { text: emTxt(p) })])]);
   }
-  function birthField(p) {
-    var d = h('input', { class: 'big', inputmode: 'numeric', placeholder: 'วัน', maxlength: 2 }), m = h('select', { class: 'big' }, [h('option', { value: '', text: 'เดือน' })].concat(MON3.map(function (x, i) { return h('option', { value: String(i + 1), text: x }); }))),
-      y = h('input', { class: 'big', inputmode: 'numeric', placeholder: 'ปี พ.ศ.', maxlength: 4 });
-    if (p.BirthDate) { var q = p.BirthDate.split('-'); d.value = +q[2]; m.value = String(+q[1]); y.value = +q[0] + 543; }
-    var sync = function () { var dd = +d.value, mm = +m.value, yy = +y.value - 543; p.BirthDate = dd && mm && yy > 1800 ? yy + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd : ''; };
-    [d, m, y].forEach(function (x) { x.addEventListener('input', sync); x.addEventListener('change', sync); });
-    return h('div', {}, [h('label', { class: 'lbl', text: 'วันเกิด' }), h('div', { class: 'row' }, [d, m, y])]);
-  }
-  function vForm() {
-    var s = S.steps[S.step], p = s.i !== undefined ? S.form.persons[s.i] : null, L = B.lists || {};
-    app.appendChild(top(function () { if (S.step === 0) go('date'); else { S.step--; render(); } }, S.clinic.icon + ' ' + S.clinic.name + (S.edit ? ' · แก้ไขข้อมูล' : '')));
-    app.appendChild(h('div', { class: 'prog' }, S.steps.map(function (x, i) { return h('i', { class: i <= S.step ? 'on' : '' }); })));
-    app.appendChild(h('div', { class: 'qs', text: 'ข้อ ' + (S.step + 1) + ' จาก ' + S.steps.length + (s.who ? ' · ' + s.who : '') }));
-    app.appendChild(h('div', { class: 'q', text: s.t }));
-    var err = h('div', { class: 'err' }), box = h('div');
-    if (s.k === 'id') {
-      var ok = h('div', { class: 'alert a-mint', text: '✓ เลขถูกต้องตามหลักตรวจสอบ', hidden: !cidOk(p.CID) });
-      box.appendChild(field(p, 'CID', 'เลขประจำตัวประชาชน 13 หลัก', { num: true, max: 17, ph: 'x-xxxx-xxxxx-xx-x', input: function (v) { ok.hidden = !cidOk(v); } }));
-      box.appendChild(ok); box.appendChild(birthField(p));
-    } else if (s.k === 'name') {
-      box.appendChild(field(p, 'Prefix', 'คำนำหน้า', { list: L.prefixes || ['นาย', 'นาง', 'นางสาว', 'เด็กชาย', 'เด็กหญิง'] }));
-      box.appendChild(field(p, 'FirstName', 'ชื่อ')); box.appendChild(field(p, 'LastName', 'นามสกุล'));
-      if (p.role !== 'wife' && p.role !== 'husband') box.appendChild(chips(p, 'Gender', 'เพศ', ['ชาย', 'หญิง']));
-    } else if (s.k === 'contact' || s.k === 'phone') {
-      box.appendChild(field(p, 'Phone', 'เบอร์โทรที่ติดต่อได้', { num: true, max: 12, ph: '08x-xxx-xxxx' }));
-      if (s.k === 'contact') {
-        box.appendChild(h('div', { class: 'row' }, [field(p, 'HouseNo', 'บ้านเลขที่'), field(p, 'Moo', 'หมู่ (ถ้ามี)')]));
-        box.appendChild(field(p, 'Soi', 'ซอย')); box.appendChild(field(p, 'Road', 'ถนน'));
-        box.appendChild(h('div', { class: 'row' }, [field(p, 'SubDistrict', 'แขวง/ตำบล'), field(p, 'District', 'เขต/อำเภอ')]));
-        box.appendChild(h('div', { class: 'row' }, [field(p, 'Province', 'จังหวัด'), field(p, 'ZipCode', 'รหัสไปรษณีย์', { num: true, max: 5 })]));
-      }
-    } else if (s.k === 'right') {
-      var subs = function () { return (L.subRights || []).filter(function (x) { return !x.parent || x.parent === p.MainRight; }).map(function (x) { return x.value; }); };
-      var subBox = h('div');
-      var drawSub = function () { subBox.textContent = ''; var l = subs(); if (l.length) subBox.appendChild(field(p, 'SubRight', 'สิทธิย่อย (ถ้ามี)', { list: l })); };
-      box.appendChild(field(p, 'MainRight', 'สิทธิการรักษา', { list: (L.mainRights && L.mainRights.length ? L.mainRights : ['บัตรทอง (UC)', 'ประกันสังคม', 'ข้าราชการ', 'ชำระเงินเอง', 'ไม่ทราบ']), change: function () { p.SubRight = ''; drawSub(); } }));
-      box.appendChild(subBox); drawSub();
-    } else if (s.k === 'em') {
-      box.appendChild(h('div', { class: 'qs', text: 'ไม่บังคับ' }));
-      box.appendChild(field(p, 'EmName', 'ชื่อผู้ติดต่อ')); box.appendChild(field(p, 'EmRelation', 'ความเกี่ยวข้อง', { list: L.relations || ['คู่สมรส', 'บุตร', 'บิดา', 'มารดา', 'ญาติ'] }));
-      box.appendChild(field(p, 'EmPhone', 'เบอร์ผู้ติดต่อ', { num: true, max: 12 }));
-    } else if (s.k === 'guardian') {
-      box.appendChild(field(p, 'Prefix', 'คำนำหน้า', { list: L.prefixes || ['นาย', 'นาง', 'นางสาว'] }));
-      box.appendChild(field(p, 'FirstName', 'ชื่อ')); box.appendChild(field(p, 'LastName', 'นามสกุล'));
-      box.appendChild(field(p, 'Relation', 'ความเกี่ยวข้องกับเด็ก', { list: ['บิดา', 'มารดา'].concat((L.relations || []).filter(function (x) { return x !== 'บิดา' && x !== 'มารดา'; })) }));
-      box.appendChild(field(p, 'Phone', 'เบอร์โทร', { num: true, max: 12 }));
-      box.appendChild(field(p, 'CID', 'เลขบัตรประชาชนผู้ปกครอง (ไม่บังคับ)', { num: true, max: 17 }));
-    } else if (s.k === 'owner') {
-      box.appendChild(field(p, 'FirstName', 'ชื่อ')); box.appendChild(field(p, 'LastName', 'นามสกุล'));
-      box.appendChild(field(p, 'Phone', 'เบอร์โทร', { num: true, max: 12 })); box.appendChild(field(p, 'Address', 'ที่อยู่ / ชุมชน', { max: 300 }));
-    } else if (s.k === 'pets') {
-      var left = S.round ? S.round.left : 10;
-      box.appendChild(h('div', { class: 'qs', text: 'รอบนี้ว่าง ' + left + ' ตัว' }));
-      S.pets.forEach(function (pt, i) {
-        box.appendChild(h('div', { class: 'pet' }, [h('div', { class: 'kv' }, [h('b', { text: 'ตัวที่ ' + (i + 1) }), S.pets.length > 1 ? h('button', { type: 'button', class: 'btn sm red', text: 'ลบ', onclick: function () { S.pets.splice(i, 1); render(); } }) : null]),
-          chips(pt, 'typeTh', 'ชนิด', ['สุนัข', 'แมว', 'อื่น ๆ']), field(pt, 'name', 'ชื่อสัตว์ (ถ้ามี)'), h('div', { class: 'row' }, [field(pt, 'sexTh', 'เพศ', { list: ['ผู้', 'เมีย', 'ไม่ทราบ'] }), field(pt, 'age', 'อายุ')]),
-          h('div', { class: 'row' }, [field(pt, 'weight', 'น้ำหนักโดยประมาณ'), field(pt, 'lastShot', 'เคยฉีดเมื่อไร')])]));
+  V.f7 = function () {
+    var i = S.editing, p = S.list[i].p, ok = complete(p, i);
+    return phone([h('div', { class: 'top' }, [h('button', { text: '‹ แก้ไข', onclick: function () { go('f6'); } }), h('b', { text: 'สรุปข้อมูลคนที่ ' + (i + 1) })]),
+      T('div', 'ตรวจข้อมูลคนนี้', 'q'), summary(p, i, S.list), ok ? null : h('div', { class: 'err', text: 'ยังกรอกไม่ครบหรือไม่ถูกต้อง (ช่องที่บังคับ: เลขบัตร · วันเกิด · คำนำหน้า · ชื่อ · เพศ · เบอร์โทร · ที่อยู่ · แพ้ยา · โรคประจำตัว · ผู้ติดต่อฉุกเฉิน)' })],
+      [btn('✓ บันทึกคนนี้ไว้ในรายการ', '', function () { S.list[i].sel = true; go('list'); }), S.list.length < 10 ? btn('＋ บันทึกและเพิ่มคนถัดไป', 'out', function () { S.list[i].sel = true; S.list.push({ p: blank(), sel: true }); S.editing = S.list.length - 1; go('f0'); }) : null]);
+  };
+  V.review = function () {
+    var sel = S.list.filter(function (x) { return x.sel; }), kids = [back('list', 'ตรวจทานก่อนส่ง'), T('div', 'ส่งเวชระเบียน ' + sel.length + ' คน', 'q')];
+    sel.forEach(function (x) { var i = S.list.indexOf(x); kids.push(h('b', { text: 'คนที่ ' + (i + 1) + ' · ' + full(x.p) })); kids.push(summary(x.p, i, S.list)); });
+    var notSel = S.list.length - sel.length; if (notSel) kids.push(h('div', { class: 'alert a-amb', text: notSel + ' ท่านที่ไม่ได้เลือกจะไม่ถูกส่งข้อมูล' }));
+    return phone(kids, [btn('ยืนยันส่ง ' + sel.length + ' คน', '', function (e) {
+      var done = busy(e);
+      // คนแรกที่ส่งต้องมีที่อยู่ของตัวเอง (ถ้าคนที่ 1 ไม่ได้เลือก ใช้ที่อยู่คนที่ 1 แทน "เดียวกับคนแรก")
+      var first = S.list[0].p, items = sel.map(function (x, k) { var p = clean(x.p); if (p.same && (k === 0 || !S.list[0].sel)) { ['house', 'moo', 'soi', 'road', 'prov', 'provName', 'dist', 'subd', 'zip', 'phone'].forEach(function (f) { p[f] = f === 'phone' ? digits(first.phone) : first[f]; }); p.same = false; } return { p: p }; });
+      api('omr.pubSubmit', { consent: true, kind: 'new', device: device(), items: items }).then(function (r) {
+        done();
+        if (!r || !r.ok) { toast((r && r.message) || 'ส่งไม่สำเร็จ'); return; }
+        S.code = r.code; S.sent = sel.map(function (x) { return x.p; }); S.sentType = 'new'; S.list = []; S.pdpaOk = false; remember(r.code, r.total); go('done');
       });
-      if (S.pets.length < Math.min(10, left)) box.appendChild(btn('+ เพิ่มสัตว์อีกตัว', 'out', function () { S.pets.push({}); render(); }));
-    } else if (s.k === 'risk') {
-      var cp = S.clinic.campaign, day = S.round.day.slice(0, 10), ph = (cp.phases || []).filter(function (x) { return day >= x.from && day <= x.to; })[0], mode = ph ? ph.mode : 'all';
-      var me = S.form.persons[0], age = me.BirthDate ? ageAt(me.BirthDate, day) : null;
-      box.appendChild(h('div', { class: 'panel mut', text: mode === 'risk' ? 'รอบที่ท่านเลือก (' + thaiDay(day) + ') อยู่ในช่วงเฉพาะกลุ่มเสี่ยง — กรุณาเลือกอย่างน้อย 1 ข้อ' : 'รอบนี้เปิดให้ทุกคน (เลือกตอบได้ ไม่บังคับ)' }));
-      cp.groups.forEach(function (g) {
-        var autoOn = g.key === 'age65' && age !== null && age >= 65;
-        if (autoOn && S.risk.indexOf(g.key) < 0) S.risk.push(g.key);
-        var on = S.risk.indexOf(g.key) >= 0;
-        box.appendChild(h('div', { class: 'tick' + (on ? ' on' : ''), onclick: function () { if (on) S.risk = S.risk.filter(function (k) { return k !== g.key; }); else S.risk.push(g.key); render(); } },
-          [h('div', { class: 'box', text: on ? '✓' : '' }), h('div', {}, [h('b', { text: g.label }), autoOn ? h('div', { class: 'mut', text: 'ระบบตรวจจากวันเกิดให้แล้ว' }) : null])]));
-      });
-      S.riskMode = mode;
-    } else if (s.k === 'reason') {
-      box.appendChild(h('div', { class: 'qs', text: 'ไม่บังคับ' }));
-      var ta = h('textarea', { class: 'big', rows: 3, maxlength: 300, oninput: function () { S.reason = ta.value; } }); ta.value = S.reason || '';
-      box.appendChild(ta);
-      if (S.clinic.notice) box.appendChild(h('div', { class: 'alert a-amb', text: '⚠ ' + S.clinic.notice }));
-    }
-    app.appendChild(box); app.appendChild(err);
-    setCta([btn(S.step === S.steps.length - 1 ? 'ตรวจสอบก่อนส่ง →' : 'ถัดไป →', '', function () {
-      var m = checkStep(s, p); if (m) { err.textContent = m; return; }
-      if (S.step === S.steps.length - 1) go('review'); else { S.step++; render(); window.scrollTo(0, 0); }
     })]);
-  }
-  function ageAt(b, d) { var x = b.split('-').map(Number), y = d.split('-').map(Number), a = y[0] - x[0]; if (y[1] < x[1] || (y[1] === x[1] && y[2] < x[2])) a--; return a; }
-  function digits(v) { return String(v || '').replace(/\D/g, ''); }
-  function checkStep(s, p) {
-    if (s.k === 'id') { if (!cidOk(p.CID)) return 'เลขบัตรประชาชนไม่ถูกต้อง (ตรวจหลักสุดท้ายไม่ผ่าน)'; if (!p.BirthDate) return 'กรุณากรอกวันเกิดให้ครบ'; if (p.BirthDate > B.today) return 'วันเกิดต้องไม่เป็นวันที่ในอนาคต';
-      if (p.role === 'husband' && digits(p.CID) === digits(S.form.persons[0].CID)) return 'เลขบัตรสามีซ้ำกับภรรยา'; }
-    if (s.k === 'name') { if (!p.Prefix) return 'กรุณาเลือกคำนำหน้า'; if (!String(p.FirstName || '').trim() || !String(p.LastName || '').trim()) return 'กรุณากรอกชื่อและนามสกุล'; if (!p.Gender) return 'กรุณาเลือกเพศ'; }
-    if (s.k === 'contact' || s.k === 'phone') { if (digits(p.Phone).length < 9) return 'กรุณากรอกเบอร์โทรที่ติดต่อได้'; if (p.ZipCode && digits(p.ZipCode).length !== 5) return 'รหัสไปรษณีย์ต้องมี 5 หลัก'; }
-    if (s.k === 'right' && !p.MainRight) return 'กรุณาเลือกสิทธิการรักษา';
-    if (s.k === 'guardian') { if (!p.Prefix || !String(p.FirstName || '').trim() || !String(p.LastName || '').trim()) return 'กรุณากรอกคำนำหน้า ชื่อ และนามสกุล'; if (!p.Relation) return 'กรุณาเลือกความเกี่ยวข้อง';
-      if (digits(p.Phone).length < 9) return 'กรุณากรอกเบอร์โทร'; if (p.CID && !cidOk(p.CID)) return 'เลขบัตรผู้ปกครองไม่ถูกต้อง'; }
-    if (s.k === 'owner') { if (!String(p.FirstName || '').trim() || !String(p.LastName || '').trim()) return 'กรุณากรอกชื่อและนามสกุล'; if (digits(p.Phone).length < 9) return 'กรุณากรอกเบอร์โทร'; }
-    if (s.k === 'pets') { if (S.pets.some(function (x) { return !x.typeTh; })) return 'กรุณาเลือกชนิดของสัตว์ทุกตัว'; if (S.round && S.pets.length > S.round.left) return 'รอบนี้ว่าง ' + S.round.left + ' ตัว'; }
-    if (s.k === 'risk' && S.riskMode === 'risk' && !S.risk.length) return 'รอบนี้เปิดเฉพาะกลุ่มเสี่ยง กรุณาเลือกกลุ่ม หรือย้อนกลับไปเลือกรอบที่เปิดให้ทุกคน';
-    return '';
-  }
+  };
 
-  // ---------------- ตรวจสอบก่อนส่ง ----------------
-  function payload() {
-    var persons = S.form.persons.map(function (p) { var o = Object.assign({}, p); if (o.CID) o.CID = digits(o.CID); if (o.Phone) o.Phone = digits(o.Phone); if (o.EmPhone) o.EmPhone = digits(o.EmPhone); return o; });
-    var pets = S.clinic.form === 'pet' ? S.pets.map(function (p) { return { type: { 'สุนัข': 'dog', 'แมว': 'cat', 'อื่น ๆ': 'other' }[p.typeTh] || 'other', name: p.name || '', sex: p.sexTh || '', age: p.age || '', weight: p.weight || '', lastShot: p.lastShot || '' }; }) : [];
-    return { persons: persons, pets: pets, reason: S.reason || '', risk_keys: S.risk };
+  // ---------------- แจ้งเปลี่ยนแปลงข้อมูล (คนเก่า) ----------------
+  function newU() { return { p: blank(), hn: '', items: {} }; }
+  function U() { if (!S.upds) { S.upds = [newU()]; S.ui = 0; } if (!S.upds[S.ui]) S.ui = 0; return S.upds[S.ui]; }
+  function uChanges(u) { var p = u.p, ch = []; if (u.items.phone) ch.push(['เบอร์โทร', p.phone]); if (u.items.addr) ch.push(['ที่อยู่', addrTxt(p)]); if (u.items.allergy) ch.push(['แพ้ยา', allergyTxt(p)]); if (u.items.dis) ch.push(['โรคประจำตัว', disTxt(p)]); if (u.items.em) ch.push(['ผู้ติดต่อฉุกเฉิน', emTxt(p)]); return ch; }
+  function uKeys(u) { return UITEMS.filter(function (x) { return u.items[x[0]]; }).map(function (x) { return x[0]; }); }
+  function uOk(u) { var p = u.p; if (!cidOk(p.cid) || !birthOk(p) || !p.fn || !p.ln) return false; var k = uKeys(u); if (!k.length) return false;
+    if (u.items.phone && digits(p.phone).length < 9) return false; if (u.items.addr && (!p.house || !p.subd)) return false;
+    if (u.items.allergy && !(p.allergy === 'no' || (p.allergy === 'yes' && p.drugs.some(Boolean)))) return false; if (u.items.dis && !(p.disNone || p.dis.length || p.disOther)) return false; if (u.items.em && !emOk(p)) return false; return true; }
+  function ushell(n, title, body, next, ok, nextLabel) {
+    return phone([h('div', { class: 'top' }, [h('button', { text: '‹ ย้อนกลับ', onclick: function () { go(n === 0 ? (S.upds.length > 1 ? 'u3' : 'pdpa') : 'u' + (n - 1)); } }), h('b', { text: 'แจ้งเปลี่ยนแปลงข้อมูล' + (n < 3 ? ' · คนที่ ' + ((S.ui || 0) + 1) : '') })]),
+      h('div', { class: 'prog' }, [0, 1, 2, 3].map(function (k) { return h('i', { class: k <= n ? 'on' : '' }); })), h('div', { class: 'qs', text: 'ขั้นที่ ' + (n + 1) + ' จาก 4' }), T('div', title, 'q')].concat(body),
+      [btn(nextLabel || 'ถัดไป', '', next, ok === false)]);
   }
-  function vReview() {
-    var c = S.clinic, r = S.round;
-    app.appendChild(top(function () { S.step = S.steps.length - 1; go('form'); }));
-    app.appendChild(h('div', { class: 'prog' }, S.steps.map(function () { return h('i', { class: 'on' }); })));
-    app.appendChild(h('div', { class: 'q', text: 'ข้อมูลถูกต้องไหม?' }));
-    S.form.persons.forEach(function (p, i) {
-      var rows = [['ชื่อ', [p.Prefix, p.FirstName, p.LastName].filter(Boolean).join(' ')]];
-      if (p.CID) rows.push(['เลขบัตร', digits(p.CID).replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5')]);
-      if (p.BirthDate) rows.push(['วันเกิด', thaiDay(p.BirthDate).replace(/^\S+ /, '')]);
-      if (p.Phone) rows.push(['เบอร์', p.Phone]);
-      if (p.Relation) rows.push(['ความเกี่ยวข้อง', p.Relation]);
-      if (p.HouseNo || p.SubDistrict || p.Address) rows.push(['ที่อยู่', p.Address || [p.HouseNo, p.Moo ? 'ม.' + p.Moo : '', p.Soi ? 'ซ.' + p.Soi : '', p.Road ? 'ถ.' + p.Road : '', p.SubDistrict, p.District, p.Province, p.ZipCode].filter(Boolean).join(' ')]);
-      if (p.MainRight) rows.push(['สิทธิ', p.MainRight + (p.SubRight ? ' · ' + p.SubRight : '')]);
-      if (p.EmName) rows.push(['ผู้ติดต่อ', p.EmName + (p.EmRelation ? ' (' + p.EmRelation + ')' : '') + (p.EmPhone ? ' ' + p.EmPhone : '')]);
-      app.appendChild(h('div', { class: 'panel' }, [h('b', { text: ROLE_TH[p.role] })].concat(rows.map(function (x) { return h('div', { class: 'kv' }, [h('span', { text: x[0] }), h('b', { text: x[1] })]); }))
-        .concat([h('div', { style: 'text-align:right' }, [h('button', { type: 'button', class: 'btn sm edit', text: 'แก้ไข', onclick: function () { S.step = S.steps.findIndex(function (s) { return s.i === i; }); go('form'); } })])])));
+  V.u0 = function () {
+    S.path = 'old';
+    var u = U(), p = u.p;
+    var hn = h('input', { class: 'big', placeholder: 'ไม่บังคับ', inputmode: 'numeric', maxlength: 20 }); hn.value = u.hn; hn.oninput = function () { u.hn = hn.value; };
+    var pre = h('div', { class: 'chips' }); ['นาย', 'นาง', 'นางสาว', 'เด็กชาย', 'เด็กหญิง'].forEach(function (x) { pre.appendChild(h('button', { class: p.prefix === x ? 'on' : '', text: x, onclick: function () { p.prefix = x; render(); } })); });
+    return ushell(0, 'ยืนยันตัวตน', [T('label', 'เลขประจำตัวประชาชน 13 หลัก', 'lbl'), inp(p, 'cid', 'x-xxxx-xxxxx-xx-x', { num: true, max: 17 }),
+      T('label', 'วันเกิด', 'lbl'), birthRow(p), T('label', 'คำนำหน้า', 'lbl'), pre,
+      h('div', { class: 'row2' }, [h('div', {}, [T('label', 'ชื่อ', 'lbl'), inp(p, 'fn')]), h('div', {}, [T('label', 'นามสกุล', 'lbl'), inp(p, 'ln')])]),
+      T('label', 'เลขประจำตัวผู้ป่วย (HN) ถ้าทราบ', 'lbl'), hn, T('div', 'ดูได้จากบัตรนัดหรือสมุดประจำตัวผู้ป่วย · ไม่ทราบก็ส่งได้', 'hint')],
+      function () { if (!cidOk(p.cid)) { toast('เลขบัตรประชาชนไม่ถูกต้อง'); return; } if (!birthOk(p)) { toast('วันเกิดไม่ถูกต้อง'); return; } if (!p.fn || !p.ln) { toast('กรุณากรอกชื่อและนามสกุล'); return; } go('u1'); });
+  };
+  V.u1 = function () {
+    var u = U(), any = UITEMS.some(function (x) { return u.items[x[0]]; });
+    return ushell(1, 'เรื่องที่ต้องการเปลี่ยน', [T('div', 'เลือกได้หลายข้อ · ระบบจะให้กรอกเฉพาะเรื่องที่เลือก', 'qs')].concat(UITEMS.map(function (x) {
+      return h('button', { class: 'opt' + (u.items[x[0]] ? ' on' : ''), onclick: function () { u.items[x[0]] = !u.items[x[0]]; render(); } }, [h('span', { class: 'ic', text: u.items[x[0]] ? '☑️' : '⬜' }), h('span', { class: 'ic', text: x[1] }), T('span', x[2])]); })),
+      function () { go('u2'); }, any);
+  };
+  V.u2 = function () {
+    var u = U(), p = u.p, body = [];
+    function sec(t2) { body.push(h('div', { style: 'font-weight:800;margin:14px 0 2px;color:var(--ind)', text: t2 })); }
+    if (u.items.phone) { sec('📞 เบอร์โทรใหม่'); body.push(inp(p, 'phone', '08x-xxx-xxxx', { num: true, max: 12 })); }
+    if (u.items.addr) { sec('🏠 ที่อยู่ใหม่'); body.push(addrBlock(p)); }
+    if (u.items.allergy) { sec('💊 ประวัติการแพ้ยา (ปัจจุบัน)'); allergyBlock(p, body); }
+    if (u.items.dis) { sec('🩺 โรคประจำตัว (ปัจจุบันทั้งหมด)'); disBlock(p, body); }
+    if (u.items.em) { sec('🆘 ผู้ติดต่อกรณีฉุกเฉิน'); body = body.concat(emBlock(p, function () {})); }
+    return ushell(2, 'กรอกข้อมูลใหม่', body, function () { if (!uOk(u)) { toast('กรอกข้อมูลที่เลือกให้ครบ'); return; } go('u3'); });
+  };
+  V.u3 = function () {
+    U(); var kids = [T('div', 'ส่งพร้อมกันได้หลายคน · ได้เลขติดตามเลขเดียว', 'qs')];
+    S.upds.forEach(function (u, k) { var p = u.p, ch = uChanges(u);
+      kids.push(h('div', { class: 'card', style: 'border-color:#c4b5fd' }, [h('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, [h('div', {}, [h('b', { text: 'คนที่ ' + (k + 1) + ' · ' + full(p) }), h('div', { class: 'qs', text: 'เลขบัตร ' + (fmtCid(p.cid) || '–') + ' · HN ' + (u.hn || 'ไม่ระบุ') })]),
+          h('div', { style: 'display:flex;gap:4px' }, [h('button', { class: 'btn sm out', style: 'margin:0', text: 'แก้ไข', onclick: function () { S.ui = k; go('u0'); } }), S.upds.length > 1 ? h('button', { class: 'btn sm red', style: 'margin:0', text: 'ลบ', onclick: function () { S.upds.splice(k, 1); S.ui = 0; render(); } }) : null])]),
+        h('div', { style: 'margin-top:6px' }, ch.length ? ch.map(function (c) { return h('div', { class: 'kv' }, [h('span', { text: c[0] }), h('b', { text: c[1] || '–' })]); }) : [h('div', { class: 'err', text: 'ยังไม่ได้เลือกเรื่องที่เปลี่ยน' })]),
+        uOk(u) ? null : h('div', { class: 'err', text: 'ข้อมูลคนนี้ยังไม่ครบ กด "แก้ไข"' })])); });
+    if (S.upds.length < 10) kids.push(h('button', { class: 'tile', style: 'justify-content:center;border-style:dashed;color:var(--ind);font-weight:700', onclick: function () { S.upds.push(newU()); S.ui = S.upds.length - 1; go('u0'); } }, [T('span', '＋ แจ้งเปลี่ยนข้อมูลของอีกคน')]));
+    var ok = S.upds.every(uOk);
+    return ushell(3, 'ตรวจทานก่อนส่ง', kids, function (e) {
+      var done = busy(e);
+      api('omr.pubSubmit', { consent: true, kind: 'upd', device: device(), items: S.upds.map(function (u) { return { p: clean(u.p), hn: u.hn, changes: uKeys(u) }; }) }).then(function (r) {
+        done();
+        if (!r || !r.ok) { toast((r && r.message) || 'ส่งไม่สำเร็จ'); return; }
+        S.code = r.code; S.sent = S.upds.map(function (u) { return u.p; }); S.sentType = 'upd'; S.upds = null; S.pdpaOk = false; remember(r.code, r.total); go('done');
+      });
+    }, ok, 'ยืนยันส่ง ' + S.upds.length + ' คน');
+  };
+  V.done = function () {
+    var codeEl = h('div', { class: 'code', text: S.code });
+    return phone([h('div', { class: 'hero', style: 'text-align:center' }, [T('div', 'เลขติดตามสถานะเวชระเบียน', 'dl1'), T('div', 'ใช้ดูสถานะเท่านั้น ไม่ใช่เลขคิว', 'dl2'), codeEl]),
+      h('div', { class: 'card' }, S.sent.map(function (p, i) { return h('div', { class: 'kv' }, [h('span', { text: (S.sentType === 'upd' ? 'แจ้งเปลี่ยน · ' : '') + 'คนที่ ' + (i + 1) }), h('b', { text: mask(p) + (S.sentType === 'upd' ? '' : ' · ' + clinTxt(p)) })]); })),
+      h('div', { class: 'alert a-amb' }, [T('span', '📌 วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ')]),
+      vacTile(),
+      T('div', 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้ · เครื่องนี้จำเลขติดตามไว้ให้แล้ว', 'hint')],
+      [h('div', { class: 'row2' }, [btn('คัดลอกลิงก์', 'out', function () { copyLink(S.code); }), btn('ดูสถานะ', '', function () { openStatus(S.code); })])]);
+  };
+  function copyLink(code) { var u = location.href.split('?')[0].split('#')[0] + '?t=' + digits(code); try { navigator.clipboard.writeText(u).then(function () { toast('คัดลอกลิงก์แล้ว'); }, function () { prompt('คัดลอกลิงก์นี้', u); }); } catch (e) { prompt('คัดลอกลิงก์นี้', u); } }
+
+  // ---------------- สถานะ / แก้ไข / ขอลบ ----------------
+  function stepper(st, upd) { return h('div', { class: 'step' }, (upd ? STEPS3U : STEPS3).map(function (t, k) { var cls = k < st ? 'd' : k === st ? 'c' : ''; if (st === 2 && k === 2) cls = 'd'; return h('div', { class: 's ' + cls }, [h('div', { class: 'n', text: cls === 'd' ? '✓' : String(k + 1) }), T('span', t)]); })); }
+  var STI = { sent: 0, checking: 1, ready: 2 };
+  function openStatus(code) { S.code = code; S.st = null; go('status'); loadStatus(); }
+  function loadStatus() { return api('omr.pubStatus', { code: digits(S.code) }).then(function (r) { S.st = r || { ok: false, message: 'โหลดไม่สำเร็จ' }; if (r && r.ok) remember(r.code, r.items.length); if (S.scr === 'status' || S.scr === 'deleted') render(); }); }
+  V.status = function () {
+    var r = S.st, kids = [back('home', 'เลขติดตาม ' + S.code)];
+    if (!r) return phone(kids.concat([h('div', { class: 'load', text: 'กำลังโหลดสถานะ…' })]));
+    if (!r.ok) return phone(kids.concat([h('div', { class: 'card' }, [h('b', { text: r.code === 'not_found' ? 'ไม่พบข้อมูลของเลขติดตามนี้' : (r.message || 'โหลดไม่สำเร็จ') }), h('div', { class: 'hint', text: 'ตรวจเลขติดตามอีกครั้ง หรือข้อมูลอาจถูกลบแล้ว' })])]), [btn('🔄 ลองใหม่', 'out', function () { S.st = null; render(); loadStatus(); })]);
+    r.items.forEach(function (x, i) {
+      var U2 = x.kind === 'upd', st = STI[x.status] !== undefined ? STI[x.status] : -1;
+      kids.push(h('div', { class: 'card', style: x.status === 'returned' ? 'border-color:#E07B00' : x.status === 'delreq' ? 'border-color:#dc2626' : '' }, [h('b', { text: 'คนที่ ' + (i + 1) + (x.name ? ' · ' + x.name : '') }),
+        h('div', { class: 'qs', text: U2 ? '✏️ แจ้งเปลี่ยนแปลงข้อมูล' : clinTxt(x.clinic) }),
+        x.status === 'returned' ? h('div', {}, [h('span', { class: 'tag t-amb', text: 'ส่งกลับให้แก้' }), h('div', { class: 'alert a-amb' }, [h('span', { text: 'ข้อความจากเจ้าหน้าที่: "' + (x.msg || '') + '"' })]),
+          h('button', { class: 'btn sm amb', text: 'แก้ไขข้อมูลคนที่ ' + (i + 1), onclick: function () { S.fixId = x.id; S.fix = null; S.verify = false; go('edit'); } })])
+        : x.status === 'delreq' ? h('div', { class: 'alert a-red', text: 'ส่งคำขอลบแล้ว · รอเจ้าหน้าที่ลบข้อมูล' })
+        : x.status === 'deleted' ? h('div', { class: 'alert a-mint', text: '🗑️ ลบข้อมูลแล้ว' })
+        : x.status === 'expired' ? h('div', { class: 'alert a-mint', text: 'เวชระเบียนพร้อมแล้ว · ข้อมูลออนไลน์ถูกลบตามระยะเวลาเก็บแล้ว' }) : stepper(st, U2),
+        st === 2 ? h('div', { class: 'alert a-mint' }, [T('span', U2 ? 'แก้ไขข้อมูลในเวชระเบียนเรียบร้อยแล้ว · มารับบริการได้ตามปกติ' : 'เวชระเบียนพร้อมแล้ว · วันมารับบริการ ติดต่อเจ้าหน้าที่เพื่อรับคิวตรวจ')]) : null]));
     });
-    if (c.form === 'pet') app.appendChild(h('div', { class: 'panel' }, [h('b', { text: 'สัตว์เลี้ยง ' + S.pets.length + ' ตัว' })].concat(S.pets.map(function (p, i) { return h('div', { class: 'kv' }, [h('span', { text: 'ตัวที่ ' + (i + 1) }), h('b', { text: p.typeTh + (p.name ? ' · ' + p.name : '') })]); }))));
-    var sv = [['บริการ', c.icon + ' ' + c.name], ['วัน', thaiDay(r.day)], ['เวลา', r.start + '–' + r.end + (r.queue ? ' (รับคิว ' + r.queue + ')' : '')]];
-    if (S.risk.length) sv.push(['กลุ่ม', S.risk.map(function (k) { var g = c.campaign.groups.filter(function (x) { return x.key === k; })[0]; return g ? g.label : k; }).join(', ')]);
-    if (S.reason) sv.push(['อาการ/เหตุผล', S.reason]);
-    if (!S.edit) app.appendChild(h('div', { class: 'panel' }, sv.map(function (x) { return h('div', { class: 'kv' }, [h('span', { text: x[0] }), h('b', { text: x[1] })]); })
-      .concat([h('div', { style: 'text-align:right' }, [h('button', { type: 'button', class: 'btn sm edit', text: 'แก้ไข', onclick: function () { go('date'); } })])])));
-    var err = h('div', { class: 'err' }); app.appendChild(err);
-    setCta([btn('✓ ยืนยันและส่ง', 'amb', function () { submit(err); })]);
+    kids.push(h('div', { class: 'hint', text: 'อัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.' }));
+    var canDel = r.items.some(function (x) { return ['sent', 'checking', 'ready', 'returned'].indexOf(x.status) >= 0; });
+    return phone(kids, [btn('🔄 ดูสถานะล่าสุด', 'out', function (e) { var d = busy(e, 'กำลังโหลด…'); loadStatus().then(function () { d(); toast('อัปเดตแล้ว'); }); }), canDel ? btn('ขอลบข้อมูล', 'red', function () { S.delWho = 'all'; go('del'); }) : null]);
+  };
+  V.edit = function () {
+    var x = S.st && S.st.items && S.st.items.filter(function (y) { return y.id === S.fixId; })[0], vi;
+    if (!x) return phone([back('status', 'แก้ไขข้อมูล'), h('div', { class: 'card', text: 'ไม่พบรายการที่ต้องแก้' })]);
+    if (!S.fix) return phone([back('status', 'แก้ไขข้อมูล'), T('div', 'ยืนยันตัวตนก่อนแก้ไข', 'q'), h('div', { class: 'card' }, [T('div', 'ใช้เลขบัตรประชาชนของคนที่ต้องแก้', 'qs'),
+      T('label', 'เลขประจำตัวประชาชน', 'lbl'), (vi = h('input', { class: 'big', placeholder: 'x-xxxx-xxxxx-xx-x', inputmode: 'numeric', maxlength: 17 }))])],
+      [btn('ยืนยันตัวตน', '', function (e) { var d = busy(e, 'กำลังตรวจ…'), cid = digits(vi.value);
+        api('omr.pubEditGet', { code: digits(S.code), id: x.id, cid: cid }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยืนยันตัวไม่สำเร็จ'); return; }
+          var p = Object.assign(blank(), r.p); if (!p.drugs || !p.drugs.length) p.drugs = ['']; S.fix = { p: p, cid: cid, kind: r.kind, changes: r.changes || [], msg: r.msg }; render(); }); })]);
+    var f = S.fix, p = f.p, body = [back('status', 'แก้ไขข้อมูล · ' + full(p)), h('div', { class: 'alert a-amb' }, [h('span', { text: 'เจ้าหน้าที่แจ้ง: "' + (f.msg || '') + '"' })]), T('div', 'แก้ช่องที่ต้องการ แล้วกดส่งใหม่', 'qs'),
+      T('label', 'เลขประจำตัวประชาชน', 'lbl'), inp(p, 'cid', '', { num: true, max: 13 }), T('label', 'วันเกิด', 'lbl'), birthRow(p),
+      h('div', { style: 'display:grid;grid-template-columns:100px 1fr;gap:6px' }, [h('div', {}, [T('label', 'คำนำหน้า', 'lbl'), inp(p, 'prefix')]), h('div', {}, [T('label', 'ชื่อ', 'lbl'), inp(p, 'fn')])]),
+      T('label', 'นามสกุล', 'lbl'), inp(p, 'ln')];
+    var need = function (k) { return f.kind === 'new' || f.changes.indexOf(k) >= 0; };
+    if (need('phone')) body.push(T('label', 'เบอร์โทร', 'lbl'), inp(p, 'phone', '', { num: true, max: 12 }));
+    if (need('addr')) body.push(h('div', { style: 'font-weight:800;margin:14px 0 2px;color:var(--ind)', text: '🏠 ที่อยู่' }), addrBlock(p));
+    if (need('allergy')) { body.push(h('div', { style: 'font-weight:800;margin:14px 0 2px;color:var(--ind)', text: '💊 ประวัติการแพ้ยา' })); allergyBlock(p, body); }
+    if (need('dis')) { body.push(h('div', { style: 'font-weight:800;margin:14px 0 2px;color:var(--ind)', text: '🩺 โรคประจำตัว' })); disBlock(p, body); }
+    if (need('em')) { body.push(h('div', { style: 'font-weight:800;margin:14px 0 2px;color:var(--ind)', text: '🆘 ผู้ติดต่อกรณีฉุกเฉิน' })); body = body.concat(emBlock(p, function () {})); }
+    return phone(body, [btn('ส่งข้อมูลที่แก้แล้ว', '', function (e) { var d = busy(e);
+      api('omr.pubResubmit', { code: digits(S.code), id: x.id, cid: f.cid, p: clean(p) }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ส่งไม่สำเร็จ'); return; }
+        S.st = r; S.fix = null; toast('ส่งแล้ว · สถานะกลับไปที่ "บันทึกข้อมูลเสร็จสิ้น"'); go('status'); }); })]);
+  };
+  V.del = function () {
+    var items = ((S.st && S.st.items) || []).filter(function (x) { return ['sent', 'checking', 'ready', 'returned'].indexOf(x.status) >= 0; }), who = S.delWho || 'all', vi;
+    var ch = h('div', { class: 'chips' }); [['all', 'ทุกคน (' + items.length + ')']].concat(items.map(function (x) { return [x.id, 'คนที่ ' + x.seq]; })).forEach(function (o) { ch.appendChild(h('button', { class: String(who) === String(o[0]) ? 'on' : '', text: o[1], onclick: function () { S.delWho = o[0]; render(); } })); });
+    return phone([back('status', 'ขอลบข้อมูล'), T('div', 'ขอลบข้อมูล', 'q'), h('div', { class: 'card' }, [T('div', 'ยืนยันตัวตนด้วยเลขบัตรของคนใดคนหนึ่งที่ส่งในเลขติดตามนี้', 'qs'),
+      T('label', 'เลขประจำตัวประชาชน', 'lbl'), (vi = h('input', { class: 'big', placeholder: 'x-xxxx-xxxxx-xx-x', inputmode: 'numeric', maxlength: 17, value: S.delCid || '', oninput: function () { S.delCid = vi.value; } })), T('label', 'ลบข้อมูลของ', 'lbl'), ch]),
+      h('div', { class: 'alert a-blue' }, [T('span', 'เจ้าหน้าที่จะเป็นผู้ลบข้อมูลให้ · ดูผลได้ที่เลขติดตามเดิม')])],
+      [btn('ยืนยันส่งคำขอลบข้อมูล', 'redf', function (e) { var d = busy(e);
+        api('omr.pubDelReq', { code: digits(S.code), cid: digits(vi.value), who: who }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ส่งคำขอไม่สำเร็จ'); return; }
+          S.st = r; S.delCid = ''; toast('ส่งคำขอลบแล้ว · รอเจ้าหน้าที่'); go('deleted'); }); }, !items.length)]);
+  };
+  V.deleted = function () {
+    var left = ((S.st && S.st.items) || []), wait = left.some(function (x) { return x.status === 'delreq'; }), done = left.length && left.every(function (x) { return x.status === 'deleted' || x.status === 'expired'; });
+    return phone([back('home', 'เลขติดตาม ' + S.code), h('div', { class: 'card' }, [h('b', { text: 'คำขอลบข้อมูล' }),
+      h('div', { class: 'step' }, [h('div', { class: 's d' }, [h('div', { class: 'n', text: '✓' }), T('span', 'ส่งคำขอลบ')]), h('div', { class: 's ' + (done ? 'd' : 'c') }, [h('div', { class: 'n', text: done ? '✓' : '2' }), T('span', 'เจ้าหน้าที่ลบข้อมูล')])]),
+      done ? h('div', { class: 'alert a-mint' }, [T('span', '🗑️ ลบข้อมูลแล้ว · ไม่มีข้อมูลส่วนตัวของท่านเหลือในระบบออนไลน์')]) : h('div', { class: 'alert a-amb' }, [T('span', wait ? 'รอเจ้าหน้าที่ดำเนินการ' : 'ยังมีข้อมูลบางคนที่ไม่ได้ขอลบ')])])],
+      [btn('🔄 ดูสถานะล่าสุด', 'out', function (e) { var d = busy(e, 'กำลังโหลด…'); loadStatus().then(d); })]);
+  };
+
+  // =====================================================================
+  // จองฉีดวัคซีน (vac.pub*)
+  // =====================================================================
+  function vtop(to, title) { return h('div', { class: 'top' }, [h('button', { text: '‹ ย้อนกลับ', onclick: function () { go(to); } }), h('b', { text: title || 'จองฉีดวัคซีน' })]); }
+  function campOf(id) { return ((S.vb && S.vb.camps) || []).filter(function (c) { return c.id === id; })[0] || null; }
+  function vblank(cid) { return { camp: cid, agree: false, full: false, day: '', round: '', avail: null, p: { prefix: 'นาย', fn: '', ln: '', cid: '', phone: '', dd: '', mm: '', yy: '' }, groups: [], pets: { dog: 0, cat: 0 }, resched: 0, err: '' }; }
+  function openVac() { S.vb = null; go('vhome'); api('vac.pubBoot', {}).then(function (r) { S.vb = r || { ok: false }; if (S.scr === 'vhome') render(); }); }
+  V.vhome = function () {
+    var kids = [back('home', 'บริการออนไลน์'), h('div', { class: 'hero' }, [T('small', 'ศูนย์บริการสาธารณสุข 37ฯ'), T('h3', 'จองฉีดวัคซีน'), T('p', 'เลือกวัคซีนที่ต้องการจอง')])];
+    if (!S.vb) return phone(kids.concat([h('div', { class: 'load', text: 'กำลังโหลด…' })]));
+    if (!S.vb.ok) return phone(kids.concat([h('div', { class: 'bad', text: S.vb.message || 'โหลดไม่สำเร็จ' })]), [btn('ลองใหม่', 'out', openVac)]);
+    S.vb.camps.forEach(function (c) {
+      var open = c.open && c.free > 0;
+      kids.push(h('button', { class: 'tile' + (open ? '' : ' off'), onclick: function () { if (!open) return; S.v = vblank(c.id); go('vpdpa'); } }, [h('div', { class: 'ic', text: c.icon }), h('div', {}, [T('b', c.name),
+        T('span', !c.open ? 'ปิดรับจองชั่วคราว' : open ? (c.kind === 'flu' ? 'ผู้ใหญ่และเด็ก กลุ่มเสี่ยง ' + S.vb.groups.length + ' กลุ่ม' : 'สุนัข / แมว · 1 ตัว = 1 โดส') : 'วัคซีนเต็มแล้ว')])]));
+    });
+    kids.push(h('button', { class: 'tile', onclick: function () { S.find = { cid: '', list: null }; go('vfind'); } }, [h('div', { class: 'ic', text: '🔎' }), h('div', {}, [T('b', 'ตรวจสอบ / เลื่อน / ยกเลิกการจอง'), T('span', 'ใช้เลขบัตรประชาชน')])]));
+    kids.push(h('div', { class: 'warn', text: 'รับจองเฉพาะผู้มีเลขบัตรประจำตัวประชาชนไทย' }));
+    return phone(kids);
+  };
+  function pvSec(t, x) { return h('div', { style: 'margin-top:8px' }, [h('b', { text: t }), h('br'), T('span', x)]); }
+  V.vpdpa = function () {
+    var v = S.v, c = campOf(v.camp), flu = c.kind === 'flu';
+    var what = flu ? 'ชื่อ-นามสกุล เลขประจำตัวประชาชน วันเกิด เบอร์โทรศัพท์ และกลุ่มเสี่ยงซึ่งเป็นข้อมูลสุขภาพ' : 'ชื่อ-นามสกุล เลขประจำตัวประชาชน และเบอร์โทรศัพท์ของเจ้าของ และจำนวนสุนัข/แมว';
+    var fullTxt = h('div', { class: 'card', style: 'font-size:13.5px;line-height:1.55' }, [h('b', { text: 'ประกาศความเป็นส่วนตัว บริการจองฉีดวัคซีน' }), h('br'), T('span', UNIT + ' สำนักอนามัย กรุงเทพมหานคร'),
+      pvSec('1. ข้อมูลที่เก็บ', (flu ? 'คำนำหน้า ชื่อ นามสกุล เลขประจำตัวประชาชน วันเกิด เบอร์โทรศัพท์ กลุ่มเสี่ยงที่เลือก (ข้อมูลสุขภาพ)' : 'คำนำหน้า ชื่อ นามสกุล เลขประจำตัวประชาชน เบอร์โทรศัพท์ของเจ้าของ และจำนวนสุนัข/แมวที่จะพามาฉีด') + ' · วันและรอบที่จอง · เวลาที่จอง'),
+      pvSec('2. วัตถุประสงค์', 'จัดการนัดและจำนวนผู้รับบริการต่อรอบ · เตรียมวัคซีนให้เพียงพอ · ยืนยันตัวตนเมื่อมารับบริการ (ตรวจบัตรประชาชนตัวจริง) · ติดต่อกลับเมื่อมีการเปลี่ยนแปลงนัด · จัดทำสถิติการให้บริการแบบไม่ระบุตัวบุคคล'),
+      pvSec('3. ฐานในการเก็บข้อมูล', 'ความยินยอมของท่าน' + (flu ? ' และความยินยอมโดยชัดแจ้งสำหรับข้อมูลกลุ่มเสี่ยงซึ่งเป็นข้อมูลสุขภาพ' : '') + ' ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 · หากไม่ยินยอม ท่านยังมารับบริการแบบ Walk-in ได้ตามปกติ'),
+      pvSec('4. ผู้ที่เข้าถึงข้อมูล', 'เจ้าหน้าที่ OPD และเภสัชกรรมของศูนย์ที่ได้รับสิทธิ์ · ข้อมูลระบุตัวตนถูกเข้ารหัสก่อนบันทึก · ไม่เปิดเผยแก่บุคคลภายนอก เว้นแต่กฎหมายกำหนด'),
+      pvSec('5. ระยะเวลาเก็บ', 'ลบข้อมูลระบุตัวตนโดยอัตโนมัติภายใน 7 วันหลังวันนัด ทั้งกรณีมาและไม่มารับบริการ · กรณียกเลิกการจอง ลบภายใน 7 วันหลังวันนัดเดิม · เก็บต่อเฉพาะตัวเลขสถิติที่ไม่ระบุตัวบุคคล'),
+      pvSec('6. สิทธิของท่าน', 'ถอนความยินยอมได้ทุกเมื่อ โดยยกเลิกการจองด้วยเลขบัตรประชาชน หรือติดต่อศูนย์ฯ · ขอเข้าถึง แก้ไข หรือลบข้อมูลได้ · ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคลได้'),
+      pvSec('7. ติดต่อ', UNIT + ' 2044 ถ.พัฒนาการ แขวงสวนหลวง เขตสวนหลวง กรุงเทพมหานคร 10250 โทร ' + ((S.vb && S.vb.tel) || TEL))]);
+    var chk = h('input', { type: 'checkbox' }); chk.checked = v.agree; chk.onchange = function () { v.agree = chk.checked; render(); };
+    return phone([vtop('vhome', c.name), h('div', { class: 'hero' }, [T('small', c.icon + ' ' + c.name), T('h3', 'ก่อนจองฉีดวัคซีน')]),
+      h('div', { class: 'card', style: 'line-height:1.6', text: UNIT + ' สำนักอนามัย กรุงเทพมหานคร ขอความยินยอมในการเก็บข้อมูลที่ท่านกรอก ได้แก่ ' + what + ' เพื่อจัดการนัดฉีดวัคซีนและเตรียมวัคซีน' }),
+      h('label', { class: 'chk' + (v.agree ? ' on' : '') }, [chk, h('span', {}, [T('span', 'ข้าพเจ้าได้อ่าน '), h('a', { href: '#', text: 'ประกาศความเป็นส่วนตัว', onclick: function (e) { e.preventDefault(); v.full = !v.full; render(); } }), T('span', ' และยินยอมให้เก็บและใช้ข้อมูลตามที่ระบุ')])]),
+      v.full ? fullTxt : null], [btn('เริ่มจอง', '', function () { v.day = ''; v.round = ''; v.avail = null; go('vday'); loadAvail(); }, !v.agree)]);
+  };
+  function loadAvail() { var v = S.v; api('vac.pubAvail', { camp: v.camp, skip: v.resched || 0 }).then(function (r) { v.avail = r || { ok: false }; if (S.scr === 'vday') render(); }); }
+  V.vday = function () {
+    var v = S.v, c = campOf(v.camp), kids = [vtop(v.resched ? 'vfind' : 'vpdpa', (v.resched ? 'เลื่อนนัด · ' : '') + c.name), T('div', 'เลือกวันและรอบ', 'q')];
+    if (!v.avail) return phone(kids.concat([h('div', { class: 'load', text: 'กำลังโหลดวันที่ว่าง…' })]));
+    if (!v.avail.ok) return phone(kids.concat([h('div', { class: 'bad', text: v.avail.message || 'โหลดไม่สำเร็จ' })]), [btn('ลองใหม่', 'out', function () { v.avail = null; render(); loadAvail(); })]);
+    if (!v.avail.days.length) kids.push(h('div', { class: 'warn', text: 'ยังไม่มีวันที่เปิดให้จอง' }));
+    v.avail.days.forEach(function (d) {
+      kids.push(h('div', { class: 'day' }, [h('h4', { text: thDate(d.day) }), h('div', { class: 'rd' }, d.rounds.map(function (r) {
+        var on = v.day === d.day && v.round === r.id;
+        return h('button', { class: 'rb' + (on ? ' on' : ''), disabled: !r.open, onclick: function () { v.day = d.day; v.round = r.id; v.max = r.max; v.roundName = r.name + (r.start ? ' ' + r.start + '–' + r.end + ' น.' : ''); render(); } }, [T('span', r.name + (r.start ? ' ' + r.start + '–' + r.end : '')), h('small', { text: r.text })]);
+      }))]));
+    });
+    if (v.resched) return phone(kids, [btn('ยืนยันเลื่อนนัด', '', function (e) { var dn = busy(e);
+      api('vac.pubResched', { cid: S.find.cid, id: v.resched, day: v.day, round: v.round }).then(function (r) { dn(); if (!r || !r.ok) { toast((r && r.message) || 'เลื่อนนัดไม่สำเร็จ'); if (r && (r.code === 'full' || r.code === 'stock' || r.code === 'late')) { v.avail = null; render(); loadAvail(); } return; }
+        S.find.list = r.list; toast(r.message || 'เลื่อนนัดแล้ว'); S.v = null; go('vfind'); }); }, !v.day)]);
+    return phone(kids, [btn('ถัดไป', '', function () { v.err = ''; go('vform'); }, !v.day)]);
+  };
+  function dobIso(p) { if (!p.dd || !p.mm || !p.yy) return null; var y = +p.yy - 543, d = new Date(Date.UTC(y, +p.mm - 1, +p.dd)); if (d.getUTCDate() !== +p.dd) return null; return d.toISOString().slice(0, 10); }
+  function ageAt(dob, day) { var b = dob.split('-').map(Number), d = day.split('-').map(Number); var m = (d[0] - b[0]) * 12 + (d[1] - b[1]) - (d[2] < b[2] ? 1 : 0); return { y: Math.floor(m / 12), m: m }; }
+  function autoGroups() { var v = S.v, d = dobIso(v.p); if (!d) return; var a = ageAt(d, v.day); (S.vb.groups || []).forEach(function (g) { if (!g.auto) return; var on = g.auto === 'old' ? a.y >= 65 : a.m >= 6 && a.m <= 24; var i = v.groups.indexOf(g.id); if (on && i < 0) v.groups.push(g.id); if (!on && i >= 0) v.groups.splice(i, 1); }); }
+  function personBlock(p) {
+    var pre = h('select', { class: 'big' }, ['นาย', 'นาง', 'นางสาว', 'ด.ช.', 'ด.ญ.'].map(function (x) { return h('option', { text: x, value: x }); })); pre.value = p.prefix; pre.onchange = function () { p.prefix = pre.value; };
+    return [T('label', 'คำนำหน้า · ชื่อ · นามสกุล', 'lbl'), h('div', { style: 'display:grid;grid-template-columns:90px 1fr;gap:6px' }, [pre, inp(p, 'fn', 'ชื่อ')]), (function () { var e = inp(p, 'ln', 'นามสกุล'); e.style.marginTop = '6px'; return e; })(),
+      T('label', 'เลขบัตรประจำตัวประชาชน 13 หลัก', 'lbl'), inp(p, 'cid', '', { num: true, max: 13 }), T('label', 'เบอร์โทรศัพท์', 'lbl'), inp(p, 'phone', '', { num: true, max: 12 })];
   }
-  function submit(err) {
-    var p = payload();
-    if (S.edit) {
-      busy(true, 'กำลังส่ง…');
-      return api('omr.pubResubmit', Object.assign({ code: S.edit.code }, S.edit.verify, p)).then(function (r) { busy(false); if (!r.ok) { err.textContent = r.message; return; } S.edit = null; S.status = r; go('status'); }).catch(fail);
+  function basicErr(p) { if (!p.fn.trim() || !p.ln.trim()) return 'กรุณากรอกชื่อและนามสกุล'; if (!cidOk(p.cid)) return 'เลขบัตรประชาชนไม่ถูกต้อง'; if (digits(p.phone).length < 9) return 'กรุณากรอกเบอร์โทรศัพท์'; return ''; }
+  V.vform = function () {
+    var v = S.v, c = campOf(v.camp), p = v.p, kids = [vtop('vday', c.name + ' · ' + thDate(v.day))];
+    if (c.kind === 'flu') {
+      var d = dobIso(p);
+      var dd = h('select', { class: 'big' }, [h('option', { value: '', text: 'วัน' })].concat(Array.from({ length: 31 }, function (_, i) { return h('option', { value: String(i + 1), text: String(i + 1) }); })));
+      var mm = h('select', { class: 'big' }, [h('option', { value: '', text: 'เดือน' })].concat(MON.map(function (x, i) { return h('option', { value: String(i + 1), text: x }); })));
+      var ny = new Date().getFullYear() + 543, yy = h('select', { class: 'big' }, [h('option', { value: '', text: 'ปี พ.ศ.' })].concat(Array.from({ length: 110 }, function (_, i) { return h('option', { value: String(ny - i), text: String(ny - i) }); })));
+      dd.value = p.dd; mm.value = p.mm; yy.value = p.yy;
+      var onDob = function () { p.dd = dd.value; p.mm = mm.value; p.yy = yy.value; autoGroups(); render(); };
+      dd.onchange = mm.onchange = yy.onchange = onDob;
+      kids.push(T('div', 'ข้อมูลผู้รับวัคซีน', 'q'));
+      kids = kids.concat(personBlock(p));
+      kids.push(T('label', 'วันเกิด', 'lbl'), h('div', { style: 'display:grid;grid-template-columns:80px 1fr 110px;gap:6px' }, [dd, mm, yy]), d ? h('div', { class: 'hint', text: 'อายุ ' + ageAt(d, v.day).y + ' ปี' }) : null);
+      kids.push(T('label', 'กลุ่มเสี่ยง (เลือกได้มากกว่า 1 ข้อ · ต้องเลือกอย่างน้อย 1)', 'lbl'));
+      (S.vb.groups || []).forEach(function (g) { var on = v.groups.indexOf(g.id) >= 0, cb = h('input', { type: 'checkbox' }); cb.checked = on;
+        cb.onchange = function () { var i = v.groups.indexOf(g.id); if (i < 0) v.groups.push(g.id); else v.groups.splice(i, 1); render(); };
+        kids.push(h('label', { class: 'chk' + (on ? ' on' : '') }, [cb, h('span', {}, [T('span', g.name), g.auto && on && d ? h('small', { text: 'ติ๊กให้จากวันเกิดแล้ว' }) : null])])); });
+    } else {
+      var tot = v.pets.dog + v.pets.cat, max = v.max || 10;
+      kids.push(T('div', 'ข้อมูลเจ้าของ', 'q'));
+      kids = kids.concat(personBlock(p));
+      kids.push(h('div', { class: 'q', style: 'margin-top:14px', text: 'สัตว์ที่จะพามาฉีด' }));
+      [['dog', '🐶', 'สุนัข'], ['cat', '🐱', 'แมว']].forEach(function (x) { var n = v.pets[x[0]];
+        kids.push(h('div', { class: 'card stp' }, [h('span', { style: 'font-size:34px', text: x[1] }), h('b', { style: 'flex:1;font-size:17px', text: x[2] }),
+          h('button', { class: 'b', text: '−', disabled: n <= 0, onclick: function () { v.pets[x[0]]--; render(); } }), h('b', { style: 'min-width:34px;text-align:center;font-size:22px', text: String(n) }),
+          h('button', { class: 'b', text: '＋', disabled: tot >= max, onclick: function () { v.pets[x[0]]++; render(); } }), h('span', { class: 'hint', text: 'ตัว' })])); });
+      kids.push(h('div', { class: tot >= max ? 'warn' : 'ok', text: 'รวม ' + tot + ' ตัว = ' + tot + ' โดส · รอบนี้รับได้อีก ' + max + ' ตัว' }));
     }
-    busy(true, 'กำลังส่ง…');
-    api('omr.pubSubmit', Object.assign({ consent: true, clinic: S.clinic.id, day: S.round.day.slice(0, 10), session: S.round.session, slot: S.round.slot, device: device() }, p)).then(function (r) {
-      busy(false);
-      if (!r.ok) { err.textContent = r.message + (r.left !== undefined && r.left !== null && r.code === 'full' ? ' (เหลือ ' + r.left + ')' : ''); if (r.code === 'full' || r.code === 'late' || r.code === 'stock') { S.avail = null; } return; }
-      S.ticket = r; saveTicket({ code: r.code, clinic: r.clinic.name, day: r.day }); go('ticket');
-    }).catch(fail);
-  }
+    if (v.err) kids.push(h('div', { class: 'bad', text: v.err }));
+    return phone(kids, [btn('ถัดไป', '', function () {
+      v.err = basicErr(p) || (c.kind === 'flu' ? (!dobIso(p) ? 'กรุณาเลือกวันเกิด' : !v.groups.length ? 'กรุณาเลือกกลุ่มเสี่ยงอย่างน้อย 1 ข้อ' : '') : (v.pets.dog + v.pets.cat < 1 ? 'กรุณาระบุจำนวนสุนัขหรือแมวอย่างน้อย 1 ตัว' : ''));
+      if (v.err) { render(); return; } go('vreview'); })]);
+  };
+  function gName(id) { var g = ((S.vb && S.vb.groups) || []).filter(function (x) { return x.id === id; })[0]; return g ? g.name.split(' (')[0] : id; }
+  function petTxt(pt) { var a = []; if (pt.dog) a.push('🐶 สุนัข ' + pt.dog + ' ตัว'); if (pt.cat) a.push('🐱 แมว ' + pt.cat + ' ตัว'); return a.join(' · '); }
+  V.vreview = function () {
+    var v = S.v, c = campOf(v.camp), p = v.p;
+    return phone([vtop('vform', 'ตรวจสอบ'), T('div', 'ตรวจสอบข้อมูลก่อนยืนยัน', 'q'), h('div', { class: 'card' }, [h('b', { text: c.name }), h('div', { text: thDate(v.day) }), h('div', { text: v.roundName || '' })]),
+      h('div', { class: 'card' }, [h('b', { text: p.prefix + p.fn + ' ' + p.ln }), h('div', { class: 'hint', text: 'เลขบัตร x-xxxx-xxxxx-' + digits(p.cid).slice(10, 12) + '-' + digits(p.cid).slice(12) + ' · โทร ' + p.phone }),
+        c.kind === 'flu' ? h('div', { style: 'margin-top:6px' }, v.groups.map(function (g) { return h('span', { class: 'tag t-mint', text: gName(g) }); })) : h('div', { style: 'margin-top:6px' }, [T('span', petTxt(v.pets) + ' '), h('b', { text: '(' + (v.pets.dog + v.pets.cat) + ' โดส)' })])]),
+      h('div', { class: 'hint', text: '✓ ยินยอมตามประกาศความเป็นส่วนตัวแล้ว' }), v.err ? h('div', { class: 'bad', text: v.err }) : null],
+      [btn('ยืนยันการจอง', '', function (e) { var dn = busy(e, 'กำลังจอง…');
+        api('vac.pubBook', { consent: true, device: device(), camp: v.camp, day: v.day, round: v.round, p: { prefix: p.prefix, fn: p.fn.trim(), ln: p.ln.trim(), cid: digits(p.cid), phone: digits(p.phone), dd: p.dd, mm: p.mm, yy: p.yy },
+          groups: v.groups, pets: v.pets }).then(function (r) { dn();
+          if (!r || !r.ok) { v.err = (r && r.message) || 'จองไม่สำเร็จ'; if (r && r.code === 'dup') v.err += ' · ถ้าต้องการเปลี่ยนวัน ใช้เมนูตรวจสอบ / เลื่อนนัด'; render(); return; }
+          v.done = r; go('vdone'); }); })]);
+  };
+  V.vdone = function () {
+    var v = S.v, r = v.done, c = campOf(v.camp);
+    return phone([h('div', { class: 'hero', style: 'text-align:center' }, [T('small', c.name), T('h3', 'จองสำเร็จ')]),
+      h('div', { class: 'card', style: 'text-align:center' }, [h('div', { class: 'hint', text: 'เลขจอง' }), h('div', { class: 'code', text: r.code }), h('div', { class: 'hint', style: 'margin-bottom:6px', text: 'ใช้ดูการจองเท่านั้น ไม่ใช่เลขคิว' }),
+        h('b', { text: thDate(r.day) }), h('div', { text: r.round + (r.start ? ' ' + r.start + '–' + r.end + ' น.' : '') }), r.pets ? h('div', { text: petTxt(r.pets) }) : null]),
+      h('div', { class: 'ok', text: c.kind === 'flu' ? 'กรุณานำบัตรประจำตัวประชาชนมาในวันนัด และมาตามรอบที่จอง' : 'กรุณานำบัตรประจำตัวประชาชนมา · ใส่สายจูงสุนัข / ใส่กรงหรือตะกร้าสำหรับแมว' }),
+      h('div', { class: 'hint', text: 'ตรวจสอบ เลื่อน หรือยกเลิก ได้ที่เมนู "ตรวจสอบการจอง" ด้วยเลขบัตรประชาชน (ลืมเลขจองก็ได้) · ทำได้ก่อนเวลาเริ่มรอบ ' + r.cutoff + ' ชั่วโมง' }),
+      T('div', 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้', 'hint')],
+      [btn('กลับหน้าจอง', 'out', function () { S.v = null; openVac(); })]);
+  };
+  var VST = { wait: ['รอฉีด', 't-blue'], came: ['มาแล้ว', 't-mint'], no: ['ไม่มา', 't-red'], else: ['ฉีดที่อื่นแล้ว', 't-amb'], sick: ['ป่วย', 't-amb'], cancel: ['ยกเลิก', 't-gray'] };
+  V.vfind = function () {
+    var m = S.find, ci = h('input', { class: 'big', inputmode: 'numeric', maxlength: 13, placeholder: 'เลขบัตร 13 หลัก' }); ci.value = m.cid; ci.oninput = function () { m.cid = digits(ci.value); };
+    var kids = [vtop('vhome', 'ตรวจสอบการจอง'), T('div', 'ตรวจสอบ / เลื่อน / ยกเลิก', 'q'), T('label', 'เลขบัตรประจำตัวประชาชน 13 หลัก', 'lbl'), ci, T('div', 'ใช้เลขบัตรของผู้รับวัคซีน (พิษสุนัขบ้า = เลขบัตรเจ้าของ)', 'hint'),
+      btn('ค้นหาการจอง', 'out', function (e) { if (!cidOk(m.cid)) { toast('เลขบัตรประชาชนไม่ถูกต้อง'); return; } var d = busy(e, 'กำลังค้นหา…'); api('vac.pubFind', { cid: m.cid }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ค้นหาไม่สำเร็จ'); return; } m.list = r.list; render(); }); })];
+    if (m.list) {
+      if (!m.list.length) kids.push(h('div', { class: 'bad', text: 'ไม่พบการจองของเลขบัตรนี้ (แสดงการจองที่รอฉีดและย้อนหลัง 7 วัน)' }));
+      else kids.push(h('div', { class: 'hint', style: 'margin:10px 0 6px', text: 'พบ ' + m.list.length + ' รายการ' }));
+      m.list.forEach(function (b) {
+        var st = VST[b.status] || ['', 't-gray'];
+        kids.push(h('div', { class: 'card' }, [h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, [h('b', { text: b.icon + ' ' + b.campName }), h('span', { class: 'tag ' + st[1], text: st[0] })]),
+          h('div', { text: thDate(b.day) }), h('div', { text: b.round + (b.start ? ' ' + b.start + '–' + b.end + ' น.' : '') }),
+          h('div', { class: 'hint', text: b.who + (b.pets ? ' · ' + b.pets : '') + ' · เลขจอง ' + b.code }),
+          b.can ? h('div', { class: 'row2' }, [btn('เลื่อนนัด', 'out', function () { if (!S.vb) { toast('กรุณารอโหลดข้อมูล'); return; } S.v = vblank(b.camp); S.v.resched = b.id; S.v.max = b.doses; go('vday'); loadAvail(); }),
+            btn('ยกเลิก', 'red', function (e) { if (!confirm('ยืนยันยกเลิกการจองนี้?')) return; var d = busy(e, 'กำลังยกเลิก…');
+              api('vac.pubCancel', { cid: m.cid, id: b.id }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยกเลิกไม่สำเร็จ'); return; } m.list = r.list; toast('ยกเลิกแล้ว · ที่ว่างคืนเข้าระบบ'); render(); }); })])
+          : b.status === 'wait' ? h('div', { class: 'warn', style: 'margin-bottom:0', text: 'เลยเวลาเลื่อน/ยกเลิกแล้ว (ต้องทำก่อนเริ่มรอบ ' + b.cutoff + ' ชม.) กรุณาโทรแจ้งศูนย์ฯ ' + ((S.vb && S.vb.tel) || TEL) }) : null]));
+      });
+    }
+    return phone(kids);
+  };
 
-  // ---------------- เลขติดตาม ----------------
-  function vTicket() {
-    var t = S.ticket;
-    app.appendChild(h('div', { class: 'q', style: 'text-align:center', text: '🎉 ส่งเรียบร้อย' }));
-    app.appendChild(h('div', { class: 'ticket' }, [h('div', { class: 'tt' }, [h('small', { text: 'เลขติดตามสถานะเวชระเบียน' }), h('div', { class: 'code', text: t.code }), h('small', { text: 'ใช้ดูสถานะเท่านั้น · ไม่ใช่เลขคิว' })]),
-      h('div', { class: 'tb' }, [kv('บริการ', t.clinic.icon + ' ' + t.clinic.name), kv('วัน', t.dayText), kv('เวลา', t.time + (t.queue ? ' (รับคิว ' + t.queue + ')' : '')), kv('ผู้รับบริการ', t.name)]),
-      h('div', { class: 'cut' }), h('div', { class: 'tb', style: 'font-size:14px;line-height:1.6' }, ['📌 วันมารับบริการ ', h('b', { text: 'กรุณาติดต่อเจ้าหน้าที่' }), ' เพื่อรับคิวตรวจ',
-        t.clinic.notice ? h('div', { text: '⚠ ' + t.clinic.notice }) : null, t.message ? h('div', { class: 'alert a-amb', text: t.message }) : null])]));
-    app.appendChild(h('p', { class: 'mut', text: 'แนะนำให้บันทึกภาพหน้าจอนี้ไว้ · เครื่องนี้จำเลขติดตามไว้ให้แล้ว' }));
-    setCta([btn('คัดลอกลิงก์', 'out', function () { copy(location.origin + location.pathname + '?t=' + t.code.replace('-', '')); }), btn('ดูสถานะ', '', function () { loadStatus(t.code); })]);
-  }
-  function kv(a, b) { return h('div', { class: 'kv' }, [h('span', { text: a }), h('b', { text: b || '-' })]); }
-  function copy(t) { try { navigator.clipboard.writeText(t).then(function () { alertBox('คัดลอกแล้ว', 'คัดลอก'); }); } catch (e) { prompt('คัดลอก', t); } }
-
-  // ---------------- ติดตามสถานะ ----------------
-  function vTrack() {
-    app.appendChild(top(function () { go('home'); }));
-    app.appendChild(h('div', { class: 'q', text: 'ติดตามสถานะเวชระเบียน' })); app.appendChild(h('div', { class: 'qs', text: 'กรอกเลขติดตามสถานะเวชระเบียน 6 หลัก เช่น 482 913' }));
-    var inp = h('input', { class: 'big', style: 'text-transform:uppercase;letter-spacing:6px;font-size:28px;text-align:center;font-variant-numeric:tabular-nums', maxlength: 9, inputmode: 'numeric', placeholder: '000 000', autocomplete: 'off' });
-    app.appendChild(inp); var err = h('div', { class: 'err' }); app.appendChild(err);
-    setCta([btn('ดูสถานะ', '', function () { var c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) { err.textContent = 'เลขติดตามต้องมี 6 หลัก'; return; } loadStatus(c, err); })]);
-  }
-  function loadStatus(code, err) {
-    busy(true, 'กำลังดูสถานะ…');
-    api('omr.pubStatus', { code: code }).then(function (r) { busy(false); if (!r.ok) { if (err) err.textContent = r.message; else alertBox(r.message); return; } S.status = r; go('status'); }).catch(fail);
-  }
-  function vStatus() {
-    var s = S.status, steps = s.steps, idx = steps.indexOf(s.status), dead = s.status === 'cancelled' || s.status === 'noshow';
-    if (s.status === 'returned') idx = 1;
-    app.appendChild(top(function () { go('home'); }));
-    app.appendChild(h('div', { class: 'qs', text: 'เลขติดตาม ' + s.code + ' · ' + s.clinic.icon + ' ' + s.clinic.name + ' · ' + s.dayText }));
-    var labels = s.clinic.form === 'pet' ? ['ส่งแล้ว', 'รับเรื่อง', 'ฉีดแล้ว'] : ['ส่งแล้ว', 'รับเรื่อง', 'ประวัติพร้อม', 'มาถึง', 'เข้าคลินิก'];
-    var jr = h('div', { class: 'jr' });
-    steps.forEach(function (x, i) {
-      if (i) jr.appendChild(h('div', { class: 'l' + (!dead && i <= idx ? ' d' : '') }));
-      jr.appendChild(h('div', { class: 'n' + (!dead && i < idx ? ' d' : (!dead && i === idx ? (i === steps.length - 1 ? ' d' : ' c') : '')), text: !dead && (i < idx || (i === idx && i === steps.length - 1)) ? '✓' : String(i + 1) }));
-    });
-    app.appendChild(jr); app.appendChild(h('div', { class: 'jl' }, labels.map(function (x) { return h('span', { text: x }); })));
-    var now = { sent: 'รอเวชระเบียนตรวจข้อมูล', accepted: 'เวชระเบียนกำลังเตรียมประวัติ', returned: 'ต้องแก้ข้อมูล', ready: thaiDay(s.day) + ' เสียบบัตรประชาชนกดคิวที่ตู้ จะได้ใบหน้างานทันที',
-      arrived: (s.kiosk ? 'คิวตู้ ' + s.kiosk + ' · ' : '') + 'รอเรียกที่คลินิก' + s.clinic.name, done: s.clinic.form === 'pet' ? 'ฉีดวัคซีนเรียบร้อย' : 'ออกใบหน้างานแล้ว', cancelled: s.message || 'ยกเลิกแล้ว', noshow: 'ไม่มาตามวันที่เลือก' }[s.status];
-    app.appendChild(h('div', { class: 'hero', style: 'margin-top:16px' + (dead ? ';background:#64748b' : '') }, [h('small', { text: 'ตอนนี้' }), h('h2', { text: s.statusText + (s.status === 'ready' || s.status === 'done' ? ' ✓' : '') }), h('p', { text: now })]));
-    if (s.status === 'returned') app.appendChild(h('div', { class: 'alert a-amb' }, [h('b', { text: 'ข้อความจากเจ้าหน้าที่: ' }), s.message || '-']));
-    app.appendChild(h('div', { class: 'panel' }, [kv('ผู้รับบริการ', s.name), kv('วัน', s.dayText), kv('เวลา', s.time + (s.queue ? ' (รับคิว ' + s.queue + ')' : '')), s.units > 1 ? kv('จำนวนสัตว์', s.units + ' ตัว') : null,
-      s.clinic.notice ? h('div', { class: 'alert a-amb', text: '⚠ ' + s.clinic.notice }) : null, h('div', { class: 'mut', text: 'อัปเดตล่าสุด ' + new Date(s.updated).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) })]));
-    if (!dead && s.status !== 'done') app.appendChild(h('p', { class: 'mut', text: '📌 วันมารับบริการ กรุณาติดต่อเจ้าหน้าที่ เพื่อรับคิวตรวจ' }));
-    if (s.status === 'cancelled') app.appendChild(btn('จองวันใหม่', '', function () { var c = clinicById(s.clinic.id); S.ack = true; if (c) pickClinic(c); else go('pick'); }));
-    var acts = [btn('🔄 ดูสถานะล่าสุด', 'out', function () { loadStatus(s.code); })];
-    if (s.canEdit) acts.push(btn('แก้ไขข้อมูล', 'edit', function () { verify('edit'); }));
-    if (s.canCancel) app.appendChild(btn('ยกเลิกคำขอ', 'red', function () { verify('cancel'); }));
-    setCta(acts);
-  }
-  function verify(kind) {
-    var s = S.status, pet = s.clinic.form === 'pet', v = {};
-    dlg.textContent = '';
-    var err = h('div', { class: 'err' }), box = h('div', {}, [h('h3', { text: kind === 'cancel' ? 'ยืนยันการยกเลิก' : 'ยืนยันตัวก่อนแก้ไข', style: 'margin:0 0 6px' }),
-      h('p', { class: 'mut', text: pet ? 'กรอกเบอร์โทรที่ใช้ลงทะเบียน' : 'กรอกเลขบัตรประชาชนและวันเกิดของผู้รับบริการ' })]);
-    if (pet) box.appendChild(field(v, 'phone', 'เบอร์โทร', { num: true, max: 12 }));
-    else { box.appendChild(field(v, 'cid', 'เลขบัตรประชาชน', { num: true, max: 17 })); box.appendChild(birthField(v)); }
-    box.appendChild(err);
-    box.appendChild(btn(kind === 'cancel' ? 'ยืนยันยกเลิก' : 'ถัดไป', kind === 'cancel' ? 'red' : '', function () {
-      var data = pet ? { phone: digits(v.phone) } : { cid: digits(v.cid), birth: v.BirthDate };
-      busy(true);
-      api(kind === 'cancel' ? 'omr.pubCancel' : 'omr.pubEditGet', Object.assign({ code: s.code }, data)).then(function (r) {
-        busy(false);
-        if (!r.ok) { err.textContent = r.message; return; }
-        dlg.close();
-        if (kind === 'cancel') { S.status = r; go('status'); return; }
-        var c = clinicById(r.view.clinic.id) || { id: r.view.clinic.id, name: r.view.clinic.name, icon: r.view.clinic.icon, form: r.view.clinic.form, notice: r.view.clinic.notice };
-        S.clinic = c; S.form = { persons: r.form.persons }; S.reason = r.form.reason || ''; S.risk = r.form.risk || [];
-        S.pets = (r.form.pets || []).map(function (p) { return Object.assign({}, p, { typeTh: { dog: 'สุนัข', cat: 'แมว', other: 'อื่น ๆ' }[p.type], sexTh: p.sex }); });
-        S.round = { day: r.view.day, start: (r.view.time || '').split('–')[0], end: (r.view.time || '').split('–')[1] || '', left: 10 };
-        S.edit = { code: s.code, verify: data }; buildSteps(); S.steps = S.steps.filter(function (x) { return x.k !== 'risk'; }); S.step = 0; go('form');
-      }).catch(fail);
-    }));
-    box.appendChild(btn('ปิด', 'out', function () { dlg.close(); }));
-    dlg.appendChild(box); dlg.showModal();
-  }
-
+  // ---------------- วาด ----------------
   function render() {
-    app.textContent = '';
-    ({ home: vHome, pick: vPick, date: vDate, form: vForm, review: vReview, ticket: vTicket, track: vTrack, status: vStatus })[S.view]();
+    var v = document.getElementById('view'); v.textContent = '';
+    var el = (V[S.scr] || V.home)(); v.appendChild(el);
+    var b = v.querySelector('.body'); if (S.anim && b) b.classList.add(S.anim); S.anim = '';
+    window.scrollTo(0, 0);
   }
-  busy(true);
-  api('omr.pubBoot', {}).then(function (r) {
-    if (!r.ok) throw new Error(r.message || 'เปิดหน้าไม่ได้');
-    B = r; busy(false);
-    var t = ''; try { t = (new URLSearchParams(location.search).get('t') || '').trim(); } catch (e) {}
-    if (t) loadStatus(t); else render();
-  }).catch(function (e) { busy(false); app.textContent = ''; app.appendChild(h('div', { class: 'panel', style: 'margin-top:20vh;text-align:center' }, [h('div', { style: 'font-size:40px', text: '📶' }), h('b', { text: 'เชื่อมต่อไม่ได้' }), h('p', { class: 'mut', text: e.message }), btn('ลองใหม่', '', function () { location.reload(); })])); });
+  // เริ่ม: ?t=เลขติดตาม → สถานะ · ?v=1 → จองวัคซีน
+  var q = new URLSearchParams(location.search), t = digits(q.get('t'));
+  api('omr.pubBoot', {}).then(function (r) { S.boot = r && r.ok ? r : { on: true }; if (S.scr === 'home') render(); });
+  if (t.length === 6) openStatus(t.slice(0, 3) + ' ' + t.slice(3));
+  else if (q.get('v')) openVac();
+  else render();
+  loadProvs();
 })();
 </script>
 </body>
