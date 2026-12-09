@@ -1,4 +1,4 @@
-/* PHC37 PWA — thdate.js (PHC37-THDATE-1.0.0 · 9 ธ.ค. 2569) : วันที่แบบ dd/mm/yyyy พ.ศ. สำหรับหน้าในแอป (iframe) และหน้าเดี่ยว
+/* PHC37 PWA — thdate.js (PHC37-THDATE-1.1.0 · 9 ธ.ค. 2569 · 1.1.0 ตั้งค่าช่องด้วยโค้ด → ช่อง พ.ศ. ตามทันที) : วันที่แบบ dd/mm/yyyy พ.ศ. สำหรับหน้าในแอป (iframe) และหน้าเดี่ยว
  * ผู้ใช้ 9 ธ.ค.: ทุกจุดที่เป็นวันเดือนปี = dd/mm/yyyy พ.ศ. · มีเวลา = "dd/mm/yyyy HH:mm น." · หัวรายงานพิมพ์ใช้แบบเต็มได้
  * - แปลง <input type="date"> ทุกช่องในหน้าให้อัตโนมัติ (รวมช่องที่สร้างทีหลัง): ซ่อนช่องเดิม (ยังเก็บค่า YYYY-MM-DD และยิง change เหมือนเดิม)
  *   แล้วแสดงช่องใหม่ "วว/ดด/ปปปป" พิมพ์ได้ (เติม / ให้เอง) + ปฏิทิน พ.ศ. · ยกเว้นช่องที่มี data-native
@@ -108,6 +108,10 @@
     inp.parentNode.insertBefore(wrap, inp);
     wrap.appendChild(inp); wrap.appendChild(vis); wrap.appendChild(btn);
     inp.style.display = 'none';
+    try {   // 1.1.0 หน้าเดิมตั้งค่าด้วยโค้ด (input.value = 'YYYY-MM-DD') → ช่องที่เห็นเปลี่ยนตาม
+      var D = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      Object.defineProperty(inp, 'value', { configurable: true, get: function () { return D.get.call(inp); }, set: function (v) { D.set.call(inp, v); vis.value = fmt(D.get.call(inp)); } });
+    } catch (e) {}
     vis.addEventListener('input', function () { var m = mask(vis.value); if (m !== vis.value) vis.value = m; });
     vis.addEventListener('change', function (e) {
       e.stopPropagation();

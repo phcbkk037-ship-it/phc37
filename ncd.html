@@ -624,7 +624,7 @@ window.PHC37Load = window.PHC37Load || (function() {
   }
   function thaiNow(){
     var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
-    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes());
+    return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+p(d.getHours())+':'+p(d.getMinutes())+' น.';
   }
 
   function baseCss(o){
@@ -1160,7 +1160,7 @@ function ensureOk(r){if(!r||!(r.ok||r.success))throw new Error(r&&r.message?r.me
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 function val(id){const e=$(id);return e?String(e.value||'').trim():''}function checked(id){const e=$(id);return !!(e&&e.checked)}
 function fmtWhen(v){if(!v)return'-';const d=new Date(v);if(isNaN(d))return esc(v);const mid=(d.getUTCHours()===0&&d.getUTCMinutes()===0&&d.getUTCSeconds()===0)||(d.getHours()===0&&d.getMinutes()===0&&d.getSeconds()===0);return fmtDate(v,!mid);}
-function fmtDate(v,time=false){if(!v)return'-';const d=new Date(v);if(isNaN(d))return esc(v);const y=d.getFullYear()+543,dd=String(d.getDate()).padStart(2,'0'),m=String(d.getMonth()+1).padStart(2,'0'),t=time?' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'';return`${dd}/${m}/${y}${t}`;}
+function fmtDate(v,time=false){if(!v)return'-';const d=new Date(v);if(isNaN(d))return esc(v);const y=d.getFullYear()+543,dd=String(d.getDate()).padStart(2,'0'),m=String(d.getMonth()+1).padStart(2,'0'),t=time?' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'';return`${dd}/${m}/${y}${t}${t?' น.':''}`;}
 function fmtTime(v){if(!v)return'-';const d=new Date(v);return isNaN(d)?'-':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function initials(p){const n=(p.FullName||[p.Prefix,p.FirstName,p.LastName].filter(Boolean).join(' ')||p.PatientName||'ผ').replace(/^(นาย|นางสาว|นาง|เด็กชาย|เด็กหญิง)/,'').trim();const parts=n.split(/\s+/).filter(Boolean);return esc((parts[0]||'ผ').slice(0,1)+(parts[1]||'').slice(0,1));}
 function fullName(p){return (p&&(p.FullName||p.PatientName||[p.Prefix,p.FirstName,p.LastName].filter(Boolean).join(' ')))||'-'}
