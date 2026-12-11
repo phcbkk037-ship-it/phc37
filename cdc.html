@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <script>
-/* PHC37 PWA 2.6.0 — หน้าเดิมของระบบเฝ้าระวัง ติดตาม และควบคุมโรคติดต่อ (CDC1-1.1.1) ทำงานบนระบบใหม่
+/* PHC37 PWA 2.6.0 — หน้าเดิมของระบบเฝ้าระวัง ติดตาม และควบคุมโรคติดต่อ (CDC1-1.1.2 · 11 ธ.ค. 2569 ไฟล์ส่งออก R1/R3 วันที่เป็น พ.ศ.) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge cdc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
 (function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
@@ -1799,9 +1799,10 @@ function printReport(){ const R=S.report, rf=S.rf, meta=[['ปีงบประ
     bodyHtml:`<table class="phc-p-table"><thead><tr><th>ระยะเวลา (พบรายแรก → กิจกรรมแรก)</th><th>จำนวนจุด</th><th>ร้อยละ</th></tr></thead><tbody>${R.timeliness.map(t=>`<tr><td>${esc(t.label)}</td><td class="phc-p-num">${esc(t.n)}</td><td class="phc-p-num">${esc(pctOf(t.n,R.foci.length))}</td></tr>`).join('')}</tbody></table>
     <h3>รายจุด</h3><table class="phc-p-table"><thead><tr><th>จุด</th><th>ชุมชน</th><th>พบรายแรก</th><th>กิจกรรมแรก</th><th>ห่าง (วัน)</th></tr></thead><tbody>${R.foci.map(f=>`<tr><td>${esc(f.FocusCode)}</td><td>${esc(f.CommunityName||'-')}</td><td>${esc(shortDate(f.firstFound))}</td><td>${esc(f.firstAct?shortDate(f.firstAct):'ยังไม่มี')}</td><td class="phc-p-num">${esc(f.lagDays===''?'-':f.lagDays)}</td></tr>`).join('')}</tbody></table>` }); return; }
   printDoc({ title:'สรุปผู้ป่วยโรคติดต่อรายชุมชน (ไม่ระบุตัวบุคคล)', meta:meta, bodyHtml:byPrint('รายชุมชน',R.byCommunity,R)+byPrint('กลุ่มอายุ (ปี)',R.byAge,R) }); }
-function csvR1(){ const R=S.report; csvDownload('CDC_R1_ทะเบียนผู้ป่วย_'+R.fy+'.csv',[['เลขที่','โรค','ชื่อ-สกุล','HN','อายุ','เพศ','วันเริ่มป่วย','วันพบ/รับแจ้ง','วันเริ่มนับ','ที่มา','หน่วยที่แจ้ง','ชุมชน','สถานที่','การวินิจฉัย','ผล','จุดระบาด','สถานะ']].concat(R.cases.map(c=>[c.CaseNo,c.DiseaseName,c.FullName,c.HN,c.Age,SEX_TH[c.Sex]||'',c.OnsetDate,c.FoundDate,c.StartDate,tx('sourceMap',c.Source),c.NotifyUnit,c.CommunityName,c.PlaceName,tx('diagMap',c.Diagnosis),tx('outcomeMap',c.Outcome),c.FocusCode,(CASE_ST[c.state]||[c.state])[0]]))); }
+function csvD(v){ return v ? thDate(v) : ''; }   // 11/12/2569 ไฟล์ส่งออก: วันที่ dd/mm/yyyy พ.ศ. (เดิม yyyy-mm-dd ค.ศ.)
+function csvR1(){ const R=S.report; csvDownload('CDC_R1_ทะเบียนผู้ป่วย_'+R.fy+'.csv',[['เลขที่','โรค','ชื่อ-สกุล','HN','อายุ','เพศ','วันเริ่มป่วย','วันพบ/รับแจ้ง','วันเริ่มนับ','ที่มา','หน่วยที่แจ้ง','ชุมชน','สถานที่','การวินิจฉัย','ผล','จุดระบาด','สถานะ']].concat(R.cases.map(c=>[c.CaseNo,c.DiseaseName,c.FullName,c.HN,c.Age,SEX_TH[c.Sex]||'',csvD(c.OnsetDate),csvD(c.FoundDate),csvD(c.StartDate),tx('sourceMap',c.Source),c.NotifyUnit,c.CommunityName,c.PlaceName,tx('diagMap',c.Diagnosis),tx('outcomeMap',c.Outcome),c.FocusCode,(CASE_ST[c.state]||[c.state])[0]]))); }
 function csvR2(){ const R=S.report; csvDownload('CDC_R2_รายเดือน_'+R.fy+'.csv',[['โรค'].concat(R.months.map(m=>m.label)).concat(['รวม'])].concat(R.byMonth.map(r=>[r.DiseaseName].concat(r.cells).concat([r.total])))); }
-function csvR3(){ const R=S.report; csvDownload('CDC_R3_จุดระบาด_'+R.fy+'.csv',[['จุด','โรค','ชุมชน','เปิด','ผู้ป่วย','นับใหม่','สิ้นสุด','ปิด','เฝ้าระวังจริง (วัน)','กิจกรรม','สถานะ']].concat(R.foci.map(f=>[f.FocusCode,f.DiseaseName,f.CommunityName,f.OpenDate,f.CaseCount,f.Restarts,f.EndDate,f.CloseDate,f.realDays,f.activities,ST_TH[f.state]]))); }
+function csvR3(){ const R=S.report; csvDownload('CDC_R3_จุดระบาด_'+R.fy+'.csv',[['จุด','โรค','ชุมชน','เปิด','ผู้ป่วย','นับใหม่','สิ้นสุด','ปิด','เฝ้าระวังจริง (วัน)','กิจกรรม','สถานะ']].concat(R.foci.map(f=>[f.FocusCode,f.DiseaseName,f.CommunityName,csvD(f.OpenDate),f.CaseCount,f.Restarts,csvD(f.EndDate),csvD(f.CloseDate),f.realDays,f.activities,ST_TH[f.state]]))); }
 
 /* ---------- settings ---------- */
 function renderSettings(){ if(!canSet()){ go('home'); return; }

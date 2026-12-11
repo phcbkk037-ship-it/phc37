@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.38.0 — svy.html (PHC37-SVY-APP-1.2.0 · 11 ธ.ค. 2569 · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.39.0 — svy.html (PHC37-SVY-APP-1.2.1 · 11 ธ.ค. 2569 · 1.2.1 ช่องเปิดรับ/ปิดรับเป็น พ.ศ. (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคลเป็น พ.ศ. · วันที่สร้างตามเวลาไทย · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -239,6 +239,7 @@ table.tb{width:100%;border-collapse:collapse}
 <div id="modal" class="modal" hidden><div class="mc" id="mc"><button type="button" class="x" id="mx" aria-label="ปิด">✕</button><div id="mbody"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="svy-run.js"></script>
+<script src="thdate.js"></script>
 <script>
 (function () {
   'use strict';
@@ -256,7 +257,11 @@ table.tb{width:100%;border-collapse:collapse}
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function btn(text, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
   function toast(t, err) { var x = $('toast'); x.textContent = t; x.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(function () { x.className = ''; }, 3200); }
-  function thDate(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); if (p.length < 3) return s; return p[2] + '/' + p[1] + '/' + (+p[0] + 543); }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
+  function thDate(s) {   // 1.2.1 ค่าที่มีเวลา + เขตเวลา (เช่น created_at) → ใช้วันที่ตามเวลาไทย (เดิมตัดจาก UTC: สร้าง 00:00–06:59 น. แสดงเร็วไป 1 วัน)
+    if (!s) return ''; s = String(s);
+    if (/T\d{2}:\d{2}/.test(s) && /Z|[+-]\d{2}:?\d{2}$/.test(s)) { var t = Date.parse(s); if (!isNaN(t)) s = new Date(t + 7 * 3600000).toISOString(); }
+    var p = s.slice(0, 10).split('-'); if (p.length < 3) return s; return p[2] + '/' + p[1] + '/' + (+p[0] + 543);
+  }   // 09/12/2569 ผู้ใช้: ทุกจุด dd/mm/yyyy พ.ศ.
   function range(a, b) { if (!a && !b) return 'ไม่กำหนด'; if (a && b) return thDate(a) + ' – ' + thDate(b); return a ? 'ตั้งแต่ ' + thDate(a) : 'ถึง ' + thDate(b); }
   function gLabel(k) { var w = (ST.me && ST.me.workgroups) || []; for (var i = 0; i < w.length; i++) if (w[i].group_key === k) return w[i].label; return k || ''; }
   function api(action, data) {
@@ -607,6 +612,7 @@ table.tb{width:100%;border-collapse:collapse}
   }
   function buildEditor(r) {
     var S = JSON.parse(JSON.stringify(r.survey)), QS = JSON.parse(JSON.stringify(r.questions || [])), TG = (r.targets || []).slice(), SH = (r.shares || []).slice();
+    if (S.openOn) S.openOn = String(S.openOn).slice(0, 10); if (S.closeOn) S.closeOn = String(S.closeOn).slice(0, 10);   // 1.2.1 ช่องวันที่รับเฉพาะ YYYY-MM-DD
     S.reactions = S.reactions || {};
     var locked = !!S.locked;
     function dirty() { ST.dirty = true; dmark.textContent = '● ยังไม่ได้บันทึก'; }
@@ -635,10 +641,8 @@ table.tb{width:100%;border-collapse:collapse}
     var dWrap = el('div', 'row2'); dWrap.style.gap = '6px';
     var dOpen = el('input', 'in'); dOpen.type = 'date'; dOpen.value = S.openOn || ''; dOpen.addEventListener('change', function () { S.openOn = dOpen.value || null; dirty(); });
     var dClose = el('input', 'in'); dClose.type = 'date'; dClose.value = S.closeOn || ''; dClose.addEventListener('change', function () { S.closeOn = dClose.value || null; dirty(); });
-    var fo = el('div', 'f'); fo.appendChild(el('label', null, 'เปิดรับ')); fo.appendChild(dOpen); var ho = el('small', 'hint', thDate(S.openOn)); ho.style.margin = '0'; fo.appendChild(ho); dWrap.appendChild(fo);
-    var fc = el('div', 'f'); fc.appendChild(el('label', null, 'ปิดรับ')); fc.appendChild(dClose); var hc = el('small', 'hint', thDate(S.closeOn)); hc.style.margin = '0'; fc.appendChild(hc); dWrap.appendChild(fc);
-    dOpen.addEventListener('change', function () { ho.textContent = thDate(dOpen.value); });
-    dClose.addEventListener('change', function () { hc.textContent = thDate(dClose.value); });
+    var fo = el('div', 'f'); fo.appendChild(el('label', null, 'เปิดรับ')); fo.appendChild(dOpen); dWrap.appendChild(fo);   // 1.2.1 ช่อง พ.ศ. (thdate.js) แสดงเองแล้ว
+    var fc = el('div', 'f'); fc.appendChild(el('label', null, 'ปิดรับ')); fc.appendChild(dClose); dWrap.appendChild(fc);
     row.appendChild(dWrap);
     s1.appendChild(el('div', 'hint', 'ไม่ใส่วันที่ = เปิดรับตั้งแต่กด "เปิดรับคำตอบ" จนกว่าจะกด "ปิดรับ"'));
 
@@ -1193,7 +1197,7 @@ table.tb{width:100%;border-collapse:collapse}
     r.rows.forEach(function (x) { lines.push([x.rank || '', x.name, x.position, x.n, x.avg, x.goodPct].concat(r.questions.map(function (qq, i) { return x.per ? x.per[i] : ''; })).concat([x.texts.ok, x.texts.pending]).map(q).join(',')); });
     lines.push(['', 'ค่าเฉลี่ยทั้งกลุ่ม', '', r.groupAvg.n, r.groupAvg.avg, r.groupAvg.goodPct].concat(r.questions.map(function (qq, i) { return r.groupAvg.per ? r.groupAvg.per[i] : ''; })).map(q).join(','));
     var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('ประเมินรายบุคคล_' + r.group.label + (r.from ? '_' + r.from + '_' + r.to : '')).replace(/[\\\/:*?"<>|]/g, '_') + '.csv';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('ประเมินรายบุคคล_' + r.group.label + (r.from ? '_' + thDate(r.from).replace(/\//g, '-') + '_' + thDate(r.to).replace(/\//g, '-') : '')).replace(/[\\\/:*?"<>|]/g, '_') + '.csv';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   function pComments(box, g, state) {
