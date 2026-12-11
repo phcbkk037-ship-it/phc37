@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.29.0 — svy.html (PHC37-SVY-APP-1.1.0 · 2 ธ.ค. 2569 · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.37.0 — svy.html (PHC37-SVY-APP-1.1.1 · 11 ธ.ค. 2569 · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -1013,7 +1013,7 @@ table.tb{width:100%;border-collapse:collapse}
     modal(d);
     qrSvg(m.link, 6).then(function (svg) { q.innerHTML = svg || '<span class="hint">แสดง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน</span>'; });
   }
-  /** พิมพ์การ์ด: badge = บัตรห้อยคอ 5.4×8.6 ซม. · stand = ป้ายตั้งโต๊ะ A6 แนวนอน · a4 = 12 ใบ/แผ่น */
+  /** พิมพ์การ์ด: badge = บัตรห้อยคอ 5.4×8.6 ซม. · stand = ป้ายตั้งโต๊ะ A5 แนวตั้ง (QR ล่าง) · a4 = 12 ใบ/แผ่น */
   function printCards(group, style, ids) {
     toast('กำลังเตรียมการ์ด…');
     var w = window.open('', '_blank');
@@ -1034,28 +1034,31 @@ table.tb{width:100%;border-collapse:collapse}
           '.gp{display:inline-block;background:' + T.tint + ';color:' + T.p + ';font-weight:700;border-radius:99px}' +
           // บัตรห้อยคอ
           '.bd{width:54mm;height:86mm;border:0.3mm solid #ccc;border-radius:3mm;overflow:hidden;position:relative;text-align:center;break-inside:avoid;background:#fff}' +
-          '.bd .hd{height:19mm;padding-top:2mm;font-size:7.5pt;line-height:1.3}.bd .hd b{display:block;font-size:8.5pt}' +
-          '.bd .ph{width:20mm;height:20mm;border-radius:50%;object-fit:cover;border:1mm solid #fff;margin:-9mm auto 0;display:block;font-size:22pt;box-shadow:0 0.5mm 1.5mm #0003}' +
+          '.bd .hd{height:23mm;box-sizing:border-box;padding-top:2.2mm;font-size:7.5pt;line-height:1.3}.bd .hd b{display:block;font-size:8.5pt}' +
+          '.bd .ph{width:19mm;height:19mm;box-sizing:border-box;border-radius:50%;object-fit:cover;border:1mm solid #fff;margin:-6.5mm auto 0;display:block;font-size:20pt;box-shadow:0 0.5mm 1.5mm #0003;position:relative}' +
           '.bd .nm{font-weight:800;font-size:9.5pt;margin:1.2mm 2mm 0;line-height:1.25}.bd .po{font-size:7.5pt;color:#4A5550;margin:0 2mm}.bd .gp{font-size:7pt;padding:0.3mm 2.5mm;margin-top:0.8mm}' +
-          '.bd .q svg{width:24mm;height:24mm;display:block;margin:1.2mm auto 0}.bd .sc{font-size:6.5pt;color:#4A5550}.bd .m{position:absolute;right:0;bottom:6mm;width:12mm;height:13mm}' +
-          // ป้ายตั้งโต๊ะ
-          '.st{width:148mm;height:105mm;border:0.3mm dashed #bbb;display:grid;grid-template-columns:1fr 62mm;break-inside:avoid;background:#fff}' +
-          '.st .l{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm}' +
-          '.st .ph{width:34mm;height:34mm;border-radius:50%;object-fit:cover;font-size:34pt}.st .nm{font-weight:800;font-size:15pt;margin-top:3mm;line-height:1.3}.st .po{font-size:10.5pt;color:#4A5550}.st .gp{font-size:9.5pt;padding:0.5mm 4mm;margin-top:2mm}' +
-          '.st .m{width:20mm;height:22mm;margin-top:2mm}.st .r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;padding:4mm;text-align:center}' +
-          '.st .r b{font-size:12pt}.st .r .qb{background:#fff;border-radius:3mm;padding:2mm}.st .r svg{width:42mm;height:42mm;display:block}.st .r span{font-size:8.5pt;opacity:.95}' +
+          '.bd .q svg{width:23mm;height:23mm;display:block;margin:1mm auto 0}.bd .sc{font-size:6.5pt;color:#4A5550}.bd .m{position:absolute;right:0;bottom:7.5mm;width:11mm;height:12mm}' +
+          // ป้ายตั้งโต๊ะ A5 แนวตั้ง (1 แผ่น/หน้า · QR อยู่ล่าง)
+          '.st{width:148mm;height:210mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;position:relative;overflow:hidden;break-after:page;page-break-after:always}' +
+          '.st .hd{width:100%;height:34mm;box-sizing:border-box;padding-top:6mm;flex:none}.st .hd b{display:block;font-size:20pt;line-height:1.3}.st .hd span{font-size:10.5pt;opacity:.95}' +
+          '.st .ph{width:44mm;height:44mm;box-sizing:border-box;border-radius:50%;object-fit:cover;border:1.5mm solid #fff;margin-top:-10mm;font-size:40pt;box-shadow:0 0.8mm 2.5mm #0003;flex:none;position:relative}' +
+          '.st .nm{font-weight:800;font-size:19pt;margin:3mm 10mm 0;line-height:1.3}.st .po{font-size:12pt;color:#4A5550;margin:0 10mm}.st .gp{font-size:11pt;padding:0.6mm 5mm;margin-top:2mm}' +
+          '.st .qw{margin-top:auto;margin-bottom:10mm;display:flex;flex-direction:column;align-items:center;gap:1.5mm}.st .qw b{font-size:13pt}' +
+          '.st .qb{border:0.6mm solid ' + T.p + ';border-radius:4mm;padding:2mm;background:#fff}.st .qb svg{width:64mm;height:64mm;display:block}.st .qw span{font-size:10pt;color:#4A5550}' +
+          '.st .m{position:absolute;right:6mm;bottom:28mm;width:22mm;height:24mm}' +
           // A4 12 ใบ
           '.a4{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding:8mm;width:194mm}.c4{border:0.3mm dashed #bbb;border-radius:2mm;text-align:center;padding:3mm;height:66mm;break-inside:avoid;box-sizing:border-box;position:relative}' +
           '.c4 .ph{width:16mm;height:16mm;border-radius:50%;object-fit:cover;margin:0 auto;display:block;font-size:16pt}.c4 .nm{font-weight:800;font-size:9pt;margin-top:1mm;line-height:1.25}.c4 .po{font-size:7pt;color:#4A5550}' +
           '.c4 .gp{font-size:6.5pt;padding:0.2mm 2mm}.c4 svg.q4{width:28mm;height:28mm;display:block;margin:1mm auto 0}.c4 .sc{font-size:6.5pt;color:#4A5550}.c4 .bar{position:absolute;left:0;right:0;top:0;height:1.6mm;background:' + T.p + '}' +
-          '@page{size:A4;margin:0}@media print{.pg,.a4{padding:6mm}}';
+          (style === 'stand' ? '@page{size:A5 portrait;margin:0}.pg{display:block;padding:0}.st{border:0}@media screen{.st{border:0.3mm dashed #bbb;margin:6mm auto}}' : '@page{size:A4;margin:0}@media print{.pg,.a4{padding:6mm}}');
         var html = '';
         r.cards.forEach(function (c, i) {
           var qsvg = qrs[i];
           if (style === 'badge') html += '<div class="bd"><div class="hd"><b>ประเมินความพึงพอใจ</b>การให้บริการรายบุคคล<br>' + BR + '</div>' + photo(c, 'ph') +
             '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span><div class="q">' + qsvg + '</div><div class="sc">📱 สแกนเพื่อประเมิน · ไม่ถึง 1 นาที</div><div class="m">' + masc + '</div></div>';
-          else if (style === 'stand') html += '<div class="st"><div class="l">' + photo(c, 'ph') + '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span><div class="m">' + masc + '</div></div>' +
-            '<div class="r hd"><b>ช่วยประเมินการบริการ</b><div class="qb">' + qsvg + '</div><span>สแกนด้วยกล้องมือถือ<br>ไม่ต้องกรอกชื่อ · ไม่ถึง 1 นาที<br>' + BR + '</span></div></div>';
+          else if (style === 'stand') html += '<div class="st"><div class="hd"><b>ช่วยประเมินการบริการ</b><span>' + BR + '</span></div>' + photo(c, 'ph') +
+            '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span>' +
+            '<div class="qw"><b>📱 สแกนเพื่อประเมิน</b><div class="qb">' + qsvg + '</div><span>สแกนด้วยกล้องมือถือ · ไม่ต้องกรอกชื่อ · ไม่ถึง 1 นาที</span></div><div class="m">' + masc + '</div></div>';
           else html += '<div class="c4"><div class="bar"></div>' + photo(c, 'ph') + '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span>' + qsvg.replace('<svg ', '<svg class="q4" ') + '<div class="sc">สแกนเพื่อประเมินการให้บริการ</div></div>';
         });
         w.document.open();
