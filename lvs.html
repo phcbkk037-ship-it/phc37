@@ -1134,7 +1134,7 @@ window.addEventListener('error',function(e){ try{ if(window.__lvsBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"LVS1-2.1.1","appName":"ระบบสำรวจลูกน้ำยุงลาย","launchToken":"","returnUrl":""};
+const BOOT = {"version":"LVS1-2.2.0","appName":"ระบบสำรวจลูกน้ำยุงลาย","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, refs:null, text:{}, dash:null, month:'', page:'home', hist:null, hf:{month:'',type:'',place:'',status:''}, view:null, back:'history',
   report:null, rf:{fy:0,scope:'COMMUNITY',tab:'matrix',metric:''}, setTab:'places', F:null, dirty:false, focus:null };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -1260,8 +1260,10 @@ function monthLabel(mk, full){ if(!mk) return '-'; const y=Number(mk.slice(0,4))
 function addMonth(mk,n){ let y=Number(mk.slice(0,4)), m=Number(mk.slice(5,7))+n; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return y+'-'+String(m).padStart(2,'0'); }
 function monthOpts(cur, n){ const t=monthKeyOf(todayKey()); let h=''; for(let i=0;i<(n||24);i++){ const mk=addMonth(t,-i); h+=opt(mk,monthLabel(mk,true),mk===cur); } return h; }
 function containers(){ return (S.refs&&S.refs.settings&&S.refs.settings.containers)||[]; }
-const UNORG_COMMUNITY_NAMES=['สมานมิตรพัฒนา','เจริญพัฒนาถาวร พิมพ์ผิด','ซ.โต๊ะกา','ซ.พัฒนาการ 54','ซ.อ่อนนุช 27','ซ.อ่อนนุช 44','ซ.อ่อนนุช 68','หมู่บ้านเคหะนคร 3','หมู่บ้านปรีชา 1'];
-function placeOptions(type){ if(type==='COMMUNITY') return (S.refs.communities||[]).map(c=>({key:'COM|'+(c.CommunityID||c.CommunityName), name:c.CommunityName, sub:c.SubDistrict||''})).concat(UNORG_COMMUNITY_NAMES.map(n=>({key:'UNORG|'+n,name:n,sub:''})),[{key:'UNORG|CUSTOM',name:'กรอกเอง',sub:''}]);
+/* LVS-UI 2.2.0 (11/12/2569): รายชื่อชุมชนไม่จัดตั้งมาจากเซิร์ฟเวอร์ (refs.unorg) · ประเภทชุมชนใส่อัตโนมัติ · ผูกรายชื่อผู้กรอกกับชุมชนไม่จัดตั้งได้ */
+function unorgNames(){ return (S.refs&&Array.isArray(S.refs.unorg))?S.refs.unorg:[]; }
+function ctypeAuto(type,pk){ if(type!=='COMMUNITY'||!pk) return ''; return String(pk).indexOf('UNORG|')===0?'INFORMAL':'FORMAL'; }
+function placeOptions(type){ if(type==='COMMUNITY') return (S.refs.communities||[]).map(c=>({key:'COM|'+(c.CommunityID||c.CommunityName), name:c.CommunityName, sub:c.SubDistrict||''})).concat(unorgNames().map(n=>({key:'UNORG|'+n,name:n,sub:''})),[{key:'UNORG|CUSTOM',name:'กรอกเอง',sub:''}]);
   return (S.refs.places||[]).filter(p=>p.PlaceType===type&&p.Active).map(p=>({key:p.PlaceID, name:p.PlaceName, sub:p.SubDistrict||''})); }
 function allPlaces(){ const out=[]; (S.text.placeTypes||[]).forEach(t=>placeOptions(t.key).forEach(p=>out.push(Object.assign({type:t.key},p)))); return out; }
 function sum(a){ let s=0; for(let i=0;i<a.length;i++) s+=Number(a[i])||0; return s; }
@@ -1405,7 +1407,7 @@ function headHtml(){
   return `<div class="card"><h3>${F.id?'แก้ไขแบบสำรวจ '+esc(F.no):'หัวแบบสำรวจ'}</h3><div class="head-grid">
     ${field('ประเภทสถานที่',`<select class="phc-select" id="fType" onchange="setType(this.value)">${T.placeTypes.map(t=>opt(t.key,t.name,t.key===F.type)).join('')}</select>`,'',true)}
     ${field(F.type==='COMMUNITY'?'ชื่อชุมชน':'ชื่อสถานที่',pl.length?`<select class="phc-select" id="fPlace" onchange="setPlace(this.value)">${opt('','— เลือก —',!F.place)}${pl.map(p=>opt(p.key,p.name,p.key===F.place)).join('')}${F.place&&!pl.some(p=>p.key===F.place)?opt(F.place,(F.placeName||F.place)+' (เดิม)',true):''}</select>${F.type==='COMMUNITY'&&F.place==='UNORG|CUSTOM'?`<input class="phc-input" id="fPlaceCustom" style="margin-top:8px" value="${esc(F.place==='UNORG|CUSTOM'?F.placeName||'':'')}" placeholder="กรอกชื่อชุมชน" oninput="markDirty()">`:''}`:`<div class="muted small" style="padding:8px 0">ยังไม่มีรายชื่อ${esc(ptype(F.type).name)} ${canSet()?'<a href="#" onclick="S.setTab=\'places\';go(\'settings\');return false">เพิ่มในหน้าตั้งค่า</a>':'(ให้ผู้มีสิทธิ์แก้ไขเพิ่มในหน้าตั้งค่า)'}</div>`,'w2',true)}
-    ${F.type==='COMMUNITY'?field('ประเภทชุมชน',segHtml('fCtype',T.communityTypes,F.ctype,'markDirty()')):'<div></div>'}
+    ${F.type==='COMMUNITY'?field('ประเภทชุมชน',`<div class="phc-input" id="fCtypeShow" style="background:#F4F7F5;display:flex;align-items:center">${F.place?esc(tx('communityTypeMap',ctypeAuto(F.type,F.place))):'<span class="muted">ตามชุมชนที่เลือก</span>'}</div>`):'<div></div>'}
     ${field('วันที่สำรวจ',dateField('fDate',F.date,{typed:true,max:todayKey()}),'',true)}
     ${field('ครั้งที่ (ของเดือน)',`<input class="phc-input" id="fRound" inputmode="numeric" maxlength="3" value="${esc(F.round)}" placeholder="อัตโนมัติ" oninput="this.value=digits(this.value);markDirty()"><div class="round-hint" id="roundHint"></div>`)}
     ${field('แขวง',`<input class="phc-input" id="fSub" value="${esc(F.sub)}" maxlength="60" oninput="markDirty()">`)}
@@ -1452,7 +1454,7 @@ function syncHeaderTop(){ document.querySelectorAll('table.sv').forEach(t=>{ con
 function markDirty(){ S.dirty=true; }
 function setType(t){ const F=S.F; readHead(); F.type=t; F.place=''; F.ctype=t==='COMMUNITY'?F.ctype:''; markDirty(); const card=$('content').querySelector('.card'); card.outerHTML=headHtml(); $('fDate').addEventListener('change',()=>{ markDirty(); roundHint(); }); drawFocus(); const unit=ptype(t).unit; document.querySelectorAll('#svT th.hn').forEach(x=>x.textContent=unit); roundHint(); recalc(); }
 function setPlace(k){ const F=S.F; F.place=k; const p=placeOptions(F.type).filter(x=>x.key===k)[0]; if(p&&p.sub) $('fSub').value=p.sub; F.placeName=k.indexOf('UNORG|')===0?(k==='UNORG|CUSTOM'?'':k.slice(6)):(p?p.name:''); markDirty(); const card=$('content').querySelector('.card'); card.outerHTML=headHtml(); $('fDate').addEventListener('change',()=>{ markDirty(); roundHint(); }); roundHint(); }
-function readHead(){ const F=S.F; F.type=val('fType')||F.type; F.place=val('fPlace')||F.place; F.ctype=segVal('fCtype'); F.placeName=F.place&&F.place.indexOf('UNORG|')===0?(F.place==='UNORG|CUSTOM'?val('fPlaceCustom'):F.place.slice(6)):((placeOptions(F.type).filter(x=>x.key===F.place)[0]||{}).name||F.placeName||''); F.date=dateVal('fDate'); F.round=val('fRound'); F.sub=val('fSub'); F.district=val('fDistrict'); F.stype=segVal('fStype'); F.sname=val('fSname'); F.note=val('fNote');
+function readHead(){ const F=S.F; F.type=val('fType')||F.type; F.place=val('fPlace')||F.place; F.ctype=ctypeAuto(F.type,F.place); F.placeName=F.place&&F.place.indexOf('UNORG|')===0?(F.place==='UNORG|CUSTOM'?val('fPlaceCustom'):F.place.slice(6)):((placeOptions(F.type).filter(x=>x.key===F.place)[0]||{}).name||F.placeName||''); F.date=dateVal('fDate'); F.round=val('fRound'); F.sub=val('fSub'); F.district=val('fDistrict'); F.stype=segVal('fStype'); F.sname=val('fSname'); F.note=val('fNote');
   const fs=$('fFocus'); F.focus=fs?fs.value:F.focus; F.focusLabel=fs&&fs.value?fs.options[fs.selectedIndex].text:(fs?'':F.focusLabel); }
 let RH_SEQ=0;
 async function roundHint(){ const F=S.F, el=$('roundHint'); if(!el) return; const pk=val('fPlace')||F.place, dk=dateVal('fDate'); if(!pk||!dk){ el.textContent=''; return; }
@@ -1718,7 +1720,7 @@ async function drawQr(id, url){ const el=$(id); if(!el) return; const svg=await 
 async function printVolQr(){ const url=S.vols.status.volUrl, svg=await qrSvg(url,8); if(!svg){ toast('สร้าง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน',true); return; }
   printDoc({ title:'สำรวจลูกน้ำยุงลาย · สำหรับ อสส.', meta:[], bodyHtml:`<div style="text-align:center;padding:10mm 0"><div style="font-size:22pt;font-weight:700;margin-bottom:6mm">สแกนเพื่อส่งผลสำรวจลูกน้ำยุงลาย</div><div style="width:120mm;height:120mm;margin:0 auto">${svg}</div><div style="font-size:16pt;margin-top:8mm;line-height:1.6">1. สแกน QR ด้วยกล้องมือถือ หรือ LINE<br>2. เลือกชุมชน แล้วแตะชื่อตัวเอง<br>3. กรอกทีละบ้าน แล้วกด "ส่งแบบสำรวจ"</div><div style="font-size:11pt;margin-top:8mm;color:#555">ถ้ามีแถบ "แอปพลิเคชันนี้สร้างโดยผู้ใช้ Google Apps Script" ด้านบน กด ✕ ปิดได้</div></div>` }); }
 function volForm(id){ const v=(S.vols.list||[]).filter(x=>x.VolID===id)[0]||{VolType:'OSS',PlaceKeys:[],Active:true}, keys=v.PlaceKeys||[];
-  const types=S.text.volTypes||[['OSS','อสส.']], places=allPlaces();
+  const types=S.text.volTypes||[['OSS','อสส.']], places=allPlaces().filter(p=>p.key!=='UNORG|CUSTOM');
   openModal(id?'แก้ไขรายชื่อ':'เพิ่มรายชื่อผู้กรอก',`<div class="form-grid">${field('ชื่อ-สกุล',`<input class="phc-input" id="vfName" maxlength="120" value="${esc(v.FullName||'')}">`,'',true)}${field('ประเภท',`<select class="phc-select" id="vfType">${types.map(t=>opt(t[0],t[1],t[0]===v.VolType)).join('')}</select>`,'',true)}
     ${field('ชุมชน / สถานที่ (ชื่อนี้จะแสดงให้เลือกในที่เหล่านี้)',`<div class="pick-list" id="vfPlaces">${places.map(p=>`<label><input type="checkbox" class="chk" value="${esc(p.key)}" ${keys.indexOf(p.key)>=0?'checked':''}> ${esc(p.name)} <span class="muted xs">${esc(ptype(p.type).name)}</span></label>`).join('')}</div>`,'full',true)}
     ${field('หมายเหตุ',`<input class="phc-input" id="vfNote" maxlength="300" value="${esc(v.Note||'')}">`,'full')}${id?field('สถานะ',segHtml('vfAct',[['1','ใช้งาน'],['0','ปิดใช้']],v.Active?'1':'0'),'full'):''}</div><div id="vfErr"></div>`,

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Vol.html - LVS1 volunteer mobile entry without login (LVS1-2.1.0 2026-11-06) -->
+<!-- Vol.html - LVS1 volunteer mobile entry without login (LVS1-2.2.0 2026-12-11: ชุมชนไม่จัดตั้งจากเซิร์ฟเวอร์ · ประเภทชุมชนอัตโนมัติ · แตะเลือกบ้านเลขที่เดิม) -->
 <html lang="th">
 <head>
 <script src="config.js"></script>
@@ -690,6 +690,9 @@ textarea.inp{min-height:90px;font-size:18px}
 .hchips button.on{background:var(--phc-primary);color:#fff;border-color:var(--phc-primary)}
 .hchips button.pos{border-color:var(--phc-danger);color:var(--phc-danger)}
 .hchips button.on.pos{background:var(--phc-danger);color:#fff}
+.memhd{margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--phc-primary)}
+.memchips{display:flex;flex-wrap:wrap;gap:6px;max-height:156px;overflow-y:auto;padding:2px}
+.memchips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed var(--phc-primary);background:#F2F8F4;font-weight:700;font-size:15px;color:var(--phc-primary)}
 .sumbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--phc-border);box-shadow:0 -6px 18px rgba(0,0,0,.06);padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:30}
 .sumbar .in{width:min(640px,100%);margin:0 auto}
 .sumbar .line{font-size:14px;color:var(--phc-ink-2);margin-bottom:6px;text-align:center;line-height:1.35}
@@ -765,7 +768,7 @@ var ready=function(){return typeof V!=="undefined"&&V&&V.screen&&V.screen!=="boo
 <div id="over"></div>
 <script>
 var MODE = "APP";
-var D = {"version":"LVS1-2.1.1","homeUrl":""};
+var D = {"version":"LVS1-2.2.0","homeUrl":""};
 var V = { data: null, draft: null, screen: '', send: null };
 var TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var TH_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
@@ -836,7 +839,46 @@ function dropDraft(id) { saveDrafts(drafts().filter(function(x) { return x.id !=
 var SAVE_T = 0;
 function touch() { clearTimeout(SAVE_T); SAVE_T = setTimeout(function() { putDraft(V.draft); }, 250); }
 function place(k) { return ((V.data && V.data.places) || []).filter(function(p) { return p.PlaceKey === k; })[0] || null; }
-var UNORG_COMMUNITY_NAMES = ['สมานมิตรพัฒนา','เจริญพัฒนาถาวร พิมพ์ผิด','ซ.โต๊ะกา','ซ.พัฒนาการ 54','ซ.อ่อนนุช 27','ซ.อ่อนนุช 44','ซ.อ่อนนุช 68','หมู่บ้านเคหะนคร 3','หมู่บ้านปรีชา 1'];
+function unorgNames() { return (V.data && Array.isArray(V.data.unorg)) ? V.data.unorg : []; }   // 2.2.0 รายชื่อชุมชนไม่จัดตั้งจากเซิร์ฟเวอร์
+/** 2.2.0 ประเภทชุมชน (แสดงอย่างเดียว · เซิร์ฟเวอร์ใส่ให้เอง) */
+function ctypeLine(k) { if (!k) return ''; if (isUnorgKey(k)) return 'ชุมชนไม่จัดตั้ง'; var p = place(k); if (!p || p.PlaceType !== 'COMMUNITY') return ''; return 'ชุมชนจัดตั้ง' + (p.kind ? ' · ' + p.kind : ''); }
+/** 2.2.0 บ้านเลขที่เดิมของ อสส. คนนี้ในชุมชนนี้ (ดึงครั้งเดียวต่อคู่ ชุมชน+ชื่อ) */
+var HOUSES = {};
+function houseMemKey(d) { return d && d.PlaceKey && d.VolID ? d.PlaceKey + '#' + d.VolID : ''; }
+function loadHouses(d) {
+  var k = houseMemKey(d); if (!k || HOUSES[k]) return;
+  HOUSES[k] = { loading: true, list: [] };
+  run('apiVolHouses', [{ PlaceKey: d.PlaceKey, VolID: d.VolID }]).then(function(r) {
+    HOUSES[k] = { loading: false, list: r && r.ok && r.data && Array.isArray(r.data.houses) ? r.data.houses : [], failed: !(r && r.ok) };
+    if (r && !r.ok) delete HOUSES[k];
+    if (V.screen === 'houses' && houseMemKey(V.draft) === k) memChips();
+  });
+}
+function memLeft() {
+  var d = V.draft, m = HOUSES[houseMemKey(d)]; if (!m || !m.list.length) return [];
+  var used = {}; d.rows.forEach(function(r) { var h = normH(r.HouseNo); if (h) used[h] = 1; });
+  return m.list.filter(function(h) { return !used[normH(h)]; });
+}
+function memChips() {
+  var el = $('memBox'); if (!el) return;
+  var d = V.draft, m = HOUSES[houseMemKey(d)];
+  if (!m || (!m.loading && !m.list.length)) { el.innerHTML = ''; return; }
+  if (m.loading) { el.innerHTML = '<p class="muted small" style="margin:10px 0 0">กำลังดึงบ้านเลขที่ที่เคยสำรวจ…</p>'; return; }
+  var left = memLeft();
+  el.innerHTML = '<div class="memhd">' + (left.length ? 'บ้านที่คุณเคยสำรวจในชุมชนนี้ · แตะเพื่อใส่ (เหลือ ' + left.length + ')' : '✓ ใส่บ้านที่เคยสำรวจครบแล้ว · บ้านใหม่พิมพ์ในช่องได้เลย') + '</div>'
+    + (left.length ? '<div class="memchips">' + left.map(function(h) { return '<button type="button" onclick="pickMem(this.dataset.h)" data-h="' + esc(h) + '">' + esc(h) + '</button>'; }).join('') + '</div>' : '');
+}
+/** แตะบ้านเลขที่เดิม: บ้านนี้ยังว่าง → ใส่ในบ้านนี้ · บ้านนี้มีเลขแล้ว → เพิ่มบ้านใหม่ท้ายรายการ */
+function pickMem(h) {
+  var d = V.draft, r = d.rows[d.cur];
+  if (!String(r.HouseNo || '').trim()) { r.HouseNo = h; }
+  else {
+    if (!checkHouse()) return;
+    if (d.rows.length >= (V.data.maxRows || 300)) { $('hErr').textContent = '1 แผ่นกรอกได้ไม่เกิน ' + (V.data.maxRows || 300) + ' แถว'; return; }
+    var b = blankHouse(); b.HouseNo = h; d.rows.push(b); d.cur = d.rows.length - 1;
+  }
+  touch(); housesScreen();
+}
 function isUnorgKey(k) { return String(k || '').indexOf('UNORG|') === 0; }
 function draftPlaceName(d) { var p = place(d.PlaceKey); if (p) return p.PlaceName; if (d.PlaceKey === 'UNORG|CUSTOM') return String(d.PlaceName || '').trim(); if (isUnorgKey(d.PlaceKey)) return String(d.PlaceKey).slice(6); return ''; }
 function namesOf(k) { return ((V.data && V.data.names) || {})[k] || []; }
@@ -928,13 +970,14 @@ function dateOptions() { var out = [], base = new Date(); for (var i = 0; i <= 6
 function placeSelect(d) {
   var groups = {}, order = [];
   V.data.places.forEach(function(p) { var g = p.typeName || 'อื่น ๆ'; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
-  return '<select class="inp" id="fPlace" onchange="pickPlace(this.value)"><option value="">— แตะเพื่อเลือก —</option>' + order.map(function(g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function(p) { return '<option value="' + esc(p.PlaceKey) + '" ' + (p.PlaceKey === d.PlaceKey ? 'selected' : '') + '>' + esc(p.PlaceName) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '<optgroup label="ชุมชนไม่จัดตั้ง">' + UNORG_COMMUNITY_NAMES.map(function(n) { var k = 'UNORG|' + n; return '<option value="' + esc(k) + '" ' + (k === d.PlaceKey ? 'selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="UNORG|CUSTOM" ' + (d.PlaceKey === 'UNORG|CUSTOM' ? 'selected' : '') + '>กรอกเอง</option></optgroup></select>';
+  return '<select class="inp" id="fPlace" onchange="pickPlace(this.value)"><option value="">— แตะเพื่อเลือก —</option>' + order.map(function(g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function(p) { return '<option value="' + esc(p.PlaceKey) + '" ' + (p.PlaceKey === d.PlaceKey ? 'selected' : '') + '>' + esc(p.PlaceName) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '<optgroup label="ชุมชนไม่จัดตั้ง">' + unorgNames().map(function(n) { var k = 'UNORG|' + n; return '<option value="' + esc(k) + '" ' + (k === d.PlaceKey ? 'selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="UNORG|CUSTOM" ' + (d.PlaceKey === 'UNORG|CUSTOM' ? 'selected' : '') + '>กรอกเอง</option></optgroup></select>';
 }
 function headScreen() {
   V.screen = 'head'; window.scrollTo(0, 0);
   var d = V.draft, p = place(d.PlaceKey), ns = d.PlaceKey ? namesOf(d.PlaceKey) : [], typing = !d.VolID && (d.typed || !ns.length || String(d.SurveyorName || '').trim()), unorg = isUnorgKey(d.PlaceKey), customUnorg = d.PlaceKey === 'UNORG|CUSTOM';
   setHead(d.SurveyID ? 'แก้ไขแบบสำรวจ' : 'แบบสำรวจใหม่', 'ขั้นที่ 1 จาก 3 · ชุมชน ผู้สำรวจ และวันที่', true);
   var h = '<div class="card"><label class="lab" style="margin-top:0" for="fPlace">1. ชุมชน / สถานที่ที่สำรวจ</label>' + placeSelect(d);
+  if (ctypeLine(d.PlaceKey)) h += '<p class="muted small" style="margin:6px 2px 0">ประเภท: ' + esc(ctypeLine(d.PlaceKey)) + '</p>';
   if (d.PlaceKey) {
     if (d.PlaceKey === 'UNORG|CUSTOM') h += '<label class="lab" for="fUnorgName">ชื่อชุมชนไม่จัดตั้ง</label><input class="inp" id="fUnorgName" maxlength="120" enterkeyhint="done" placeholder="กรอกชื่อชุมชน" value="' + esc(d.PlaceName || '') + '" oninput="V.draft.PlaceName=this.value;touch();headBar()">';
     h += '<label class="lab">2. ผู้สำรวจ (แตะชื่อตัวเอง)</label>';
@@ -942,7 +985,6 @@ function headScreen() {
       + '<button type="button" class="opt ' + (typing ? 'on' : '') + '" onclick="pickName(\'\')"><span class="dot"></span><span>ไม่มีชื่อในรายการ · พิมพ์ชื่อเอง</span></button></div>';
     if (typing) h += '<input class="inp" id="fName" style="margin-top:8px" maxlength="80" enterkeyhint="done" autocomplete="name" placeholder="ชื่อ-สกุล ผู้สำรวจ" value="' + esc(d.SurveyorName || '') + '" oninput="V.draft.SurveyorName=this.value;touch();headBar()"><button class="big mid" style="margin-top:10px" onmousedown="event.preventDefault()" onclick="toHouses()">ถัดไป →</button>';
     h += '<label class="lab" for="fDate">3. วันที่สำรวจ</label><select class="inp" id="fDate" onchange="V.draft.SurveyDate=this.value;touch()">' + dateOptions().map(function(o) { return '<option value="' + o[0] + '" ' + (o[0] === d.SurveyDate ? 'selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
-    if (p && p.PlaceType === 'COMMUNITY') h += '<label class="lab">ประเภทชุมชน <span class="muted small">(ไม่บังคับ)</span></label><div class="seg">' + [['FORMAL', 'จัดตั้ง'], ['INFORMAL', 'ไม่จัดตั้ง']].map(function(o) { return '<button type="button" class="opt ' + (d.CommunityType === o[0] ? 'on' : '') + '" onclick="pickCtype(\'' + o[0] + '\')"><span class="dot"></span>' + o[1] + '</button>'; }).join('') + '</div>';
   }
   h += '</div>';
   $('box').innerHTML = h;
@@ -951,9 +993,8 @@ function headScreen() {
 function headReady() { var d = V.draft; return !!(d.PlaceKey && (! (d.PlaceKey === 'UNORG|CUSTOM') || String(d.PlaceName || '').trim().length >= 2) && surveyorName(d).length >= 2); }
 function headBar() { bar('<button class="big" ' + (headReady() ? '' : 'disabled') + ' onclick="toHouses()">ถัดไป: กรอกรายบ้าน →</button>'); }
 function toHouses() { if (!headReady()) return; var d = V.draft; lsSet(K_LAST, JSON.stringify({ PlaceKey: d.PlaceKey, VolID: d.VolID, SurveyorName: d.VolID ? '' : d.SurveyorName })); housesScreen(); }
-function pickPlace(k) { var d = V.draft; if (d.PlaceKey !== k) { d.PlaceKey = k; d.PlaceName = isUnorgKey(k) && k !== 'UNORG|CUSTOM' ? k.slice(6) : (k === 'UNORG|CUSTOM' ? '' : ''); d.CommunityType = isUnorgKey(k) ? 'INFORMAL' : ''; d.VolID = ''; d.typed = false; if (!place(k) || place(k).PlaceType !== 'COMMUNITY') d.CommunityType = ''; } touch(); headScreen(); }
-function pickName(id) { var d = V.draft; d.VolID = id; d.typed = !id; if (id) d.SurveyorName = ''; touch(); headScreen(); if (!id) { var el = $('fName'); if (el) el.focus(); } }
-function pickCtype(k) { V.draft.CommunityType = V.draft.CommunityType === k ? '' : k; touch(); headScreen(); }
+function pickPlace(k) { var d = V.draft; if (d.PlaceKey !== k) { d.PlaceKey = k; d.PlaceName = isUnorgKey(k) && k !== 'UNORG|CUSTOM' ? k.slice(6) : ''; d.CommunityType = isUnorgKey(k) ? 'INFORMAL' : (place(k) && place(k).PlaceType === 'COMMUNITY' ? 'FORMAL' : ''); d.VolID = ''; d.typed = false; } touch(); headScreen(); }
+function pickName(id) { var d = V.draft; d.VolID = id; d.typed = !id; if (id) { d.SurveyorName = ''; loadHouses(d); } touch(); headScreen(); if (!id) { var el = $('fName'); if (el) el.focus(); } }
 
 /* ---------- ขั้นที่ 2: ทีละบ้าน ---------- */
 function rowUsed(r) { return String(r.HouseNo || '').trim() || sum(r.t) || sum(r.f); }
@@ -979,17 +1020,17 @@ function housesScreen() {
   var chips = d.rows.map(function(x, i) { var lab = String(x.HouseNo || '').trim() || (word + 'ที่ ' + (i + 1)); return '<button type="button" class="' + (i === d.cur ? 'on ' : '') + (sum(x.f) ? 'pos' : '') + '" onclick="goHouse(' + i + ')">' + esc(lab) + '</button>'; }).join('');
   $('box').innerHTML = (d.rows.length > 1 ? '<div class="hchips" id="hchips">' + chips + '</div>' : '')
     + '<div class="card"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">' + word + 'ที่ ' + (d.cur + 1) + '</h2>' + (d.rows.length > 1 || rowUsed(r) ? '<button class="btn d" onclick="delHouse()">ลบ' + word + 'นี้</button>' : '') + '</div>'
-    + '<label class="lab" for="hNo">' + esc(unit) + '</label><input class="inp" id="hNo" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.HouseNo) + '" placeholder="เช่น 12/3" oninput="houseNo(this.value)"><div id="hErr" class="err-msg"></div>'
+    + '<label class="lab" for="hNo">' + esc(unit) + '</label><input class="inp" id="hNo" maxlength="60" autocomplete="off" enterkeyhint="done" value="' + esc(r.HouseNo) + '" placeholder="เช่น 12/3" oninput="houseNo(this.value)"><div id="hErr" class="err-msg"></div><div id="memBox"></div>'
     + '<p class="muted small" style="margin:12px 0 0">พิมพ์' + esc(unit) + 'แล้วกด "เสร็จ" บนแป้นพิมพ์ · กด + / − นับภาชนะ · ไม่มีภาชนะประเภทไหน ปล่อยเป็น 0</p>' + contHtml(r, 'h') + '</div>'
     + '<div class="row2" style="margin-bottom:14px"><button class="big sec mid" ' + (d.cur ? '' : 'disabled') + ' onclick="prevHouse()">← ' + word + 'ก่อนหน้า</button><button class="big sec mid" onclick="nextHouse()">' + word + 'ถัดไป →</button></div>';
-  houseErr(); sumBar();
+  houseErr(); sumBar(); loadHouses(d); memChips();
   var hc = $('hchips'); if (hc) { var on = hc.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 }
 function sumBar() {
   var c = calc(), word = isComm() ? 'หลัง' : 'จุด';
   bar('<div class="line">สำรวจ <b>' + c.houses + '</b> ' + word + ' · พบลูกน้ำ <b>' + c.housesPos + '</b> · HI <b>' + esc(showPct(c.HI)) + '</b> · CI <b>' + esc(showPct(c.CI)) + '</b></div><button class="big" onclick="toReview()">✓ กรอกครบแล้ว ตรวจและส่ง</button>');
 }
-function houseNo(v) { V.draft.rows[V.draft.cur].HouseNo = v; houseErr(); touch(); }
+function houseNo(v) { V.draft.rows[V.draft.cur].HouseNo = v; houseErr(); touch(); memChips(); }
 function dupIdx(i) { var d = V.draft, k = normH(d.rows[i].HouseNo); if (!k) return -1; for (var j = 0; j < d.rows.length; j++) if (j !== i && normH(d.rows[j].HouseNo) === k) return j; return -1; }
 function houseErr() {
   var d = V.draft, r = d.rows[d.cur], el = $('hErr'); if (!el) return '';
