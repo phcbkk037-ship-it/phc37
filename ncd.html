@@ -1089,7 +1089,7 @@ button,input,select,textarea{font-family:inherit}
 <section class="view active" id="view-registry">
   <div class="hero"><div><h1>ทะเบียนผู้ป่วย NCDs</h1></div></div>
   <div class="panel">
-    <div class="registry-tools"><div class="toolbar"><input id="regSearch" placeholder="ค้นหา HN หรือชื่อในทะเบียน NCDs"><select id="regDisease"><option value="">ทุกโรค</option><option>DM</option><option>HT</option><option>DM+HT</option></select><select id="regCare"><option value="">ทุกกลุ่มดูแล</option><option>OPD</option><option>เยี่ยมบ้าน</option><option>OPD+เยี่ยมบ้าน</option></select><button class="btn soft" onclick="runRegistrySearch()">ค้นหา</button><button class="btn primary" onclick="openCentralPatientModal()">เพิ่มเข้าทะเบียน NCD</button></div></div>
+    <div class="registry-tools"><div class="toolbar"><input id="regSearch" placeholder="ค้นหา HN หรือชื่อในทะเบียน NCDs"><select id="regDisease"><option value="">ทุกโรค</option><option>DM</option><option>HT</option><option>DM+HT</option></select><select id="regCare"><option value="">ทุกกลุ่มดูแล</option><option>OPD</option><option>เยี่ยมบ้าน</option><option>OPD+เยี่ยมบ้าน</option></select><button class="btn soft" onclick="runRegistrySearch()">ค้นหา</button><button class="btn soft" title="โหลดรายชื่อล่าสุดจากเซิร์ฟเวอร์" onclick="ncdPlClear();runRegistrySearch()">↻ โหลดใหม่</button><button class="btn primary" onclick="openCentralPatientModal()">เพิ่มเข้าทะเบียน NCD</button></div></div>
     <div id="registryTable"><div class="empty" style="margin:14px">กด “ค้นหา” เพื่อแสดงข้อมูลผู้ป่วย</div></div><div class="pager" id="registryPager"></div>
   </div>
 </section>
@@ -1147,7 +1147,36 @@ function uiIcon(name,className=''){if(UI_EMOJI[name])return`<span class="ui-icon
 function hydrateUiIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{const name=el.getAttribute('data-icon');el.innerHTML=uiIcon(name)})}
 function resultToneBadge(label,tone='muted'){const safe=['good','warn','bad','info','muted'].includes(tone)?tone:'muted';return`<span class="result-tone ${safe}">${uiIcon(safe)}${esc(label||'-')}</span>`}
 function $(id){return document.getElementById(id)}
-function rawCall(name,args){return new Promise((resolve,reject)=>{const r=google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);r[name].apply(r,args||[]);});}
+function rawCall0(name,args){return new Promise((resolve,reject)=>{const r=google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);r[name].apply(r,args||[]);});}
+/* PWA 2.46.0 (11/12/2569) รายชื่อผู้ป่วยเก็บในหน่วยความจำของหน้านี้ (ไม่บันทึกลงเครื่อง) — โหลดทั้งหมดครั้งเดียว (ncdUiPatientsAll) แล้วค้นหา/กรอง/แบ่งหน้าในเครื่อง
+   โหลดใหม่เมื่อ: มีการบันทึก/แก้/เพิ่ม/ลบใด ๆ จากหน้านี้ · กด ↻ โหลดใหม่ · ครบ 10 นาที (โหลดตอนกลับมาใช้รายชื่อ ไม่โหลดเบื้องหลัง)
+   ค้นหาด้วย HN/ชื่อ ในเครื่อง · ตัวเลขล้วน ≥ 9 หลัก (เลขบัตร/เบอร์) ค้นที่เซิร์ฟเวอร์เหมือนเดิม (ไม่ส่งเลขบัตร/เบอร์ทุกคนมาที่เครื่อง) · Edge เก่ายังไม่มีคำสั่งใหม่ → ใช้แบบเดิม */
+const NCD_PL={rows:null,at:0,p:null},NCD_PL_TTL=10*60*1000,NCD_PL_READ=new Set(['ncdUiAppointments','ncdUiBootstrap','ncdUiCareGapQueue','ncdUiCentralPatientExact','ncdUiCentralPatientSearch','ncdUiDashboard','ncdUiDashboardDrilldown','ncdUiDmRemissionGet','ncdUiDmRemissionPrefill','ncdUiEventList','ncdUiGatewayReturnTarget','ncdUiOfficialReport','ncdUiOfficialReportCompare','ncdUiOfficialReportConfig','ncdUiOfficialReportDrill','ncdUiP313PatientAudit','ncdUiP313PatientSummary','ncdUiP314bCentralDemographics','ncdUiP314bPatientReadModel','ncdUiP314bWorkspaceLite','ncdUiP317CommunityDirectory','ncdUiPatientAppointments','ncdUiPatientExact','ncdUiPatientKitLists','ncdUiPatientReferrals','ncdUiPatientWorkspace','ncdUiPatients','ncdUiPatientsAll','ncdUiReferralFormLists','ncdUiSecureF5Refresh','ncdUiSocialRxList','ncdUiSuspectList','ncdUiSaveF5UiState','ncdUiPatientPurgePreview','ncdUiSessionProbe','ncdUiP315v2ReportSummary']);   // คำสั่งอ่านอย่างเดียว · คำสั่งอื่นทั้งหมด = ล้างรายชื่อในเครื่อง
+let NCD_PL_OFF=false;
+function ncdPlClear(){NCD_PL.rows=null;NCD_PL.at=0;}
+function ncdPlLoad(token){
+  if(NCD_PL.rows&&Date.now()-NCD_PL.at<NCD_PL_TTL)return Promise.resolve(NCD_PL.rows);
+  if(NCD_PL.p)return NCD_PL.p;
+  NCD_PL.p=rawCall0('ncdUiPatientsAll',[token]).then(r=>{NCD_PL.p=null;if(!r||!(r.ok||r.success)||!r.data||!r.data.all||!Array.isArray(r.data.rows)){const e=new Error((r&&r.message)||'no list');e.res=r;throw e;}NCD_PL.rows=r.data.rows;NCD_PL.at=Date.now();return NCD_PL.rows;},e=>{NCD_PL.p=null;throw e;});
+  return NCD_PL.p;
+}
+function ncdPlQuery(rows,p){
+  p=p||{};const q=String(p.query||'').trim().toLowerCase(),d=String(p.disease||'').trim(),g=String(p.careGroup||'').trim();
+  const page=Math.max(1,Number(p.page||1)||1);let size=Number(p.pageSize||25);if(!isFinite(size)||size<1)size=25;size=Math.min(100,Math.floor(size));
+  const out=rows.filter(r=>{if(d&&String(r.CurrentDisease||'')!==d)return false;if(g&&String(r.CareGroup||'')!==g)return false;if(!q)return true;
+    return [r.HN,r.Prefix,r.FirstName,r.LastName].map(x=>x==null?'':String(x)).join(' ').toLowerCase().indexOf(q)>=0;});
+  const total=out.length,start=(page-1)*size;
+  return{rows:out.slice(start,start+size),page:page,pageSize:size,total:total,totalPages:Math.max(1,Math.ceil(total/size)),local:true};
+}
+function rawCall(name,args){
+  if(name==='ncdUiPatients'&&!NCD_PL_OFF){
+    const p=(args&&args[1])||{},digits=String(p.query||'').replace(/[\s-]/g,'');
+    if(!(/^\d+$/.test(digits)&&digits.length>=9))
+      return ncdPlLoad(args[0]).then(rows=>({ok:true,success:true,data:ncdPlQuery(rows,p)}),e=>{if(e&&e.res&&/ไม่รู้จักคำสั่ง/.test(String(e.res.message||'')))NCD_PL_OFF=true;return rawCall0(name,args);});
+  }
+  if(!NCD_PL_READ.has(name)){ncdPlClear();return rawCall0(name,args).then(v=>{ncdPlClear();return v;},e=>{ncdPlClear();throw e;});}
+  return rawCall0(name,args);
+}
 function foregroundRpcDone(){foregroundRpcCount=Math.max(0,foregroundRpcCount-1);if(foregroundRpcCount===0&&pendingCheckpoint)scheduleCheckpoint(CHECKPOINT_IDLE_MS)}
 function clearPatientReadModelClient(){NCD_BG_REFRESH_SERIAL++;PATIENT_READ_MODEL=null;PATIENT_READ_MODEL_PROMISE=null;PATIENT_READ_MODEL_PATIENT_ID='';PATIENT_CENTRAL_PROMISE=null;PATIENT_CENTRAL_PATIENT_ID='';PATIENT_CENTRAL_REQUEST_SERIAL++;PATIENT_CENTRAL_REFRESHED_AT='';P313_SUMMARY_CACHE=null;P313_AUDIT_CACHE={};P315_ELDERLY_ROWS=[];P315_REPORT_CACHE={};P315_REPORT_PROMISES={};Object.keys(EVENT_ROWS).forEach(k=>delete EVENT_ROWS[k]);P312_APPOINTMENTS=[];P312_CARE=[]}
 function call(name,args){foregroundRpcCount++;const L=window.PHC37Load,rel=L?L.clicked():function(){};if(L)L.line.start();const fin=okFlag=>{rel();if(L){if(okFlag)L.line.done();else L.line.fail();}};return rawCall(name,args).then(value=>{fin(!(value&&value.ok===false&&value.success!==true));foregroundRpcDone();if(value&&(value.ok||value.success)&&P314B_MUTATION_RPCS.has(name)&&!ncdApplySavedEventRows_(name,args,value))clearPatientReadModelClient();return value},error=>{fin(false);foregroundRpcDone();throw error})}

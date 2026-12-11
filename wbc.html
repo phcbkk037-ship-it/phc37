@@ -1486,13 +1486,33 @@ async function renderDashboard(fromCache){
 /* =====================================================================
  * ทะเบียนเด็ก
  * ===================================================================== */
-async function loadRegistry(){ if(!S.list) S.list=await api('apiRegistry'); return S.list; }
+/* PWA 2.46.0 (11/12/2569) ทะเบียนทั้งหมดโหลดครั้งเดียว (apiRegistry) เก็บในหน่วยความจำของหน้านี้ — ค้นหา HN/ชื่อ + เงื่อนไข ในเครื่อง
+   โหลดใหม่เมื่อมีการบันทึกใด ๆ (dirty) · กด ↻ · ครบ 10 นาที · เลขบัตร 13 หลักค้นที่เวชระเบียนกลางเหมือนเดิม */
+const REG_TTL=10*60*1000;
+async function loadRegistry(){ if(S.list&&Date.now()-(S.listAt||0)>REG_TTL) S.list=null; if(!S.list){ S.list=await api('apiRegistry'); S.listAt=Date.now(); } return S.list; }
+function regFlagOk(r,flag){ if(!flag||flag==='all') return true; if(flag==='missed') return !!r.Missed; if(flag==='late') return !!r.LateVaccines; if(flag==='noappt') return !r.NextAppt&&r.Status==='ACTIVE'; if(flag==='u12') return r.AgeMonths!==null&&r.AgeMonths!==undefined&&r.AgeMonths<12; return true; }
+function regQueryLocal(all,q,st,flag){
+  let list, by;
+  if(q){ by='LOCAL'; if(q.length<2) throw new Error('พิมพ์อย่างน้อย 2 ตัวอักษร');
+    const ql=q.toLowerCase(), qs=ql.split(' ').join('');
+    list=all.filter(c=>{ const hn=String(c.HN||'').toLowerCase(), name=String(c.ChildName||'').toLowerCase(); return hn.indexOf(ql)>=0||name.indexOf(ql)>=0||name.split(' ').join('').indexOf(qs)>=0; }); }
+  else { if(!flag) throw new Error('พิมพ์ HN / ชื่อ / เลขบัตรประชาชน แล้วกดค้นหา หรือเลือกเงื่อนไขรายชื่อ'); by='FLAG'; list=all; }
+  const rows=list.filter(c=>!st||(c.Status||'ACTIVE')===st).filter(r=>regFlagOk(r,flag))
+    .sort((a,b)=>(a.Status===b.Status?0:a.Status==='ACTIVE'?-1:1)||String(a.ChildName||'').localeCompare(String(b.ChildName||''),'th'));
+  return { rows:rows.slice(0,300), total:rows.length, by:by, local:true };
+}
+async function regSearchData(q,st,flag){
+  const compact=q.split(' ').join('').split('-').join('');
+  if(q&&/^[0-9]{13}$/.test(compact)) return api('apiRegistrySearch',{q:q,st:st,flag:flag});
+  try{ const all=await loadRegistry(); if(Array.isArray(all)) return regQueryLocal(all,q,st,flag); }catch(e){ if(/พิมพ์/.test(e.message)) throw e; }
+  return api('apiRegistrySearch',{q:q,st:st,flag:flag});
+}
 /* 1.3.0: เปิดหน้าไม่โหลดทั้งทะเบียน · ค้นด้วย HN / ชื่อ / เลขบัตรประชาชน 13 หลัก หรือเลือกเงื่อนไขรายชื่อ */
 const REG_FLAGS=[['','— เลือกรายชื่อตามเงื่อนไข —'],['all','ทุกคน'],['missed','ผิดนัด'],['late','วัคซีนค้าง'],['noappt','ยังไม่มีนัด'],['u12','อายุต่ำกว่า 1 ปี']];
 function renderRegistry(){
   const F=S.filters;
   $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนเด็ก</h2><p>ค้นหาด้วย HN · ชื่อ-สกุล · เลขบัตรประชาชน 13 หลัก แล้วแตะชื่อเพื่อเปิดแฟ้ม</p></div><div class="actions">${can('add')?`<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนเด็ก</button>`:''}<button class="phc-btn phc-btn--secondary" id="rgPrint" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button></div></div>
-    <div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0"><input class="phc-input grow" id="rgQ" placeholder="HN / ชื่อ-สกุล / เลขบัตรประชาชน 13 หลัก" value="${esc(F.q)}" autocomplete="off" onkeydown="if(event.key==='Enter')regSearch()" oninput="S.filters.q=this.value"><button class="phc-btn" id="rgGo" onclick="regSearch()">🔎 ค้นหา</button>
+    <div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0"><input class="phc-input grow" id="rgQ" placeholder="HN / ชื่อ-สกุล / เลขบัตรประชาชน 13 หลัก" value="${esc(F.q)}" autocomplete="off" onkeydown="if(event.key==='Enter')regSearch()" oninput="S.filters.q=this.value"><button class="phc-btn" id="rgGo" onclick="regSearch()">🔎 ค้นหา</button><button class="phc-btn phc-btn--secondary" title="โหลดทะเบียนล่าสุดจากเซิร์ฟเวอร์" onclick="S.list=null;regSearch()">↻</button>
       <select class="phc-select" id="rgSt" onchange="S.filters.st=this.value;if(S.reg)regSearch()">${opt('','ทุกสถานะ',!F.st)}${opt('ACTIVE','อยู่ในทะเบียน',F.st==='ACTIVE')}${opt('CLOSED','ปิดแฟ้มแล้ว',F.st==='CLOSED')}</select>
       <select class="phc-select" id="rgFlag" onchange="S.filters.flag=this.value;regSearch(true)">${REG_FLAGS.map(x=>opt(x[0],x[1],F.flag===x[0])).join('')}</select></div>
       <p class="muted xs" style="margin:8px 0 0">เลขบัตรประชาชนค้นจากเวชระเบียนกลาง (ระบบนี้ไม่เก็บเลขบัตร) · เลือกเงื่อนไขอย่างเดียวได้ เช่น ผิดนัด / วัคซีนค้าง</p></div>
@@ -1504,7 +1524,7 @@ async function regSearch(fromFlag, quiet){
   const F=S.filters, q=String(F.q||'').trim();
   if(!q&&!F.flag){ if(fromFlag){ S.reg=null; $('rgBody').innerHTML='<div class="card empty">พิมพ์ HN / ชื่อ / เลขบัตรประชาชน แล้วกด “ค้นหา” หรือเลือกรายชื่อตามเงื่อนไข</div>'; return; } toast('พิมพ์ HN / ชื่อ / เลขบัตรประชาชน หรือเลือกเงื่อนไข',true); return; }
   const btn=$('rgGo'); if(!quiet) setBusy(btn,true,'กำลังค้นหา…'); if($('rgBody')) $('rgBody').innerHTML=phcSk(5);
-  try{ const d=await api('apiRegistrySearch',{q:q,st:F.st,flag:F.flag}); S.reg=Object.assign(d,{q:q,st:F.st,flag:F.flag}); S.regStale=false; if(S.page==='registry') drawRegistry(); }
+  try{ const d=await regSearchData(q,F.st,F.flag); S.reg=Object.assign(d,{q:q,st:F.st,flag:F.flag}); S.regStale=false; if(S.page==='registry') drawRegistry(); }
   catch(e){ if($('rgBody')) $('rgBody').innerHTML=`<div class="card empty">${esc(e.message)}</div>`; }
   finally{ setBusy(btn,false); }
 }
@@ -1565,7 +1585,10 @@ async function saveRegister(i, force){
 }
 async function doRegister(p){
   const b=$('rgSave'); setBusy(b,true);
-  try{ const d=await api('apiRegister',p);
+  try{ let d;
+    if(!S.noReg2){ try{ d=await api('apiRegister2',p); }catch(e){ if(/ไม่รู้จักคำสั่ง/.test(e.message)){ S.noReg2=true; d=null; } else throw e; } }   // 2.46.0 ลงทะเบียนแบบเบา (Edge เก่า → แบบเดิม)
+    if(!d) d=await api('apiRegister',p);
+    if(d&&d.lite&&d.ChildID&&!d.duplicate) d.detail=await api('apiChild',d.ChildID,{noSync:true});
     if(d.duplicate){ setBusy(b,false); const ch=await dupBox(d); if(!ch) return;
       if(ch.act==='open'){ closeModal(); openChild(ch.cid); return; }
       if(ch.act==='use'){ const q=Object.assign({},p,{newPatient:false,patient:d.matches[ch.i].patient}); delete q.forceCreate; doRegister(q); return; }
