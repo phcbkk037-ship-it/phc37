@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.39.0 — svy.html (PHC37-SVY-APP-1.2.1 · 11 ธ.ค. 2569 · 1.2.1 ช่องเปิดรับ/ปิดรับเป็น พ.ศ. (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคลเป็น พ.ศ. · วันที่สร้างตามเวลาไทย · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.40.0 — svy.html (PHC37-SVY-APP-1.3.0 · 11 ธ.ค. 2569 · 1.3.0 UI แนว ข (สนุก สดใส) รอบ 1: เมนูข้างไอคอนกลม + ตัวการ์ตูนประจำกลุ่มงาน · หน้ารายการเป็นการ์ด + กล่องสรุป + คะแนนบนการ์ด (Edge 2.25.0 · 44_svy_stats.sql) · มือถือเมนูล่าง 5 ปุ่ม · 1.2.1 ช่องเปิดรับ/ปิดรับเป็น พ.ศ. (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคลเป็น พ.ศ. · วันที่สร้างตามเวลาไทย · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -203,8 +203,63 @@ table.tb{width:100%;border-collapse:collapse}
   .tb td[data-l]:before{content:attr(data-l) ' · ';color:var(--mute);font-size:12px}
   .hb{grid-template-columns:90px 1fr 76px}
 }
+/* 1.3.0 UI แนว ข (สนุก สดใส · ผู้ใช้เลือก 11 ธ.ค. 2569) */
+body{background:#F3FBEF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='2' cy='2' r='1.5' fill='%23D9F0CF'/%3E%3C/svg%3E")}
+.side{background:#fff}
+.nav button{padding:6px 10px;gap:10px;border-radius:12px;font-size:15px}
+.nav .ic{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:16px;background:#EEF3EF}
+.nav button[data-v=inbox] .ic{background:#FFE8EC}.nav button[data-v=mine] .ic{background:#E8F0FC}.nav button[data-v=create] .ic{background:#EAF6EC}
+.nav button[data-v=shared] .ic{background:#FFF4E5}.nav button[data-v=all] .ic{background:#E6F6F8}.nav button[data-v=person] .ic{background:#F1E8FC}
+.nav button[data-v=me] .ic{background:#FFF8D6}.nav button[data-v=reviewers] .ic{background:#FDECEA}
+.buddy{display:flex;gap:8px;align-items:center;background:var(--gl);border-radius:16px;padding:10px;margin:10px 4px 8px;font-size:12.5px;line-height:1.4}
+.buddy .m{width:46px;height:50px;flex:none}.buddy .m svg{width:100%;height:100%}
+.btn{border-radius:999px}
+.btn.sm{border-radius:999px}
+.card,.kpi{border-radius:20px}
+.hello{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:10px 18px 10px 10px;margin-bottom:14px;flex-wrap:wrap}
+.hello .m{width:72px;height:78px;flex:none}.hello .m svg{width:100%;height:100%}
+.hello h1{font-size:22px;margin:0;line-height:1.35}.hello p{margin:2px 0 0;color:var(--mute);font-size:14.5px}
+.hello .t{flex:1;min-width:200px}
+.kpi.tile{border-color:transparent;display:flex;align-items:center;gap:12px;padding:14px 16px}
+.kpi.tile .ki{width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.kpi.tile .ki svg{width:48px;height:48px}
+.kpi.tile b{font-size:26px;line-height:1.15}
+.kpi.k1{background:#EAF6EC}.kpi.k2{background:#E8F0FC}.kpi.k3{background:#FFF8D6}.kpi.k4{background:#FFF0E6}
+.kpi.tile.on{box-shadow:0 0 0 2px var(--g) inset}
+.svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.svc .top{height:66px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 14px}
+.svc .top .m{width:58px;height:64px}.svc .top .m svg{width:100%;height:100%}
+.svc .top .st{margin-bottom:12px;background:#fff}
+.svc .bd2{padding:12px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.svc .aud{font-size:12.5px;color:var(--mute);font-weight:600}
+.svc h3{margin:0;font-size:16px;line-height:1.4}
+.svc .sub{font-size:12.5px;color:var(--mute)}
+.svc .cnt{font-size:13px;color:var(--mute)}.svc .cnt b{color:var(--ink);font-size:16px}
+.svc .ft{display:flex;align-items:center;gap:6px;border-top:1px solid #EEF3EF;padding-top:10px;margin-top:auto;flex-wrap:wrap}
+.svc .sc{display:flex;align-items:center;gap:6px;margin-right:auto}.svc .sc .f{width:28px;height:28px}.svc .sc .f svg{width:100%;height:100%}
+.svc .sc b{font-size:16px}.svc .sc small{font-size:12px;color:var(--mute)}
+#bnav,#bsheet{display:none}
+@media (max-width:860px){
+  .side{display:none!important}
+  main{padding:12px 12px 96px}
+  .hello{padding:8px 12px 8px 6px;border-radius:20px}.hello .m{width:54px;height:58px}.hello h1{font-size:18px}.hello .btn{width:100%}
+  .kpi.tile{padding:10px 12px}.kpi.tile .ki{width:38px;height:38px;font-size:19px}.kpi.tile .ki svg{width:38px;height:38px}.kpi.tile b{font-size:21px}
+  .svgrid{grid-template-columns:1fr}
+  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;height:66px;background:#fff;border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  #bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;color:var(--mute);cursor:pointer;position:relative;font-family:inherit}
+  #bnav button .e{font-size:20px;filter:grayscale(.4);opacity:.8}
+  #bnav button.on{color:var(--g);font-weight:700}#bnav button.on .e{filter:none;opacity:1}
+  #bnav button .bd{position:absolute;top:4px;left:56%;background:#E5484D;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:0 6px;line-height:17px}
+  #bnav button.plus .e{width:50px;height:50px;margin-top:-24px;border-radius:50%;background:var(--g);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;filter:none;opacity:1;box-shadow:0 4px 12px rgba(21,112,58,.35)}
+  #bsheet.open{display:block;position:fixed;inset:0;z-index:30;background:rgba(15,30,20,.4)}
+  #bsheet .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+  #bsheet .gr{width:40px;height:4px;border-radius:2px;background:#D8DED9;margin:0 auto 10px}
+  #bsheet button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #EEF3EF;background:none;padding:12px 4px;font-size:15.5px;font-family:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+  #bsheet button .ic{width:36px;height:36px;border-radius:50%;background:#EEF3EF;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+}
 @media print{
-  .side,.save-bar,.bar-row,.no-print,#toast{display:none!important}
+  .side,.save-bar,.bar-row,.no-print,#toast,#bnav,#bsheet,.hello{display:none!important}
   main{padding:0}
   .card,.kpi{break-inside:avoid}
   body{background:#fff}
@@ -220,22 +275,25 @@ table.tb{width:100%;border-collapse:collapse}
   <aside class="side">
     <div class="brand"><div class="lg">37</div><div><b>แบบสอบถามกลาง</b><span>PHC37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" data-v="inbox">📝 รอฉันตอบ <span class="bd" id="bd" hidden></span></button>
-      <button type="button" data-v="mine">📋 ของกลุ่มงาน</button>
-      <button type="button" data-v="create">➕ สร้างแบบสอบถาม</button>
-      <button type="button" data-v="shared">🤝 ผลที่แชร์ถึงฉัน</button>
-      <button type="button" data-v="all" id="nav-all" hidden>🌐 ภาพรวมทั้งหมด</button>
-      <button type="button" data-v="person" id="nav-person" hidden>👥 ประเมินรายบุคคล <span class="bd" id="bd-p" hidden></span></button>
-      <button type="button" data-v="me" id="nav-me" hidden>⭐ ผลประเมินของฉัน</button>
-      <button type="button" data-v="reviewers" id="nav-rv" hidden>🛡️ ผู้ดูแลผลประเมิน</button>
+      <button type="button" data-v="inbox"><span class="ic" aria-hidden="true">📝</span><span class="lb">รอฉันตอบ</span> <span class="bd" id="bd" hidden></span></button>
+      <button type="button" data-v="mine"><span class="ic" aria-hidden="true">📋</span><span class="lb">ของกลุ่มงาน</span></button>
+      <button type="button" data-v="create"><span class="ic" aria-hidden="true">➕</span><span class="lb">สร้างแบบสอบถาม</span></button>
+      <button type="button" data-v="shared"><span class="ic" aria-hidden="true">🤝</span><span class="lb">ผลที่แชร์ถึงฉัน</span></button>
+      <button type="button" data-v="all" id="nav-all" hidden><span class="ic" aria-hidden="true">🌐</span><span class="lb">ภาพรวมทั้งหมด</span></button>
+      <button type="button" data-v="person" id="nav-person" hidden><span class="ic" aria-hidden="true">👥</span><span class="lb">ประเมินรายบุคคล</span> <span class="bd" id="bd-p" hidden></span></button>
+      <button type="button" data-v="me" id="nav-me" hidden><span class="ic" aria-hidden="true">⭐</span><span class="lb">ผลประเมินของฉัน</span></button>
+      <button type="button" data-v="reviewers" id="nav-rv" hidden><span class="ic" aria-hidden="true">🛡️</span><span class="lb">ผู้ดูแลผลประเมิน</span></button>
     </nav>
     <div class="side-foot">
+      <div class="buddy" id="buddy" hidden><span class="m" id="buddy-m"></span><div id="buddy-t"></div></div>
       <div class="who" id="who"></div>
       <button type="button" class="btn block" id="home">← กลับหน้าหลัก</button>
     </div>
   </aside>
   <main id="main"></main>
 </div>
+<nav id="bnav" aria-label="เมนูแบบสอบถาม"></nav>
+<div id="bsheet"><div class="pn" role="dialog" aria-label="เมนูเพิ่มเติม"><div class="gr"></div><div id="bsheet-l"></div></div></div>
 <div id="modal" class="modal" hidden><div class="mc" id="mc"><button type="button" class="x" id="mx" aria-label="ปิด">✕</button><div id="mbody"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="svy-run.js"></script>
@@ -282,6 +340,7 @@ table.tb{width:100%;border-collapse:collapse}
   }
   function badge(n) {
     var b = $('bd'); b.textContent = String(n || 0); b.hidden = !n;
+    var bb = $('bnav-bd'); if (bb) { bb.textContent = String(n || 0); bb.hidden = !n; }
     try { if (window.parent.PHC37Survey) window.parent.PHC37Survey.badge(n || 0); } catch (e) {}
   }
   function statusOf(x) {
@@ -306,6 +365,8 @@ table.tb{width:100%;border-collapse:collapse}
     var base = v.split('/')[0];
     if (base === 'review') base = 'person';
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === base || (base === 'edit' && b.dataset.v === 'create' && !v.split('/')[1])); });
+    Array.prototype.forEach.call(document.querySelectorAll('#bnav button[data-v]'), function (b) { b.classList.toggle('on', b.dataset.v === base); });
+    closeSheet();
     window.scrollTo(0, 0);
     var id = v.split('/')[1];
     if (base === 'inbox') return vInbox();
@@ -359,6 +420,23 @@ table.tb{width:100%;border-collapse:collapse}
   }
 
   // ---------- รายการ ----------
+  // ---------- 1.3.0 ตัวช่วยหน้าตาแนว ข ----------
+  function themeOf(k) { return (window.SvyRun && SvyRun.themes[k]) || (window.SvyRun && SvyRun.themes.health) || { p: '#15703A', tint: '#EAF6EC', who: 'หมอน้อย' }; }
+  function mascotEl(k, cls, mood) { var m = el('span', cls || 'm'); m.setAttribute('aria-hidden', 'true'); try { m.innerHTML = SvyRun.themeMascot(k || 'health', mood || 'happy'); } catch (e) {} return m; }
+  function faceIdx(avg5) { return avg5 < 1.8 ? 1 : avg5 < 2.6 ? 2 : avg5 < 3.4 ? 3 : avg5 < 4.2 ? 4 : 5; }
+  function faceEl(avg5, cls) { var f = el('span', cls || 'f'); f.setAttribute('aria-hidden', 'true'); try { f.innerHTML = SvyRun.faceSvg(faceIdx(avg5)); } catch (e) {} return f; }
+  function fmt2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+  function buddy(monthN) {
+    var b = $('buddy'); if (!b || !ST.me) return;
+    var th = themeOf(ST.me.theme);
+    if (!$('buddy-m').firstChild) $('buddy-m').appendChild(mascotEl(ST.me.theme, 'm'));
+    $('buddy-t').textContent = '';
+    $('buddy-t').appendChild(el('b', null, th.who || 'หมอน้อย')); $('buddy-t').appendChild(el('br'));
+    $('buddy-t').appendChild(document.createTextNode(monthN ? 'เดือนนี้มีคนตอบแล้ว ' + monthN + ' คน เก่งมาก!' : 'สร้างแบบสอบถามแล้วชวนกันตอบนะ!'));
+    b.hidden = false;
+  }
+
+  // ---------- รายการ (1.3.0 การ์ด) ----------
   function vList(scope) {
     loading();
     api('svy.list', { scope: scope }).then(function (r) {
@@ -366,27 +444,46 @@ table.tb{width:100%;border-collapse:collapse}
       var titles = { mine: 'แบบสอบถามของกลุ่มงาน', shared: 'ผลที่แชร์ถึงฉัน', all: 'ภาพรวมแบบสอบถามทั้งหมด' };
       var subs = { mine: 'ทุกคนในกลุ่มงานสร้าง แจก และดูสรุปได้ · เห็นเฉพาะของกลุ่มงานตัวเอง (' + (ST.me.groups || []).map(gLabel).join(', ') + ')',
         shared: 'แบบสอบถามของกลุ่มงานอื่นที่แชร์ผลสรุปให้คุณ', all: 'เฉพาะผู้ดูแลระบบสูงสุด' };
-      head(titles[scope], subs[scope], scope === 'shared' ? [] : [btn('+ สร้างแบบสอบถาม', 'pri', function () { go('create'); })]);
+      var kp = (r && r.kpi) || {};
+      if (scope === 'mine') {
+        var hello = el('div', 'hello'); hello.appendChild(mascotEl(ST.me.theme, 'm'));
+        var ht = el('div', 't'); ht.appendChild(el('h1', null, 'สวัสดีค่ะ ' + ((ST.me.user && ST.me.user.name) || '') + ' 👋'));
+        var bits = [titles.mine + ' (' + (ST.me.groups || []).map(gLabel).join(', ') + ')'];
+        if (r.ok && kp.monthN) bits.push('เดือนนี้มีคำตอบแล้ว ' + kp.monthN + ' คำตอบ');
+        ht.appendChild(el('p', null, bits.join(' · '))); hello.appendChild(ht);
+        hello.appendChild(btn('+ สร้างแบบสอบถาม', 'pri', function () { go('create'); }));
+        main.appendChild(hello);
+        if (r.ok) buddy(kp.monthN || 0);
+      } else head(titles[scope], subs[scope], scope === 'shared' ? [] : [btn('+ สร้างแบบสอบถาม', 'pri', function () { go('create'); })]);
       if (!r.ok) { main.appendChild(el('div', 'empty', r.message)); return; }
       var items = r.items;
       var cnt = { all: items.length, open: 0, draft: 0, closed: 0 };
       items.forEach(function (x) { var s = statusOf(x)[0]; if (s === 'open') cnt.open++; else if (s === 'draft') cnt.draft++; else cnt.closed++; });
-      var k = el('div', 'kpis');
-      [['all', 'ทั้งหมด', cnt.all], ['open', 'เปิดรับคำตอบ', cnt.open], ['draft', 'ร่าง', cnt.draft], ['closed', 'ปิดแล้ว / หมดเวลา', cnt.closed]].forEach(function (a) {
-        var c = el('div', 'kpi click'); c.appendChild(el('span', null, a[1])); var b = el('b', null, String(a[2])); if (a[0] === 'open') b.style.color = 'var(--g)'; c.appendChild(b);
-        c.addEventListener('click', function () { ST.filter = a[0]; draw(); }); k.appendChild(c);
-      });
+      var k = el('div', 'kpis'), tiles = [];
+      function tile(cls, f, ic, label, val, sub) {
+        var c = el('div', 'kpi tile ' + cls + (f ? ' click' : '')), ki = el('span', 'ki');
+        if (typeof ic === 'string') ki.textContent = ic; else ki.appendChild(ic);
+        c.appendChild(ki); var tx = el('div'); tx.appendChild(el('span', null, label)); tx.appendChild(el('b', null, val)); if (sub) tx.appendChild(el('small', null, sub)); c.appendChild(tx);
+        if (f) { c.dataset.f = f; c.addEventListener('click', function () { ST.filter = ST.filter === f ? 'all' : f; draw(); }); tiles.push(c); }
+        k.appendChild(c);
+      }
+      tile('k1', 'open', '📣', 'เปิดรับอยู่', String(cnt.open));
+      tile('k2', '', '💬', 'คำตอบเดือนนี้', kp.statsOk === false ? '—' : String(kp.monthN || 0));
+      var av = kp.monthAvg5;
+      tile('k3', '', av ? faceEl(av, 'f') : '⭐', 'พึงพอใจเฉลี่ย', av ? fmt2(av) : '—', av ? 'เดือนนี้ · เต็ม 5' : 'ยังไม่มีคะแนนเดือนนี้');
+      tile('k4', 'draft', '📝', 'ร่างที่ยังไม่เปิด', String(cnt.draft));
       main.appendChild(k);
       var bar = el('div', 'bar-row'), chips = [];
-      [['all', 'ทั้งหมด'], ['open', 'เปิดรับคำตอบ'], ['draft', 'ร่าง'], ['closed', 'ปิดแล้ว']].forEach(function (a) {
+      [['all', 'ทั้งหมด ' + cnt.all], ['open', 'เปิดรับ ' + cnt.open], ['draft', 'ร่าง ' + cnt.draft], ['closed', 'ปิดแล้ว ' + cnt.closed]].forEach(function (a) {
         var c = el('button', 'chip', a[1]); c.type = 'button'; c.dataset.f = a[0]; c.addEventListener('click', function () { ST.filter = a[0]; draw(); }); chips.push(c); bar.appendChild(c);
       });
-      var s = el('input', 'search'); s.type = 'search'; s.placeholder = 'ค้นหาชื่อแบบสอบถาม'; s.value = ST.q; s.setAttribute('aria-label', 'ค้นหา');
+      var s = el('input', 'search'); s.type = 'search'; s.placeholder = '🔍 ค้นหาชื่อแบบสอบถาม'; s.value = ST.q; s.setAttribute('aria-label', 'ค้นหา');
       s.addEventListener('input', function () { ST.q = s.value; draw(); }); bar.appendChild(s);
       main.appendChild(bar);
-      var box = el('div', 'card'); main.appendChild(box);
+      var box = el('div', 'svgrid'); main.appendChild(box);
       function draw() {
         chips.forEach(function (c) { c.classList.toggle('on', c.dataset.f === ST.filter); });
+        tiles.forEach(function (c) { c.classList.toggle('on', c.dataset.f === ST.filter); });
         var q = ST.q.trim().toLowerCase();
         var list = items.filter(function (x) {
           var s0 = statusOf(x)[0], f = ST.filter;
@@ -397,33 +494,36 @@ table.tb{width:100%;border-collapse:collapse}
         });
         box.textContent = '';
         if (!list.length) {
-          var e = el('div', 'empty'); e.appendChild(el('div', 'big', scope === 'shared' ? '🤝' : '📋'));
+          var e = el('div', 'card empty'); e.style.gridColumn = '1/-1'; e.appendChild(mascotEl(ST.me.theme, 'm', 'hi')); e.lastChild.style.cssText = 'display:block;width:90px;height:98px;margin:0 auto 6px';
           e.appendChild(el('div', null, items.length ? 'ไม่พบตามตัวกรอง' : (scope === 'shared' ? 'ยังไม่มีผลที่แชร์ถึงคุณ' : 'ยังไม่มีแบบสอบถาม เริ่มสร้างชุดแรกได้เลย')));
           box.appendChild(e); return;
         }
-        var t = el('table', 'tb'), th = el('thead'), tr = el('tr');
-        ['แบบสอบถาม', 'ผู้ตอบ', 'แจกถึง', 'ตัวตน', 'ช่วงเวลา', 'ตอบแล้ว', 'สถานะ', 'จัดการ'].forEach(function (h) { tr.appendChild(el('th', null, h)); });
-        th.appendChild(tr); t.appendChild(th);
-        var tb = el('tbody');
         list.forEach(function (x) {
-          var r2 = el('tr'), st = statusOf(x);
-          var c1 = el('td', 't'); c1.appendChild(el('b', null, x.title)); c1.appendChild(el('small', null, gLabel(x.owner) + (x.createdBy ? ' · สร้างโดย ' + x.createdBy : ''))); r2.appendChild(c1);
-          var td = function (l, v) { var c = el('td', null, v); c.dataset.l = l; r2.appendChild(c); return c; };
-          td('ผู้ตอบ', audL(x.audience)); td('แจกถึง', sendL(x)); td('ตัวตน', x.audience === 'public' ? '—' : (x.identity === 'named' ? 'ระบุตัวตน' : 'ไม่ระบุตัวตน'));
-          td('ช่วงเวลา', range(x.openOn, x.closeOn));
-          td('ตอบแล้ว', x.status === 'draft' && !x.total ? '—' : String(x.total) + (x.staffN && x.publicN ? ' (จนท. ' + x.staffN + ' · ปชช. ' + x.publicN + ')' : ''));
-          var cs = el('td'); cs.dataset.l = 'สถานะ'; cs.appendChild(el('span', 'st ' + st[0], st[1])); r2.appendChild(cs);
-          var ca = el('td'), acts = el('div', 'acts'); ca.appendChild(acts);
-          if (x.status !== 'draft' || x.total) acts.appendChild(btn('ดูสรุป', 'view sm', function () { go('sum/' + x.id); }));
-          if (scope !== 'shared') {
-            if (!x.locked) acts.appendChild(btn('แก้ไข', 'edit sm', function () { go('edit/' + x.id); }));
-            else { acts.appendChild(btn('ตั้งค่า', 'sm', function () { go('edit/' + x.id); })); }
+          var st = statusOf(x), th = themeOf(x.theme), c = el('article', 'svc');
+          var top = el('div', 'top'); top.style.background = th.tint; top.appendChild(mascotEl(x.theme, 'm'));
+          var pill = el('span', 'st ' + st[0], st[1]); top.appendChild(pill); c.appendChild(top);
+          var b = el('div', 'bd2'); c.appendChild(b);
+          b.appendChild(el('div', 'aud', '👥 ผู้ตอบ: ' + audL(x.audience) + (x.audience !== 'public' ? ' · ' + (x.identity === 'named' ? 'ระบุตัวตน' : 'ไม่ระบุตัวตน') : '')));
+          b.appendChild(el('h3', null, x.title));
+          b.appendChild(el('div', 'sub', gLabel(x.owner) + (x.createdBy ? ' · สร้างโดย ' + x.createdBy : '')));
+          b.appendChild(el('div', 'sub', '📅 ' + range(x.openOn, x.closeOn) + (x.audience !== 'public' ? ' · แจก ' + sendL(x) : '')));
+          var cn = el('div', 'cnt');
+          if (x.status === 'draft' && !x.total) cn.textContent = 'ยังไม่เปิดรับคำตอบ';
+          else { cn.appendChild(document.createTextNode('ตอบแล้ว ')); cn.appendChild(el('b', null, String(x.total))); cn.appendChild(document.createTextNode(' คน' + (x.staffN && x.publicN ? ' (เจ้าหน้าที่ ' + x.staffN + ' · ประชาชน ' + x.publicN + ')' : '') + (x.monthN ? ' · เดือนนี้ ' + x.monthN : ''))); }
+          b.appendChild(cn);
+          var ft = el('div', 'ft'), sc = el('div', 'sc');
+          if (x.score && x.score.avg !== null && x.score.avg !== undefined) {
+            sc.appendChild(faceEl(x.score.avg * 5 / x.score.max, 'f')); sc.appendChild(el('b', null, fmt2(x.score.avg) + (x.score.max === 3 ? ' / 3' : '')));
+            if (x.score.goodPct !== null) sc.appendChild(el('small', null, 'พึงพอใจ ' + x.score.goodPct + '%'));
           }
-          if (x.locked || scope === 'shared') acts.appendChild(btn('คัดลอกเป็นชุดใหม่', 'edit sm', function () { copy(x.id); }));
-          if (x.status !== 'draft') acts.appendChild(btn('QR', 'sm', function () { qr(x); }));
-          r2.appendChild(ca); tb.appendChild(r2);
+          ft.appendChild(sc);
+          if (x.status !== 'draft' || x.total) ft.appendChild(btn('📊 ผลสรุป', 'pri sm', function () { go('sum/' + x.id); }));
+          if (x.status !== 'draft') ft.appendChild(btn('QR', 'sm', function () { qr(x); }));
+          if (scope !== 'shared') ft.appendChild(btn(x.locked ? 'ตั้งค่า' : 'แก้ไข', x.locked ? 'sm' : 'edit sm', function () { go('edit/' + x.id); }));
+          if (x.locked || scope === 'shared') { var cpb = btn('⧉ คัดลอก', 'sm', function () { copy(x.id); }); cpb.title = 'คัดลอกเป็นชุดใหม่'; ft.appendChild(cpb); }
+          b.appendChild(ft);
+          box.appendChild(c);
         });
-        t.appendChild(tb); box.appendChild(t);
       }
       draw();
     });
@@ -1331,6 +1431,35 @@ table.tb{width:100%;border-collapse:collapse}
     });
   }
 
+  // ---------- 1.3.0 มือถือ: เมนูล่าง 5 ปุ่ม + แผ่นเมนูเพิ่มเติม ----------
+  function closeSheet() { var sh = $('bsheet'); if (sh) sh.classList.remove('open'); }
+  function buildBnav() {
+    var bn = $('bnav'); if (!bn) return; bn.textContent = '';
+    var vis = function (v) { var b = document.querySelector('#nav button[data-v="' + v + '"]'); return b && !b.hidden; };
+    var fourth = vis('person') ? ['person', '👥', 'รายบุคคล'] : ['shared', '🤝', 'แชร์ถึงฉัน'];
+    var items = [['inbox', '📝', 'รอตอบ'], ['mine', '📋', 'ของกลุ่ม'], ['create', '+', 'สร้าง'], fourth, ['more', '⋯', 'เพิ่มเติม']];
+    items.forEach(function (it) {
+      var b = el('button', it[0] === 'create' ? 'plus' : ''); b.type = 'button';
+      if (it[0] !== 'more') b.dataset.v = it[0];
+      b.appendChild(el('span', 'e', it[1])); b.appendChild(document.createTextNode(it[2]));
+      if (it[0] === 'inbox') { var bd = el('span', 'bd'); bd.id = 'bnav-bd'; bd.hidden = true; b.appendChild(bd); }
+      b.addEventListener('click', function () { if (it[0] === 'more') openSheet(fourth[0]); else go(it[0]); });
+      bn.appendChild(b);
+    });
+    var sh = $('bsheet'); sh.addEventListener('click', function (e) { if (e.target === sh) closeSheet(); });
+  }
+  function openSheet(skip) {
+    var l = $('bsheet-l'); l.textContent = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
+      var v = b.dataset.v; if (b.hidden || v === 'inbox' || v === 'mine' || v === 'create' || v === skip) return;
+      var x = el('button'); x.type = 'button'; x.appendChild(el('span', 'ic', b.querySelector('.ic').textContent)); x.appendChild(el('span', null, b.querySelector('.lb').textContent));
+      x.addEventListener('click', function () { closeSheet(); go(v); }); l.appendChild(x);
+    });
+    var hm = el('button'); hm.type = 'button'; hm.appendChild(el('span', 'ic', '🏠')); hm.appendChild(el('span', null, 'กลับหน้าหลัก PHC37'));
+    hm.addEventListener('click', function () { closeSheet(); $('home').click(); }); l.appendChild(hm);
+    $('bsheet').classList.add('open');
+  }
+
   // ---------- เริ่ม ----------
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.addEventListener('click', function () { go(b.dataset.v); }); });
   $('home').addEventListener('click', function () { if (!confirmLeave()) return; ST.dirty = false; try { window.parent.PHC37.goHome(); } catch (e) {} });
@@ -1346,6 +1475,7 @@ table.tb{width:100%;border-collapse:collapse}
     var h = location.hash.slice(1);
     pBoot().then(function (pb) {   // 1.1.0 ประเมินรายบุคคล: แสดงเมนูตามสิทธิ์
       if (pb && pb.ok) { $('nav-person').hidden = !(pb.reviewGroups || []).length; $('nav-me').hidden = !pb.me; }
+      buildBnav();
       hideBoot();
       go(h || (r.inboxCount ? 'inbox' : 'mine'));
     });
