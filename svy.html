@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.37.0 — svy.html (PHC37-SVY-APP-1.1.1 · 11 ธ.ค. 2569 · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.37.1 — svy.html (PHC37-SVY-APP-1.1.2 · 11 ธ.ค. 2569 · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -1013,6 +1013,13 @@ table.tb{width:100%;border-collapse:collapse}
     modal(d);
     qrSvg(m.link, 6).then(function (svg) { q.innerHTML = svg || '<span class="hint">แสดง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน</span>'; });
   }
+  /** ตรา ศบส.37 เป็น data URL (ใช้ในหน้าต่างพิมพ์ · โหลดไม่ได้ = ไม่ใส่ตรา) */
+  function logoDataUrl() {
+    return fetch('icons/logo.png', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+      if (!b) return '';
+      return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result || '')); }; fr.onerror = function () { ok(''); }; fr.readAsDataURL(b); });
+    }).catch(function () { return ''; });
+  }
   /** พิมพ์การ์ด: badge = บัตรห้อยคอ 5.4×8.6 ซม. · stand = ป้ายตั้งโต๊ะ A5 แนวตั้ง (QR ล่าง) · a4 = 12 ใบ/แผ่น */
   function printCards(group, style, ids) {
     toast('กำลังเตรียมการ์ด…');
@@ -1024,7 +1031,9 @@ table.tb{width:100%;border-collapse:collapse}
       if (!r.cards.length) { w.close(); return toast('ยังไม่มีเจ้าหน้าที่ที่ออก QR แล้ว', true); }
       var T = SvyRun.themes[r.group.theme] || SvyRun.themes.health, masc = SvyRun.themeMascot(r.group.theme, 'happy');
       var jobs = r.cards.map(function (c) { return qrSvg(c.link, 8); });
-      Promise.all(jobs).then(function (qrs) {
+      var logoJob = style === 'stand' ? logoDataUrl() : Promise.resolve('');
+      Promise.all([Promise.all(jobs), logoJob]).then(function (got) {
+        var qrs = got[0], LOGO = got[1];
         if (qrs.some(function (x) { return !x; })) { w.close(); return toast('สร้าง QR ไม่ได้ (เน็ตไม่ออก)', true); }
         var BR = 'ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา';
         var photo = function (c, cls) { return c.photo ? '<img class="' + cls + '" src="' + c.photo + '" alt="">' : '<div class="' + cls + ' ini">' + esc(String(c.name || '?').replace(/^(นางสาว|นาย|นาง|ดร\.|ทพญ\.|ทพ\.|พญ\.|นพ\.|ภญ\.|ภก\.)/, '').trim().charAt(0)) + '</div>'; };
@@ -1040,11 +1049,12 @@ table.tb{width:100%;border-collapse:collapse}
           '.bd .q svg{width:23mm;height:23mm;display:block;margin:1mm auto 0}.bd .sc{font-size:6.5pt;color:#4A5550}.bd .m{position:absolute;right:0;bottom:7.5mm;width:11mm;height:12mm}' +
           // ป้ายตั้งโต๊ะ A5 แนวตั้ง (1 แผ่น/หน้า · QR อยู่ล่าง)
           '.st{width:148mm;height:210mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;position:relative;overflow:hidden;break-after:page;page-break-after:always}' +
-          '.st .hd{width:100%;height:34mm;box-sizing:border-box;padding-top:6mm;flex:none}.st .hd b{display:block;font-size:20pt;line-height:1.3}.st .hd span{font-size:10.5pt;opacity:.95}' +
+          '.st .hd{width:100%;height:34mm;box-sizing:border-box;padding:0 8mm 6mm;flex:none;display:flex;align-items:center;justify-content:center;gap:4mm}.st .hd .tx{text-align:left}.st .hd b{display:block;font-size:20pt;line-height:1.25}.st .hd span{font-size:10.5pt;opacity:.95}' +
+          '.st .lg{width:18mm;height:18mm;box-sizing:border-box;background:#fff;border-radius:3.5mm;padding:1.2mm;flex:none;object-fit:contain}' +
           '.st .ph{width:44mm;height:44mm;box-sizing:border-box;border-radius:50%;object-fit:cover;border:1.5mm solid #fff;margin-top:-10mm;font-size:40pt;box-shadow:0 0.8mm 2.5mm #0003;flex:none;position:relative}' +
           '.st .nm{font-weight:800;font-size:19pt;margin:3mm 10mm 0;line-height:1.3}.st .po{font-size:12pt;color:#4A5550;margin:0 10mm}.st .gp{font-size:11pt;padding:0.6mm 5mm;margin-top:2mm}' +
           '.st .qw{margin-top:auto;margin-bottom:10mm;display:flex;flex-direction:column;align-items:center;gap:1.5mm}.st .qw b{font-size:13pt}' +
-          '.st .qb{border:0.6mm solid ' + T.p + ';border-radius:4mm;padding:2mm;background:#fff}.st .qb svg{width:64mm;height:64mm;display:block}.st .qw span{font-size:10pt;color:#4A5550}' +
+          '.st .qb{border:0.6mm solid ' + T.p + ';border-radius:4mm;padding:2mm;background:#fff}.st .qb svg{width:64mm;height:64mm;display:block}' +
           '.st .m{position:absolute;right:6mm;bottom:28mm;width:22mm;height:24mm}' +
           // A4 12 ใบ
           '.a4{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding:8mm;width:194mm}.c4{border:0.3mm dashed #bbb;border-radius:2mm;text-align:center;padding:3mm;height:66mm;break-inside:avoid;box-sizing:border-box;position:relative}' +
@@ -1056,9 +1066,9 @@ table.tb{width:100%;border-collapse:collapse}
           var qsvg = qrs[i];
           if (style === 'badge') html += '<div class="bd"><div class="hd"><b>ประเมินความพึงพอใจ</b>การให้บริการรายบุคคล<br>' + BR + '</div>' + photo(c, 'ph') +
             '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span><div class="q">' + qsvg + '</div><div class="sc">📱 สแกนเพื่อประเมิน · ไม่ถึง 1 นาที</div><div class="m">' + masc + '</div></div>';
-          else if (style === 'stand') html += '<div class="st"><div class="hd"><b>ช่วยประเมินการบริการ</b><span>' + BR + '</span></div>' + photo(c, 'ph') +
+          else if (style === 'stand') html += '<div class="st"><div class="hd">' + (LOGO ? '<img class="lg" src="' + LOGO + '" alt="ตรา ศบส.37">' : '') + '<div class="tx"><b>แบบประเมินการให้บริการ</b><span>' + BR + '</span></div></div>' + photo(c, 'ph') +
             '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span>' +
-            '<div class="qw"><b>📱 สแกนเพื่อประเมิน</b><div class="qb">' + qsvg + '</div><span>สแกนด้วยกล้องมือถือ · ไม่ต้องกรอกชื่อ · ไม่ถึง 1 นาที</span></div><div class="m">' + masc + '</div></div>';
+            '<div class="qw"><b>📱 สแกนเพื่อประเมิน</b><div class="qb">' + qsvg + '</div></div><div class="m">' + masc + '</div></div>';
           else html += '<div class="c4"><div class="bar"></div>' + photo(c, 'ph') + '<div class="nm">' + esc(c.name) + '</div><div class="po">' + esc(c.position) + '</div><span class="gp">' + esc(r.group.label) + '</span>' + qsvg.replace('<svg ', '<svg class="q4" ') + '<div class="sc">สแกนเพื่อประเมินการให้บริการ</div></div>';
         });
         w.document.open();
