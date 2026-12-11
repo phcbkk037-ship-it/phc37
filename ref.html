@@ -4262,5 +4262,6 @@ window.PK = (function() {
 if (typeof window.returnToGateway === 'function' || 'ref' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>

@@ -1865,5 +1865,6 @@ boot();
 if (typeof window.returnToGateway === 'function' || 'arv' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 window.goGateway = function () { try { if ('arv2.session') sessionStorage.removeItem('arv2.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>

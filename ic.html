@@ -1914,5 +1914,6 @@ boot();
 if (typeof window.returnToGateway === 'function' || 'ic' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 window.goGateway = function () { try { if ('ic1.session') sessionStorage.removeItem('ic1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>

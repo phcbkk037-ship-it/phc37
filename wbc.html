@@ -2750,5 +2750,6 @@ boot();
 if (typeof window.returnToGateway === 'function' || 'wbc' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 window.goGateway = function () { try { if ('wbc1.session') sessionStorage.removeItem('wbc1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>

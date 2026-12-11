@@ -2461,5 +2461,6 @@ window.addEventListener('load',boot);
 if (typeof window.returnToGateway === 'function' || 'ncd' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>

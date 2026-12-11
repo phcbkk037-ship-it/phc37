@@ -1507,14 +1507,14 @@ async function regForm(pt, isNew){
     :`<div class="alert-row i" style="margin-bottom:10px"><b>จากเวชระเบียนกลาง</b><span>HN ${esc(x.HN||'-')} · ${esc(x.CIDMasked||'ไม่มีเลขบัตร')} · ตรวจ/เติมข้อมูลที่ขาดก่อนบันทึก (ส่งกลับเวชระเบียนกลางให้)</span></div>`;
   openModal(isNew?'เพิ่มผู้ป่วยใหม่ + ลงทะเบียน':'ลงทะเบียน',`<div id="pkDup"></div>${head}${PK.formHtml('pk',x,{mode:isNew?'new':'edit',community:kitComm(x.CommunityName||'')})}${cnrExtra({},false)}`,
     `<button class="phc-btn phc-btn--secondary" onclick="personForm()">← ค้นหาใหม่</button><button class="phc-btn" id="vSave" onclick="savePerson(null,${isNew?1:0})">ลงทะเบียน</button>`,'lg');
-  PK.mount('pk',x); sdEnhance('pk'); cnrKitEnhance('pk',true);
+  PK.mount('pk',x); if(!window.GEOADDR) sdEnhance('pk'); cnrKitEnhance('pk',true);
 }
 async function personEdit(v){
   await ensureKit(); let x={};
   try{ x=await api('apiPatientLatest',v.PersonID); }catch(e){ toast(e.message,true); }
   openModal('แก้ไขข้อมูลในทะเบียน',`<div id="pkDup"></div><div class="alert-row i" style="margin-bottom:10px"><b>HN ${esc(v.HN||'-')} · ${esc(v.CIDMasked||'ไม่มีเลขบัตร')}</b><span>${x.local?'รายนี้ยังไม่เชื่อมเวชระเบียนกลาง แก้ได้ในระบบนี้':'ข้อมูลส่วนตัว/เบอร์โทรมาจากเวชระเบียนกลาง · บันทึกแล้วทุกระบบเห็นตรงกัน'}</span></div>${PK.formHtml('pk',x,{mode:'edit',community:kitComm(v.CommunityName||'')})}${cnrExtra(v,true)}<p class="muted small">แก้เพศ/วันเกิด/โรคที่เป็นอยู่ ระบบคำนวณผลเดิมใหม่ให้ (อายุ ช่วงวัย CVD Risk) ด้วยชุดเกณฑ์เดิมของแต่ละครั้ง</p>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="vSave" onclick="savePerson('${v.PersonID}',0)">บันทึก</button>`,'lg');
-  PK.mount('pk',x); sdEnhance('pk'); cnrKitEnhance('pk',false);
+  PK.mount('pk',x); if(!window.GEOADDR) sdEnhance('pk'); cnrKitEnhance('pk',false);
 }
 /* แขวงเป็นตัวเลือก (CNR1-1.2.0) — เฉพาะระบบนี้ ไม่แก้ไฟล์ Patient Kit กลาง: ซ่อนช่องพิมพ์แขวงของ kit แล้ววางตัวเลือกแทน · เลือก "อื่น ๆ" = พิมพ์เอง */
 function sdList(){ const out=[]; (S.subDistricts||[]).concat((S.comms||[]).map(c=>c.SubDistrict||'')).forEach(x=>{ x=String(x||'').trim(); if(x.indexOf('แขวง')===0) x=x.slice(4).trim(); if(x&&out.indexOf(x)<0) out.push(x); }); return out; }
@@ -2183,5 +2183,6 @@ boot();
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('cnr1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="geoaddr.js"></script>
 </body>
 </html>
