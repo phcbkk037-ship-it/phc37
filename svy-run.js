@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.1.0 · 2 ธ.ค. 2569 · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.2.0 · 11 ธ.ค. 2569 · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ผู้ใช้ตัดสินใจ 23 พ.ย.: ทีละข้อทีละหน้าจอ · โหมดสดใส/เรียบ · หมอน้อย A/B/D · หน้าอารมณ์ 5 หรือ 3 หน้า + ดาวแบบมีมิติ + ระดับคำ
  *   คะแนนต่ำ = หมอน้อยพยักหน้ารับฟัง + ข้อความ "ขอบคุณที่แสดงความคิดเห็น" (ผู้สร้างตั้งข้อความเองได้) — ไม่ให้ความสนุกบิดคำตอบ
  *   ไม่ใส่เสียง · สั่นเบา ๆ (Android) · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว"
@@ -265,6 +265,7 @@
     QS.forEach(function (q) { if (q.kind === 'section') { sec = q.title; return; } steps.push({ t: 'q', q: q, sec: sec }); });
     steps.push({ t: 'send' }); steps.push({ t: 'end' });
     var nAsk = steps.filter(function (x) { return x.t === 'q' || x.t === 'age'; }).length;
+    if (opt.start) steps.forEach(function (x, k) { if (x.t === 'q' && x.q.id === opt.start && !st.i) st.i = k; });   // 1.5.0 ตัวอย่างสดในตัวสร้าง: เริ่มที่ข้อที่กำลังแก้
 
     root.textContent = '';
     var wrap = el('div', 'sr ' + (fun ? 'sr-fun' : 'sr-plain') + ' sr-th-' + TK);
@@ -343,7 +344,7 @@
       bk.hidden = step.t === 'intro' || step.t === 'end';
       progress();
       var c = card();
-      try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}
+      if (!opt.noScroll) try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}   // 1.5.0 ตัวอย่างสดไม่เลื่อนหน้าตัวสร้าง
       if (step.t === 'intro') return rIntro(c);
       if (step.t === 'age') return rAge(c);
       if (step.t === 'send') return rSend(c);
