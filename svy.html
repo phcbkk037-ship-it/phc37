@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.37.1 — svy.html (PHC37-SVY-APP-1.1.2 · 11 ธ.ค. 2569 · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.38.0 — svy.html (PHC37-SVY-APP-1.2.0 · 11 ธ.ค. 2569 · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -415,7 +415,7 @@ table.tb{width:100%;border-collapse:collapse}
             else { acts.appendChild(btn('ตั้งค่า', 'sm', function () { go('edit/' + x.id); })); }
           }
           if (x.locked || scope === 'shared') acts.appendChild(btn('คัดลอกเป็นชุดใหม่', 'edit sm', function () { copy(x.id); }));
-          if (x.audience !== 'staff' && x.status !== 'draft') acts.appendChild(btn('QR', 'sm', function () { qr(x); }));
+          if (x.status !== 'draft') acts.appendChild(btn('QR', 'sm', function () { qr(x); }));
           r2.appendChild(ca); tb.appendChild(r2);
         });
         t.appendChild(tb); box.appendChild(t);
@@ -445,31 +445,102 @@ table.tb{width:100%;border-collapse:collapse}
   function closeModal() { $('modal').hidden = true; $('mbody').textContent = ''; }
   $('mx').addEventListener('click', closeModal);
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
-  function qr(x) {
-    var url = pubUrl(x.code), d = el('div', 'mb');
-    d.appendChild(el('h2', null, 'QR สำหรับประชาชน')); d.lastChild.style.margin = '0 0 4px';
+  /** 2.38.0 ลิงก์สำหรับเจ้าหน้าที่: เปิดแอป PHC37 → เข้าสู่ระบบ → หน้าตอบ (ตรวจสิทธิ์ที่เซิร์ฟเวอร์) */
+  function staffUrl(id) {
+    var base = (ST.me && ST.me.pwaUrl) || '';
+    if (!base) { try { base = new URL('./', window.parent.location.href).href; } catch (e) { base = new URL('./', location.href).href; } }
+    return base + '?open=svy&s=' + encodeURIComponent(id);
+  }
+  /** ตรา ศบส.37 เป็น data URL (หน้าพิมพ์ / รูป PNG · โหลดไม่ได้ = ไม่ใส่ตรา) */
+  function logoDataUrl() {
+    return fetch('icons/logo.png', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+      if (!b) return '';
+      return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result || '')); }; fr.onerror = function () { ok(''); }; fr.readAsDataURL(b); });
+    }).catch(function () { return ''; });
+  }
+  /** x = { id, code, title, status, audience } · audience both = สลับ QR ประชาชน / เจ้าหน้าที่ */
+  function qr(x, side) {
+    var aud = x.audience || 'public';
+    side = aud === 'staff' ? 'staff' : (aud === 'public' ? 'public' : (side || 'public'));
+    var url = side === 'staff' ? staffUrl(x.id) : pubUrl(x.code), d = el('div', 'mb');
+    d.appendChild(el('h2', null, side === 'staff' ? 'QR สำหรับเจ้าหน้าที่' : 'QR สำหรับประชาชน')); d.lastChild.style.margin = '0 0 4px';
     d.appendChild(el('div', 'hint', x.title));
+    if (aud === 'both') {
+      var sw = el('div', 'acts'); sw.style.margin = '8px 0 0';
+      sw.appendChild(btn('👥 ประชาชน', side === 'public' ? 'pri sm' : 'sm', function () { if (side !== 'public') qr(x, 'public'); }));
+      sw.appendChild(btn('🪪 เจ้าหน้าที่', side === 'staff' ? 'pri sm' : 'sm', function () { if (side !== 'staff') qr(x, 'staff'); }));
+      d.appendChild(sw);
+    }
     var q = el('div', 'qrbox', 'กำลังสร้าง QR…'); d.appendChild(q);
     var row = el('div', 'link'), inp = el('input', 'in'); inp.value = url; inp.readOnly = true; row.appendChild(inp);
     row.appendChild(btn('คัดลอก', 'sm', function () { inp.select(); try { navigator.clipboard.writeText(url).then(function () { toast('คัดลอกลิงก์แล้ว'); }, function () { document.execCommand('copy'); toast('คัดลอกลิงก์แล้ว'); }); } catch (e) { document.execCommand('copy'); toast('คัดลอกลิงก์แล้ว'); } }));
     d.appendChild(row);
     var acts = el('div', 'acts'); acts.style.marginTop = '12px';
-    acts.appendChild(btn('พิมพ์ QR ติดจุดบริการ', 'pri', function () { printQr(x, url); }));
-    acts.appendChild(btn('เปิดดูหน้าตอบ', '', function () { window.open(url, '_blank'); }));
+    acts.appendChild(btn(side === 'staff' ? 'พิมพ์ QR' : 'พิมพ์ QR ติดจุดบริการ', 'pri', function () { printQr(x, url, side); }));
+    acts.appendChild(btn('⬇ ดาวน์โหลดรูป QR (PNG)', '', function () { downloadQrPng(x, url, side); }));
+    if (side === 'public') acts.appendChild(btn('เปิดดูหน้าตอบ', '', function () { window.open(url, '_blank'); }));
     d.appendChild(acts);
-    d.appendChild(el('div', 'hint', 'ประชาชนสแกนแล้วตอบได้ทันที ไม่ต้องเข้าสู่ระบบ · ใช้มือถือหรือแท็บเล็ตของเจ้าหน้าที่ยื่นให้ตอบต่อกันได้'));
+    d.appendChild(el('div', 'hint', side === 'staff'
+      ? 'เจ้าหน้าที่สแกนแล้วเข้าแอป PHC37 (ยังไม่เข้าสู่ระบบ = ให้เข้าก่อน) แล้วเปิดหน้าตอบทันที · ตอบได้เฉพาะคนที่อยู่ในกลุ่มผู้ตอบ คนละ 1 ครั้ง'
+      : 'ประชาชนสแกนแล้วตอบได้ทันที ไม่ต้องเข้าสู่ระบบ · ใช้มือถือหรือแท็บเล็ตของเจ้าหน้าที่ยื่นให้ตอบต่อกันได้'));
     if (x.status !== 'open') d.appendChild(el('div', 'note warn', 'ตอนนี้ยังไม่เปิดรับคำตอบ — สแกนแล้วจะขึ้นว่าปิดรับ'));
     modal(d);
     qrSvg(url, 6).then(function (svg) { q.innerHTML = svg || '<span class="hint">แสดง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน</span>'; });
   }
-  function printQr(x, url) {
-    qrSvg(url, 10).then(function (svg) {
+  var QR_BR = 'ศูนย์บริการสาธารณสุข 37 ประสงค์ - สุดสาคร ตู้จินดา';
+  function printQr(x, url, side) {
+    Promise.all([qrSvg(url, 10), logoDataUrl()]).then(function (got) {
+      var svg = got[0], logo = got[1];
       if (!svg) return toast('สร้าง QR ไม่ได้ ใช้ลิงก์แทน', true);
       var w = window.open('', '_blank'); if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์', true);
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-      w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>QR แบบสอบถาม</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap"><style>body{font-family:Sarabun,sans-serif;text-align:center;padding:12mm;color:#1F3326}h1{font-size:26pt;margin:0 0 4mm}h2{font-size:18pt;font-weight:400;margin:0 0 8mm}.q{width:120mm;height:120mm;margin:0 auto}.q svg{width:100%;height:100%}p{font-size:15pt;line-height:1.6}.u{font-size:10pt;color:#555;word-break:break-all}</style></head><body>' +
-        '<h1>📝 สแกนเพื่อทำแบบสอบถาม</h1><h2>' + esc(x.title) + '</h2><div class="q">' + svg + '</div><p>ใช้เวลาไม่ถึง 2 นาที · ไม่ถามชื่อ เลขบัตร หรือเบอร์โทร</p><p class="u">' + esc(url) + '</p><p>ศูนย์บริการสาธารณสุข 37 ประสงค์ - สุดสาคร ตู้จินดา</p><script>setTimeout(function(){print()},600)<\/script></body></html>');
+      var staff = side === 'staff';
+      w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>QR แบบสอบถาม</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap"><style>@page{size:A4;margin:0}body{margin:0;font-family:Sarabun,sans-serif;text-align:center;padding:12mm;color:#1F3326}.lg{width:26mm;height:26mm;object-fit:contain;display:block;margin:0 auto 3mm}.br{font-size:13pt;margin:0 0 6mm}h1{font-size:26pt;margin:0 0 3mm}h2{font-size:18pt;font-weight:400;margin:0 0 7mm}.q{width:115mm;height:115mm;margin:0 auto}.q svg{width:100%;height:100%}p{font-size:15pt;line-height:1.6;margin:5mm 0 0}.u{font-size:10pt;color:#555;word-break:break-all}</style></head><body>' +
+        (logo ? '<img class="lg" src="' + logo + '" alt="ตรา ศบส.37">' : '') + '<div class="br">' + QR_BR + '</div>' +
+        '<h1>📝 สแกนเพื่อทำแบบสอบถาม' + (staff ? ' (เจ้าหน้าที่)' : '') + '</h1><h2>' + esc(x.title) + '</h2><div class="q">' + svg + '</div>' +
+        '<p>' + (staff ? 'เปิดด้วยมือถือที่เข้าสู่ระบบ PHC37 แล้ว · ตอบได้คนละ 1 ครั้ง' : 'ใช้เวลาไม่ถึง 2 นาที · ไม่ถามชื่อ เลขบัตร หรือเบอร์โทร') + '</p><p class="u">' + esc(url) + '</p>' +
+        '<script>document.fonts&&document.fonts.ready?document.fonts.ready.then(function(){setTimeout(function(){print()},300)}):setTimeout(function(){print()},800)<\/script></body></html>');
       w.document.close();
+    });
+  }
+  /** รูป QR เป็น PNG (กว้าง 1200 px): ตรา + ชื่อศูนย์ + ชื่อแบบสอบถาม + QR — เอาไปใส่โปสเตอร์ / ส่ง LINE */
+  function downloadQrPng(x, url, side) {
+    toast('กำลังสร้างรูป…');
+    Promise.all([qrSvg(url, 10), logoDataUrl()]).then(function (got) {
+      var svg = got[0], logo = got[1];
+      if (!svg) return toast('สร้าง QR ไม่ได้ (เน็ตไม่ออก)', true);
+      var load = function (src) { return new Promise(function (ok) { if (!src) return ok(null); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); };
+      var svgSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      Promise.all([load(svgSrc), load(logo), ready]).then(function (im) {
+        var qi = im[0], li = im[1];
+        if (!qi) return toast('สร้างรูปไม่สำเร็จ', true);
+        var W = 1200, P = 70, c = document.createElement('canvas'), g = c.getContext('2d');
+        var font = function (wt, px) { return wt + ' ' + px + 'px Sarabun, "Noto Sans Thai", sans-serif'; };
+        g.font = font(700, 54);
+        var words = String(x.title || ''), lines = [], cur = '';
+        Array.from(words).forEach(function (ch) { if (g.measureText(cur + ch).width > W - 2 * P && cur) { lines.push(cur); cur = ch; } else cur += ch; });
+        if (cur) lines.push(cur); lines = lines.slice(0, 3);
+        var top = P + (li ? 170 : 0), H = top + 50 + 30 + lines.length * 70 + 30 + (W - 2 * P - 160) + 40 + 60 + P;
+        c.width = W; c.height = H;
+        g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+        g.textAlign = 'center'; g.fillStyle = '#1F3326';
+        if (li) g.drawImage(li, W / 2 - 75, P, 150, 150);
+        g.font = font(400, 34); g.fillText(QR_BR, W / 2, top + 40);
+        g.font = font(700, 54); g.fillStyle = '#17693A';
+        lines.forEach(function (t, k) { g.fillText(t, W / 2, top + 50 + 30 + 55 + k * 70); });
+        var qs = W - 2 * P - 160, qy = top + 50 + 30 + lines.length * 70 + 30;
+        g.drawImage(qi, (W - qs) / 2, qy, qs, qs);
+        g.font = font(400, 34); g.fillStyle = '#4A5550';
+        g.fillText(side === 'staff' ? 'สแกนเพื่อตอบแบบสอบถาม (เจ้าหน้าที่ · เข้าสู่ระบบ PHC37)' : 'สแกนเพื่อทำแบบสอบถาม', W / 2, qy + qs + 60);
+        c.toBlob(function (b) {
+          if (!b) return toast('สร้างรูปไม่สำเร็จ', true);
+          var a = document.createElement('a'), u = URL.createObjectURL(b);
+          a.href = u; a.download = 'QR_' + String(x.title || 'แบบสอบถาม').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) + (side === 'staff' ? '_เจ้าหน้าที่' : '') + '.png';
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1000);
+          toast('ดาวน์โหลดรูป QR แล้ว');
+        }, 'image/png');
+      });
     });
   }
 
@@ -767,7 +838,7 @@ table.tb{width:100%;border-collapse:collapse}
           if (!o.ok) { toast(o.message, true); main.textContent = ''; buildEditor(res); return; }
           toast('เปิดรับคำตอบแล้ว'); ST.view = 'edit/' + o.survey.id; try { history.replaceState(null, '', '#edit/' + o.survey.id); } catch (e) {}
           main.textContent = ''; buildEditor(o);
-          if (o.survey.audience !== 'staff' && o.survey.kind !== 'person') qr({ id: o.survey.id, code: o.survey.code, title: o.survey.title, status: 'open' });
+          if (o.survey.kind !== 'person') qr({ id: o.survey.id, code: o.survey.code, title: o.survey.title, status: 'open', audience: o.survey.audience });
         });
       });
     }));
@@ -775,7 +846,7 @@ table.tb{width:100%;border-collapse:collapse}
       if (!window.confirm('ปิดรับคำตอบแบบสอบถามนี้? (ผลที่ตอบแล้วยังอยู่ครบ)')) return;
       api('svy.close', { id: S.id }).then(function (o) { if (!o.ok) return toast(o.message, true); toast('ปิดรับแล้ว'); main.textContent = ''; buildEditor(o); });
     }));
-    if (S.id && S.audience !== 'staff' && S.status !== 'draft' && !PERSON) bar.appendChild(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status }); }));
+    if (S.id && S.status !== 'draft' && !PERSON) bar.appendChild(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status, audience: S.audience }); }));
     if (PERSON) bar.insertBefore(btn('← กลับหน้าประเมินรายบุคคล', '', function () { go('person/' + S.owner + '/sets'); }), bar.children[2] || null);
     if (S.id && ((S.status === 'draft' && !locked) || ST.me.isSuper)) bar.appendChild(btn('ลบ', 'dan', function () {
       if (!window.confirm(locked ? 'ลบแบบสอบถามที่มีผู้ตอบแล้ว (ผู้ดูแลระบบสูงสุด)? ผลทั้งหมดจะไม่แสดงอีก' : 'ลบร่างแบบสอบถามนี้?')) return;
@@ -805,7 +876,7 @@ table.tb{width:100%;border-collapse:collapse}
       var S = r.survey, st = statusOf(S);
       var right = [];
       if (r.canManage) right.push(btn('ตั้งค่า / แชร์ผล', 'edit', function () { go('edit/' + S.id); }));
-      if (S.audience !== 'staff' && S.status !== 'draft') right.push(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status }); }));
+      if (S.status !== 'draft') right.push(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status, audience: S.audience }); }));
       right.push(btn('ส่งออก Excel', '', function () { exportCsv(S.id); }));
       right.push(btn('พิมพ์ / PDF', '', function () { window.print(); }));
       head(S.title, st[1] + ' · ' + audL(S.audience) + (S.audience !== 'public' ? ' · ' + (S.identity === 'named' ? 'ระบุตัวตน' : 'ไม่ระบุตัวตน') : '') + ' · ' + range(S.openOn, S.closeOn) + ' · ' + gLabel(S.owner), right);
@@ -1012,13 +1083,6 @@ table.tb{width:100%;border-collapse:collapse}
     d.appendChild(acts);
     modal(d);
     qrSvg(m.link, 6).then(function (svg) { q.innerHTML = svg || '<span class="hint">แสดง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน</span>'; });
-  }
-  /** ตรา ศบส.37 เป็น data URL (ใช้ในหน้าต่างพิมพ์ · โหลดไม่ได้ = ไม่ใส่ตรา) */
-  function logoDataUrl() {
-    return fetch('icons/logo.png', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
-      if (!b) return '';
-      return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result || '')); }; fr.onerror = function () { ok(''); }; fr.readAsDataURL(b); });
-    }).catch(function () { return ''; });
   }
   /** พิมพ์การ์ด: badge = บัตรห้อยคอ 5.4×8.6 ซม. · stand = ป้ายตั้งโต๊ะ A5 แนวตั้ง (QR ล่าง) · a4 = 12 ใบ/แผ่น */
   function printCards(group, style, ids) {
