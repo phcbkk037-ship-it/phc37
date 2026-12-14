@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) -->
+<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.0 (14 ธ.ค. 2569): นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
 <html lang="th">
 <head>
 <script>
@@ -1165,10 +1165,10 @@ window.addEventListener('error',function(e){ try{ if(window.__eldBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"ELD1-1.1.1","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
+const BOOT = {"version":"ELD1-1.2.0","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, endReasons:[], fyOptions:[], list:null, listAt:0, comms:null,
   board:null, boardFy:0, boardTab:'all', follow:null, followTab:'open', report:null, reportFy:0, file:null, fileFy:0, fileTab:'summary', back:'registry',
-  filters:{q:'',c:'',s:'ACTIVE',a:'',l:'',g:''}, bf:{q:'',c:''}, ff:{q:'',c:'',g:null} };
+  filters:{q:'',c:'',s:'ACTIVE',a:'',l:'',g:'',src:''}, bf:{q:'',c:''}, ff:{q:'',c:'',g:null} };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const TITLES = {dashboard:'ภาพรวม',registry:'ทะเบียนผู้สูงอายุ',board:'ประเมินประจำปี',follow:'ต้องติดตาม',reports:'รายงาน',settings:'ตั้งค่า',file:'แฟ้มผู้สูงอายุ'};
@@ -1241,6 +1241,10 @@ function reasonBox(title, html, label, ph, okText, min){
   });
 }
 function avatarChar(n){ n=String(n||'?').trim(); const pre=['นางสาว','นาย','นาง','ดร.']; for(const p of pre){ if(n.indexOf(p)===0){ n=n.slice(p.length).trim(); break; } } return n.charAt(0)||'?'; }
+/* 1.2.0 ป้ายแหล่งที่มา: ผลประเมินนำเข้าจาก Excel (สีเทาฟ้า · ไม่ชนสีปกติ/ผิดปกติ) */
+const IMP_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/></svg>';
+function impTag(short){ return `<span class="imptag" style="display:inline-flex;gap:5px;align-items:center;background:#E6EDF5;color:#2D4A6B;border:1px solid #C5D3E3;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;vertical-align:middle">${IMP_SVG}${short?'นำเข้า':'นำเข้าจาก Excel · เยี่ยมบ้าน'}</span>`; }
+function isImp(a){ return !!a&&a.Source==='EXCEL'; }
 function chip(text, tone){ return `<span class="chip tone-${esc(tone||'neutral')}">${esc(text)}</span>`; }
 function adlChip(l, score){ return l?chip(ADL_TH[l]+(score!==undefined&&score!==''?' ('+score+')':''),ADL_TONE[l]):''; }
 function grpName(k){ return (S.text.groups&&S.text.groups[k])||k||''; }
@@ -1377,14 +1381,15 @@ async function renderRegistry(){
       <select class="phc-select" onchange="S.filters.l=this.value;drawRegistry()">${opt('','กลุ่ม ADL: ทั้งหมด')}${Object.keys(ADL_TH).map(k=>opt(k,ADL_TH[k],f.l===k)).join('')}${opt('NONE','ยังไม่มีผล ADL',f.l==='NONE')}</select>
       <select class="phc-select" onchange="S.filters.g=this.value;drawRegistry()">${opt('','ลงทะเบียนโดย: ทุกกลุ่มงาน')}${[...new Set(S.workgroups.map(w=>w.key).concat(S.list.map(r=>r.CreatedByGroup).filter(Boolean)))].map(k=>opt(k,grpName(k),f.g===k)).join('')}</select>
       <select class="phc-select" onchange="S.filters.s=this.value;drawRegistry()">${opt('ACTIVE','อยู่ในทะเบียน',f.s==='ACTIVE')}${opt('INACTIVE','จำหน่ายแล้ว',f.s==='INACTIVE')}${opt('','ทุกสถานะ',f.s==='')}</select>
-      <select class="phc-select" onchange="S.filters.a=this.value;drawRegistry()">${opt('','การประเมินปีงบนี้: ทั้งหมด')}${opt('NONE','ยังไม่ประเมิน',f.a==='NONE')}${opt('INCOMPLETE','ยังไม่ครบ',f.a==='INCOMPLETE')}${opt('COMPLETE','ครบแล้ว',f.a==='COMPLETE')}</select></div>
+      <select class="phc-select" onchange="S.filters.a=this.value;drawRegistry()">${opt('','การประเมินปีงบนี้: ทั้งหมด')}${opt('NONE','ยังไม่ประเมิน',f.a==='NONE')}${opt('INCOMPLETE','ยังไม่ครบ',f.a==='INCOMPLETE')}${opt('COMPLETE','ครบแล้ว',f.a==='COMPLETE')}</select>
+      <select class="phc-select" onchange="S.filters.src=this.value;drawRegistry()" title="แหล่งที่มาของการประเมินปีงบนี้">${opt('','แหล่งที่มา: ทั้งหมด')}${opt('SYSTEM','บันทึกในระบบ',f.src==='SYSTEM')}${opt('EXCEL','นำเข้าจาก Excel',f.src==='EXCEL')}</select></div>
     <div id="regList"></div>`;
   drawRegistry();
 }
-function regRows(){ const f=S.filters, q=norm(f.q); return S.list.filter(r=>(!f.c||(r.CommunityName||'ไม่ระบุชุมชน')===f.c)&&(!f.s||r.Status===f.s)&&(!f.a||(r.assess?r.assess.Status:'NONE')===f.a)&&(!f.l||(r.adl?r.adl.level:'NONE')===f.l)&&(!f.g||r.CreatedByGroup===f.g)&&(!q||norm([r.FullName,r.ElderNo,r.HN,r.Phone].join(' ')).includes(q))); }
+function regRows(){ const f=S.filters, q=norm(f.q); return S.list.filter(r=>(!f.c||(r.CommunityName||'ไม่ระบุชุมชน')===f.c)&&(!f.s||r.Status===f.s)&&(!f.a||(r.assess?r.assess.Status:'NONE')===f.a)&&(!f.l||(r.adl?r.adl.level:'NONE')===f.l)&&(!f.g||r.CreatedByGroup===f.g)&&(!f.src||(f.src==='EXCEL'?!!(r.assess&&r.assess.Source==='EXCEL'):!!(r.assess&&r.assess.Source!=='EXCEL')))&&(!q||norm([r.FullName,r.ElderNo,r.HN,r.Phone].join(' ')).includes(q))); }
 function drawRegistry(){
   const rows=regRows(), el=$('regList'); if(!el) return;
-  el.innerHTML=`<div class="table-wrap"><table class="t rt"><thead><tr><th>ชื่อ-สกุล</th><th>เพศ / อายุ</th><th>กลุ่ม ADL</th><th>ชุมชน</th><th>โทร</th><th>ปีงบ ${S.dash?S.dash.fy:''}</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" onclick="openFile('${r.ElderID}',0,'registry')"><td><b>${esc(r.FullName)}</b><small>${esc(r.ElderNo)}${r.HN?' · HN '+esc(r.HN):''}${r.Status==='INACTIVE'?' · จำหน่ายแล้ว':''}</small>${r.CreatedByGroup?`<small>ลงทะเบียนโดย ${esc(grpName(r.CreatedByGroup))}</small>`:''}</td><td>${esc(SEX_TH[r.Sex]||'-')} · ${esc(r.Age)} ปี</td><td>${r.adl?adlChip(r.adl.level,r.adl.score)+`<small>ปีงบ ${r.adl.fy}</small>`:'<span class="muted">-</span>'}</td><td>${esc(r.CommunityName||'-')}</td><td class="nowrap">${esc(r.Phone||'-')}</td><td>${r.Status==='INACTIVE'&&!r.assess?'<span class="muted">-</span>':aChip(r.assess?r.assess.Status:'NONE',r.assess&&r.assess.DoneCount,r.assess&&r.assess.RequiredCount)}${r.openFollow?`<small>รอติดตาม ${r.openFollow} เรื่อง</small>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่พบรายชื่อ</td></tr>'}</tbody></table></div><p class="muted small">แสดง ${rows.length} จาก ${S.list.length} คน</p>`;
+  el.innerHTML=`<div class="table-wrap"><table class="t rt"><thead><tr><th>ชื่อ-สกุล</th><th>เพศ / อายุ</th><th>กลุ่ม ADL</th><th>ชุมชน</th><th>โทร</th><th>ปีงบ ${S.dash?S.dash.fy:''}</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" onclick="openFile('${r.ElderID}',0,'registry')"><td><b>${esc(r.FullName)}</b>${r.assess&&r.assess.Source==='EXCEL'?'<div style="margin-top:3px">'+impTag()+'</div>':''}<small>${esc(r.ElderNo)}${r.HN?' · HN '+esc(r.HN):''}${r.Status==='INACTIVE'?' · จำหน่ายแล้ว':''}</small>${r.CreatedByGroup?`<small>ลงทะเบียนโดย ${esc(grpName(r.CreatedByGroup))}</small>`:''}</td><td>${esc(SEX_TH[r.Sex]||'-')} · ${esc(r.Age)} ปี</td><td>${r.adl?adlChip(r.adl.level,r.adl.score)+`<small>ปีงบ ${r.adl.fy}</small>`:'<span class="muted">-</span>'}</td><td>${esc(r.CommunityName||'-')}</td><td class="nowrap">${esc(r.Phone||'-')}</td><td>${r.Status==='INACTIVE'&&!r.assess?'<span class="muted">-</span>':aChip(r.assess?r.assess.Status:'NONE',r.assess&&r.assess.DoneCount,r.assess&&r.assess.RequiredCount)}${r.openFollow?`<small>รอติดตาม ${r.openFollow} เรื่อง</small>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่พบรายชื่อ</td></tr>'}</tbody></table></div><p class="muted small">แสดง ${rows.length} จาก ${S.list.length} คน</p>`;
 }
 async function ensureComms(){ if(S.comms) return; try{ S.comms=await api('apiCommunities',false); }catch(e){ S.comms=[]; } }
 function commSelect(id, cur){ const list=S.comms||[]; const has=!cur||list.some(c=>c.CommunityName===cur); return `<select class="phc-select" id="${id}">${opt('','ไม่ระบุชุมชน')}${list.map(c=>opt(c.CommunityName,c.CommunityName+(c.SubDistrict?' ('+c.SubDistrict+')':''),c.CommunityName===cur)).join('')}${!has?opt(cur,cur,true):''}</select>`; }
@@ -1507,7 +1512,7 @@ function canChange(a){ return a.Status==='COMPLETE'?can('edit'):(can('add')||can
 function renderFile(){
   const F=S.file, v=F.elder, a=curA(), years=F.assessments.map(x=>x.FiscalYearBE), active=v.Status!=='INACTIVE';
   const hasCur=years.includes(F.fy);
-  const yTabs=years.map(y=>`<button class="tab ${y===S.fileFy?'on':''}" onclick="switchFy(${y})">ปีงบ ${y}</button>`).join('');
+  const yTabs=years.map(y=>{ const ay=F.assessments.find(x=>x.FiscalYearBE===y); return `<button class="tab ${y===S.fileFy?'on':''}" onclick="switchFy(${y})">ปีงบ ${y}${isImp(ay)?' '+impTag(true):''}</button>`; }).join('');
   $('content').innerHTML=`<button class="backlink" onclick="go('${S.back}')">← กลับ${esc(TITLES[S.back]||'')}</button>
     <div class="card"><div class="vhead"><div><h2>${esc(v.FullName)} ${F.adl?adlChip(F.adl.level,F.adl.score):''} ${active?'':chip('จำหน่ายแล้ว','neutral')}</h2>
       <div class="vmeta"><span>${esc(v.ElderNo)}</span><span>HN <b>${esc(v.HN||'-')}</b></span><span>เลขบัตร <b>${esc(v.CIDMasked||'-')}</b></span><span>${esc(SEX_TH[v.Sex]||'-')} · อายุ <b>${esc(v.Age)}</b> ปี (เกิด ${esc(shortDate(v.BirthDate))})</span><span>ชุมชน <b>${esc(v.CommunityName||'-')}</b></span><span>โทร <b>${esc(v.Phone||'-')}</b></span>${v.RegisteredDate?`<span>ลงทะเบียน ${esc(shortDate(v.RegisteredDate))} โดย <b>${esc(byWho(v.CreatedByName,v.CreatedByGroup))}</b></span>`:''}</div>
@@ -1515,8 +1520,33 @@ function renderFile(){
       ${v.AddressText?`<div class="vmeta"><span>ที่อยู่ ${esc(v.AddressText)}</span></div>`:''}${!active?`<div class="vmeta"><span>จำหน่าย ${esc(shortDate(v.EndDate))} · ${esc(v.EndReason||'')}</span></div>`:''}${v.Note?`<div class="vmeta"><span>หมายเหตุ ${esc(v.Note)}</span></div>`:''}</div>
       <div class="actions">${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="elderForm(S.file.elder)">✏️ แก้ไขข้อมูล</button>${active?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="endForm()">จำหน่าย</button>':'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reactivate()">กลับเข้าทะเบียน</button>'}`:''}${can('admin')&&!F.assessments.length?'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="delElder()">ลบ</button>':''}</div></div></div>
     <div class="fy-tabs">${yTabs}${!hasCur&&active&&can('add')?`<button class="phc-btn phc-btn--sm" onclick="startForm('${v.ElderID}','file')">▶ เริ่มประเมินปีงบ ${F.fy}</button>`:''}${!years.length&&!(!hasCur&&active&&can('add'))?'<span class="muted">ยังไม่มีการประเมิน</span>':''}</div>
-    <div id="aBody">${a?assessHtml(a):(years.length?'':`<div class="card empty">ยังไม่มีการประเมิน${active&&can('add')?' — กด "เริ่มประเมิน" เพื่อเริ่มบันทึก':''}</div>`)}</div>`;
-  if(a) bindTab(a);
+    <div id="aBody">${a?(isImp(a)?importedHtml(a):assessHtml(a)):(years.length?'':`<div class="card empty">ยังไม่มีการประเมิน${active&&can('add')?' — กด "เริ่มประเมิน" เพื่อเริ่มบันทึก':''}</div>`)}</div>`;
+  if(a&&!isImp(a)) bindTab(a);
+}
+/* 1.2.0 การประเมินที่นำเข้าจาก Excel: ผลสรุปอ่านอย่างเดียว · ประเมินเต็มในระบบแทนได้ */
+function importedHtml(a){
+  const secs=['BASIC','FBS','D1','D2','D3','D4','D5','D6','D7','D8','D9'];
+  const box=s=>{ const x=a.sections[s]; if(!x) return `<div class="imp-sec" style="border:1px dashed #C9D1CC;border-radius:12px;padding:10px 12px;background:#F8FAF8"><small class="muted">${esc(S.text.sectionShort[s]||s)}</small><b style="display:block;color:#4A5550">ไม่มีใน Excel</b></div>`;
+    return `<div class="imp-sec" style="border:1px solid #D8DED9;border-radius:12px;padding:10px 12px;background:#fff"><small class="muted">${esc(S.text.sectionShort[s]||s)}</small><div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin-top:2px"><b>${esc(x.Summary)}</b>${resChip(x.Result)}</div></div>`; };
+  const fl=(a.follow||[]).filter(f=>f.Status!=='CANCELLED');
+  return `<div class="card"><div class="alert-row" style="background:#E6EDF5;border:1px solid #C5D3E3;color:#2D4A6B;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">${IMP_SVG.replace('width="13" height="13"','width="26" height="26"')}<div style="flex:1;min-width:220px"><b>นำเข้าจาก Excel ของกลุ่มงานเยี่ยมบ้าน</b><div class="small">มีเฉพาะผลสรุป ไม่มีคำตอบรายข้อ · คัดกรองวันที่ ${esc(thDate(a.AssessDate,true))} · อายุ ${esc(a.AgeYears)} ปี · แก้ไขผลสรุปไม่ได้</div></div>
+      <div class="actions">${(can('add')||can('edit'))&&S.file.elder.Status!=='INACTIVE'?'<button class="phc-btn phc-btn--sm" onclick="replaceForm()">ประเมินเต็มในระบบ</button>':''}<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printAssess()">🖨️ พิมพ์ผลประเมิน</button>${can('admin')?'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="delAssess()">ลบการประเมิน</button>':''}</div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${secs.map(box).join('')}</div>
+    ${a.SourceNote?`<p class="muted small" style="margin:10px 0 0">หมายเหตุจาก Excel: ${esc(a.SourceNote)}</p>`:''}
+    <h3 style="margin-top:16px">รายการต้องติดตามจากผลนี้</h3>${fl.length?fl.map(f=>followRow(f,true)).join(''):'<p class="muted">ไม่มีผลผิดปกติ</p>'}
+    <p class="muted small">รายการที่ "ปิดแล้ว (นำเข้า)" ไม่ขึ้นในหน้าต้องติดตามของกลุ่มงานอื่น · ถ้ายังไม่ได้ส่งต่อ กด "เปิดใหม่ → ส่งต่อ" รายการจะไปถึงกลุ่มงานที่รับผิดชอบ</p></div>`;
+}
+function replaceForm(){
+  const a=curA(); if(!a) return; const fy=a.FiscalYearBE, from=(fy-544)+'-10-01', to=(fy-543)+'-09-30', t=todayKey(), max=to<t?to:t;
+  openModal('ประเมินเต็มในระบบ (แทนผลนำเข้า)',`<p style="margin-top:0">ระบบจะเริ่มการประเมินใหม่ปีงบ ${fy} แทนผลที่นำเข้าจาก Excel · ผลเดิมเก็บในประวัติ · รายการติดตามที่เปิดใหม่แล้วย้ายมาอยู่กับการประเมินใหม่</p>${field('วันที่ประเมิน',dateField('rpDate',max,{min:from,max:max}),'',1)}${field('เหตุผล','<input class="phc-input" id="rpWhy" value="ประเมินครบทุกหัวข้อในระบบ">','',1)}`,
+    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="rpBtn" onclick="replaceImported()">เริ่มประเมินใหม่</button>`,'sm');
+}
+async function replaceImported(){
+  const a=curA(), k=dateVal('rpDate'), why=$('rpWhy').value.trim(); if(!a||!k){ toast('กรุณาเลือกวันที่ประเมิน',true); return; }
+  const b=$('rpBtn'); setBusy(b,true,'กำลังเริ่ม…');
+  try{ const d=await api('apiReplaceImported',{ AssessID:a.AssessID, AssessDate:k, reason:why }); closeModal(); S.list=null; S.board=null; S.follow=null; clearDrafts(); S.fileTab='main';
+    showFile(d.file, a.FiscalYearBE, S.back, true); toast('เริ่มการประเมินใหม่แล้ว'+(d.keptFollow?' · ย้ายรายการติดตาม '+d.keptFollow+' เรื่อง':'')); }
+  catch(e){ toast(e.message,true); setBusy(b,false); }
 }
 
 /* ----- assessment workspace ----- */
@@ -1596,6 +1626,8 @@ function summaryHtml(a){
 }
 function rcText(f){ const o=f.RecheckOutcome?S.text.recheck[f.RecheckOutcome]:''; const val=f.RecheckSys!==''&&f.RecheckSys!=null&&f.RecheckSys!==undefined&&String(f.RecheckSys)!==''?f.RecheckSys+'/'+f.RecheckDia:(f.RecheckFbs!==''&&f.RecheckFbs!=null&&String(f.RecheckFbs)!==''?'FBS '+f.RecheckFbs:''); return esc([val,o].filter(Boolean).join(' → ')); }
 function followRow(f, inFile){
+  if(f.Status==='IMPORTED') return `<div class="flag-row"><span>${IMP_SVG}</span><div><b>${esc(f.Title)}</b><small>${esc(f.Detail||'')}</small><small>ส่งถึง: ${grpChips(f.Groups,S.user.groupKey)}</small><small>${chip('ปิดแล้ว (นำเข้า)','neutral')}</small></div>
+    <div class="actions">${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reopenFollow('${f.FollowID}',${inFile?1:0},1)">เปิดใหม่ → ส่งต่อ</button>`:''}</div></div>`;
   const done=f.Status==='DONE';
   return `<div class="flag-row ${f.Priority==='URGENT'&&!done?'u':''}"><span>${done?'✅':(f.Priority==='URGENT'?'🚨':'🚩')}</span><div><b>${esc(f.Title)}</b><small>${esc(f.Detail||'')}</small><small>${grpChips(f.Groups,S.user.groupKey)}</small>${done?`<small>✓ ${esc(S.text.action[f.ActionType]||f.ActionType)} ${esc(shortDate(f.ActionDate))}${f.ActionNote?' · '+esc(f.ActionNote):''} (${esc(f.ActionByName||'')}${f.ActionGroup?' · '+esc(grpName(f.ActionGroup)):''})</small>${rcText(f)?`<small>ตรวจซ้ำ: ${rcText(f)}</small>`:''}`:''}</div>
     <div class="actions">${!done&&can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm('${f.FollowID}',${inFile?1:0})">บันทึกการติดตาม</button>`:''}${done&&can('edit')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="reopenFollow('${f.FollowID}',${inFile?1:0})">เปิดใหม่</button>`:''}</div></div>`;
@@ -1836,8 +1868,8 @@ async function saveFollow(id, inFile){
     if(inFile&&d.file) showFile(d.file,S.fileFy,S.back,true); else if(S.page==='follow') drawFollowShell(); }
   catch(e){ toast(e.message,true); setBusy(b,false); }
 }
-async function reopenFollow(id, inFile){
-  if(!(await confirmBox('เปิดรายการติดตามใหม่','ล้างสถานะ "ติดตามแล้ว" ของรายการนี้ให้กลับเป็น "รอติดตาม"?','เปิดใหม่'))) return;
+async function reopenFollow(id, inFile, imp){
+  if(!(await confirmBox('เปิดรายการติดตามใหม่',imp?'รายการนี้มาจากผลที่นำเข้าจาก Excel · เปิดใหม่แล้วจะขึ้นในหน้า "ต้องติดตาม" ของกลุ่มงานที่รับผิดชอบ':'ล้างสถานะ "ติดตามแล้ว" ของรายการนี้ให้กลับเป็น "รอติดตาม"?','เปิดใหม่'))) return;
   try{ const d=await api('apiReopenFollow',{FollowID:id, withFile:!!inFile}); S.follow=d.follow; afterDash(d.dashboard); toast('เปิดรายการใหม่แล้ว'); if(inFile&&d.file) showFile(d.file,S.fileFy,S.back,true); else if(S.page==='follow') drawFollowShell(); }
   catch(e){ toast(e.message,true); }
 }
@@ -1856,7 +1888,7 @@ async function renderReports(){
   if(S.reportTab==='compare') return renderCompare();
   const fy=S.reportFy||(S.dash&&S.dash.fy);
   if(!S.report||S.report.fy!==fy) loading('กำลังคำนวณรายงาน…');
-  try{ S.report=await api('apiReport',{fy, group:S.rg||'', regGroup:S.rrg||''}); S.reportFy=S.report.fy; }catch(e){ if(!S.report){ errBox(e); return; } toast(e.message,true); }
+  try{ S.report=await api('apiReport',{fy, group:S.rg||'', regGroup:S.rrg||'', source:S.rsrc||''}); S.reportFy=S.report.fy; }catch(e){ if(!S.report){ errBox(e); return; } toast(e.message,true); }
   if(S.page==='reports') drawReport();
 }
 function distRows(map, keys, labels, n, tones){ return `<div class="dist">${keys.map(k=>{ const c=map[k]||0, p=n?Math.round(c*1000/n)/10:0; return `<div class="dist-row"><span>${esc(labels[k]||k)}</span><div class="dist-track"><div class="${(tones||{})[k]||''}" style="width:${p}%"></div></div><span class="num">${c} (${p}%)</span></div>`; }).join('')}</div>`; }
@@ -1865,7 +1897,7 @@ function drawReport(){
   const R=S.report, T=R.total, B=R.basic, tx=R.text;
   const nb=B.n, one=(lab,c,n)=>`<div class="dist-row"><span>${esc(lab)}</span><div class="dist-track"><div class="w" style="width:${n?Math.round(c*100/n):0}%"></div></div><span class="num">${c} (${n?Math.round(c*1000/n)/10:0}%)</span></div>`;
   $('content').innerHTML=reportTabs()+`<div class="page-head"><div><h2>รายงานปีงบประมาณ ${R.fy}</h2><p>${esc(shortDate(R.range.from))} – ${esc(shortDate(R.range.to))} · นับตามวันที่ประเมิน${grpFilterText(R.filter)?' · <b>'+esc(grpFilterText(R.filter))+'</b>':''}</p></div>
-    <div class="actions"><select class="phc-select" onchange="S.reportFy=Number(this.value);renderReports()">${R.fyOptions.map(y=>opt(y,'ปีงบประมาณ '+y,y===R.fy)).join('')}</select>${grpFilterHtml(R.groupOptions,'renderReports()')}<button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์รายงาน</button></div></div>
+    <div class="actions"><select class="phc-select" onchange="S.reportFy=Number(this.value);renderReports()">${R.fyOptions.map(y=>opt(y,'ปีงบประมาณ '+y,y===R.fy)).join('')}</select>${grpFilterHtml(R.groupOptions,'renderReports()')}<select class="phc-select" title="แหล่งที่มาของการประเมิน" onchange="S.rsrc=this.value;renderReports()">${opt('','แหล่งที่มา: ทั้งหมด',!S.rsrc)}${opt('SYSTEM','บันทึกในระบบ',S.rsrc==='SYSTEM')}${opt('EXCEL','นำเข้าจาก Excel',S.rsrc==='EXCEL')}</select><button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์รายงาน</button></div></div>
     ${R.filter&&R.filter.group?'<div class="alert-row i" style="margin-bottom:12px"><b>กรองตามกลุ่มงานที่ประเมิน</b><span>นับเฉพาะคนที่ '+esc(grpName(R.filter.group))+' เริ่มประเมินในปีงบนี้ · คนที่ยังไม่ประเมินไม่อยู่ในรายงานนี้</span></div>':''}<div class="grid g4"><div class="stat"><span>ผู้สูงอายุที่ต้องประเมิน</span><b>${T.roster} คน</b><i>${R.filter&&R.filter.group?'ที่กลุ่มนี้ประเมิน':'อยู่ในทะเบียนในปีงบนี้'}</i></div><div class="stat ${T.coverage===100?'good':'warn'}"><span>ประเมินครบ</span><b>${T.complete} คน</b><i>ความครอบคลุม ${pc(T.coverage)}</i></div><div class="stat"><span>ยังไม่ครบ / ยังไม่ประเมิน</span><b>${T.incomplete} / ${T.none}</b><i>คน</i></div><div class="stat ${T.abnormal?'warn':'good'}"><span>พบผลผิดปกติอย่างน้อย 1 เรื่อง</span><b>${T.abnormal} คน</b><i>ติดตามแล้ว ${R.follow.done}/${R.follow.total} เรื่อง</i></div></div>
     <div class="grid g2" style="margin-top:14px;align-items:start">
       <div class="card"><h3>ดัชนีมวลกาย (BMI) <small class="muted">${nb} คน</small></h3>${distRows(B.bmi,['UNDER','NORMAL','OVER','OBESE1','OBESE2'],tx.bmi,nb,{UNDER:'w',OVER:'w',OBESE1:'d',OBESE2:'d'})}
@@ -1962,6 +1994,7 @@ function printCompare(){
 function renderSettings(){
   const s=S.settings;
   $('content').innerHTML=`<div class="page-head"><div><h2>ตั้งค่า</h2><p>ค่ากติกาของระบบ</p></div></div>
+    ${S.user&&S.user.isSuper?`<div class="card" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#C5D3E3"><div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px">${IMP_SVG} นำเข้าผลคัดกรองจาก Excel (กลุ่มงานเยี่ยมบ้าน)</h3><p class="muted small" style="margin:0">เฉพาะ superadmin · ตรวจทดลองก่อนเสมอ · คนต้องมีในเวชระเบียนกลาง · คนที่มีการประเมินปีงบเดียวกันในระบบแล้วจะไม่ถูกนำเข้าทับ</p></div><button class="phc-btn" onclick="impOpen()">เลือกไฟล์ Excel</button></div>`:''}
     <div class="grid g2" style="align-items:start"><div class="card"><div class="form-grid">${field('อายุขั้นต่ำที่ลงทะเบียนเป็นผู้สูงอายุ (ปี)',`<input class="phc-input" type="number" min="50" max="90" id="setAge" value="${esc(s.GERIATRIC_AGE)}">`,'full')}${field('สถานที่ให้บริการตั้งต้น',`<input class="phc-input" id="setLoc" value="${esc(s.SERVICE_LOCATION)}">`,'full')}</div>
       <p class="muted small">เปลี่ยนอายุ มีผลกับการลงทะเบียนใหม่ (คนที่ลงทะเบียนแล้วยังอยู่ในทะเบียน)</p><div class="actions" style="margin-top:12px"><button class="phc-btn" id="setSave" onclick="saveSettings()">บันทึก</button></div></div>
     <div class="card"><h3>เกณฑ์ที่ระบบใช้ (${esc(S.ruleVersion||'')})</h3><ul class="crit">
@@ -1976,6 +2009,103 @@ function renderSettings(){
       <li>Mini-Cog ≤ 2 ผิดปกติ · อาการทางตา/ระบบประสาทเร่งด่วน = เร่งด่วน · ประเมินไม่ได้ = ต้องติดตาม</li></ul>
       <h3 style="margin-top:14px">กลุ่มที่รับผิดชอบงานติดตาม</h3><ul class="crit"><li>ความดัน · FBS · การมองเห็น · โภชนาการ → OPD + เยี่ยมบ้าน</li><li>การใช้ยา → เภสัชกรรม · ช่องปาก → ทันตกรรม</li><li>ซึมเศร้า · ความจำ → สุขภาพจิต + OPD + เยี่ยมบ้าน</li><li>หกล้ม · กระดูกพรุน → กายภาพบำบัด + OPD + เยี่ยมบ้าน</li><li>ADL ติดบ้าน/ติดเตียง → เยี่ยมบ้าน + สังคมสงเคราะห์ + OPD + สุขภาพจิต</li><li>ไม่มีผู้ดูแล/ปัญหาสังคม → สังคมสงเคราะห์ + เยี่ยมบ้าน</li></ul></div></div>`;
 }
+/* =====================================================================
+ * 1.2.0 นำเข้าผลคัดกรองจาก Excel (แบบบันทึกการให้บริการคลินิกผู้สูงอายุ · กลุ่มงานเยี่ยมบ้าน)
+ * - อ่านไฟล์ในเครื่อง (SheetJS) · ไม่ใช้ช่อง "แปลผล" (สูตรค้าง) · คำนวณจากคะแนนใหม่ที่ Edge
+ * - แก้ปีอัตโนมัติ (1969 → 2569 · ปีนอกปีงบ → ปีในปีงบ) · คนซ้ำ = นำเข้าแถววันที่ล่าสุด
+ * - ส่งไป Edge เฉพาะช่องที่ใช้ (ไม่ส่งชื่อ/ที่อยู่) ทีละ 25 แถว · ทดลองก่อน แล้วค่อยนำเข้าจริง
+ * ===================================================================== */
+const IMP = { rows:null, local:[], res:{}, fy:0, file:'' };
+function impLoadLib(){ if(window.XLSX) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('โหลดตัวอ่าน Excel ไม่ได้ กรุณาตรวจอินเทอร์เน็ต')); document.head.appendChild(sc); }); }
+function impOpen(){
+  openModal('นำเข้าผลคัดกรองจาก Excel',`<p style="margin-top:0">เลือกไฟล์ "แบบบันทึกการให้บริการคลินิกผู้สูงอายุ" (.xlsx) · ระบบอ่านไฟล์ในเครื่องนี้ แล้วส่งเฉพาะเลขบัตร วันที่ และผลคัดกรองไปตรวจ</p><input type="file" id="impFile" accept=".xlsx,.xls" class="phc-input" onchange="impRead(this.files[0])"><div id="impBody" style="margin-top:12px"></div>`,
+    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button>`,'lg');
+}
+function impNum(v){ if(v===null||v===undefined||typeof v==='boolean') return null; if(typeof v==='number') return isFinite(v)?v:null; const t=String(v).replace(/,/g,'').trim(); if(!t||!/^-?\d+(\.\d+)?$/.test(t)) return null; return Number(t); }
+function impTxt(v){ const t=v===null||v===undefined?'':String(v).trim(); return /^-+$/.test(t)?'':t; }
+function impDate(v, fy){
+  let y,m,d;
+  if(typeof v==='number'&&v>1000){ const dd=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5); y=dd.getUTCFullYear(); m=dd.getUTCMonth()+1; d=dd.getUTCDate(); }   // เลขวันของ Excel (ไม่ผ่านเขตเวลา)
+  else if(v instanceof Date&&!isNaN(v)){ const dd=new Date(v.getTime()+12*3600e3); y=dd.getFullYear(); m=dd.getMonth()+1; d=dd.getDate(); }
+  else { const t=impTxt(v), mm=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if(!mm) return null; d=+mm[1]; m=+mm[2]; y=+mm[3]; if(y<100) y+=2500; }
+  const fixes=[]; let be=y>2400?y:(y<2000?2500+(y%100):y+543);
+  if(y<2000) fixes.push('ปี '+y+' → '+be);
+  if(fy){ const want=m>=10?fy-1:fy; if(be!==want){ fixes.push('ปี '+be+' → '+want+' (ให้อยู่ในปีงบ '+fy+')'); be=want; } }
+  const ce=be-543, key=ce+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  return { key, fixes, shown:d+'/'+m+'/'+be };
+}
+function impParse(aoa){
+  let h=-1, fy=0;
+  for(let i=0;i<Math.min(aoa.length,12);i++){ const r=aoa[i]||[]; const t=r.map(x=>x==null?'':String(x)).join(' '); const m=t.match(/ปีงบประมาณ\s*(25\d\d)/); if(m&&!fy) fy=+m[1]; if(String(r[2]||'').indexOf('เลขประจำตัว')>=0){ h=i; break; } }
+  if(h<0||String((aoa[h]||[])[13]||'').trim()!=='BP'||String((aoa[h]||[])[20]||'').trim()!=='ADL') throw new Error('รูปแบบไฟล์ไม่ตรงกับแบบบันทึกการให้บริการคลินิกผู้สูงอายุ (หาแถวหัวตาราง เลขประจำตัวประชาชน / BP / ADL ไม่พบ)');
+  const rows=[];
+  for(let i=h+2;i<aoa.length;i++){
+    const r=aoa[i]||[]; const cidRaw=r[2], name=impTxt(r[6]);
+    if((cidRaw===null||cidRaw===undefined||cidRaw==='')&&!name) continue;
+    const cid=typeof cidRaw==='number'?cidRaw.toFixed(0):String(cidRaw||'').replace(/\D/g,'');
+    const dt=impDate(r[1], fy), mc=r[33];
+    rows.push({ i:i+1, name, community:impTxt(r[5]), shownDate:dt?dt.shown:impTxt(r[1]),
+      p:{ i:i+1, date:dt?dt.key:'', cid, hn:impTxt(r[3]), sex:impNum(r[7]), age:impNum(r[8]), community:impTxt(r[5]), dm:impNum(r[10])===1, ht:impNum(r[11])===1, other:impTxt(r[12]),
+        bp:impTxt(r[13]), dtxF:impNum(r[14]), dtxN:impNum(r[15]), weight:impNum(r[16]), height:impNum(r[17]), adl:impNum(r[20]), visR:impNum(r[22]), visL:impNum(r[23]), med:impNum(r[26]),
+        fallQ:impNum(r[27]), fallT:impNum(r[28]), nut:impNum(r[29]), oral:impNum(r[30]), q2:impNum(r[31]), minicog:typeof mc==='boolean'?null:impNum(mc), urine:impNum(r[35]), hearR:impNum(r[38]), hearL:impNum(r[39]),
+        fixes:(dt?dt.fixes:[]).concat(typeof mc==='boolean'?['Mini-Cog เป็น '+(mc?'TRUE':'FALSE')+' → ไม่ได้ประเมิน']:[]) } });
+  }
+  // คนซ้ำ: เก็บแถววันที่ล่าสุด
+  const best={};
+  rows.forEach(x=>{ const c=x.p.cid; if(c.length!==13) return; const b=best[c]; if(!b||x.p.date>b.p.date) best[c]=x; });
+  rows.forEach(x=>{ const c=x.p.cid, b=best[c]; if(c.length===13&&b!==x){ x.local='ซ้ำกับแถวที่ '+b.i+' (นำเข้าแถววันที่ล่าสุด)'; } else if(!x.p.date) x.local='อ่านวันที่คัดกรองไม่ได้'; });
+  return { rows, fy };
+}
+async function impRead(f){
+  const el=$('impBody'); if(!f) return; el.innerHTML='<p class="muted">กำลังอ่านไฟล์…</p>';
+  try{ await impLoadLib(); const buf=await f.arrayBuffer(); const wb=XLSX.read(buf,{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]], aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const P=impParse(aoa); IMP.rows=P.rows; IMP.fy=P.fy; IMP.file=f.name; IMP.res={};
+    const fixed=P.rows.filter(x=>x.p.fixes.length).length, loc=P.rows.filter(x=>x.local).length;
+    el.innerHTML=`<div class="alert-row i">ไฟล์ <b>${esc(f.name)}</b> · ชีต ${esc(wb.SheetNames[0])} · ปีงบ ${esc(P.fy||'-')} · ${P.rows.length} แถว · ระบบแก้ให้ ${fixed} แถว · ข้ามในเครื่อง ${loc} แถว (คนซ้ำ/วันที่อ่านไม่ได้)</div>
+      <div class="actions" style="margin-top:12px"><button class="phc-btn" id="impDry" onclick="impRun(false)">ตรวจกับระบบ (ทดลอง ยังไม่บันทึก)</button></div><div id="impOut" style="margin-top:12px"></div>`;
+  }catch(e){ el.innerHTML=`<p style="color:#B42318">${esc(e.message)}</p>`; }
+}
+async function impRun(commit){
+  const out=$('impOut'), btn=$(commit?'impGo':'impDry'); if(!IMP.rows) return;
+  const todo=IMP.rows.filter(x=>!x.local&&(!commit||(IMP.res[x.i]&&IMP.res[x.i].status==='ok')));
+  if(commit&&!(await confirmBox('นำเข้าจริง','นำเข้า '+todo.length+' รายเข้าระบบผู้สูงอายุ · ผลประเมินติดป้าย "นำเข้าจาก Excel" · รายการต้องติดตามเป็น "ปิดแล้ว (นำเข้า)"','นำเข้า'))) return;
+  setBusy(btn,true,commit?'กำลังนำเข้า…':'กำลังตรวจ…');
+  const N=25; let done=0;
+  for(let k=0;k<todo.length;k+=N){
+    const part=todo.slice(k,k+N);
+    out.innerHTML=`<div class="progress"><div style="width:${Math.round(done*100/(todo.length||1))}%"></div></div><p class="muted small">${commit?'นำเข้า':'ตรวจ'}แล้ว ${done}/${todo.length} แถว…</p>`;
+    try{ const d=await api('apiImportExcel',{ rows:part.map(x=>x.p), commit, fileName:IMP.file }); (d.rows||[]).forEach(o=>{ IMP.res[o.i]=Object.assign(o,{committed:commit&&o.status==='ok'}); }); }
+    catch(e){ part.forEach(x=>{ IMP.res[x.i]={ i:x.i, status:'error', reason:e.message }; }); }
+    done+=part.length;
+  }
+  setBusy(btn,false); if(commit){ S.list=null; S.board=null; S.follow=null; S.report=null; }
+  impShow(commit);
+}
+function impShow(committed){
+  const out=$('impOut'), all=IMP.rows, R=IMP.res;
+  const st=x=>x.local?'local':(R[x.i]?R[x.i].status:'none');
+  const ok=all.filter(x=>st(x)==='ok'), ex=all.filter(x=>st(x)==='exists'), sk=all.filter(x=>['skip','error','local'].includes(st(x)));
+  const reasons={}; sk.forEach(x=>{ const r=(x.local||R[x.i].reason||'').replace(/แถวที่ \d+/,'แถวอื่น').replace(/อายุ \d+ ปี/,'อายุ'); reasons[r]=(reasons[r]||0)+1; });
+  const nNew=ok.filter(x=>R[x.i].elder==='new').length, nAb=ok.reduce((t,x)=>t+(R[x.i].abnormal||0),0);
+  out.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+      <div class="card" style="margin:0"><small class="muted">${committed?'นำเข้าแล้ว':'นำเข้าได้'}</small><b style="display:block;font-size:24px">${ok.length} ราย</b><small>ลงทะเบียนใหม่ ${nNew} · มีในทะเบียนแล้ว ${ok.length-nNew}</small></div>
+      <div class="card" style="margin:0"><small class="muted">มีการประเมินในระบบแล้ว (ไม่นำเข้าทับ)</small><b style="display:block;font-size:24px">${ex.length} ราย</b></div>
+      <div class="card" style="margin:0"><small class="muted">ไม่ได้นำเข้า</small><b style="display:block;font-size:24px">${sk.length} แถว</b></div>
+      <div class="card" style="margin:0"><small class="muted">รายการต้องติดตาม (ปิดแล้ว · นำเข้า)</small><b style="display:block;font-size:24px">${nAb} เรื่อง</b></div></div>
+    ${Object.keys(reasons).length?`<h3 style="margin-top:14px">เหตุที่ไม่ได้นำเข้า</h3><ul class="crit">${Object.keys(reasons).map(r=>`<li>${esc(r)} — ${reasons[r]} แถว</li>`).join('')}</ul>`:''}
+    <div class="actions" style="margin-top:12px"><button class="phc-btn phc-btn--secondary" onclick="impExport()">⬇️ ไฟล์รายการให้เจ้าหน้าที่ (.xlsx)</button>${!committed&&ok.length?`<button class="phc-btn" id="impGo" onclick="impRun(true)">นำเข้าจริง ${ok.length} ราย</button>`:''}${committed?'<button class="phc-btn" onclick="closeModal();go(\'registry\')">ไปที่ทะเบียน</button>':''}</div>`;
+}
+function impExport(){
+  const R=IMP.res, rows=IMP.rows;
+  const skip=rows.filter(x=>x.local||(R[x.i]&&R[x.i].status!=='ok')).map(x=>({ 'แถวที่':x.i, 'ชื่อ-สกุล':x.name, 'ชุมชน':x.community, 'วันที่คัดกรอง':x.shownDate, 'เหตุผล':x.local||(R[x.i]?R[x.i].reason:'ยังไม่ได้ตรวจ'),
+    'ต้องทำ':x.local?'ตรวจว่าใช้ผลแถวไหน ถ้าไม่ใช่แถวล่าสุดให้ประเมินในระบบ':(R[x.i]&&R[x.i].status==='exists'?'ไม่ต้องทำ (มีในระบบแล้ว)':'แก้ข้อมูลแล้วลงทะเบียน/ประเมินในระบบเอง') }));
+  const fixed=rows.filter(x=>x.p.fixes.length&&R[x.i]&&R[x.i].status==='ok').map(x=>({ 'แถวที่':x.i, 'ชื่อ-สกุล':x.name, 'วันที่ที่ใช้':x.p.date?(+x.p.date.slice(8)+'/'+(+x.p.date.slice(5,7))+'/'+(+x.p.date.slice(0,4)+543)):'', 'ระบบแก้ให้':x.p.fixes.join(' · '), 'สถานะ':R[x.i].committed?'นำเข้าแล้ว':'จะนำเข้า' }));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(skip.length?skip:[{ 'แถวที่':'', 'เหตุผล':'ไม่มี' }]), 'ไม่ได้นำเข้า');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fixed.length?fixed:[{ 'แถวที่':'', 'ระบบแก้ให้':'ไม่มี' }]), 'แก้ให้แล้ว รอตรวจทาน');
+  XLSX.writeFile(wb, 'รายการนำเข้าผู้สูงอายุ_'+todayKey()+'.xlsx');
+}
 async function saveSettings(){ const b=$('setSave'); setBusy(b,true);
   try{ const d=await api('apiSaveSettings',{GERIATRIC_AGE:$('setAge').value.trim(), SERVICE_LOCATION:$('setLoc').value.trim()}); S.settings=d.settings; afterDash(d.dashboard); S.list=null; S.board=null; toast('บันทึกการตั้งค่าแล้ว'); renderSettings(); }
   catch(e){ toast(e.message,true); setBusy(b,false); } }
@@ -1988,10 +2118,10 @@ function ynTh(v){ return v==='YES'?'ใช่':v==='NO'?'ไม่ใช่':'-'
 function printAssess(){
   const a=curA(), v=S.file.elder, sec=a.sections, b=(sec.BASIC&&sec.BASIC.input)||{}, fb=(sec.FBS&&sec.FBS.input)||{};
   const lab=(f,val)=>{ if(f.t==='yn') return ynTh(val); if(f.t==='seg'){ const o=f.o.find(x=>String(x[0])===String(val)); return o?o[1]:(val||'-'); } return val===''||val===undefined?'-':val; };
-  const kvSec=(s)=>{ const x=sec[s]; if(!x) return '<p class="phc-p-note">ยังไม่บันทึก</p>'; const raw=x.input, c={sex:v.Sex,age:a.AgeYears}; const rows=FS[s].filter(f=>f.k&&f.t!=='chk'&&(!f.show||f.show(raw,c))&&raw[f.k]!==undefined&&raw[f.k]!=='').map(f=>`<tr><th>${esc(f.l)}</th><td>${esc(lab(f,raw[f.k]))}</td></tr>`).join(''); return `<table class="phc-p-kv"><tbody>${x.input.unableToAssess?`<tr><th>ประเมินไม่ได้</th><td>${esc(S.text.unable[x.input.unableReasonCode]||'')} ${esc(x.input.unableReasonDetail||'')}</td></tr>`:rows}<tr><th>ผล</th><td><b>${esc(x.Summary)}</b></td></tr></tbody></table>`; };
+  const kvSec=(s)=>{ const x=sec[s]; if(!x) return '<p class="phc-p-note">'+(isImp(a)?'ไม่มีใน Excel':'ยังไม่บันทึก')+'</p>'; if(isImp(a)) return '<p class="phc-p-note">'+esc(x.Summary)+'</p>'; const raw=x.input, c={sex:v.Sex,age:a.AgeYears}; const rows=FS[s].filter(f=>f.k&&f.t!=='chk'&&(!f.show||f.show(raw,c))&&raw[f.k]!==undefined&&raw[f.k]!=='').map(f=>`<tr><th>${esc(f.l)}</th><td>${esc(lab(f,raw[f.k]))}</td></tr>`).join(''); return `<table class="phc-p-kv"><tbody>${x.input.unableToAssess?`<tr><th>ประเมินไม่ได้</th><td>${esc(S.text.unable[x.input.unableReasonCode]||'')} ${esc(x.input.unableReasonDetail||'')}</td></tr>`:rows}<tr><th>ผล</th><td><b>${esc(x.Summary)}</b></td></tr></tbody></table>`; };
   const fl=(a.follow||[]).filter(f=>f.Status!=='CANCELLED');
   const doms=a.Geriatric?['D1','D2','D3','D4','D5','D6','D7','D8','D9'].map(s=>`<div class="phc-p-section"><h2>${esc(S.text.section[s])}</h2>${kvSec(s)}</div>`).join(''):'';
-  kitPrint({ title:'แบบบันทึกผลการประเมินสุขภาพผู้สูงอายุ ปีงบประมาณ '+a.FiscalYearBE, docNo:v.ElderNo, docDate:shortDate(a.AssessDate), density:'compact',
+  kitPrint({ title:'แบบบันทึกผลการประเมินสุขภาพผู้สูงอายุ ปีงบประมาณ '+a.FiscalYearBE+(isImp(a)?' (นำเข้าจาก Excel · ผลสรุป)':''), docNo:v.ElderNo, docDate:shortDate(a.AssessDate), density:'compact',
     meta:[['ชื่อ-สกุล',v.FullName],['HN',v.HN||'-'],['อายุ',a.AgeYears+' ปี ('+(SEX_TH[v.Sex]||'')+')'],['ชุมชน',v.CommunityName||'-'],['ประเมินโดย',byWho(a.CreatedByName,a.AssessGroup)||'-']],
     bodyHtml:`<div class="phc-p-section"><h2>สรุปผล</h2><table class="phc-p-kv"><tbody><tr><th>สถานะ</th><td>${esc(S.text.status[a.Status])} (${a.DoneCount}/${a.RequiredCount} หัวข้อ)${a.MissingText?' · ยังขาด '+esc(a.MissingText):''}</td></tr><tr><th>ค่าวัดร่างกาย</th><td>${a.sections.BASIC?`น้ำหนัก ${esc(a.WeightKg)} กก. · ส่วนสูง ${esc(a.HeightCm)} ซม. · BMI ${esc(a.BMI)} ${esc(S.text.bmi[a.BMIGroup]||'')} · รอบเอว ${a.WaistCm!==''?esc(a.WaistCm)+' ซม.':'-'} · ความดันเฉลี่ย ${esc(a.BPSys)}/${esc(a.BPDia)} mmHg`:'-'}</td></tr><tr><th>FBS</th><td>${a.FBS!==''?esc(a.FBS)+' mg/dL · '+esc(S.text.fbs[a.FBSResult]||''):'-'}</td></tr><tr><th>กลุ่มตาม ADL</th><td>${sec.D1&&sec.D1.data&&sec.D1.data.level?esc(ADL_TH[sec.D1.data.level]+' ('+sec.D1.data.totalScore+'/20)'):'-'}</td></tr><tr><th>ผลผิดปกติ / ต้องติดตาม</th><td>${fl.length?fl.map(f=>esc(f.Title)+(f.Priority==='URGENT'?' (เร่งด่วน)':'')+(f.Status==='DONE'?' — '+esc(S.text.action[f.ActionType]||'')+' '+esc(shortDate(f.ActionDate)):'')).join('<br>'):'ไม่พบ'}</td></tr></tbody></table></div>
       <div class="phc-p-section"><h2>สุขภาพพื้นฐาน</h2>${kvSec('BASIC')}</div><div class="phc-p-section"><h2>น้ำตาลในเลือด (FBS)</h2>${kvSec('FBS')}</div>${doms}`,
