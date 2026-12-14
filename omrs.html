@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.1.0 · 9 ธ.ค. 2569 · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.2.0 · 14 ธ.ค. 2569 · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
      กระดาน 3 คอลัมน์: บันทึกข้อมูลเสร็จสิ้น → เจ้าหน้าที่ตรวจสอบข้อมูล → เวชระเบียนพร้อมให้บริการ (แจ้งเปลี่ยน: แก้ไขข้อมูลเรียบร้อย)
      ส่งกลับให้แก้ (ข้อความถึงประชาชน) · แก้ข้อมูลแทน (ประชาชนโทรมา) · ขอลบ → ลบ · พร้อม = ลงทะเบียนกลาง (ใหม่ = สร้างด้วย HN · พบแล้ว = อัปเดตที่อยู่/เบอร์)
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · Edge omr.* 2.0.0 · แตะบรรทัด = คัดลอก -->
@@ -77,6 +77,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
   var STEPS3 = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'เวชระเบียนพร้อมให้บริการ'], STEPS3U = ['บันทึกข้อมูลเสร็จสิ้น', 'เจ้าหน้าที่ตรวจสอบข้อมูล', 'แก้ไขข้อมูลเรียบร้อย'];
   var COLS = ['sent', 'checking', 'ready'];
   var CLIN = { gen: '🩺 ตรวจโรคทั่วไป', den: '🦷 ทันตกรรม', pro: '👨‍👩‍👧 ส่งเสริมสุขภาพ' };
+  var PRO = { anc: 'ฝากครรภ์', wbc: 'ฉีดวัคซีนเด็กดี', fp: 'วางแผนครอบครัว', women: 'ตรวจสุขภาพสตรี' };
+  var BLOOD = ['A', 'B', 'AB', 'O', 'ไม่ทราบ'], RELIG = ['พุทธ', 'อิสลาม', 'คริสต์', 'ฮินดู', 'ซิกข์', 'อื่น ๆ', 'ไม่ประสงค์ระบุ'];
+  /** 2.2.0 คลินิกที่เลือก (หลายคลินิก · คำขอเก่ามีคลินิกเดียว) */
+  function clinsOf(x) { return x.clinics && x.clinics.length ? x.clinics : (x.clinic ? [x.clinic] : []); }
+  function clinTxt(x, p) { var a = clinsOf(x); if (!a.length) return ''; return a.map(function (k) { var sub = k === 'pro' && p && p.pro && p.pro.length ? ' (' + p.pro.map(function (y) { return PRO[y] || y; }).join(', ') + ')' : ''; return (CLIN[k] || k) + sub; }).join(' · '); }
+  function relTxt(p) { return p.religion === 'อื่น ๆ' ? (p.relOther || 'อื่น ๆ') : (p.religion || ''); }
   var CHG = { phone: 'เบอร์โทร', addr: 'ที่อยู่', allergy: 'แพ้ยา', dis: 'โรคประจำตัว', em: 'ผู้ติดต่อฉุกเฉิน' };
   var S = { nav: 'req', rows: [], sel: 0, f: 'all', clinic: '', q: '', boot: null, dlg: null };
   function at(t) { return t ? THD.fmtDT(t) : ''; }   // 2.1.0 dd/mm/yyyy HH:mm น. (พ.ศ.)
@@ -116,7 +122,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       if (S.f === 'today' && dayOf(x.sentAt) !== t) return false;
       if (S.f === '7' && dayOf(x.sentAt) < new Date(Date.parse(t) - 6 * 864e5).toISOString().slice(0, 10)) return false;
       if (S.f === 'upd' && x.kind !== 'upd') return false;
-      if (S.clinic && x.clinic !== S.clinic) return false;
+      if (S.clinic && clinsOf(x).indexOf(S.clinic) < 0) return false;
       if (q && (x.code.replace(' ', '') + x.name.replace(/\s/g, '') + (x.p.cid || '') + (x.p.phone || '') + (x.hn || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -127,7 +133,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
     var p = x.p;
     return h('div', { class: 'tk' + (S.sel === x.id ? ' sel' : '') + (x.status === 'returned' ? ' back' : x.status === 'delreq' ? ' del' : x.kind === 'upd' ? ' upd' : ''), onclick: function () { S.sel = x.id; render(); } }, [
       h('b', { text: x.name }), h('div', { class: 'm', text: x.code + (x.total > 1 ? ' · คนที่ ' + x.seq + '/' + x.total : '') + ' · ' + at(x.sentAt) }),
-      x.kind === 'upd' ? h('span', { class: 'tag t-pur', text: '✏️ แจ้งเปลี่ยน: ' + x.changes.map(function (c) { return CHG[c] || c; }).join(' · ') }) : x.clinic ? h('div', { class: 'm', text: CLIN[x.clinic] }) : null,
+      x.kind === 'upd' ? h('span', { class: 'tag t-pur', text: '✏️ แจ้งเปลี่ยน: ' + x.changes.map(function (c) { return CHG[c] || c; }).join(' · ') }) : clinsOf(x).length ? h('div', { class: 'm', text: clinTxt(x, x.p) }) : null,
       x.status === 'returned' ? h('div', { class: 'm', text: '"' + x.msg + '"' }) : null,
       x.match ? h('span', { class: 'tag t-mint', text: 'พบในทะเบียน' + (x.match.hn ? ' HN ' + x.match.hn : '') }) : x.kind === 'new' && x.status !== 'delreq' ? h('span', { class: 'tag t-blue', text: 'ใหม่ในทะเบียน' }) : null,
       x.match && !x.match.birthOk ? h('span', { class: 'tag t-red', text: 'วันเกิดไม่ตรงทะเบียน' }) : null, x.cidBad ? h('span', { class: 'tag t-red', text: 'เลขบัตรอาจผิด' }) : null,
@@ -155,7 +161,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       info.push(h('div', { class: 'sec', text: 'ตัวตน' }), cl('ชื่อ', full(p)), cl('เลขบัตร', p.cid), cl('วันเกิด', birthTxt(p)), x.hnDecl ? cl('HN ที่แจ้ง', x.hnDecl) : null, h('div', { class: 'sec', text: 'ค่าใหม่ที่แจ้ง (แก้เฉพาะรายการนี้)' }));
       x.changes.forEach(function (c) { info.push(cl(CHG[c] || c, c === 'addr' ? addrTxt(p) : c === 'phone' ? p.phone : c === 'allergy' ? allergyTxt(p) : c === 'dis' ? disTxt(p) : emTxt(p), true)); });
     } else if (x.status !== 'delreq') {
-      info.push(h('div', { class: 'sec', text: 'แตะบรรทัดเพื่อคัดลอก' }), cl('คลินิก', x.clinic ? CLIN[x.clinic] : 'ไม่ระบุ'), p.reason ? cl('อาการ', p.reason) : null, cl('เลขบัตร', p.cid), cl('คำนำหน้า', p.prefix), cl('ชื่อ', p.fn), cl('นามสกุล', p.ln), cl('เพศ', p.gender),
+      info.push(h('div', { class: 'sec', text: 'แตะบรรทัดเพื่อคัดลอก' }), cl('คลินิก', clinTxt(x, p) || 'ไม่ระบุ'), p.reason ? cl('อาการ', p.reason) : null, cl('เลขบัตร', p.cid), cl('คำนำหน้า', p.prefix), cl('ชื่อ', p.fn), cl('นามสกุล', p.ln), cl('เพศ', p.gender),
+        cl('กรุ๊ปเลือด', p.blood || ''), cl('ศาสนา', relTxt(p)),
         cl('วันเกิด', birthTxt(p)), cl('เบอร์โทร', p.phone), cl('ที่อยู่', addrTxt(p)), cl('แพ้ยา', allergyTxt(p), p.allergy === 'yes'), cl('โรคประจำตัว', disTxt(p), (p.dis || []).length), cl('ผู้ติดต่อฉุกเฉิน', emTxt(p)));
     }
     var reg = upd ? h('div', { class: 'alert a-amb', text: 'ผู้ป่วยเก่าแจ้งเปลี่ยนข้อมูล' + (x.hnDecl ? ' · แจ้ง HN ' + x.hnDecl : ' · ไม่ได้แจ้ง HN') + ' · ค้นในโปรแกรมศูนย์ แล้วแก้เฉพาะเรื่องที่แจ้ง' + (x.match ? ' · พบในทะเบียนกลาง' + (x.match.hn ? ' HN ' + x.match.hn : '') + ' (ที่อยู่/เบอร์ อัปเดตให้เมื่อกดเรียบร้อย)' : '') })
@@ -197,7 +204,18 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       h('label', { class: 'lbl', text: 'เลขบัตร / เพศ' }), g('1fr 110px', [inpF(p, 'cid'), inpF(p, 'gender', 'ชาย/หญิง')]),
       h('label', { class: 'lbl', text: 'วันเกิด (วว/ดด/ปปปป พ.ศ.)' }), (function () { var e = h('input', { class: 'big', placeholder: 'วว/ดด/ปปปป', inputmode: 'numeric', maxlength: 10, value: p.bd ? ('0' + p.bd).slice(-2) + '/' + ('0' + p.bm).slice(-2) + '/' + p.by : '' });
         e.oninput = function () { var dg = e.value.replace(/\D/g, '').slice(0, 8); e.value = THD.mask(dg); p.bd = dg.length >= 2 ? String(+dg.slice(0, 2)) : ''; p.bm = dg.length >= 4 ? String(+dg.slice(2, 4)) : ''; p.by = dg.length === 8 ? dg.slice(4) : ''; }; return e; })()];
-    if (!upd) { var cs = h('select', { class: 'big' }, [h('option', { value: '', text: 'ไม่ระบุคลินิก' })].concat(Object.keys(CLIN).map(function (k) { return h('option', { value: k, text: CLIN[k] }); }))); cs.value = p.clinic || ''; cs.onchange = function () { p.clinic = cs.value; }; kids.push(h('label', { class: 'lbl', text: 'คลินิก' }), cs); }
+    if (!upd) {   // 2.2.0 หลายคลินิก + ย่อยส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา
+      if (!Array.isArray(p.clinics)) p.clinics = p.clinic ? [p.clinic] : [];
+      if (!Array.isArray(p.pro)) p.pro = [];
+      var pills = function (list, has, toggle) { return h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, list.map(function (o) { return h('button', { class: 'pill' + (has(o[0]) ? ' on' : ''), text: o[1], onclick: function () { toggle(o[0]); render(); } }); })); };
+      kids.push(h('label', { class: 'lbl', text: 'คลินิก (เลือกได้หลายคลินิก)' }), pills(Object.keys(CLIN).map(function (k) { return [k, CLIN[k]]; }), function (k) { return p.clinics.indexOf(k) >= 0; },
+        function (k) { var i = p.clinics.indexOf(k); if (i >= 0) { p.clinics.splice(i, 1); if (k === 'pro') p.pro = []; } else p.clinics.push(k); p.clinic = p.clinics[0] || ''; }));
+      if (p.clinics.indexOf('pro') >= 0) kids.push(h('label', { class: 'lbl', text: 'ส่งเสริมสุขภาพ: บริการ' }), pills(Object.keys(PRO).map(function (k) { return [k, PRO[k]]; }), function (k) { return p.pro.indexOf(k) >= 0; },
+        function (k) { var i = p.pro.indexOf(k); if (i >= 0) p.pro.splice(i, 1); else p.pro.push(k); }));
+      var bs = h('select', { class: 'big' }, [h('option', { value: '', text: '– กรุ๊ปเลือด –' })].concat(BLOOD.map(function (b) { return h('option', { value: b, text: b }); }))); bs.value = p.blood || ''; bs.onchange = function () { p.blood = bs.value; };
+      var rs = h('select', { class: 'big' }, [h('option', { value: '', text: '– ศาสนา –' })].concat(RELIG.map(function (b) { return h('option', { value: b, text: b }); }))); rs.value = p.religion || ''; rs.onchange = function () { p.religion = rs.value; if (rs.value !== 'อื่น ๆ') p.relOther = ''; };
+      kids.push(h('label', { class: 'lbl', text: 'กรุ๊ปเลือด / ศาสนา / ศาสนาอื่น (ระบุ)' }), g('110px 1fr 1fr', [bs, rs, inpF(p, 'relOther')]));
+    }
     if (need('phone')) kids.push(h('label', { class: 'lbl', text: 'เบอร์โทร' }), inpF(p, 'phone'));
     if (need('addr')) kids.push(h('label', { class: 'lbl', text: 'บ้านเลขที่ / หมู่ / ซอย / ถนน' }), g('1fr 70px 1fr 1fr', [inpF(p, 'house'), inpF(p, 'moo'), inpF(p, 'soi'), inpF(p, 'road')]),
       h('label', { class: 'lbl', text: 'แขวง·ตำบล / เขต·อำเภอ / จังหวัด / รหัสไปรษณีย์' }), g('1fr 1fr 1fr 90px', [inpF(p, 'subd'), inpF(p, 'dist'), inpF(p, 'provName'), inpF(p, 'zip')]));
