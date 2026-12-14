@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>ระบบวัคซีน · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.3.0 · 14 ธ.ค. 2569 · 1.3.0 ลิงก์ LINE OA ในตั้งค่า · ป้ายคัดกรองออนไลน์ผ่านในรับจองวันนี้ (Edge VAC-1.2.0) · 1.2.0 วันที่ dd/mm/yyyy พ.ศ. (ตาราง · ช่องเลือกวันเป็น พ.ศ. ผ่าน thdate.js · หัวรายงานพิมพ์แบบเต็ม) · 1.1.0 วันปิดรับจอง (แท็บแคมเปญ) + ปุ่มวันหยุด 2570 + ยกเลิกจอง (แจ้งแล้ว) · 1.0.1 1.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
+<!-- PHC37 PWA — vac.html (PHC37-VAC-STAFF-1.4.0 · 14 ธ.ค. 2569 · 1.4.0 แท็บ 📊 สถิติบริการออนไลน์ (ostat.js · Edge vac.stats) · 1.3.0 ลิงก์ LINE OA ในตั้งค่า · ป้ายคัดกรองออนไลน์ผ่านในรับจองวันนี้ (Edge VAC-1.2.0) · 1.2.0 วันที่ dd/mm/yyyy พ.ศ. (ตาราง · ช่องเลือกวันเป็น พ.ศ. ผ่าน thdate.js · หัวรายงานพิมพ์แบบเต็ม) · 1.1.0 วันปิดรับจอง (แท็บแคมเปญ) + ปุ่มวันหยุด 2570 + ยกเลิกจอง (แจ้งแล้ว) · 1.0.1 1.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : ระบบวัคซีน ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู vaccine · OPD + เภสัชกรรม)
      ภาพรวม/สต็อก · รับจองวันนี้ (เลือก Lot ของวัน · มาแล้ว = ตัดคลัง) · รับ/จ่าย (ขวด/คน) · ประวัติ · แบบตรวจนับ · สรุปรายเดือน · รายงานไข้หวัดใหญ่ (A4)
      ผู้ดูแล: แคมเปญจอง · ตั้งค่า (วันตัดยอด · ผู้ลงนาม · กลุ่มเสี่ยง · Single/Multiple dose · ปิดงวด)
      แบบที่ผ่าน: claude/PHC37_Vaccine_Mockup.html (สร้างจากต้นแบบด้วย pwabuild/vac_build.py) · Edge vac.* (2.18.0) · หน่วยในฐานข้อมูล = โดส -->
@@ -132,6 +132,7 @@ body{background:#F4F6F4}
 <div id="view"><div class="load">กำลังโหลดระบบวัคซีน…</div></div>
 <div class="toast" id="toast"></div>
 <script src="thdate.js"></script>
+<script src="ostat.js"></script>
 <script>
 
 // ====================== ข้อมูลตัวอย่าง (สมมติทั้งหมด) ======================
@@ -230,10 +231,13 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 let RQ=0;function render(){if(RQ)return;RQ=1;Promise.resolve().then(()=>{RQ=0;draw()})}   // วาดหลังเหตุการณ์ปัจจุบันจบ (กันวาดซ้อนตอน change จาก blur)
 function draw(){if(!BOOT)return;if(!ME.isAdmin&&/^a/.test(S.scr))S.scr='s1';const f=V[S.scr]||V.s1;const y=window.scrollY;const out=f();document.getElementById('view').innerHTML=/^r/.test(S.scr)?desk(S.scr,out):out;if(AFTER[S.scr])AFTER[S.scr]();window.scrollTo(0,S.top?0:y);S.top=0}
 const V={},AFTER={};
+// 1.4.0 สถิติบริการออนไลน์ (ostat.js · ใช้ร่วมกับเวชระเบียนออนไลน์ · Edge vac.stats)
+V.r4=()=>'<div id="ostat"></div>';
+AFTER.r4=()=>{const el=document.getElementById('ostat');if(!el)return;if(window.PHC37OStat)PHC37OStat.mount(el,(fn,d)=>api(fn,d));else el.textContent='โหลด ostat.js ไม่ได้'};
 // ====================== เจ้าหน้าที่ ======================
 const STN={wait:'รอฉีด',came:'มาแล้ว',no:'ไม่มา',else:'ฉีดที่อื่นแล้ว',sick:'ป่วย',cancel:'ยกเลิก'};
 function stTag(s){const c={wait:'b',came:'g',no:'r',else:'w',sick:'w',cancel:''}[s];return '<span class="tag '+c+'">'+STN[s]+'</span>'}
-function desk(tab,body){const T=[['s1','ภาพรวม/สต็อก'],['s5','รับจองวันนี้'],['s2','รับวัคซีน'],['s3','จ่ายวัคซีน'],['s4','ประวัติรับ-จ่าย'],['r1','แบบตรวจนับ'],['r2','สรุปรายเดือน'],['r3','รายงานไข้หวัดใหญ่']].concat(ME.isAdmin?[['a1','แคมเปญจอง'],['a2','ตั้งค่า']]:[]);
+function desk(tab,body){const T=[['s1','ภาพรวม/สต็อก'],['s5','รับจองวันนี้'],['s2','รับวัคซีน'],['s3','จ่ายวัคซีน'],['s4','ประวัติรับ-จ่าย'],['r1','แบบตรวจนับ'],['r2','สรุปรายเดือน'],['r3','รายงานไข้หวัดใหญ่'],['r4','📊 สถิติบริการออนไลน์']].concat(ME.isAdmin?[['a1','แคมเปญจอง'],['a2','ตั้งค่า']]:[]);
  const un=unmarked().length;
  return '<div class="desk"><div class="dh"><button class="b sm" style="background:#ffffff26;color:#fff;border-color:#ffffff66" onclick="goHome()">↩️ กลับหน้าหลัก</button><b>💉 คลังวัคซีน + จองฉีดวัคซีน</b><span class="tag" style="background:#ffffff30;color:#fff">'+ymName(ymOf(TODAY))+' · ตัดยอด '+th(period(ymOf(TODAY)).to)+'</span><span class="u">'+esc(USER)+(ME.isAdmin?' · ผู้ดูแล':'')+' <button class="b sm" style="margin-left:6px" onclick="refresh(\'อัปเดตแล้ว\')">🔄</button></span></div>'+
  '<div class="tabs">'+T.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='s5'&&un?' <span class="tag r">'+un+'</span>':'')+'</button>').join('')+'</div><div class="dc">'+body+'</div></div>'}

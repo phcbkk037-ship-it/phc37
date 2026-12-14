@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.2.0 · 14 ธ.ค. 2569 · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.3.0 · 14 ธ.ค. 2569 · 2.3.0 เมนู 📊 สถิติบริการออนไลน์ (ostat.js · Edge omr.stats) · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
      กระดาน 3 คอลัมน์: บันทึกข้อมูลเสร็จสิ้น → เจ้าหน้าที่ตรวจสอบข้อมูล → เวชระเบียนพร้อมให้บริการ (แจ้งเปลี่ยน: แก้ไขข้อมูลเรียบร้อย)
      ส่งกลับให้แก้ (ข้อความถึงประชาชน) · แก้ข้อมูลแทน (ประชาชนโทรมา) · ขอลบ → ลบ · พร้อม = ลงทะเบียนกลาง (ใหม่ = สร้างด้วย HN · พบแล้ว = อัปเดตที่อยู่/เบอร์)
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · Edge omr.* 2.0.0 · แตะบรรทัด = คัดลอก -->
@@ -60,6 +60,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
 <div id="app"><div class="load">กำลังโหลด…</div></div>
 <div class="toast" id="toast"></div>
 <script src="thdate.js"></script>
+<script src="ostat.js"></script>
 <script>
 (function () {
   'use strict';
@@ -105,6 +106,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
   function stIdx(x) { return COLS.indexOf(x.status); }
   function stepper(st, upd) { return h('div', { class: 'step' }, (upd ? STEPS3U : STEPS3).map(function (t, k) { var c = k < st || (st === 2 && k === 2) ? 'd' : k === st ? 'c' : ''; return h('div', { class: 's ' + c }, [h('div', { class: 'n', text: c === 'd' ? '✓' : String(k + 1) }), h('span', { text: t })]); })); }
 
+  /** 2.3.0 สถิติบริการออนไลน์ (ostat.js · ใช้ร่วมกับระบบวัคซีน) */
+  function vStat() {
+    var box = h('div', { class: 'ct' });
+    if (window.PHC37OStat) window.PHC37OStat.mount(box, function (fn, d) { return api(fn, d); }); else box.appendChild(h('div', { class: 'empty', text: 'โหลด ostat.js ไม่ได้' }));
+    return [h('div', { class: 'tb' }, [h('h1', { text: 'สถิติบริการออนไลน์' })]), box];
+  }
   // ---------------- โหลด ----------------
   function load(silent) {
     return api('board', {}).then(function (r) {
@@ -287,8 +294,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
   function render() {
     var app = document.getElementById('app'), y = window.scrollY; app.textContent = '';
     var n = function (st) { return S.rows.filter(function (x) { return x.status === st; }).length; };
-    var nav = [['req', '📋 คำขอเวชระเบียน', n('sent')], ['set', '⚙️ ตั้งค่า / QR', 0], ['rep', '📈 รายงาน', 0]];
-    var body = S.nav === 'set' ? vSet() : S.nav === 'rep' ? vRep() : vReq();
+    var nav = [['req', '📋 คำขอเวชระเบียน', n('sent')], ['set', '⚙️ ตั้งค่า / QR', 0], ['rep', '📈 รายงาน', 0], ['stat', '📊 สถิติบริการออนไลน์', 0]];
+    var body = S.nav === 'set' ? vSet() : S.nav === 'rep' ? vRep() : S.nav === 'stat' ? vStat() : vReq();
     app.appendChild(h('div', { class: 'desk' }, [h('aside', { class: 'sb' }, [h('div', { class: 'br' }, [h('i', { text: '37' }), h('div', {}, [h('b', { text: 'เวชระเบียนออนไลน์' }), h('span', { text: 'ส่งเวชระเบียนล่วงหน้า' })])]), h('button', { class: 'nv', text: '↩️ กลับหน้าหลัก', onclick: goHome })]
       .concat(nav.map(function (x) { return h('button', { class: 'nv' + (S.nav === x[0] ? ' on' : ''), onclick: function () { S.nav = x[0]; render(); } }, [x[1], x[2] ? h('span', { class: 'cnt', text: String(x[2]) }) : null]); }))
       .concat([n('delreq') ? h('div', { class: 'nv', style: 'color:#B42318;cursor:default', text: '🗑️ ขอลบข้อมูล ' + n('delreq') }) : null,
