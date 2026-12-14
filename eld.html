@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.1 (14 ธ.ค. 2569): ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
+<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
 <html lang="th">
 <head>
 <script>
@@ -1165,7 +1165,7 @@ window.addEventListener('error',function(e){ try{ if(window.__eldBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"ELD1-1.2.1","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
+const BOOT = {"version":"ELD1-1.2.2","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, endReasons:[], fyOptions:[], list:null, listAt:0, comms:null,
   board:null, boardFy:0, boardTab:'all', follow:null, followTab:'open', report:null, reportFy:0, file:null, fileFy:0, fileTab:'summary', back:'registry',
   filters:{q:'',c:'',s:'ACTIVE',a:'',l:'',g:'',src:''}, bf:{q:'',c:''}, ff:{q:'',c:'',g:null} };
@@ -1382,14 +1382,14 @@ async function renderRegistry(){
       <select class="phc-select" onchange="S.filters.g=this.value;drawRegistry()">${opt('','ลงทะเบียนโดย: ทุกกลุ่มงาน')}${[...new Set(S.workgroups.map(w=>w.key).concat(S.list.map(r=>r.CreatedByGroup).filter(Boolean)))].map(k=>opt(k,grpName(k),f.g===k)).join('')}</select>
       <select class="phc-select" onchange="S.filters.s=this.value;drawRegistry()">${opt('ACTIVE','อยู่ในทะเบียน',f.s==='ACTIVE')}${opt('INACTIVE','จำหน่ายแล้ว',f.s==='INACTIVE')}${opt('','ทุกสถานะ',f.s==='')}</select>
       <select class="phc-select" onchange="S.filters.a=this.value;drawRegistry()">${opt('','การประเมินปีงบนี้: ทั้งหมด')}${opt('NONE','ยังไม่ประเมิน',f.a==='NONE')}${opt('INCOMPLETE','ยังไม่ครบ',f.a==='INCOMPLETE')}${opt('COMPLETE','ครบแล้ว',f.a==='COMPLETE')}</select>
-      <select class="phc-select" onchange="S.filters.src=this.value;drawRegistry()" title="แหล่งที่มาของการประเมินปีงบนี้">${opt('','แหล่งที่มา: ทั้งหมด')}${opt('SYSTEM','บันทึกในระบบ',f.src==='SYSTEM')}${opt('EXCEL','นำเข้าจาก Excel',f.src==='EXCEL')}</select></div>
+      <select class="phc-select" onchange="S.filters.src=this.value;drawRegistry()" title="แหล่งที่มาของการประเมินปีงบนี้">${opt('','แหล่งที่มา: ทั้งหมด')}${opt('SYSTEM','บันทึกในระบบ',f.src==='SYSTEM')}${opt('EXCEL','นำเข้าจาก Excel',f.src==='EXCEL')}${opt('APPROX','วันเกิดโดยประมาณ (ต้องยืนยัน)',f.src==='APPROX')}</select></div>
     <div id="regList"></div>`;
   drawRegistry();
 }
-function regRows(){ const f=S.filters, q=norm(f.q); return S.list.filter(r=>(!f.c||(r.CommunityName||'ไม่ระบุชุมชน')===f.c)&&(!f.s||r.Status===f.s)&&(!f.a||(r.assess?r.assess.Status:'NONE')===f.a)&&(!f.l||(r.adl?r.adl.level:'NONE')===f.l)&&(!f.g||r.CreatedByGroup===f.g)&&(!f.src||(f.src==='EXCEL'?!!(r.assess&&r.assess.Source==='EXCEL'):!!(r.assess&&r.assess.Source!=='EXCEL')))&&(!q||norm([r.FullName,r.ElderNo,r.HN,r.Phone].join(' ')).includes(q))); }
+function regRows(){ const f=S.filters, q=norm(f.q); return S.list.filter(r=>(!f.c||(r.CommunityName||'ไม่ระบุชุมชน')===f.c)&&(!f.s||r.Status===f.s)&&(!f.a||(r.assess?r.assess.Status:'NONE')===f.a)&&(!f.l||(r.adl?r.adl.level:'NONE')===f.l)&&(!f.g||r.CreatedByGroup===f.g)&&(!f.src||(f.src==='APPROX'?!!r.BirthApprox:(f.src==='EXCEL'?!!(r.assess&&r.assess.Source==='EXCEL'):!!(r.assess&&r.assess.Source!=='EXCEL'))))&&(!q||norm([r.FullName,r.ElderNo,r.HN,r.Phone].join(' ')).includes(q))); }
 function drawRegistry(){
   const rows=regRows(), el=$('regList'); if(!el) return;
-  el.innerHTML=`<div class="table-wrap"><table class="t rt"><thead><tr><th>ชื่อ-สกุล</th><th>เพศ / อายุ</th><th>กลุ่ม ADL</th><th>ชุมชน</th><th>โทร</th><th>ปีงบ ${S.dash?S.dash.fy:''}</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" onclick="openFile('${r.ElderID}',0,'registry')"><td><b>${esc(r.FullName)}</b>${r.assess&&r.assess.Source==='EXCEL'?'<div style="margin-top:3px">'+impTag()+'</div>':''}<small>${esc(r.ElderNo)}${r.HN?' · HN '+esc(r.HN):''}${r.Status==='INACTIVE'?' · จำหน่ายแล้ว':''}</small>${r.CreatedByGroup?`<small>ลงทะเบียนโดย ${esc(grpName(r.CreatedByGroup))}</small>`:''}</td><td>${esc(SEX_TH[r.Sex]||'-')} · ${esc(r.Age)} ปี</td><td>${r.adl?adlChip(r.adl.level,r.adl.score)+`<small>ปีงบ ${r.adl.fy}</small>`:'<span class="muted">-</span>'}</td><td>${esc(r.CommunityName||'-')}</td><td class="nowrap">${esc(r.Phone||'-')}</td><td>${r.Status==='INACTIVE'&&!r.assess?'<span class="muted">-</span>':aChip(r.assess?r.assess.Status:'NONE',r.assess&&r.assess.DoneCount,r.assess&&r.assess.RequiredCount)}${r.openFollow?`<small>รอติดตาม ${r.openFollow} เรื่อง</small>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่พบรายชื่อ</td></tr>'}</tbody></table></div><p class="muted small">แสดง ${rows.length} จาก ${S.list.length} คน</p>`;
+  el.innerHTML=`<div class="table-wrap"><table class="t rt"><thead><tr><th>ชื่อ-สกุล</th><th>เพศ / อายุ</th><th>กลุ่ม ADL</th><th>ชุมชน</th><th>โทร</th><th>ปีงบ ${S.dash?S.dash.fy:''}</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" onclick="openFile('${r.ElderID}',0,'registry')"><td><b>${esc(r.FullName)}</b>${r.assess&&r.assess.Source==='EXCEL'||r.BirthApprox?'<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">'+(r.assess&&r.assess.Source==='EXCEL'?impTag():'')+(r.BirthApprox?chip('วันเกิดโดยประมาณ','warning'):'')+'</div>':''}<small>${esc(r.ElderNo)}${r.HN?' · HN '+esc(r.HN):''}${r.Status==='INACTIVE'?' · จำหน่ายแล้ว':''}</small>${r.CreatedByGroup?`<small>ลงทะเบียนโดย ${esc(grpName(r.CreatedByGroup))}</small>`:''}</td><td>${esc(SEX_TH[r.Sex]||'-')} · ${esc(r.Age)} ปี</td><td>${r.adl?adlChip(r.adl.level,r.adl.score)+`<small>ปีงบ ${r.adl.fy}</small>`:'<span class="muted">-</span>'}</td><td>${esc(r.CommunityName||'-')}</td><td class="nowrap">${esc(r.Phone||'-')}</td><td>${r.Status==='INACTIVE'&&!r.assess?'<span class="muted">-</span>':aChip(r.assess?r.assess.Status:'NONE',r.assess&&r.assess.DoneCount,r.assess&&r.assess.RequiredCount)}${r.openFollow?`<small>รอติดตาม ${r.openFollow} เรื่อง</small>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่พบรายชื่อ</td></tr>'}</tbody></table></div><p class="muted small">แสดง ${rows.length} จาก ${S.list.length} คน</p>`;
 }
 async function ensureComms(){ if(S.comms) return; try{ S.comms=await api('apiCommunities',false); }catch(e){ S.comms=[]; } }
 function commSelect(id, cur){ const list=S.comms||[]; const has=!cur||list.some(c=>c.CommunityName===cur); return `<select class="phc-select" id="${id}">${opt('','ไม่ระบุชุมชน')}${list.map(c=>opt(c.CommunityName,c.CommunityName+(c.SubDistrict?' ('+c.SubDistrict+')':''),c.CommunityName===cur)).join('')}${!has?opt(cur,cur,true):''}</select>`; }
@@ -1429,7 +1429,7 @@ async function regForm(pt, isNew){
 async function elderEdit(v){
   const getL=api('apiPatientLatest',v.ElderID).catch(e=>{ toast(e.message,true); return {}; });
   const [x]=await Promise.all([getL, ensureKit()]);
-  openModal('แก้ไขข้อมูลผู้สูงอายุ',`<div id="pkDup"></div><div class="alert-row i" style="margin-bottom:10px"><b>HN ${esc(v.HN||'-')} · ${esc(v.CIDMasked||'ไม่มีเลขบัตร')}</b><span>${x.local?'รายนี้ยังไม่เชื่อมเวชระเบียนกลาง แก้ได้ในระบบนี้':'ข้อมูลส่วนตัว/เบอร์โทรมาจากเวชระเบียนกลาง · บันทึกแล้วทุกระบบเห็นตรงกัน'}</span></div>${PK.formHtml('pk',x,{mode:'edit',community:kitComm(v.CommunityName||'')})}${noteField(v.Note)}<p class="muted small">แก้เพศ/วันเกิด ระบบคำนวณผลการประเมินที่มีอยู่ใหม่ให้</p>`,
+  openModal('แก้ไขข้อมูลผู้สูงอายุ',`<div id="pkDup"></div>${v.BirthApprox?'<div class="alert-row w" style="margin-bottom:10px"><b>วันเกิดเป็นค่าประมาณจากอายุ (นำเข้า Excel)</b><span>กรุณาตรวจวันเกิดจริง (บัตรประชาชน / HOSxP) แล้วกดบันทึก · บันทึกแล้วถือว่ายืนยันวันเกิด ป้ายจะหายไป</span></div>':''}<div class="alert-row i" style="margin-bottom:10px"><b>HN ${esc(v.HN||'-')} · ${esc(v.CIDMasked||'ไม่มีเลขบัตร')}</b><span>${x.local?'รายนี้ยังไม่เชื่อมเวชระเบียนกลาง แก้ได้ในระบบนี้':'ข้อมูลส่วนตัว/เบอร์โทรมาจากเวชระเบียนกลาง · บันทึกแล้วทุกระบบเห็นตรงกัน'}</span></div>${PK.formHtml('pk',x,{mode:'edit',community:kitComm(v.CommunityName||'')})}${noteField(v.Note)}<p class="muted small">แก้เพศ/วันเกิด ระบบคำนวณผลการประเมินที่มีอยู่ใหม่ให้</p>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="vSave" onclick="saveElder('${v.ElderID}',0)">บันทึก</button>`,'lg');
   PK.mount('pk',x);
 }
@@ -1515,7 +1515,7 @@ function renderFile(){
   const yTabs=years.map(y=>{ const ay=F.assessments.find(x=>x.FiscalYearBE===y); return `<button class="tab ${y===S.fileFy?'on':''}" onclick="switchFy(${y})">ปีงบ ${y}${isImp(ay)?' '+impTag(true):''}</button>`; }).join('');
   $('content').innerHTML=`<button class="backlink" onclick="go('${S.back}')">← กลับ${esc(TITLES[S.back]||'')}</button>
     <div class="card"><div class="vhead"><div><h2>${esc(v.FullName)} ${F.adl?adlChip(F.adl.level,F.adl.score):''} ${active?'':chip('จำหน่ายแล้ว','neutral')}</h2>
-      <div class="vmeta"><span>${esc(v.ElderNo)}</span><span>HN <b>${esc(v.HN||'-')}</b></span><span>เลขบัตร <b>${esc(v.CIDMasked||'-')}</b></span><span>${esc(SEX_TH[v.Sex]||'-')} · อายุ <b>${esc(v.Age)}</b> ปี (เกิด ${esc(shortDate(v.BirthDate))})</span><span>ชุมชน <b>${esc(v.CommunityName||'-')}</b></span><span>โทร <b>${esc(v.Phone||'-')}</b></span>${v.RegisteredDate?`<span>ลงทะเบียน ${esc(shortDate(v.RegisteredDate))} โดย <b>${esc(byWho(v.CreatedByName,v.CreatedByGroup))}</b></span>`:''}</div>
+      <div class="vmeta"><span>${esc(v.ElderNo)}</span><span>HN <b>${esc(v.HN||'-')}</b></span><span>เลขบัตร <b>${esc(v.CIDMasked||'-')}</b></span><span>${esc(SEX_TH[v.Sex]||'-')} · อายุ <b>${esc(v.Age)}</b> ปี (เกิด ${esc(shortDate(v.BirthDate))})${v.BirthApprox?' '+chip('วันเกิดโดยประมาณ — กด "แก้ไขข้อมูล" เพื่อยืนยัน','warning'):''}</span><span>ชุมชน <b>${esc(v.CommunityName||'-')}</b></span><span>โทร <b>${esc(v.Phone||'-')}</b></span>${v.RegisteredDate?`<span>ลงทะเบียน ${esc(shortDate(v.RegisteredDate))} โดย <b>${esc(byWho(v.CreatedByName,v.CreatedByGroup))}</b></span>`:''}</div>
       ${(F.adlHistory||[]).length>1?`<div class="vmeta"><span>ADL รายปี: ${F.adlHistory.map(h=>'ปีงบ '+h.fy+' '+esc(ADL_TH[h.level])+' ('+h.score+')').join(' → ')}</span></div>`:''}
       ${v.AddressText?`<div class="vmeta"><span>ที่อยู่ ${esc(v.AddressText)}</span></div>`:''}${!active?`<div class="vmeta"><span>จำหน่าย ${esc(shortDate(v.EndDate))} · ${esc(v.EndReason||'')}</span></div>`:''}${v.Note?`<div class="vmeta"><span>หมายเหตุ ${esc(v.Note)}</span></div>`:''}</div>
       <div class="actions">${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="elderForm(S.file.elder)">✏️ แก้ไขข้อมูล</button>${active?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="endForm()">จำหน่าย</button>':'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reactivate()">กลับเข้าทะเบียน</button>'}`:''}${can('admin')&&!F.assessments.length?'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="delElder()">ลบ</button>':''}</div></div></div>
@@ -2020,7 +2020,9 @@ function impLoadLib(){ if(window.XLSX) return Promise.resolve(); return new Prom
 function impOpen(){
   openModal('นำเข้าผลคัดกรองจาก Excel',`<p style="margin-top:0">เลือกไฟล์ "แบบบันทึกการให้บริการคลินิกผู้สูงอายุ" (.xlsx) · ระบบอ่านไฟล์ในเครื่องนี้ แล้วส่งเฉพาะเลขบัตร วันที่ และผลคัดกรองไปตรวจ</p><label class="phc-label">1. ไฟล์ผลคัดกรอง (Excel ของกลุ่มงานเยี่ยมบ้าน)</label><input type="file" id="impFile" accept=".xlsx,.xls" class="phc-input" onchange="impRead(this.files[0])">
     <label class="phc-label" style="margin-top:10px">2. ไฟล์วันเกิดจาก HOSxP (ไม่บังคับ · .xlsx / .csv ที่มีคอลัมน์เลขบัตร + วันเกิด)</label><input type="file" id="impHx" accept=".xlsx,.xls,.csv" class="phc-input" onchange="impReadHx(this.files[0])">
-    <p class="muted small" style="margin:4px 0 0">คนที่ยังไม่มีในเวชระเบียนกลาง: ใช้วันเกิดจากไฟล์ HOSxP เพิ่มเข้าเวชระเบียนกลาง (ชื่อ/เพศ/HN/ที่อยู่จาก HOSxP ถ้ามี ไม่มีใช้จาก Excel) · คนที่เวชระเบียนกลางไม่มีวันเกิด: เติมให้</p><div id="impHxInfo"></div><div id="impBody" style="margin-top:12px"></div>`,
+    <p class="muted small" style="margin:4px 0 0">คนที่ยังไม่มีในเวชระเบียนกลาง: ใช้วันเกิดจากไฟล์ HOSxP เพิ่มเข้าเวชระเบียนกลาง (ชื่อ/เพศ/HN/ที่อยู่จาก HOSxP ถ้ามี ไม่มีใช้จาก Excel) · คนที่เวชระเบียนกลางไม่มีวันเกิด: เติมให้</p><div id="impHxInfo"></div>
+    <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="impApprox" onchange="IMP.res={};const o=$('impOut');if(o)o.innerHTML='<p class=&quot;muted small&quot;>เปลี่ยนตัวเลือกแล้ว · กด &quot;ตรวจกับระบบ&quot; อีกครั้ง</p>'"><span><b>3. ใช้วันเกิดโดยประมาณจากอายุ</b> สำหรับคนที่ไม่มีวันเกิดจริง (1 ม.ค. ของปีที่คำนวณจากอายุ ณ วันคัดกรอง) · ระบบติดป้าย "วันเกิดโดยประมาณ" ให้เจ้าหน้าที่ยืนยันภายหลัง</span></label>
+    <div id="impBody" style="margin-top:12px"></div>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button>`,'lg');
 }
 function impNum(v){ if(v===null||v===undefined||typeof v==='boolean') return null; if(typeof v==='number') return isFinite(v)?v:null; const t=String(v).replace(/,/g,'').trim(); if(!t||!/^-?\d+(\.\d+)?$/.test(t)) return null; return Number(t); }
@@ -2073,7 +2075,7 @@ async function impReadHx(f){
 function impHxInfo(bad){ const el=$('impHxInfo'); if(!el||!IMP.hx) return; const TH={cid:'เลขบัตร',birth:'วันเกิด',hn:'HN',prefix:'คำนำหน้า',fname:'ชื่อ',lname:'นามสกุล',sex:'เพศ',addr:'บ้านเลขที่',moo:'หมู่',road:'ถนน',phone:'โทร'};
   const match=IMP.rows?IMP.rows.filter(x=>IMP.hx[x.p.cid]).length:0;
   el.innerHTML=`<div class="alert-row i" style="margin-top:8px">ไฟล์ HOSxP <b>${esc(IMP.hxFile)}</b> · ${Object.keys(IMP.hx).length} คนที่มีวันเกิด${bad?' · วันเกิดอ่านไม่ได้ '+bad+' แถว':''} · คอลัมน์ที่พบ: ${esc(IMP.hxCols.map(k=>TH[k]||k).join(', '))}${IMP.rows?' · ตรงกับแถวใน Excel '+match+' แถว':''}</div>`; }
-function impPayload(x){ const p=Object.assign({},x.p), h=IMP.hx&&IMP.hx[p.cid]; if(h){ p.birth=h.birth; p.hx=h.hx; p.name=x.name; p.address=x.address||''; } return p; }
+function impPayload(x){ const p=Object.assign({},x.p), h=IMP.hx&&IMP.hx[p.cid], ap=$('impApprox'); if(h){ p.birth=h.birth; p.hx=h.hx; p.name=x.name; p.address=x.address||''; } else if(ap&&ap.checked){ p.birthApprox=true; p.name=x.name; p.address=x.address||''; } return p; }
 function impParse(aoa){
   let h=-1, fy=0;
   for(let i=0;i<Math.min(aoa.length,12);i++){ const r=aoa[i]||[]; const t=r.map(x=>x==null?'':String(x)).join(' '); const m=t.match(/ปีงบประมาณ\s*(25\d\d)/); if(m&&!fy) fy=+m[1]; if(String(r[2]||'').indexOf('เลขประจำตัว')>=0){ h=i; break; } }
@@ -2112,7 +2114,7 @@ async function impRun(commit){
   const todo=IMP.rows.filter(x=>!x.local&&(!commit||(IMP.res[x.i]&&IMP.res[x.i].status==='ok')));
   if(commit&&!(await confirmBox('นำเข้าจริง','นำเข้า '+todo.length+' รายเข้าระบบผู้สูงอายุ · ผลประเมินติดป้าย "นำเข้าจาก Excel" · รายการต้องติดตามเป็น "ปิดแล้ว (นำเข้า)"','นำเข้า'))) return;
   setBusy(btn,true,commit?'กำลังนำเข้า…':'กำลังตรวจ…');
-  const N=commit&&IMP.hx?10:25; let done=0;
+  const N=commit&&(IMP.hx||($('impApprox')&&$('impApprox').checked))?10:25; let done=0;
   for(let k=0;k<todo.length;k+=N){
     const part=todo.slice(k,k+N);
     out.innerHTML=`<div class="progress"><div style="width:${Math.round(done*100/(todo.length||1))}%"></div></div><p class="muted small">${commit?'นำเข้า':'ตรวจ'}แล้ว ${done}/${todo.length} แถว…</p>`;
@@ -2128,9 +2130,9 @@ function impShow(committed){
   const st=x=>x.local?'local':(R[x.i]?R[x.i].status:'none');
   const ok=all.filter(x=>st(x)==='ok'), ex=all.filter(x=>st(x)==='exists'), sk=all.filter(x=>['skip','error','local'].includes(st(x)));
   const reasons={}; sk.forEach(x=>{ const r=(x.local||R[x.i].reason||'').replace(/แถวที่ \d+/,'แถวอื่น').replace(/อายุ \d+ ปี/,'อายุ'); reasons[r]=(reasons[r]||0)+1; });
-  const nNew=ok.filter(x=>R[x.i].elder==='new').length, nAb=ok.reduce((t,x)=>t+(R[x.i].abnormal||0),0), nCr=ok.filter(x=>R[x.i].central==='create').length, nBd=ok.filter(x=>R[x.i].central==='birth').length;
+  const nNew=ok.filter(x=>R[x.i].elder==='new').length, nAb=ok.reduce((t,x)=>t+(R[x.i].abnormal||0),0), nCr=ok.filter(x=>R[x.i].central==='create').length, nBd=ok.filter(x=>R[x.i].central==='birth').length, nAp=ok.filter(x=>R[x.i].approx).length;
   out.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-      <div class="card" style="margin:0"><small class="muted">${committed?'นำเข้าแล้ว':'นำเข้าได้'}</small><b style="display:block;font-size:24px">${ok.length} ราย</b><small>ลงทะเบียนใหม่ ${nNew} · มีในทะเบียนแล้ว ${ok.length-nNew}</small>${nCr||nBd?`<small style="display:block">${committed?'':'จะ'}เพิ่มเข้าเวชระเบียนกลาง ${nCr} · ${committed?'':'จะ'}เติมวันเกิด ${nBd}</small>`:''}</div>
+      <div class="card" style="margin:0"><small class="muted">${committed?'นำเข้าแล้ว':'นำเข้าได้'}</small><b style="display:block;font-size:24px">${ok.length} ราย</b><small>ลงทะเบียนใหม่ ${nNew} · มีในทะเบียนแล้ว ${ok.length-nNew}</small>${nCr||nBd?`<small style="display:block">${committed?'':'จะ'}เพิ่มเข้าเวชระเบียนกลาง ${nCr} · ${committed?'':'จะ'}เติมวันเกิด ${nBd}${nAp?' · ใช้วันเกิดโดยประมาณ '+nAp:''}</small>`:''}</div>
       <div class="card" style="margin:0"><small class="muted">มีการประเมินในระบบแล้ว (ไม่นำเข้าทับ)</small><b style="display:block;font-size:24px">${ex.length} ราย</b></div>
       <div class="card" style="margin:0"><small class="muted">ไม่ได้นำเข้า</small><b style="display:block;font-size:24px">${sk.length} แถว</b></div>
       <div class="card" style="margin:0"><small class="muted">รายการต้องติดตาม (ปิดแล้ว · นำเข้า)</small><b style="display:block;font-size:24px">${nAb} เรื่อง</b></div></div>
