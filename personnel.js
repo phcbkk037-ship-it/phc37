@@ -1,4 +1,4 @@
-/* PHC37 PWA — personnel.js (PHC37-PWA-PERSONNEL-1.1.0 · เมนูของเว็บลูกด้านซ้ายแบบเดิม) : ทะเบียนบุคลากรกลาง — หน้าในแอป หน้าตาและการใช้งานตามระบบเดิม
+/* PHC37 PWA — personnel.js (PHC37-PWA-PERSONNEL-1.2.0 · 1.2.0 (15 ธ.ค. 2569): ส่วนชุมชนในฟอร์มเป็นแบบดูอย่างเดียว · กำหนดที่หน้าพื้นที่และผู้รับผิดชอบ · เมนูของเว็บลูกด้านซ้ายแบบเดิม) : ทะเบียนบุคลากรกลาง — หน้าในแอป หน้าตาและการใช้งานตามระบบเดิม
  * การ์ดสรุป 5 ใบ (กดกรองได้) · ค้นหา + ระดับสิทธิ์ + กลุ่มงาน · ตาราง 9 คอลัมน์ (ดูงาน / ดู-แก้ / ปิดสถานะ) · 15 แถวต่อหน้า
  * ฟอร์ม 5 ส่วน: บัญชีผู้ใช้ · ข้อมูลบุคลากร · กลุ่มงาน/ตำแหน่ง · ชุมชนที่รับผิดชอบ (กลุ่มงานเยี่ยมบ้าน) · การแจ้งเตือน
  * ไม่เก็บข้อมูลบุคลากรไว้ในเครื่อง — เก็บเฉพาะตัวเลขการ์ดสรุป */
@@ -335,7 +335,7 @@
         cb.addEventListener('change', function () {
           var i = F.wgOrder.indexOf(g.key);
           if (cb.checked && i < 0) F.wgOrder.push(g.key); if (!cb.checked && i >= 0) F.wgOrder.splice(i, 1);
-          chips(); commState();
+          chips();
         });
         lab.appendChild(cb); lab.appendChild(el('span', null, g.label)); o.appendChild(lab);
       });
@@ -364,82 +364,28 @@
     g3.appendChild(field('ตำแหน่ง', F.position)); g3.appendChild(field('ประเภทบุคลากร', F.ptype)); g3.appendChild(field('สถานะการทำงาน', F.wstatus));
     s3.appendChild(g3); x.body.appendChild(s3);
 
-    // 4) ชุมชนที่รับผิดชอบ (เฉพาะกลุ่มงานเยี่ยมบ้าน)
-    var s4 = section('🏘️', 'ชุมชนที่รับผิดชอบ'); s4.id = 'pf-comm-sec';
-    var cc = el('div', 'psn-cc'), cbar = el('div', 'psn-ccbar');
-    var ct = el('b', null, 'ฐานชุมชนเขตสวนหลวง'); ct.style.color = '#166534'; cbar.appendChild(ct);
-    var cacts = el('div', 'psn-actions');
-    var cclr = btn('ล้างชุมชน', 'mini', function () { Array.prototype.forEach.call(cg.querySelectorAll('input'), function (i) { i.checked = false; }); csum(); });
-    var cnew = btn('+ เพิ่มชุมชน', 'mini', function () { openCommEditor(null); });
-    cacts.appendChild(cclr); if (ov.scope === 'all' && ov.perm.canEdit) cacts.appendChild(cnew);
-    cbar.appendChild(cacts); cc.appendChild(cbar);
-    var ced = el('div', 'psn-cedit'); ced.hidden = true; cc.appendChild(ced);
-    var cg = el('div', 'psn-cgrid'); cc.appendChild(cg);
-    var cs = el('div', 'psn-csum'); cc.appendChild(cs);
-    var selected = {}; (rec.communities || []).forEach(function (c) { selected[c.key] = true; });
-    function renderComms() {
-      var keep = {}; Array.prototype.forEach.call(cg.querySelectorAll('input:checked'), function (i) { keep[i.value] = true; });
-      if (cg.childNodes.length) selected = keep;
-      cg.textContent = '';
-      var list = L.communities.filter(function (c) { return c.status === 'active' || selected[c.key]; });
-      if (!list.length) { cg.appendChild(el('div', 'psn-msg', 'ยังไม่มีฐานข้อมูลชุมชน')); }
-      list.forEach(function (c) {
-        var box = el('div', 'psn-copt'), lab = el('label'), cb = el('input');
-        cb.type = 'checkbox'; cb.value = c.key; cb.checked = !!selected[c.key]; cb.disabled = !canWrite;
-        cb.addEventListener('change', csum);
-        var tx = el('span'); tx.appendChild(el('b', null, c.name)); tx.appendChild(el('br'));
-        tx.appendChild(el('small', null, 'แขวง ' + c.subDistrict + ' · ' + c.type + (c.status !== 'active' ? ' · ' + (c.status === 'draft' ? 'ฉบับร่าง' : 'ไม่ใช้งาน') : '')));
-        if (c.areaNote) { tx.appendChild(el('br')); tx.appendChild(el('small', null, 'ที่ตั้ง: ' + c.areaNote)); }
-        lab.appendChild(cb); lab.appendChild(tx); box.appendChild(lab);
-        if (ov.scope === 'all' && ov.perm.canEdit) box.appendChild(btn('แก้รายละเอียด', 'mini', function () { openCommEditor(c); }));
-        cg.appendChild(box);
+    // 4) พื้นที่ที่รับผิดชอบ — 1.2.0 (15 ธ.ค. 2569) ดูอย่างเดียว · กำหนดที่หน้า "พื้นที่และผู้รับผิดชอบ" ที่เดียว (ผู้ใช้ตัดสิน: ลดความซับซ้อน)
+    var s4 = section('🏘️', 'พื้นที่ที่รับผิดชอบ'); s4.id = 'pf-comm-sec';
+    var cc = el('div', 'psn-cc');
+    var mine = (rec.communities || []).filter(function (c) { return c && (c.name || c.key); });
+    if (mine.length) {
+      var cl = el('div', 'psn-cgrid');
+      mine.forEach(function (c) {
+        var box = el('div', 'psn-copt'), tx = el('span');
+        var cm = (L.communities || []).filter(function (z) { return z.key === c.key; })[0] || {};
+        tx.appendChild(el('b', null, cm.name || c.name || c.key)); tx.appendChild(el('br'));
+        tx.appendChild(el('small', null, (c.role || 'ผู้รับผิดชอบ') + (cm.subDistrict && cm.subDistrict !== 'รอระบุ' ? ' · แขวง' + cm.subDistrict : '')));
+        box.appendChild(tx); cl.appendChild(box);
       });
-      csum();
+      cc.appendChild(cl);
+    } else cc.appendChild(el('div', 'psn-msg', 'ยังไม่ได้รับผิดชอบชุมชนใด'));
+    var cnote = el('div', 'psn-sub', 'กำหนดผู้รับผิดชอบชุมชน / ชุมชนไม่จัดตั้ง / โรงเรียน ได้ที่เมนู "พื้นที่และผู้รับผิดชอบ" (superadmin / admin)');
+    cnote.style.marginTop = '8px'; cc.appendChild(cnote);
+    if (ov.scope === 'all' && window.PHC37Area) {
+      var go = btn('🗺️ ไปหน้าพื้นที่และผู้รับผิดชอบ', 'mini', function () { x.close(); window.PHC37Area.open(); });
+      go.style.marginTop = '8px'; cc.appendChild(go);
     }
-    function csum() {
-      var n = cg.querySelectorAll('input:checked').length;
-      cs.textContent = n ? 'เลือกแล้ว ' + n + ' ชุมชน' : 'ยังไม่ได้เลือกชุมชน';
-    }
-    var first = (rec.communities || [])[0] || {};
-    var cg2 = el('div', 'psn-grid'); cg2.style.marginTop = '12px';
-    F.crole = sel('pf-crole', L.communityRoles); F.crole.value = first.role || 'ผู้รับผิดชอบหลัก';
-    F.cnote = inp('pf-cnote', 'หมายเหตุการรับผิดชอบชุมชน'); F.cnote.value = first.note || '';
-    cg2.appendChild(field('บทบาทในชุมชน', F.crole)); cg2.appendChild(field('หมายเหตุชุมชน', F.cnote, 'half'));
-    cc.appendChild(cg2);
-    var cdisc = el('details', 'psn-disc'); cdisc.appendChild(el('summary', null, 'เงื่อนไขการรับผิดชอบชุมชน'));
-    cdisc.appendChild(el('div', null, 'บุคลากรหนึ่งคนสามารถรับผิดชอบได้หลายชุมชน โดยผู้ดูแลระบบเป็นผู้กำหนดหรือแก้ไข · ระบบเยี่ยมบ้านและ NCD ใช้ข้อมูลนี้'));
-    cc.appendChild(cdisc);
     s4.appendChild(cc); x.body.appendChild(s4);
-    function commState() { s4.hidden = F.wgOrder.indexOf(HOMECARE) < 0; }
-    function openCommEditor(c) {
-      ced.hidden = false; ced.textContent = '';
-      var hdr = el('div', 'psn-ccbar'); hdr.appendChild(el('b', null, c ? 'แก้รายละเอียดชุมชน ' + c.name : 'เพิ่มชุมชนใหม่'));
-      hdr.appendChild(btn('ปิด', 'mini', function () { ced.hidden = true; })); ced.appendChild(hdr);
-      var g = el('div', 'psn-grid');
-      var nm = inp('ce-name', 'ชื่อชุมชน'); nm.value = c ? c.name : '';
-      var sd = sel('ce-sub', L.subDistricts); sd.value = c ? c.subDistrict : 'รอระบุ';
-      var ty = sel('ce-type', L.communityTypes); ty.value = c ? c.type : 'รอระบุ';
-      var stt = sel('ce-status', [{ value: 'active', text: 'ใช้งาน' }, { value: 'inactive', text: 'ไม่ใช้งาน' }, { value: 'draft', text: 'ฉบับร่าง' }]); stt.value = c ? c.status : 'active';
-      var an = inp('ce-note', 'เช่น ซอย / ถนน / จุดสังเกต'); an.value = c ? c.areaNote : '';
-      g.appendChild(field('ชื่อชุมชน', nm)); g.appendChild(field('แขวง', sd)); g.appendChild(field('ประเภทชุมชน', ty));
-      g.appendChild(field('สถานะชุมชน', stt)); g.appendChild(field('ที่ตั้งโดยย่อ / หมายเหตุพื้นที่', an, 'half'));
-      ced.appendChild(g);
-      var sv = btn('บันทึกรายละเอียดชุมชน', 'pri', function () {
-        sv.disabled = true;
-        call('community.save', { community: { key: c ? c.key : '', name: nm.value, subDistrict: sd.value, type: ty.value, status: stt.value, areaNote: an.value } })
-          .then(function (r) {
-            sv.disabled = false;
-            if (!guard(r)) return;
-            if (!r.ok) { P.toast(r.message, 'err'); return; }
-            var i = L.communities.findIndex(function (z) { return z.key === r.community.key; });
-            if (i >= 0) L.communities[i] = r.community; else { L.communities.push(r.community); L.communities.sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); }); }
-            ced.hidden = true; renderComms(); P.toast(r.message);
-          });
-      });
-      sv.style.marginTop = '10px'; ced.appendChild(sv);
-      nm.focus();
-    }
-    renderComms(); commState();
 
     // 5) การแจ้งเตือนและหมายเหตุ
     var s5 = section('🔔', 'การแจ้งเตือนและหมายเหตุ'), g5 = el('div', 'psn-grid');
@@ -475,11 +421,7 @@
       };
       if (hasAcc) { data.role = F.role.value; data.accountStatus = F.acc.value; data.email = F.email.value; }
       if (isNew && F.create.value === 'true') { data.createAccount = true; data.username = F.username.value.trim(); }
-      if (F.wgOrder.indexOf(HOMECARE) >= 0) {
-        data.communities = Array.prototype.map.call(cg.querySelectorAll('input:checked'), function (i, n) {
-          return { key: i.value, role: F.crole.value, isPrimary: n === 0, note: F.cnote.value };
-        });
-      }
+      // 1.2.0 ไม่ส่งชุมชน → ผู้รับผิดชอบชุมชนคงตามหน้า "พื้นที่และผู้รับผิดชอบ"
       S.saving = true; save.disabled = true; save.textContent = 'กำลังบันทึก…';
       call('personnel.save', { record: data }).then(function (r) {
         S.saving = false; save.disabled = false; save.textContent = 'บันทึก';

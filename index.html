@@ -59,6 +59,7 @@
         <div class="gw7-sec">ผู้ดูแลระบบ</div>
         <button type="button" class="gw7-nav" data-go="users"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3 2.8 3 6"></path></svg><span class="gw7-nav-text">ผู้ใช้งาน</span></button>
         <button type="button" class="gw7-nav" data-go="requests"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg><span class="gw7-nav-text">คำขอรออนุมัติ</span><span id="nav-req-badge" class="gw7-badge" hidden></span></button>
+        <button type="button" id="nav-area" class="gw7-nav" data-go="area"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg><span class="gw7-nav-text">พื้นที่และผู้รับผิดชอบ</span></button>
         <button type="button" id="nav-perm" class="gw7-nav" data-go="perm" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg><span class="gw7-nav-text">สิทธิ์และเมนู</span></button>
       </div>
       <button type="button" id="nav-assign" class="gw7-nav" data-go="assign" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"></path></svg><span class="gw7-nav-text">มอบหมายงาน</span><span id="nav-review-badge" class="gw7-badge" hidden></span></button>
@@ -253,6 +254,9 @@
         </section>
 
         <!-- งานของฉัน / มอบหมายงาน -->
+        <!-- พื้นที่และผู้รับผิดชอบ (area.js สร้างเนื้อหา) -->
+        <section id="view-area" class="view" hidden></section>
+
         <section id="view-tasks" class="view" hidden>
           <div class="gw-card">
             <div class="gw-hero">
@@ -975,6 +979,7 @@
   <script src="prefix.js"></script>
   <script src="patients.js"></script>
   <script src="personnel.js"></script>
+  <script src="area.js"></script>
   <script src="svy.js"></script>
   <script src="material.js"></script>
   <script src="itasset.js"></script>
