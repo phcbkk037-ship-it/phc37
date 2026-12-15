@@ -1205,7 +1205,7 @@ let CT_SEQ=0;
 function contactsEditor(){
   const roles=(S.lists.contactRoles||[]);
   return '<div id="guardNote" class="alert-row w guard-note hidden"><b>👶 ผู้ใช้บริการอายุต่ำกว่า 18 ปี</b><span>กรุณาระบุบิดา / มารดา หรือญาติที่ดูแล พร้อมเบอร์โทร</span></div>'
-    +'<div id="ctBox"></div><datalist id="ctRelList">'+(S.lists.relations||[]).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><datalist id="ctPreList">'+['นาย','นาง','นางสาว'].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
+    +'<div id="ctBox"></div><datalist id="ctRelList">'+(S.lists.relations||[]).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><datalist id="ctPreList">'+(window.PHC37PREFIX?PHC37PREFIX.all():['นาย','นาง','นางสาว']).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'
     +'<div class="ct-add"><span class="small muted" style="align-self:center">เพิ่มผู้ติดต่อ:</span>'+roles.filter(r=>r.value!=='SELF').map(r=>'<button type="button" class="phc-btn phc-btn--ghost phc-btn--sm" onclick="ctAdd({Role:\''+r.value+'\'},true)">➕ '+esc(r.label)+'</button>').join('')+'</div>';
 }
 function ctInit(list){ const box=$('ctBox'); if(!box) return; box.innerHTML=''; list=(list||[]).slice(); if(!list.some(c=>c.Role==='SELF')) list.unshift({Role:'SELF'}); list.forEach(c=>ctAdd(c)); ctFixPrimary(); guardCheck(); }
@@ -1684,6 +1684,7 @@ window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } 
 </script>
 <script src="thdate.js" data-fixtime></script>
 <script src="geoaddr.js"></script>
+<script src="prefix.js"></script>
 <script src="fx.js"></script>
 </body>
 </html>

@@ -1166,7 +1166,7 @@ function cidCheck(){ const el=$('vCid'), v=digits(el.value), m=$('vCidMsg'); if(
 function birthInfo(){ const k=dateVal('vBirth'), m=$('vAgeMsg'); if(!m) return; const a=k?ageAt(k,todayKey()):''; m.textContent=k?('อายุ '+a+' ปี'+(a>=S.settings.GERIATRIC_AGE?' · ต้องประเมิน 9 ด้าน':'')):''; }
 async function volForm(v){
   await ensureComms(); v=v||null; const x=v||{Sex:'',Prefix:''};
-  const pre=['นาย','นาง','นางสาว'];
+  const pre=window.PHC37PREFIX?PHC37PREFIX.all():['นาย','นาง','นางสาว'];
   openModal(v?'แก้ไขข้อมูล อสส.':'ขึ้นทะเบียน อสส.',`<div class="form-grid">
     ${field('คำนำหน้า',`<input class="phc-input" id="vPre" list="preList" value="${esc(x.Prefix)}"><datalist id="preList">${pre.map(p=>`<option value="${p}">`).join('')}</datalist>`)}
     ${field('เลขประจำตัว อสส. (ถ้ามี)',`<input class="phc-input" id="vOff" value="${esc(x.OfficialNo||'')}">`)}
@@ -1725,6 +1725,7 @@ boot();
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('oss2.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
+<script src="prefix.js"></script>
 <script src="fx.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.3.0 · 14 ธ.ค. 2569 · 2.3.0 เมนู 📊 สถิติบริการออนไลน์ (ostat.js · Edge omr.stats) · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.4.0 · 15 ธ.ค. 2569 · 2.4.0 ช่องคำนำหน้ามีรายการแนะนำจากรายการกลาง (prefix.js) · 2.3.0 เมนู 📊 สถิติบริการออนไลน์ (ostat.js · Edge omr.stats) · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
      กระดาน 3 คอลัมน์: บันทึกข้อมูลเสร็จสิ้น → เจ้าหน้าที่ตรวจสอบข้อมูล → เวชระเบียนพร้อมให้บริการ (แจ้งเปลี่ยน: แก้ไขข้อมูลเรียบร้อย)
      ส่งกลับให้แก้ (ข้อความถึงประชาชน) · แก้ข้อมูลแทน (ประชาชนโทรมา) · ขอลบ → ลบ · พร้อม = ลงทะเบียนกลาง (ใหม่ = สร้างด้วย HN · พบแล้ว = อัปเดตที่อยู่/เบอร์)
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · Edge omr.* 2.0.0 · แตะบรรทัด = คัดลอก -->
@@ -61,6 +61,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
 <div class="toast" id="toast"></div>
 <script src="thdate.js"></script>
 <script src="ostat.js"></script>
+<script>window.PHC37PREFIX_NOSCAN = 1;</script>
+<script src="prefix.js"></script>
 <script>
 (function () {
   'use strict';
@@ -202,7 +204,9 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
         if (need && mode.v === 'central' && !hn.value.trim()) return toast('กรุณาใส่ HN');
         step(x, 'ready', { hn: hn.value.trim(), central: (need || x.match) ? mode.v : 'none' }, e).then(function (ok) { if (ok) closeDlg(); }); } })])];
   }
-  function inpF(o, k, ph, w) { var e = h('input', { class: 'big', placeholder: ph || '', value: o[k] || '', style: w ? 'width:' + w : null }); e.oninput = function () { o[k] = e.value; }; return e; }
+  function inpF(o, k, ph, w) { var e = h('input', { class: 'big', placeholder: ph || '', value: o[k] || '', style: w ? 'width:' + w : null }); e.oninput = function () { o[k] = e.value; }; if (k === 'prefix' || k === 'emPrefix') pfxList(e); return e; }
+  /** 2.4.0 รายการแนะนำคำนำหน้ากลาง (prefix.js) */
+  function pfxList(e) { var P = window.PHC37PREFIX; if (!P) return; if (!document.getElementById('pfxAll')) { var d = document.createElement('div'); d.innerHTML = P.datalist('pfxAll'); document.body.appendChild(d.firstChild); } e.setAttribute('list', 'pfxAll'); }
   function dlgEdit(x) {
     var p = S.dlg.p, upd = x.kind === 'upd', need = function (k) { return !upd || x.changes.indexOf(k) >= 0; };
     var g = function (cols, kids) { return h('div', { style: 'display:grid;grid-template-columns:' + cols + ';gap:6px' }, kids); };
@@ -231,7 +235,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       kids.push(h('label', { class: 'lbl', text: 'แพ้ยา' }), g('120px 1fr', [al, dr])); }
     if (need('dis')) { var ds = h('input', { class: 'big', placeholder: 'คั่นด้วย , · เว้นว่าง = ไม่มี', value: p.disNone ? '' : (p.dis || []).concat(p.disOther ? [p.disOther] : []).join(', ') });
       ds.oninput = function () { var L = ds.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean); p.dis = L; p.disOther = ''; p.disNone = !L.length; }; kids.push(h('label', { class: 'lbl', text: 'โรคประจำตัว' }), ds); }
-    if (need('em')) kids.push(h('label', { class: 'lbl', text: 'ผู้ติดต่อฉุกเฉิน: คำนำหน้า / ชื่อ / นามสกุล / ความเกี่ยวข้อง / เบอร์' }), g('80px 1fr 1fr 100px 120px', [inpF(p, 'emPrefix'), inpF(p, 'emFn'), inpF(p, 'emLn'), inpF(p, 'emRel'), inpF(p, 'emPhone')]));
+    if (need('em')) kids.push(h('label', { class: 'lbl', text: 'ผู้ติดต่อฉุกเฉิน: คำนำหน้า / ชื่อ / นามสกุล / ความเกี่ยวข้อง / เบอร์' }), g('110px 1fr 1fr 100px 120px', [inpF(p, 'emPrefix'), inpF(p, 'emFn'), inpF(p, 'emLn'), inpF(p, 'emRel'), inpF(p, 'emPhone')]));
     kids.push(h('div', { style: 'margin-top:12px;text-align:right' }, [h('button', { class: 'kbtn o', text: 'ยกเลิก', onclick: closeDlg }), h('button', { class: 'kbtn', text: '💾 บันทึกการแก้ไข', onclick: function (e) { step(x, 'edit', { p: p }, e).then(function (ok) { if (ok) closeDlg(); }); } })]));
     return kids;
   }

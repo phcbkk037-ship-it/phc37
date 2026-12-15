@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
+<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.3 (15 ธ.ค. 2569): แก้ช่องติ๊กวันเกิดโดยประมาณซ้อนทับในหน้านำเข้า · 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
 <html lang="th">
 <head>
 <script>
@@ -2021,7 +2021,7 @@ function impOpen(){
   openModal('นำเข้าผลคัดกรองจาก Excel',`<p style="margin-top:0">เลือกไฟล์ "แบบบันทึกการให้บริการคลินิกผู้สูงอายุ" (.xlsx) · ระบบอ่านไฟล์ในเครื่องนี้ แล้วส่งเฉพาะเลขบัตร วันที่ และผลคัดกรองไปตรวจ</p><label class="phc-label">1. ไฟล์ผลคัดกรอง (Excel ของกลุ่มงานเยี่ยมบ้าน)</label><input type="file" id="impFile" accept=".xlsx,.xls" class="phc-input" onchange="impRead(this.files[0])">
     <label class="phc-label" style="margin-top:10px">2. ไฟล์วันเกิดจาก HOSxP (ไม่บังคับ · .xlsx / .csv ที่มีคอลัมน์เลขบัตร + วันเกิด)</label><input type="file" id="impHx" accept=".xlsx,.xls,.csv" class="phc-input" onchange="impReadHx(this.files[0])">
     <p class="muted small" style="margin:4px 0 0">คนที่ยังไม่มีในเวชระเบียนกลาง: ใช้วันเกิดจากไฟล์ HOSxP เพิ่มเข้าเวชระเบียนกลาง (ชื่อ/เพศ/HN/ที่อยู่จาก HOSxP ถ้ามี ไม่มีใช้จาก Excel) · คนที่เวชระเบียนกลางไม่มีวันเกิด: เติมให้</p><div id="impHxInfo"></div>
-    <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="impApprox" onchange="IMP.res={};const o=$('impOut');if(o)o.innerHTML='<p class=&quot;muted small&quot;>เปลี่ยนตัวเลือกแล้ว · กด &quot;ตรวจกับระบบ&quot; อีกครั้ง</p>'"><span><b>3. ใช้วันเกิดโดยประมาณจากอายุ</b> สำหรับคนที่ไม่มีวันเกิดจริง (1 ม.ค. ของปีที่คำนวณจากอายุ ณ วันคัดกรอง) · ระบบติดป้าย "วันเกิดโดยประมาณ" ให้เจ้าหน้าที่ยืนยันภายหลัง</span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid #F5C98B;background:#FFF7ED;border-radius:10px;cursor:pointer;line-height:1.5;height:auto;width:auto"><input type="checkbox" id="impApprox" style="width:18px;height:18px;margin-top:3px;flex:none" onchange="IMP.res={};const o=$('impOut');if(o)o.innerHTML='<p class=&quot;muted small&quot;>เปลี่ยนตัวเลือกแล้ว · กด &quot;ตรวจกับระบบ&quot; อีกครั้ง</p>'"><span><b>3. ใช้วันเกิดโดยประมาณจากอายุ</b> สำหรับคนที่ไม่มีวันเกิดจริง (1 ม.ค. ของปีที่คำนวณจากอายุ ณ วันคัดกรอง) · ระบบติดป้าย "วันเกิดโดยประมาณ" ให้เจ้าหน้าที่ยืนยันภายหลัง</span></label>
     <div id="impBody" style="margin-top:12px"></div>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button>`,'lg');
 }
@@ -2178,6 +2178,7 @@ boot();
 window.goGateway = function () { try { sessionStorage.removeItem('eld1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
 <script src="geoaddr.js"></script>
+<script src="prefix.js"></script>
 <script src="fx.js"></script>
 </body>
 </html>
