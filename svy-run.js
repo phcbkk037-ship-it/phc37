@@ -273,7 +273,7 @@
       .forEach(function (v) { wrap.style.setProperty(v[0], v[1]); });
     var top = el('div', 'sr-top');
     top.appendChild(el('div', 'sr-lg', '37'));
-    var tt = el('div', 'sr-tt'); tt.appendChild(el('b', null, PER ? 'ประเมิน · ' + PER.name : (S.title || 'แบบสอบถาม'))); tt.appendChild(el('span', null, BRAND)); top.appendChild(tt);
+    var tt = el('div', 'sr-tt'); tt.appendChild(el('b', null, PER ? 'ประเมิน · ' + PER.name : (S.title || 'แบบสอบถาม'))); tt.appendChild(el('span', null, S.room ? '📍 ' + S.room.name : BRAND)); top.appendChild(tt);   // 1.x ห้องจาก QR
     var bk = el('button', 'sr-bk', '←'); bk.type = 'button'; bk.setAttribute('aria-label', 'ย้อนกลับ'); top.appendChild(bk);
     var prog = el('div'), stage = el('div', 'sr-stage');
     wrap.appendChild(top); wrap.appendChild(prog); wrap.appendChild(stage);
@@ -371,6 +371,7 @@
       }
       c.appendChild(el('p', 'sr-q', fun ? 'สวัสดีค่ะ ' + TH.who + 'ขอเวลาแค่ ' + nMin + ' นาทีนะคะ' : (S.title || 'แบบสอบถาม')));
       if (fun) c.appendChild(el('p', 'sr-qs', S.title || ''));
+      if (S.room) c.appendChild(el('div', 'sr-room', '📍 ' + S.room.name));   // แบบสอบถามรายห้อง: ชื่อห้องมากับ QR
       if (S.description) c.appendChild(el('p', 'sr-qs sr-desc', S.description));
       if (S.channel === 'public') c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ เลขบัตรประชาชน หรือเบอร์โทร เก็บแค่อายุเพื่อดูภาพรวม'));
       else if (S.identity === 'named') c.appendChild(el('div', 'sr-note', 'แบบระบุตัวตน — ผู้สร้างแบบสอบถามเห็นว่าใครตอบอะไร'));

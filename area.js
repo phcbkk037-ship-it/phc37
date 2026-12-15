@@ -1,4 +1,5 @@
-/* PHC37 PWA — area.js (PHC37-PWA-AREA-1.0.0 · 15 ธ.ค. 2569) : หน้า "พื้นที่และผู้รับผิดชอบ" (superadmin / admin)
+/* PHC37 PWA — area.js (PHC37-PWA-AREA-1.1.0 · 15 ธ.ค. 2569) : หน้า "พื้นที่และผู้รับผิดชอบ" (superadmin / admin)
+ * 1.1.0: แท็บ ห้อง / จุดในศูนย์ (แบบสอบถามรายห้อง) + หัวหน้ากลุ่มงาน (ผู้อำนวยการ + หัวหน้าแต่ละกลุ่มงาน · ได้รับแจ้งเตือนแบบสอบถามรายห้อง)
  * แท็บ ชุมชนจัดตั้ง · ชุมชนไม่จัดตั้ง · โรงเรียน/ศูนย์พัฒนาเด็กเล็ก
  * ชุมชนทุกแห่งอยู่ในทะเบียนชุมชนกลาง (gw_communities) → ทุกระบบที่เลือกชุมชนใช้รายชื่อเดียวกัน
  * ผู้รับผิดชอบ 1 ชุดต่อพื้นที่: ผู้รับผิดชอบหลัก 1 คน + ผู้รับผิดชอบร่วมหลายคน
@@ -56,7 +57,9 @@
   var TABS = [
     { key: 'ORG', label: '🏘️ ชุมชนจัดตั้ง' },
     { key: 'UNORG', label: '🏚️ ชุมชนไม่จัดตั้ง' },
-    { key: 'SCHOOL', label: '🏫 โรงเรียน / ศูนย์พัฒนาเด็กเล็ก' }
+    { key: 'SCHOOL', label: '🏫 โรงเรียน / ศูนย์พัฒนาเด็กเล็ก' },
+    { key: 'ROOM', label: '🚪 ห้อง / จุดในศูนย์' },
+    { key: 'HEAD', label: '👔 หัวหน้ากลุ่มงาน' }
   ];
 
   function ensureView() {
@@ -118,31 +121,41 @@
   function rowsOf(tab) {
     var d = S.data || {};
     if (tab === 'SCHOOL') return d.schools || [];
+    if (tab === 'ROOM') return d.rooms || [];
+    if (tab === 'HEAD') return d.heads || [];
     return (d.communities || []).filter(function (c) { return c.kind === tab; });
   }
 
   function render() {
     if (!$('view-area-body')) return;
     Array.prototype.forEach.call($('ar-tabs').children, function (b) {
-      var on = b.dataset.tab === S.tab, n = S.data ? rowsOf(b.dataset.tab).filter(function (x) { return x.status === 'active'; }).length : '';
+      var on = b.dataset.tab === S.tab, n = S.data ? rowsOf(b.dataset.tab).filter(function (x) { return b.dataset.tab === 'HEAD' ? !!x.person : x.status === 'active'; }).length : '';
       b.classList.toggle('on', on);
       var t = TABS.filter(function (z) { return z.key === b.dataset.tab; })[0];
       b.textContent = t.label + (n !== '' ? ' (' + n + ')' : '');
     });
-    $('ar-add').textContent = S.tab === 'SCHOOL' ? '➕ เพิ่มโรงเรียน / ศูนย์เด็กเล็ก' : (S.tab === 'UNORG' ? '➕ เพิ่มชุมชนไม่จัดตั้ง' : '➕ เพิ่มชุมชน');
+    $('ar-add').hidden = S.tab === 'HEAD';
+    $('ar-add').textContent = S.tab === 'SCHOOL' ? '➕ เพิ่มโรงเรียน / ศูนย์เด็กเล็ก' : (S.tab === 'UNORG' ? '➕ เพิ่มชุมชนไม่จัดตั้ง' : (S.tab === 'ROOM' ? '➕ เพิ่มห้อง / จุด' : '➕ เพิ่มชุมชน'));
     $('ar-note').textContent = S.tab === 'SCHOOL'
       ? 'โรงเรียนและศูนย์พัฒนาเด็กเล็กในพื้นที่ พร้อมสังกัดและผู้รับผิดชอบ'
+      : S.tab === 'ROOM' ? 'ห้องและจุดบริการภายในศูนย์ (เช่น ห้องน้ำแต่ละชั้น) · แบบสอบถามเลือกห้องจากที่นี่ ได้ QR ห้องละ 1 อัน · มีผู้ประเมิน → แจ้งผู้รับผิดชอบห้องเป็นงานที่ต้องทำ'
+      : S.tab === 'HEAD' ? 'ผู้อำนวยการและหัวหน้ากลุ่มงาน (1 คนต่อตำแหน่ง) · ได้รับแจ้งเตือนแบบเพื่อทราบเมื่อมีผู้ประเมินห้อง (หัวหน้าของกลุ่มงานเจ้าของแบบสอบถาม) · ห้องที่ยังไม่มีผู้รับผิดชอบ งานไปที่หัวหน้ากลุ่มงาน'
       : 'เพิ่ม / เลิกใช้ / เปลี่ยนชื่อที่นี่ มีผลกับรายชื่อชุมชนในทุกระบบ · เปลี่ยนชื่อแล้วรหัสคงเดิม ชื่อเดิมยังค้นเจอ · ข้อมูลเก่าในแต่ละระบบคงชื่อเดิมตามที่บันทึกไว้';
+    if ((S.tab === 'ROOM' || S.tab === 'HEAD') && S.data && S.data.roomsReady === false) {
+      var tb0 = $('view-area-body'); tb0.textContent = ''; var r0 = el('tr'), d0 = el('td', 'empty', 'ยังไม่ได้ติดตั้งฐานข้อมูล 49_svy_rooms.sql'); r0.appendChild(d0); tb0.appendChild(r0); return;
+    }
+    if (S.tab === 'HEAD') return renderHeads();
     var showOff = $('ar-off').checked, q = S.q.toLowerCase();
     var list = rowsOf(S.tab).filter(function (x) {
       if (!showOff && x.status !== 'active') return false;
       if (!q) return true;
+      if (S.tab === 'HEAD') return true;
       var st = staffTxt(x.staff);
       return [x.name, x.subDistrict, x.type, x.affiliation, st.main, st.helpers.join(' '), (x.aliases || []).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0;
     });
     var tb = $('view-area-body'); tb.textContent = '';
     var th = el('thead'), hr = el('tr');
-    (S.tab === 'SCHOOL' ? ['ชื่อ', 'ประเภท / สังกัด', 'ผู้รับผิดชอบหลัก', 'ผู้รับผิดชอบร่วม', ''] : ['ชุมชน', 'แขวง / ประเภท', 'ผู้รับผิดชอบหลัก', 'ผู้รับผิดชอบร่วม', ''])
+    (S.tab === 'SCHOOL' ? ['ชื่อ', 'ประเภท / สังกัด', 'ผู้รับผิดชอบหลัก', 'ผู้รับผิดชอบร่วม', ''] : S.tab === 'ROOM' ? ['ห้อง / จุด', 'ชั้น / ประเภท', 'ผู้รับผิดชอบหลัก', 'ผู้รับผิดชอบร่วม', ''] : ['ชุมชน', 'แขวง / ประเภท', 'ผู้รับผิดชอบหลัก', 'ผู้รับผิดชอบร่วม', ''])
       .forEach(function (t, i) { var c = el('th', i === 1 || i === 3 ? 'ar-hide' : '', t); hr.appendChild(c); });
     th.appendChild(hr); tb.appendChild(th);
     var body = el('tbody'); tb.appendChild(body);
@@ -153,9 +166,10 @@
       var c1 = el('td'); c1.appendChild(el('b', null, x.name));
       if (x.status !== 'active') { c1.appendChild(document.createTextNode(' ')); c1.appendChild(el('span', 'chip', 'เลิกใช้')); }
       if (x.aliases && x.aliases.length) c1.appendChild(el('span', 'sub ar-alias', 'ชื่อเดิม: ' + x.aliases.join(', ')));
-      c1.appendChild(el('span', 'sub', (S.tab === 'SCHOOL' ? x.id : x.key) + (x.subDistrict && x.subDistrict !== 'รอระบุ' ? ' · แขวง' + x.subDistrict : '')));
+      c1.appendChild(el('span', 'sub', (S.tab === 'SCHOOL' || S.tab === 'ROOM' ? x.id : x.key) + (x.subDistrict && x.subDistrict !== 'รอระบุ' ? ' · แขวง' + x.subDistrict : '')));
       var c2 = el('td', 'ar-hide');
       if (S.tab === 'SCHOOL') { c2.appendChild(el('span', null, x.type)); c2.appendChild(el('span', 'sub', x.affiliation || '-')); }
+      else if (S.tab === 'ROOM') { c2.appendChild(el('span', null, x.floor || '—')); c2.appendChild(el('span', 'sub', x.type || '')); }
       else { c2.appendChild(el('span', null, x.subDistrict || 'รอระบุ')); c2.appendChild(el('span', 'sub', x.type || '')); }
       var c3 = el('td', null, st.main || '—'); if (!st.main) c3.style.color = '#B45309';
       var c4 = el('td', 'ar-hide', st.helpers.length ? st.helpers.join(', ') : '—');
@@ -166,19 +180,53 @@
     });
   }
 
+  // ---------- 1.1.0 หัวหน้ากลุ่มงาน (เลือกแล้วบันทึกทันที) ----------
+  function renderHeads() {
+    var tb = $('view-area-body'); tb.textContent = '';
+    var th = el('thead'), hr = el('tr'); ['ตำแหน่ง', 'ผู้ดำรงตำแหน่ง'].forEach(function (t) { hr.appendChild(el('th', null, t)); }); th.appendChild(hr); tb.appendChild(th);
+    var body = el('tbody'); tb.appendChild(body);
+    var people = S.data.people || [];
+    (S.data.heads || []).forEach(function (h) {
+      var tr = el('tr'), c1 = el('td'), c2 = el('td');
+      c1.appendChild(el('b', null, h.label)); if (h.key === 'DIRECTOR') c1.appendChild(el('span', 'sub', 'ได้รับแจ้งเตือนทุกแบบสอบถามรายห้อง'));
+      var opts = [{ value: '', text: '— ยังไม่กำหนด —' }].concat(people.map(function (p) { return { value: p.id, text: p.name + (p.position ? ' · ' + p.position : '') }; }));
+      if (h.person && !people.some(function (p) { return p.id === h.person.id; })) opts.push({ value: h.person.id, text: h.person.name + ' (ไม่ได้ปฏิบัติงานแล้ว)' });
+      var sl = sel(opts, h.person ? h.person.id : ''); sl.style.maxWidth = '420px';
+      sl.addEventListener('change', function () {
+        sl.disabled = true;
+        call('area.saveHead', { key: h.key, personnelId: sl.value }).then(function (r) {
+          sl.disabled = false;
+          if (!guard(r)) return;
+          if (!r.ok) { P.toast(r.message || 'บันทึกไม่สำเร็จ', 'err'); sl.value = h.person ? h.person.id : ''; return; }
+          var p = people.filter(function (z) { return z.id === sl.value; })[0];
+          h.person = sl.value ? { id: sl.value, name: p ? p.name : sl.value } : null;
+          P.toast(r.message || 'บันทึกแล้ว'); render();
+        }, function () { sl.disabled = false; P.toast('เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่', 'err'); });
+      });
+      c2.appendChild(sl); tr.appendChild(c1); tr.appendChild(c2); body.appendChild(tr);
+    });
+  }
+
   // ---------- ฟอร์มเพิ่ม / แก้ไข ----------
   function edit(x) {
     if (!S.data) return;
-    var school = S.tab === 'SCHOOL', unorg = S.tab === 'UNORG', O = S.data.options || {};
+    if (S.tab === 'HEAD') return;
+    var school = S.tab === 'SCHOOL', unorg = S.tab === 'UNORG', room = S.tab === 'ROOM', O = S.data.options || {};
     var d = el('dialog', 'dialog ar-dlg'), f = el('form'); f.method = 'dialog'; f.noValidate = true; d.appendChild(f);
-    var what = school ? 'โรงเรียน / ศูนย์พัฒนาเด็กเล็ก' : (unorg ? 'ชุมชนไม่จัดตั้ง' : 'ชุมชน');
+    var what = school ? 'โรงเรียน / ศูนย์พัฒนาเด็กเล็ก' : (room ? 'ห้อง / จุด' : (unorg ? 'ชุมชนไม่จัดตั้ง' : 'ชุมชน'));
     f.appendChild(el('h2', null, (x ? 'แก้ไข' : 'เพิ่ม') + what));
     var g = el('div', 'ar-grid');
-    var nm = el('input', 'input'); nm.value = x ? x.name : ''; nm.placeholder = school ? 'เช่น โรงเรียนวัด…' : 'ชื่อชุมชน';
+    var nm = el('input', 'input'); nm.value = x ? x.name : ''; nm.placeholder = school ? 'เช่น โรงเรียนวัด…' : (room ? 'เช่น ห้องน้ำหญิง ชั้น 1' : 'ชื่อชุมชน');
     g.appendChild(field('ชื่อ *', nm, true));
     var sd = sel(O.subDistricts || ['รอระบุ'], x ? x.subDistrict : 'รอระบุ');
-    var ty, af, an, ad;
-    if (school) {
+    var ty, af, an, ad, fl;
+    if (room) {
+      fl = sel([{ value: '', text: '— ไม่ระบุชั้น —' }].concat(O.floors || []), x ? x.floor : '');
+      ty = sel(O.roomTypes || ['อื่น ๆ'], x ? x.type : 'ห้องน้ำ');
+      g.appendChild(field('ชั้น', fl)); g.appendChild(field('ประเภท', ty));
+      an = el('input', 'input'); an.value = x ? (x.note || '') : ''; an.placeholder = 'เช่น ข้างลิฟต์ · ฝั่งทิศเหนือ';
+      g.appendChild(field('ตำแหน่ง / หมายเหตุ', an, true));
+    } else if (school) {
       ty = sel(O.schoolTypes || ['โรงเรียน'], x ? x.type : 'โรงเรียน');
       af = sel(O.affiliations || ['อื่น ๆ'], x ? x.affiliation : (O.affiliations || [''])[0]);
       g.appendChild(field('ประเภท', ty)); g.appendChild(field('สังกัด', af)); g.appendChild(field('แขวง', sd));
@@ -195,7 +243,7 @@
     f.appendChild(g);
     if (x && x.aliases && x.aliases.length) f.appendChild(el('div', 'ar-alias', 'ชื่อเดิม: ' + x.aliases.join(', ')));
     var warn = el('div', 'ar-warn'); warn.hidden = true; f.appendChild(warn);
-    if (x && !school) nm.addEventListener('input', function () {
+    if (x && !school && !room) nm.addEventListener('input', function () {
       var nn = nm.value.trim().replace(/\s+/g, ' ');
       warn.hidden = !nn || nn === x.name;
       warn.textContent = 'เปลี่ยนชื่อจาก "' + x.name + '" → "' + nn + '" : รหัส ' + x.key + ' คงเดิม · ชื่อเดิมเก็บไว้ค้นหา · เวชระเบียนกลางเปลี่ยนเป็นชื่อใหม่ · ข้อมูลเก่าในแต่ละระบบคงชื่อเดิม';
@@ -241,7 +289,10 @@
       if (!name) { P.toast('กรุณาระบุชื่อ', 'err'); nm.focus(); return; }
       var helpers = Object.keys(helperOn).filter(function (k) { return k && k !== mn.value; });
       var action, payload;
-      if (school) {
+      if (room) {
+        action = 'area.saveRoom';
+        payload = { room: { id: x ? x.id : '', name: name, floor: fl.value, type: ty.value, note: an.value, status: stt.value, mainId: mn.value, helperIds: helpers } };
+      } else if (school) {
         action = 'area.saveSchool';
         payload = { school: { id: x ? x.id : '', name: name, type: ty.value, affiliation: af.value, subDistrict: sd.value, address: ad.value, status: stt.value, mainId: mn.value, helperIds: helpers } };
       } else {

@@ -1,4 +1,4 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.6.0 · 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.7.0 · 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
  * 1.5.0: เวชระเบียนออนไลน์ — เปิดคำขอตรงจากแจ้งเตือน · รับเรื่องจากกระดิ่ง
  * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
@@ -174,6 +174,11 @@
       card.appendChild(el('p', 'muted small', P.fmtTime(e.at)));
       var acts = el('div', 'nc-eacts');
       if (e.canClaim) acts.appendChild(btn('btn btn-primary btn-sm', '✋ รับเรื่อง', function (ev) { claim(e, ev.currentTarget); }));
+      if (g.app === 'svy' && e.topic === 'room' && e.mode === 'todo') {   // 2.61.0 แบบสอบถามรายห้อง: ผู้รับผิดชอบกดดำเนินการแล้ว (+ หมายเหตุ)
+        var ni = document.createElement('input'); ni.className = 'input'; ni.placeholder = 'หมายเหตุ (ไม่บังคับ) เช่น เติมสบู่แล้ว'; ni.style.cssText = 'flex:1 1 220px;min-width:0';
+        acts.appendChild(ni);
+        acts.appendChild(btn('btn btn-primary btn-sm', '✅ ดำเนินการแล้ว', function (ev) { roomDone(e, ni.value, ev.currentTarget); }));
+      }
       if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
       if (acts.childNodes.length) card.appendChild(acts);
       body.appendChild(card);
@@ -187,6 +192,17 @@
         S.v = ''; check(true);
       });
     }
+  }
+  function roomDone(e, note, b) {
+    if (b.disabled) return;
+    b.disabled = true; var t = b.textContent; b.textContent = 'กำลังบันทึก…';
+    call('svy.roomDone', { id: e.ref, note: note }, true).then(function (r) {
+      b.disabled = false; b.textContent = t;
+      if (!r || !r.ok) { P.toast((r && r.message) || 'บันทึกไม่สำเร็จ', 'err'); return; }
+      P.toast(r.message || 'บันทึกแล้ว');
+      try { $('dlg-notice').close(); } catch (x) {}
+      setTimeout(function () { S.v = ''; check(true); }, 500);
+    });
   }
   function claim(e, b) {
     if (b.disabled) return;

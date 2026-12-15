@@ -64,8 +64,8 @@ html,body{margin:0;height:100%;background:#F3FBEF}
     if (retry) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'ลองใหม่'; b.onclick = load; box.appendChild(b); }
     app.appendChild(box);
   }
-  var code = '', pcode = '';
-  try { var qs = new URLSearchParams(location.search); code = (qs.get('s') || '').trim(); pcode = (qs.get('p') || '').trim(); } catch (e) {}
+  var code = '', pcode = '', rcode = '';
+  try { var qs = new URLSearchParams(location.search); code = (qs.get('s') || '').trim(); pcode = (qs.get('p') || '').trim(); rcode = (qs.get('r') || '').trim(); } catch (e) {}
   // รหัสเครื่อง (สุ่ม เก็บในเครื่อง) — ประเมินเจ้าหน้าที่คนเดิมได้วันละ 1 ครั้งต่อเครื่อง
   var dev = '';
   try { dev = localStorage.getItem('svy.dev') || ''; if (!dev) { dev = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('svy.dev', dev); } }
@@ -73,17 +73,17 @@ html,body{margin:0;height:100%;background:#F3FBEF}
   function load() {
     if (!code && !pcode) return message('🔗', 'ลิงก์ไม่ครบ', 'กรุณาสแกน QR หรือเปิดลิงก์แบบสอบถามอีกครั้ง', false);
     boot.style.display = ''; boot.classList.remove('out');
-    api('svy.pubForm', pcode ? { p: pcode, dev: dev } : { code: code }).then(function (res) {
+    api('svy.pubForm', pcode ? { p: pcode, dev: dev } : (rcode ? { code: code, r: rcode, dev: dev } : { code: code })).then(function (res) {
       if (!res || !res.ok) {
-        if (res && res.code === 'already') return message('🙏', 'ประเมินแล้ววันนี้', res.message, false);
+        if (res && res.code === 'already') return message('🙏', rcode ? 'ขอบคุณที่ประเมินค่ะ' : 'ประเมินแล้ววันนี้', res.message, false);
         if (res && res.code === 'closed') return message('🙏', 'ปิดรับคำตอบแล้ว', res.message || 'แบบสอบถามนี้ปิดรับคำตอบแล้ว ขอบคุณที่สนใจค่ะ', false);
-        if (res && res.code === 'not_found') return message('🔍', pcode ? 'ใช้ QR นี้ไม่ได้' : 'ไม่พบแบบสอบถาม', res.message || 'ลิงก์อาจไม่ถูกต้อง', false);
+        if (res && res.code === 'not_found') return message('🔍', pcode || rcode ? 'ใช้ QR นี้ไม่ได้' : 'ไม่พบแบบสอบถาม', res.message || 'ลิงก์อาจไม่ถูกต้อง', false);
         return message('⚠️', 'เปิดไม่สำเร็จ', (res && res.message) || 'กรุณาลองใหม่อีกครั้ง', true);
       }
-      document.title = (res.person ? 'ประเมิน ' + res.person.name : res.survey.title) + ' · ศบส.37';
+      document.title = (res.person ? 'ประเมิน ' + res.person.name : res.survey.title + (res.survey.room ? ' · ' + res.survey.room.name : '')) + ' · ศบส.37';
       hideBoot();
       SvyRun.mount(app, res, { kiosk: true, submit: function (p) {
-        return api('svy.pubSubmit', pcode ? { p: pcode, dev: dev, age: p.age, answers: p.answers } : { code: code, age: p.age, answers: p.answers }); } });
+        return api('svy.pubSubmit', pcode ? { p: pcode, dev: dev, age: p.age, answers: p.answers } : (rcode ? { code: code, r: rcode, dev: dev, age: p.age, answers: p.answers } : { code: code, age: p.age, answers: p.answers })); } });
     }, function () { message('📶', 'เชื่อมต่อไม่ได้', 'ตรวจสัญญาณอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', true); });
   }
   load();

@@ -48,7 +48,7 @@
     try { history.pushState({ phc37View: 'svy' }, ''); } catch (e) {}
     var f = $('svy-frame');
     var want = view || (S.count ? 'inbox' : 'mine');
-    if (!S.loaded) { f.src = 'svy.html?v=2.29.0#' + want; S.loaded = true; }
+    if (!S.loaded) { f.src = 'svy.html?v=2.61.0#' + want; S.loaded = true; }
     else { try { f.contentWindow.SvyApp.go(want); } catch (e) { f.contentWindow.location.hash = want; } }
     setTimeout(fit, 0);
   }
