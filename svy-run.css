@@ -126,4 +126,4 @@
 .sr .sr-person i{font-style:normal;font-size:14px;font-weight:600;color:var(--sr-green);margin-top:4px}
 
 /* แบบสอบถามรายห้อง: ชื่อห้องจาก QR */
-.sr-room{display:inline-block;margin:6px auto 2px;background:var(--sr-tint,#E8F5EE);color:var(--sr-green2,#0E5A2E);border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px}
+.sr-room{display:inline-block;margin:6px auto 2px;background:var(--sr-tint,#E8F5EE);color:var(--sr-ink,#0F172A);border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px}
