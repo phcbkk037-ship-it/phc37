@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Index.html - CDC1 communicable disease control PHC37 (CDC1-1.1.0 2026-11-04) -->
+<!-- Index.html - CDC1 communicable disease control PHC37 (CDC1-1.1.0 2026-11-04) · PWA cdc.html 1.2.0 (15 ธ.ค. 2569): ไม่ทราบวันเกิด → กรอกอายุแทน (วันเกิดโดยประมาณ 1 ม.ค. ของปี = ปีวันเริ่มนับติดตาม − อายุ · Edge CDC1-1.2.0) · ป้าย "(ประมาณ)" ต่อท้ายอายุ -->
 <html lang="th">
 <head>
 <script>
@@ -1374,7 +1374,8 @@ function canSet(){ return !!(S.user&&(S.user.canEdit||S.user.isAdmin)); }
 function addDaysKey(k,n){ const [y,m,d]=k.split('-').map(Number); const dt=new Date(Date.UTC(y,m-1,d+n)); return dt.toISOString().slice(0,10); }
 function daysLeftText(f){ if(f.state==='DUE') return 'เลยกำหนด '+Math.abs(f.daysLeft)+' วัน'; if(f.state!=='ACTIVE') return ''; return f.daysLeft===0?'ครบวันนี้':'เหลือ '+f.daysLeft+' วัน'; }
 function pctOf(a,b){ return b>0?Math.round(a*1000/b)/10:'-'; }
-function ageSex(o){ return [o.Age!==''&&o.Age!==undefined?o.Age+' ปี':'', SEX_TH[o.Sex]||''].filter(Boolean).join(' · '); }
+function ageTxt(o){ return o.Age!==''&&o.Age!==undefined&&o.Age!==null?o.Age+(o.AgeApprox||o.BirthApprox?' (ประมาณ)':''):''; }
+function ageSex(o){ const a=ageTxt(o); return [a?a.replace(/^(\d+)/,'$1 ปี'):'', SEX_TH[o.Sex]||''].filter(Boolean).join(' · '); }
 function legendHtml(){ return `<div class="legend-l">${['ACTIVE','DUE','CLOSED'].map(s=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid ${ST_COLOR[s]};vertical-align:-2px"></i> ${esc(ST_TH[s])}</span>`).join(' ')} · จุดสี = โรค · วง = รัศมีรอบผู้ป่วยแต่ละราย</div>`; }
 
 /* ---------- Leaflet ---------- */
@@ -1580,7 +1581,25 @@ async function addPerson(pt,isNew){
   const [x]=await Promise.all([getP, ensureKit()]);
   S.add.person=x;
   openCaseForm(null, `<div id="pkDup"></div><div id="addPerson">${addPersonHtml(x,isNew)}</div>`, x);
-  PK.mount('pk',x);
+  PK.mount('pk',x); ageUi('pk');
+}
+/* 1.2.0 ไม่ทราบวันเกิด → กรอกอายุแทน (เฉพาะคนที่ยังไม่มีวันเกิด) · ระบบตั้งวันเกิดโดยประมาณ 1 ม.ค. ของปี (ปีวันเริ่มนับติดตาม − อายุ) */
+function ageUi(px){
+  const bd=$(px+'Bd'), msg=$(px+'BdMsg'); if(!bd||!msg||$(px+'AgeOn')) return;
+  if(bd.value.trim()) return;
+  const w=document.createElement('div'); w.className='age-alt'; w.style.cssText='margin-top:6px;font-size:13.5px';
+  w.innerHTML=`<label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="${px}AgeOn"> ไม่ทราบวันเกิด — กรอกอายุแทน</label>
+    <div id="${px}AgeBox" hidden style="margin-top:6px"><span style="display:inline-flex;gap:6px;align-items:center">อายุ <input class="phc-input" id="${px}Age" inputmode="numeric" maxlength="3" style="width:80px"> ปี</span>
+    <div class="xs muted" style="margin-top:4px">ระบบตั้งวันเกิดเป็น 1 ม.ค. ของปีที่คำนวณจากวันเริ่มนับติดตาม และติดป้าย "ประมาณ" · ทราบวันเกิดจริงภายหลังให้แก้ที่เวชระเบียนกลาง</div></div>`;
+  msg.parentNode.insertBefore(w, msg.nextSibling);
+  $(px+'AgeOn').addEventListener('change',e=>{ const on=e.target.checked; $(px+'AgeBox').hidden=!on; bd.disabled=on; if(on){ bd.value=''; msg.textContent=''; $(px+'Age').focus(); } });
+}
+function applyAge(px){
+  const on=$(px+'AgeOn'); if(!on||!on.checked) return {};
+  const v=String($(px+'Age').value||'').replace(/\D/g,''); const a=v===''?NaN:Number(v);
+  if(!(a>=0&&a<=120)) return {err:'กรุณากรอกอายุ (ปี) 0–120'};
+  const ref=dateVal('cStart')||dateVal('cFound')||todayKey(), y=Number(ref.slice(0,4))-a, bd=$(px+'Bd');
+  bd.disabled=false; bd.value='01/01/'+(y+543); return {approx:true};
 }
 function editCase(){ const c=S.caseFile; S.add={ pick:null, isNew:false, patientKey:c.PatientKey, patient:c.patient }; openCaseForm(c, `<div class="sub">ผู้ป่วย</div><p style="margin:0 0 6px"><b>${esc(c.FullName)}</b> <span class="muted small">HN ${esc(c.HN||'-')} · ${esc(ageSex(c))}</span></p>`, c.patient||{}); }
 function caseFormHtml(c, person){ const T=S.text, ds=S.refs.diseases.filter(d=>d.Active||(c&&d.DiseaseCode===c.DiseaseCode)), today=todayKey(), F=S.F;
@@ -1646,11 +1665,11 @@ async function checkNear(){ const F=S.F, el=$('nearBox'); if(!el) return; const 
     $('nearBox').innerHTML=h; }catch(e){} }
 function readCase(){ const F=S.F; return { CaseID:F.CaseID, Version:F.Version, DiseaseCode:val('cDis'), Diagnosis:segVal('cDiag'), Source:segVal('cSrc'), NotifyFrom:val('cNf'), NotifyUnit:val('cNu'), OnsetDate:dateVal('cOnset'), FoundDate:dateVal('cFound'), StartDate:dateVal('cStart'),
   CommunityName:val('cComm'), AddressText:val('cAddr'), PlaceID:val('cPlace'), ClassRoom:val('cRoom'), Outcome:val('cOut'), Note:val('cNote'), Lat:F.Lat, Lng:F.Lng, PinMethod:F.PinMethod, GpsAcc:F.GpsAcc }; }
-function dupPick(i){ const m=(S.dupRows||[])[i]; if(!m) return; S.add.pick=m.patient; S.add.isNew=false; api('apiCentralPerson',m.patient.PatientID).then(x=>{ $('addPerson').innerHTML=addPersonHtml(x,false); PK.mount('pk',x); $('pkDup').innerHTML=''; toast('ใช้ผู้ป่วยเดิมจากเวชระเบียนกลาง ตรวจข้อมูลแล้วกดบันทึก'); }).catch(e=>toast(e.message,true)); }
+function dupPick(i){ const m=(S.dupRows||[])[i]; if(!m) return; S.add.pick=m.patient; S.add.isNew=false; api('apiCentralPerson',m.patient.PatientID).then(x=>{ $('addPerson').innerHTML=addPersonHtml(x,false); PK.mount('pk',x); ageUi('pk'); $('pkDup').innerHTML=''; toast('ใช้ผู้ป่วยเดิมจากเวชระเบียนกลาง ตรวจข้อมูลแล้วกดบันทึก'); }).catch(e=>toast(e.message,true)); }
 function dupConfirm(){ saveCase({forceCreate:true}); }
 async function saveCase(extra){
   extra=extra||{}; const p=Object.assign(readCase(), extra.keep||{});
-  if(!p.CaseID&&!S.add.patientKey){ const r=PK.read('pk',{mode:S.add.isNew?'new':'edit'}); if(r.err){ toast(r.err,true); $('addErr').innerHTML=`<div class="sec-err">${esc(r.err)}</div>`; return; } p.person=r.person; p.phones=r.phones; if(!S.add.isNew&&S.add.pick) p.PatientID=S.add.pick.PatientID; if(!p.CommunityName&&r.person.CommunityName) p.CommunityName=r.person.CommunityName; }
+  if(!p.CaseID&&!S.add.patientKey){ const ag=applyAge('pk'); if(ag.err){ toast(ag.err,true); $('addErr').innerHTML=`<div class="sec-err">${esc(ag.err)}</div>`; return; } if(ag.approx) p.birthApprox=true; const r=PK.read('pk',{mode:S.add.isNew?'new':'edit'}); if(r.err){ toast(r.err,true); $('addErr').innerHTML=`<div class="sec-err">${esc(r.err)}</div>`; return; } p.person=r.person; p.phones=r.phones; if(!S.add.isNew&&S.add.pick) p.PatientID=S.add.pick.PatientID; if(!p.CommunityName&&r.person.CommunityName) p.CommunityName=r.person.CommunityName; }
   if(S.add.patientKey&&!p.CaseID) p.PatientKey=S.add.patientKey;
   if(extra.forceCreate) p.forceCreate=true; if(extra.forceDup) p.forceDup=true; if(extra.focus) p.focus=extra.focus;
   if(!p.DiseaseCode){ toast('กรุณาเลือกโรค',true); return; }
@@ -1789,7 +1808,7 @@ function drawReport(){ const R=S.report, rf=S.rf, fs=R.fociSummary;
   <div class="tabs">${tabs.map(t=>`<button class="tab ${rf.tab===t[0]?'on':''}" onclick="S.rf.tab='${t[0]}';drawReport()">${esc(t[1])}</button>`).join('')}</div>${body}`; }
 function printReport(){ const R=S.report, rf=S.rf, meta=[['ปีงบประมาณ',String(R.fy)],['โรค',rf.disease?dis(rf.disease).DiseaseName:'ทุกโรค']];
   if(rf.tab==='r1'){ printDoc({ title:'ทะเบียนผู้ป่วยโรคติดต่อ', orientation:'landscape', density:'compact', meta:meta.concat([['จำนวน',R.cases.length+' ราย']]),
-    bodyHtml:`<table class="phc-p-table"><thead><tr><th>#</th><th>เลขที่</th><th>โรค</th><th>ชื่อ-สกุล</th><th>HN</th><th>อายุ</th><th>เพศ</th><th>วันเริ่มป่วย</th><th>พบ/รับแจ้ง</th><th>ที่มา</th><th>ชุมชน</th><th>สถานที่</th><th>การวินิจฉัย</th><th>ผล</th><th>จุด</th></tr></thead><tbody>${R.cases.slice().sort((a,b)=>a.FoundDate.localeCompare(b.FoundDate)).map((c,i)=>`<tr><td class="phc-p-num">${i+1}</td><td>${esc(c.CaseNo)}</td><td>${esc(c.DiseaseName)}</td><td>${esc(c.FullName)}</td><td>${esc(c.HN||'-')}</td><td class="phc-p-num">${esc(c.Age)}</td><td>${esc(SEX_TH[c.Sex]||'-')}</td><td>${esc(c.OnsetDate?shortDate(c.OnsetDate):'-')}</td><td>${esc(shortDate(c.FoundDate))}</td><td>${esc(tx('sourceMap',c.Source))}${c.NotifyUnit?' · '+esc(c.NotifyUnit):''}</td><td>${esc(c.CommunityName||'-')}</td><td>${esc(c.PlaceName||'-')}</td><td>${esc(tx('diagMap',c.Diagnosis))}</td><td>${esc(tx('outcomeMap',c.Outcome))}</td><td>${esc(c.FocusCode||'-')}</td></tr>`).join('')}</tbody></table>` }); return; }
+    bodyHtml:`<table class="phc-p-table"><thead><tr><th>#</th><th>เลขที่</th><th>โรค</th><th>ชื่อ-สกุล</th><th>HN</th><th>อายุ</th><th>เพศ</th><th>วันเริ่มป่วย</th><th>พบ/รับแจ้ง</th><th>ที่มา</th><th>ชุมชน</th><th>สถานที่</th><th>การวินิจฉัย</th><th>ผล</th><th>จุด</th></tr></thead><tbody>${R.cases.slice().sort((a,b)=>a.FoundDate.localeCompare(b.FoundDate)).map((c,i)=>`<tr><td class="phc-p-num">${i+1}</td><td>${esc(c.CaseNo)}</td><td>${esc(c.DiseaseName)}</td><td>${esc(c.FullName)}</td><td>${esc(c.HN||'-')}</td><td class="phc-p-num">${esc(ageTxt(c))}</td><td>${esc(SEX_TH[c.Sex]||'-')}</td><td>${esc(c.OnsetDate?shortDate(c.OnsetDate):'-')}</td><td>${esc(shortDate(c.FoundDate))}</td><td>${esc(tx('sourceMap',c.Source))}${c.NotifyUnit?' · '+esc(c.NotifyUnit):''}</td><td>${esc(c.CommunityName||'-')}</td><td>${esc(c.PlaceName||'-')}</td><td>${esc(tx('diagMap',c.Diagnosis))}</td><td>${esc(tx('outcomeMap',c.Outcome))}</td><td>${esc(c.FocusCode||'-')}</td></tr>`).join('')}</tbody></table>` }); return; }
   if(rf.tab==='r2'){ printDoc({ title:'สรุปผู้ป่วยโรคติดต่อรายเดือน', orientation:'landscape', meta:meta,
     bodyHtml:`<table class="phc-p-table"><thead><tr><th>โรค</th>${R.months.map(m=>`<th>${esc(m.label)}</th>`).join('')}<th>รวม</th></tr></thead><tbody>${R.byMonth.map(r=>`<tr><td>${esc(r.DiseaseName)}</td>${r.cells.map(n=>`<td class="phc-p-num">${n}</td>`).join('')}<td class="phc-p-num"><b>${r.total}</b></td></tr>`).join('')}</tbody></table>`+byPrint('รายชุมชน',R.byCommunity,R)+byPrint('กลุ่มอายุ (ปี)',R.byAge,R)+byPrint('เพศ',R.bySex,R)+byPrint('ที่มา',R.bySource,R)+byPrint('การวินิจฉัย',R.byDiagnosis,R) }); return; }
   if(rf.tab==='r3'){ const fs=R.fociSummary; printDoc({ title:'สรุปจุดระบาดโรคติดต่อ', orientation:'landscape', meta:meta,
@@ -1800,7 +1819,7 @@ function printReport(){ const R=S.report, rf=S.rf, meta=[['ปีงบประ
     <h3>รายจุด</h3><table class="phc-p-table"><thead><tr><th>จุด</th><th>ชุมชน</th><th>พบรายแรก</th><th>กิจกรรมแรก</th><th>ห่าง (วัน)</th></tr></thead><tbody>${R.foci.map(f=>`<tr><td>${esc(f.FocusCode)}</td><td>${esc(f.CommunityName||'-')}</td><td>${esc(shortDate(f.firstFound))}</td><td>${esc(f.firstAct?shortDate(f.firstAct):'ยังไม่มี')}</td><td class="phc-p-num">${esc(f.lagDays===''?'-':f.lagDays)}</td></tr>`).join('')}</tbody></table>` }); return; }
   printDoc({ title:'สรุปผู้ป่วยโรคติดต่อรายชุมชน (ไม่ระบุตัวบุคคล)', meta:meta, bodyHtml:byPrint('รายชุมชน',R.byCommunity,R)+byPrint('กลุ่มอายุ (ปี)',R.byAge,R) }); }
 function csvD(v){ return v ? thDate(v) : ''; }   // 11/12/2569 ไฟล์ส่งออก: วันที่ dd/mm/yyyy พ.ศ. (เดิม yyyy-mm-dd ค.ศ.)
-function csvR1(){ const R=S.report; csvDownload('CDC_R1_ทะเบียนผู้ป่วย_'+R.fy+'.csv',[['เลขที่','โรค','ชื่อ-สกุล','HN','อายุ','เพศ','วันเริ่มป่วย','วันพบ/รับแจ้ง','วันเริ่มนับ','ที่มา','หน่วยที่แจ้ง','ชุมชน','สถานที่','การวินิจฉัย','ผล','จุดระบาด','สถานะ']].concat(R.cases.map(c=>[c.CaseNo,c.DiseaseName,c.FullName,c.HN,c.Age,SEX_TH[c.Sex]||'',csvD(c.OnsetDate),csvD(c.FoundDate),csvD(c.StartDate),tx('sourceMap',c.Source),c.NotifyUnit,c.CommunityName,c.PlaceName,tx('diagMap',c.Diagnosis),tx('outcomeMap',c.Outcome),c.FocusCode,(CASE_ST[c.state]||[c.state])[0]]))); }
+function csvR1(){ const R=S.report; csvDownload('CDC_R1_ทะเบียนผู้ป่วย_'+R.fy+'.csv',[['เลขที่','โรค','ชื่อ-สกุล','HN','อายุ','เพศ','วันเริ่มป่วย','วันพบ/รับแจ้ง','วันเริ่มนับ','ที่มา','หน่วยที่แจ้ง','ชุมชน','สถานที่','การวินิจฉัย','ผล','จุดระบาด','สถานะ']].concat(R.cases.map(c=>[c.CaseNo,c.DiseaseName,c.FullName,c.HN,ageTxt(c),SEX_TH[c.Sex]||'',csvD(c.OnsetDate),csvD(c.FoundDate),csvD(c.StartDate),tx('sourceMap',c.Source),c.NotifyUnit,c.CommunityName,c.PlaceName,tx('diagMap',c.Diagnosis),tx('outcomeMap',c.Outcome),c.FocusCode,(CASE_ST[c.state]||[c.state])[0]]))); }
 function csvR2(){ const R=S.report; csvDownload('CDC_R2_รายเดือน_'+R.fy+'.csv',[['โรค'].concat(R.months.map(m=>m.label)).concat(['รวม'])].concat(R.byMonth.map(r=>[r.DiseaseName].concat(r.cells).concat([r.total])))); }
 function csvR3(){ const R=S.report; csvDownload('CDC_R3_จุดระบาด_'+R.fy+'.csv',[['จุด','โรค','ชุมชน','เปิด','ผู้ป่วย','นับใหม่','สิ้นสุด','ปิด','เฝ้าระวังจริง (วัน)','กิจกรรม','สถานะ']].concat(R.foci.map(f=>[f.FocusCode,f.DiseaseName,f.CommunityName,csvD(f.OpenDate),f.CaseCount,f.Restarts,csvD(f.EndDate),csvD(f.CloseDate),f.realDays,f.activities,ST_TH[f.state]]))); }
 
