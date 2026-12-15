@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.3 (15 ธ.ค. 2569): แก้ช่องติ๊กวันเกิดโดยประมาณซ้อนทับในหน้านำเข้า · 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
+<!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.4 (15 ธ.ค. 2569): ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของผู้สูงอายุคนนั้น ลด egress) · 1.2.3: แก้ช่องติ๊กวันเกิดโดยประมาณซ้อนทับในหน้านำเข้า · 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
 <html lang="th">
 <head>
 <script>
@@ -1544,7 +1544,7 @@ function replaceForm(){
 async function replaceImported(){
   const a=curA(), k=dateVal('rpDate'), why=$('rpWhy').value.trim(); if(!a||!k){ toast('กรุณาเลือกวันที่ประเมิน',true); return; }
   const b=$('rpBtn'); setBusy(b,true,'กำลังเริ่ม…');
-  try{ const d=await api('apiReplaceImported',{ AssessID:a.AssessID, AssessDate:k, reason:why }); closeModal(); S.list=null; S.board=null; S.follow=null; clearDrafts(); S.fileTab='main';
+  try{ const d=await api('apiReplaceImported',{ AssessID:a.AssessID, ElderID:a.ElderID, AssessDate:k, reason:why }); closeModal(); S.list=null; S.board=null; S.follow=null; clearDrafts(); S.fileTab='main';
     showFile(d.file, a.FiscalYearBE, S.back, true); toast('เริ่มการประเมินใหม่แล้ว'+(d.keptFollow?' · ย้ายรายการติดตาม '+d.keptFollow+' เรื่อง':'')); }
   catch(e){ toast(e.message,true); setBusy(b,false); }
 }
@@ -1654,7 +1654,7 @@ async function saveTab(tab, btn){
   if(a.Status==='COMPLETE'){ reason=await reasonBox('แก้ไขผลที่บันทึกครบแล้ว','แก้ '+items.map(x=>'<b>'+esc(S.text.sectionShort[x.Section])+'</b>').join(', ')+' ของการประเมินที่บันทึกครบแล้ว','เหตุผลที่แก้ไข','เช่น พิมพ์ค่าผิด / วัดซ้ำ','บันทึกการแก้ไข'); if(!reason) return; }
   setBusy(btn,true);
   try{
-    const res=await api('apiSaveSections',{ AssessID:a.AssessID, Version:a.Version, items, reason });
+    const res=await api('apiSaveSections',{ AssessID:a.AssessID, ElderID:a.ElderID, Version:a.Version, items, reason });
     const r=res.result; S.board=null; S.list=null; S.follow=null;
     r.saved.forEach(x=>{ delete d[x.section]; delete S.secErr[x.section]; });
     r.errors.forEach(e=>{ S.secErr[e.section]={ msg:e.message+' — หัวข้อนี้ยังไม่ถูกบันทึก', miss:keyFromMsg(e.section,e.message) }; });
@@ -1692,14 +1692,14 @@ async function changeDate(){
   const a=curA(), k=dateVal('chDate'); if(!k||k===a.AssessDate){ closeModal(); return; }
   let reason=''; if(a.Status==='COMPLETE'){ reason=await reasonBox('เปลี่ยนวันที่ประเมิน','การประเมินนี้บันทึกครบแล้ว','เหตุผล','เช่น ลงวันที่ผิด','บันทึก'); if(!reason) return; }
   const b=$('chBtn'); setBusy(b,true);
-  try{ const d=await api('apiChangeAssessDate',{AssessID:a.AssessID, AssessDate:k, Version:a.Version, reason}); closeModal(); S.board=null; showFile(d.file, fyOf(k), S.back, true); toast('เปลี่ยนวันที่ประเมินเป็น '+shortDate(k)+' แล้ว'); }
+  try{ const d=await api('apiChangeAssessDate',{AssessID:a.AssessID, ElderID:a.ElderID, AssessDate:k, Version:a.Version, reason}); closeModal(); S.board=null; showFile(d.file, fyOf(k), S.back, true); toast('เปลี่ยนวันที่ประเมินเป็น '+shortDate(k)+' แล้ว'); }
   catch(e){ toast(e.message,true); setBusy(b,false); }
 }
 async function delAssess(){
   const a=curA(), v=S.file.elder;
   const r=await reasonBox('ลบการประเมิน','ลบการประเมินปีงบ <b>'+a.FiscalYearBE+'</b> ของ <b>'+esc(v.FullName)+'</b> ทั้งหมด (ทุกหัวข้อและรายการติดตาม) · ระบบเก็บสำเนาไว้ ผู้ดูแลกู้คืนได้','เหตุผลการลบ','เช่น บันทึกผิดคน','ลบการประเมิน',5);
   if(!r) return;
-  try{ const d=await api('apiDeleteAssessment',{AssessID:a.AssessID, reason:r}); S.board=null; S.list=null; S.follow=null; S.fileTab='summary'; S.fileFy=0; showFile(d.file, 0, S.back); toast('ลบการประเมินแล้ว'); api('apiDashboard').then(afterDash).catch(()=>{}); }
+  try{ const d=await api('apiDeleteAssessment',{AssessID:a.AssessID, ElderID:a.ElderID, reason:r}); S.board=null; S.list=null; S.follow=null; S.fileTab='summary'; S.fileFy=0; showFile(d.file, 0, S.back); toast('ลบการประเมินแล้ว'); api('apiDashboard').then(afterDash).catch(()=>{}); }
   catch(e){ toast(e.message,true); }
 }
 async function delElder(){
