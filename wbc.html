@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <script>
-/* PHC37 PWA 2.7.0 — หน้าเดิมของคลินิกสุขภาพเด็กดี (WBC) (WBC1-1.4.2) ทำงานบนระบบใหม่
+/* PHC37 PWA 2.7.0 — หน้าเดิมของคลินิกสุขภาพเด็กดี (WBC) (WBC1-1.5.0 · 15/12/2569: ลบช่วงอายุ/ข้อคำถาม DSPM · ช่วงทับกันได้ · กำหนดวันครบกำหนดประเมินซ้ำเอง · แก้ผลประเมินซ้ำ) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge wbc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
 (function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
@@ -1246,7 +1246,7 @@ window.addEventListener('error',function(e){ try{ if(window.__wbcBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"WBC1-1.4.2","appName":"คลินิกสุขภาพเด็กดี (WBC)","launchToken":"","returnUrl":""};
+const BOOT = {"version":"WBC1-1.5.0","appName":"คลินิกสุขภาพเด็กดี (WBC)","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, fixed:{}, list:null, detail:null, childTab:'vaccine', weekOf:'', week:null, follow:null, followTab:'missed', report:null, repFrom:'', repTo:'', setPage:null, apptLoad:null, filters:{q:'',st:'',flag:''}, reg:null, regStale:false, tpl:null };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -1800,7 +1800,7 @@ function tabDev(){
   const L=S.detail.dev, open=S.detail.child.Status==='ACTIVE';
   $('childTab').innerHTML=`<div class="actions" style="margin-bottom:10px">${open&&can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="devForm('new')">➕ ประเมิน DSPM (ไม่ได้มารับวัคซีน)</button>`:''}<span class="muted small">ช่วงอายุ ${(S.fixed.dspmPoints||[]).join(' · ')} เดือน · ประเมินซ้ำภายใน ${S.settings.DSPM_REASSESS_DAYS} วัน</span></div>`+
     (L.length?L.map(d=>`<div class="card" style="margin-bottom:10px"><div class="kid-head"><div><h3 style="margin:0">ช่วงอายุ ${d.AgePoint} เดือน · ${esc(shortDate(d.AssessDate))}</h3><div class="sub">${chip(d.StateTH,DEV_TONE[d.State])}${Object.keys(d.DomainResult||{}).map(k=>chip(k+(d.DomainResult[k]==='PASS'?' ✓':' ✗'),d.DomainResult[k]==='PASS'?'success':'danger')).join('')}</div></div>
-      <div class="acts">${can('add')&&d.State==='WAIT_REASSESS'?`<button class="phc-btn phc-btn--sm" onclick="devForm('reassess','${d.DevID}')">ประเมินซ้ำ</button>`:''}${can('add')&&(d.State==='NEED_REFER'||d.State==='REFERRED')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="referForm('${d.DevID}')">${d.State==='REFERRED'?'แก้การส่งต่อ':'บันทึกส่งต่อ'}</button>`:''}${can('edit')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="devForm('edit','${d.DevID}')">แก้ไข</button>${isAdm()?`<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delDev('${d.DevID}')">ลบ</button>`:''}`:''}</div></div>
+      <div class="acts">${can('add')&&d.State==='WAIT_REASSESS'?`<button class="phc-btn phc-btn--sm" onclick="devForm('reassess','${d.DevID}')">ประเมินซ้ำ</button>`:''}${can('edit')&&d.ReassessResult?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="devForm('reassess','${d.DevID}')">แก้ผลประเมินซ้ำ</button>`:''}${can('add')&&(d.State==='NEED_REFER'||d.State==='REFERRED')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="referForm('${d.DevID}')">${d.State==='REFERRED'?'แก้การส่งต่อ':'บันทึกส่งต่อ'}</button>`:''}${can('edit')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="devForm('edit','${d.DevID}')">แก้ไข</button>${isAdm()?`<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delDev('${d.DevID}')">ลบ</button>`:''}`:''}</div></div>
       ${d.FailedItems.length?`<div class="small" style="margin-top:8px"><b>ข้อไม่ผ่าน:</b> ${d.FailedItems.map(n=>esc(n+' '+(itemText(d.AgePoint,n)||''))).join(' · ')}</div>`:''}
       ${d.Result==='SUSPECT'?`<div class="small muted" style="margin-top:4px">แนะนำผู้ปกครองกระตุ้น ${esc(shortDate(d.AdvisedDate))} · ครบกำหนดประเมินซ้ำ ${esc(shortDate(d.ReassessDue))}${d.Overdue?' <b class="bad-t">เลยกำหนด</b>':''}${d.ReassessDate?' · ประเมินซ้ำ '+esc(shortDate(d.ReassessDate))+(d.ReassessFailed.length?' (ไม่ผ่านข้อ '+d.ReassessFailed.join(', ')+')':' (ผ่านทุกข้อ)'):''}${d.ReferDate?' · ส่งต่อ '+esc(shortDate(d.ReferDate))+' '+esc(d.ReferTo):''}</div>`:''}
       ${d.Note?`<div class="small muted">${esc(d.Note)}</div>`:''}</div>`).join(''):'<div class="card empty">ยังไม่มีผลประเมินพัฒนาการ</div>');
@@ -1813,15 +1813,18 @@ async function devForm(mode, id){
   const all=(S.detail&&S.detail.dev||[]).concat((S.follow&&S.follow.development)||[]);
   const d=id?all.find(x=>x.DevID===id):null;
   const done=mode==='new'&&S.detail?S.detail.dev.map(x=>x.AgePoint):[];
-  DV={mode, id, point:d?d.AgePoint:((S.fixed.dspmPoints||[]).find(p=>done.indexOf(p)<0)||(S.fixed.dspmPoints||[])[0]||0), failed:new Set(d?d.FailedItems:[]), childId:d?d.ChildID:S.detail.child.ChildID};
-  const title={new:'ประเมินพัฒนาการ (DSPM)',reassess:'ประเมินพัฒนาการซ้ำ',edit:'แก้ผลประเมินพัฒนาการ'}[mode];
-  const dateId='dvDate', dk=mode==='edit'?d.AssessDate:todayKey();
+  const again=mode==='reassess'&&d&&!!d.ReassessResult;   // 1.5.0 แก้ผลประเมินซ้ำที่บันทึกแล้ว
+  DV={mode, id, again, point:d?d.AgePoint:((S.fixed.dspmPoints||[]).find(p=>done.indexOf(p)<0)||(S.fixed.dspmPoints||[])[0]||0), failed:new Set(d?(again?d.ReassessFailed:d.FailedItems):[]), childId:d?d.ChildID:S.detail.child.ChildID,
+    dateId:'dvDate', due:mode==='edit'&&d.Result==='SUSPECT'?d.ReassessDue:'', dueDef:''};
+  const title=again?'แก้ผลประเมินพัฒนาการซ้ำ':{new:'ประเมินพัฒนาการ (DSPM)',reassess:'ประเมินพัฒนาการซ้ำ',edit:'แก้ผลประเมินพัฒนาการ'}[mode];
+  const dateId='dvDate', dk=mode==='edit'?d.AssessDate:(again?d.ReassessDate:todayKey());
   openModal(title+(d?' — ช่วง '+d.AgePoint+' เดือน':''),`<div class="form-grid">${field(mode==='reassess'?'วันที่ประเมินซ้ำ':'วันที่ประเมิน',dateField(dateId,dk,{max:todayKey(),min:mode==='reassess'?addDays(d.AssessDate,1):''}),'',1)}
     ${mode==='new'?field('ช่วงอายุ',`<select class="phc-select" id="dvPt" onchange="DV.point=Number(this.value);DV.failed=new Set();drawDspm('dvItems')">${(S.fixed.dspmPoints||[]).map(p=>opt(p,p+' เดือน'+(done.indexOf(p)>=0?' (ประเมินแล้ว)':''),p===DV.point)).join('')}</select>`):''}
     ${field('หมายเหตุ',`<input class="phc-input" id="dvNote" value="${esc(d&&mode!=='reassess'?d.Note||'':'')}">`,'full')}</div>
     ${mode==='reassess'?'<p class="muted small">ข้อที่ไม่ผ่านครั้งก่อนถูกเลือกไว้ — แตะ "ผ่าน" ข้อที่ทำได้แล้ว</p>':'<p class="muted small">ทุกข้อเริ่มที่ "ผ่าน" — แตะ "ไม่ผ่าน" เฉพาะข้อที่ทำไม่ได้</p>'}<div id="dvItems"></div>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="dvB" onclick="saveDev()">บันทึก</button>`);
   lockModal(); drawDspm('dvItems');
+  if(mode!=='reassess'){ const de=$('dvDate'); if(de){ const re=()=>drawDspm('dvItems'); de.addEventListener('change',re); de.addEventListener('blur',re); } }
 }
 function drawDspm(elId, state){
   state=state||DV; const el=$(elId); if(!el) return;
@@ -1832,14 +1835,25 @@ function drawDspm(elId, state){
     const f=state.failed.has(it.ItemNo);
     h+=`<div class="dsp-item"><span class="no">${it.ItemNo}</span><span>${esc(it.Text)}</span><span class="pf"><button type="button" class="${f?'':'on p'}" onclick="dspSet('${elId}',${it.ItemNo},false)">ผ่าน</button><button type="button" class="${f?'on f':''}" onclick="dspSet('${elId}',${it.ItemNo},true)">ไม่ผ่าน</button></span></div>`; });
   const n=state.failed.size;
-  h+=`<div class="result-box ${n?'bad':'ok'}">${n?'ไม่ผ่าน '+n+' ข้อ → '+(state.mode==='reassess'?'ล่าช้า (ต้องส่งต่อ)':'สงสัยล่าช้า (แนะนำกระตุ้น + นัดประเมินซ้ำภายใน '+S.settings.DSPM_REASSESS_DAYS+' วัน)'):(state.mode==='reassess'?'ผ่านทุกข้อ → สมวัยหลังกระตุ้น':'ผ่านทุกข้อ → สมวัย')}</div>`;
+  h+=`<div class="result-box ${n?'bad':'ok'}">${n?'ไม่ผ่าน '+n+' ข้อ → '+(state.mode==='reassess'?'ล่าช้า (ต้องส่งต่อ)':'สงสัยล่าช้า (แนะนำกระตุ้น + นัดประเมินซ้ำ)'):(state.mode==='reassess'?'ผ่านทุกข้อ → สมวัยหลังกระตุ้น':'ผ่านทุกข้อ → สมวัย')}</div>`;
+  // 1.5.0 วันครบกำหนดประเมินซ้ำ กำหนดเองได้ (ตั้งต้น = วันประเมิน + DSPM_REASSESS_DAYS · เปลี่ยนวันประเมินแล้วค่าตั้งต้นเปลี่ยนตาม ถ้ายังไม่แก้เอง)
+  const dueId=elId+'Due', prev=$(dueId);
+  if(prev){ const pk=prev.dataset.key||''; if(pk&&pk!==state.dueDef) state.due=pk; else if(!pk) state.due=''; }
+  if(n&&state.mode!=='reassess'){
+    const ak=dspAssessKey(state)||todayKey(), def=addDays(ak,Number(S.settings.DSPM_REASSESS_DAYS)||30);
+    state.dueDef=def; const val=state.due||def;
+    h+=`<div class="form-grid" style="margin-top:8px">${field('ครบกำหนดประเมินซ้ำ',dateField(dueId,val,{min:addDays(ak,1)}),'',1)}<p class="muted xs" style="margin:0;align-self:end">ตั้งต้น ${esc(shortDate(def))} (${Number(S.settings.DSPM_REASSESS_DAYS)||30} วัน) · ระบบนัดวันคลินิกก่อนวันครบกำหนด</p></div>`;
+  } else { state.due=''; }
   el.innerHTML=h;
 }
+function dspAssessKey(state){ return (typeof VF!=='undefined'&&VF&&state===VF.dspm)?VF.date:dateVal(state.dateId||'dvDate'); }
+function dspDue(elId){ return dateVal(elId+'Due'); }
 function dspSet(elId,no,fail){ const st=elId==='vfDsp'?VF.dspm:DV; if(fail) st.failed.add(no); else st.failed.delete(no); drawDspm(elId,st); }
 async function saveDev(){
   const b=$('dvB'), dk=dateVal('dvDate'); if(!dk){ toast('กรุณาเลือกวันที่',true); return; }
   const p={mode:DV.mode, failed:Array.from(DV.failed), Note:$('dvNote').value.trim(), withFollow:S.page==='follow'};
   if(DV.mode==='new'){ p.ChildID=DV.childId; p.AssessDate=dk; p.AgePoint=DV.point; } else { p.DevID=DV.id; if(DV.mode==='reassess') p.ReassessDate=dk; else p.AssessDate=dk; }
+  if(DV.mode!=='reassess'&&DV.failed.size){ const due=dspDue('dvItems'); if(!due){ toast('กรุณาระบุวันครบกำหนดประเมินซ้ำ',true); return; } if(due<=dk){ toast('วันครบกำหนดประเมินซ้ำต้องหลังวันประเมิน',true); return; } p.ReassessDue=due; }
   setBusy(b,true);
   try{ const r=await api('apiSaveDev',p); closeModal(); const res=r.result||{}; afterFollowWrite(r, res.appt?'บันทึกแล้ว · นัดประเมินซ้ำ '+thDate(res.appt.ApptDate):(res.ReassessResult==='DELAY'?'ล่าช้า — บันทึกการส่งต่อได้ที่ปุ่ม "บันทึกส่งต่อ"':'บันทึกแล้ว')); }
   catch(e){ toast(e.message,true); setBusy(b,false); }
@@ -2055,7 +2069,8 @@ async function saveVisit(){
   if($('vfBf')) p.Breastfeed6m=$('vfBf').value;
   if($('vfIron')&&$('vfIron').checked) p.IronFirstDate=VF.date;
   if(VF.anemiaOn){ if(!$('vfHct').value&&!$('vfHb').value){ toast('กรอก Hct หรือ Hb (หรือเอาเครื่องหมายเจาะเลือดออก)',true); return; } p.anemia={Hct:$('vfHct').value,Hb:$('vfHb').value,IronDate:dateVal('vfAnIron'),Nursing:$('vfAnN').value.trim()}; }
-  if(VF.dspmOn){ if(!VF.dspm.point){ toast('เลือกช่วงอายุ DSPM',true); return; } p.dspm={AgePoint:VF.dspm.point,failed:Array.from(VF.dspm.failed)}; }
+  if(VF.dspmOn){ if(!VF.dspm.point){ toast('เลือกช่วงอายุ DSPM',true); return; } p.dspm={AgePoint:VF.dspm.point,failed:Array.from(VF.dspm.failed)};
+    if(VF.dspm.failed.size){ const due=dspDue('vfDsp'); if(!due||due<=VF.date){ toast('วันครบกำหนดประเมินซ้ำต้องหลังวันที่มารับบริการ',true); return; } p.dspm.ReassessDue=due; } }
   if(VF.nextOn){ if(!VF.next.date){ toast('เลือกวันนัดครั้งถัดไป (หรือเอาเครื่องหมายนัดออก)',true); return; } if(!VF.next.types.length){ toast('เลือกประเภทนัด',true); return; }
     p.next={ApptDate:VF.next.date,Types:VF.next.types,PlannedVaccines:VF.next.plan.map(x=>x.code+':'+x.dose).join(','),Note:$('vfNextNote').value.trim()}; }
   setBusy(b,true);
@@ -2283,11 +2298,11 @@ function drawSettings(){
       ${holi.length?`<div class="table-wrap"><table class="t"><thead><tr><th>วันที่</th><th>ชื่อ</th><th></th></tr></thead><tbody>${holi.map(h=>`<tr><td>${esc(dayLabel(h.HolidayDate))}</td><td>${esc(h.Name)}</td><td><button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delHoliday('${h.HolidayDate}')">ลบ</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีวันหยุดที่จะถึง</div>'}</div>`+capDaysHtml();
   if(t==='dspm'){ const PT=P.dspmPoints||[], cur=PT.some(x=>x.AgePoint===S.setPt)?S.setPt:(PT[0]?PT[0].AgePoint:0), cp=PT.find(x=>x.AgePoint===cur);
     body=`<div class="card" style="margin-bottom:12px"><h3>ช่วงอายุ DSPM <span class="muted small">(ช่วงที่นับ = อายุเต็มเดือนที่ระบบเสนอให้ประเมินช่วงนั้น)</span></h3>
-      <div class="table-wrap"><table class="t"><thead><tr><th>ช่วงอายุ</th><th>ช่วงที่นับว่าถึงวัยประเมิน</th><th>ข้อคำถามที่ใช้</th><th>ผลประเมิน</th><th>สถานะ</th><th></th></tr></thead><tbody>${PT.map(x=>`<tr><td><b>${x.AgePoint} เดือน</b></td><td>${x.FromMonth} – ${x.ToMonth} เดือน</td><td>${x.items} ข้อ</td><td>${x.results} ครั้ง</td><td>${x.Active?chip('ใช้งาน','success'):chip('ปิด','neutral')}</td><td>${can('edit')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="dspmPointForm(${x.AgePoint})">แก้</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table class="t"><thead><tr><th>ช่วงอายุ</th><th>ช่วงที่นับว่าถึงวัยประเมิน</th><th>ข้อคำถามที่ใช้</th><th>ผลประเมิน</th><th>สถานะ</th><th></th></tr></thead><tbody>${PT.map(x=>`<tr><td><b>${x.AgePoint} เดือน</b></td><td>${x.FromMonth} – ${x.ToMonth} เดือน</td><td>${x.items} ข้อ</td><td>${x.results} ครั้ง</td><td>${x.Active?chip('ใช้งาน','success'):chip('ปิด','neutral')}</td><td>${can('edit')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="dspmPointForm(${x.AgePoint})">แก้</button>${x.results?'':` <button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delDspmPoint(${x.AgePoint})">ลบ</button>`}`:''}</td></tr>`).join('')}</tbody></table></div>
       ${can('edit')?`<div class="actions" style="margin-top:10px"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="dspmPointForm(0)">➕ เพิ่มช่วงอายุ</button></div>`:''}
       <p class="muted xs" style="margin:8px 0 0">ช่วงใหม่: เพิ่มช่วง (ปิดไว้ก่อน) → เพิ่มข้อคำถามของช่วงนั้น → กดแก้แล้วเปิดใช้ · อายุของช่วงเปลี่ยนไม่ได้ (ข้อคำถาม/ผลประเมินผูกกับเลขนี้) ถ้าผิดให้ปิดแล้วเพิ่มใหม่ · ช่วงที่ปิดยังแสดงผลเดิมในแฟ้มและรายงาน</p></div>
     <div class="card"><h3>ข้อคำถาม DSPM <span class="muted small">(ตรวจข้อความให้ตรงคู่มือที่ใช้จริง)</span></h3><div class="tabs">${PT.map(x=>`<button class="tab ${cur===x.AgePoint?'on':''}" onclick="S.setPt=${x.AgePoint};drawSettings()">${x.AgePoint} เดือน${x.Active?'':' (ปิด)'}</button>`).join('')}</div>
-      ${cur?`<div class="table-wrap"><table class="t"><thead><tr><th>ข้อ</th><th>ด้าน</th><th>ข้อความ</th><th>ใช้</th><th></th></tr></thead><tbody>${P.dspmItems.filter(i=>i.AgePoint===cur).map(i=>`<tr><td>${i.ItemNo}</td><td>${esc(i.Domain)}</td><td>${esc(i.Text)}</td><td>${i.Active?'✓':'—'}</td><td><button class="phc-btn phc-btn--edit phc-btn--sm" onclick="dspmItemForm(${i.AgePoint},${i.ItemNo})">แก้</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">ยังไม่มีข้อคำถาม</td></tr>'}</tbody></table></div>
+      ${cur?`<div class="table-wrap"><table class="t"><thead><tr><th>ข้อ</th><th>ด้าน</th><th>ข้อความ</th><th>ใช้</th><th></th></tr></thead><tbody>${P.dspmItems.filter(i=>i.AgePoint===cur).map(i=>`<tr><td>${i.ItemNo}</td><td>${esc(i.Domain)}</td><td>${esc(i.Text)}</td><td>${i.Active?'✓':'—'}</td><td><button class="phc-btn phc-btn--edit phc-btn--sm" onclick="dspmItemForm(${i.AgePoint},${i.ItemNo})">แก้</button>${can('edit')&&cp&&!cp.results?` <button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delDspmItem(${i.AgePoint},${i.ItemNo})">ลบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">ยังไม่มีข้อคำถาม</td></tr>'}</tbody></table></div>
       <div class="actions" style="margin-top:10px"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="dspmItemForm(${cur},0)">➕ เพิ่มข้อ</button></div>`:'<p class="muted">ยังไม่มีช่วงอายุ</p>'}</div>`; }
   if(t==='rpt') body=tplBody();
   $('content').innerHTML=`<div class="page-head"><div><h2>ตั้งค่า</h2><p>${esc(P.version)}</p></div></div><div class="tabs">${SET_TABS.filter(x=>x[0]!=='rpt'||isAdm()).map(x=>`<button class="tab ${t===x[0]?'on':''}" onclick="S.setTab='${x[0]}';drawSettings()">${x[1]}</button>`).join('')}</div>${body}`;
@@ -2567,6 +2582,12 @@ async function saveHoliday(){
   try{ S.setPage=await api('apiSaveHoliday',{HolidayDate:k,Name:$('hoN').value.trim()}); dirty(); toast('เพิ่มวันหยุดแล้ว'); drawSettings(); }catch(e){ toast(e.message,true); setBusy(b,false); }
 }
 async function delHoliday(k){ if(!await confirmBox('ลบวันหยุด','ลบ '+esc(dayLabel(k))+'?','ลบ',true)) return; try{ S.setPage=await api('apiSaveHoliday',{HolidayDate:k,remove:true}); dirty(); drawSettings(); }catch(e){ toast(e.message,true); } }
+/* 1.5.0 ลบช่วงอายุ / ข้อคำถาม DSPM — ลบได้เมื่อช่วงนั้นยังไม่มีผลประเมิน (มีแล้วให้ปิดใช้) */
+async function delDspmPoint(pt){ const x=(S.setPage.dspmPoints||[]).find(o=>o.AgePoint===pt)||{};
+  if(!await confirmBox('ลบช่วงอายุ DSPM','ลบช่วง '+pt+' เดือน'+(x.items?' พร้อมข้อคำถาม '+x.items+' ข้อ':'')+'?','ลบ',true)) return;
+  try{ S.setPage=await api('apiDeleteDspmPoint',{AgePoint:pt}); S.fixed.dspmPoints=S.setPage.activePoints||S.fixed.dspmPoints; S.dspmItems=null; dirty(); toast('ลบช่วงอายุแล้ว'); drawSettings(); }catch(e){ toast(e.message,true); } }
+async function delDspmItem(pt,no){ if(!await confirmBox('ลบข้อคำถาม DSPM','ลบข้อ '+no+' ของช่วง '+pt+' เดือน?','ลบ',true)) return;
+  try{ S.setPage=await api('apiDeleteDspmItem',{AgePoint:pt,ItemNo:no}); S.dspmItems=null; dirty(); toast('ลบข้อคำถามแล้ว'); drawSettings(); }catch(e){ toast(e.message,true); } }
 function dspmItemForm(pt,no){
   const it=no?S.setPage.dspmItems.find(i=>i.AgePoint===pt&&i.ItemNo===no):{AgePoint:pt,ItemNo:'',Domain:'GM',Text:'',Active:true};
   const dom=S.fixed.dspmDomains||{};
