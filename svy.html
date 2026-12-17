@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.61.0 — svy.html (PHC37-SVY-APP-1.7.0 · 15 ธ.ค. 2569 · 1.7.0 ประเมินแยกห้อง: เลือกห้อง · QR รายห้อง · สรุปรายห้อง · ดำเนินการแล้ว · 1.6.1 11 ธ.ค. 2569 · 1.6.1 ลำดับขั้นตัวสร้าง: ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ · 1.6.0 รอบ 4: รอฉันตอบเป็นการ์ดตามธีม + นับวันปิดรับ · ประเมินรายบุคคล: แท็บใหม่ (ภาพรวมเป็นหน้าแรก) + ดาวเด่น 3 อันดับ + ภาพรวมกลุ่มเทียบช่วงก่อน + ตารางคะแนนแตะดูรายข้อ + โหมดนำเสนอ · ผลของฉัน: หน้ายิ้ม + เทียบกลุ่ม/ช่วงก่อน + จุดเด่น/ลองพัฒนา + ความคิดเห็นแบบฟองคำพูด · 1.5.0 ตัวสร้างแบบสอบถาม 5 ขั้น (ข้อมูลทั่วไป · คำถาม · ผู้ตอบและการแจก · หน้าตาตอนตอบ · ตรวจทานและเปิดรับ) + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสดข้างขวา (จอกว้าง) · 1.4.0 1.4.0 ผลสรุปใหม่: ช่วงเวลา + เทียบช่วงก่อน + วงกลม % + หน้ายิ้ม + คะแนนรายข้อ + แนวโน้มรายเดือน + โหมดนำเสนอ (Edge 2.26.0) · 1.3.0 UI แนว ข (สนุก สดใส) รอบ 1: เมนูข้างไอคอนกลม + ตัวการ์ตูนประจำกลุ่มงาน · หน้ารายการเป็นการ์ด + กล่องสรุป + คะแนนบนการ์ด (Edge 2.25.0 · 44_svy_stats.sql) · มือถือเมนูล่าง 5 ปุ่ม · 1.2.1 ช่องเปิดรับ/ปิดรับเป็น พ.ศ. (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคลเป็น พ.ศ. · วันที่สร้างตามเวลาไทย · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
+<!-- PHC37 PWA 2.61.3 — svy.html (PHC37-SVY-APP-1.7.2 · 17 ธ.ค. 2569 · 1.7.2 ป้าย QR รายห้อง: ตัวการ์ตูนตามธีมมุมซ้ายล่าง + ป้ายชื่อห้องสีตามธีม · 1.7.1 1.7.1 ป้าย QR รายห้อง: ตัดหัวข้อใหญ่ · ชื่อแบบสอบถามหนาขึ้น · ใต้ QR "สแกนเพื่อประเมิน" · 1.7.0 15 ธ.ค. 2569 · 1.7.0 ประเมินแยกห้อง: เลือกห้อง · QR รายห้อง · สรุปรายห้อง · ดำเนินการแล้ว · 1.6.1 11 ธ.ค. 2569 · 1.6.1 ลำดับขั้นตัวสร้าง: ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ · 1.6.0 รอบ 4: รอฉันตอบเป็นการ์ดตามธีม + นับวันปิดรับ · ประเมินรายบุคคล: แท็บใหม่ (ภาพรวมเป็นหน้าแรก) + ดาวเด่น 3 อันดับ + ภาพรวมกลุ่มเทียบช่วงก่อน + ตารางคะแนนแตะดูรายข้อ + โหมดนำเสนอ · ผลของฉัน: หน้ายิ้ม + เทียบกลุ่ม/ช่วงก่อน + จุดเด่น/ลองพัฒนา + ความคิดเห็นแบบฟองคำพูด · 1.5.0 ตัวสร้างแบบสอบถาม 5 ขั้น (ข้อมูลทั่วไป · คำถาม · ผู้ตอบและการแจก · หน้าตาตอนตอบ · ตรวจทานและเปิดรับ) + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสดข้างขวา (จอกว้าง) · 1.4.0 1.4.0 ผลสรุปใหม่: ช่วงเวลา + เทียบช่วงก่อน + วงกลม % + หน้ายิ้ม + คะแนนรายข้อ + แนวโน้มรายเดือน + โหมดนำเสนอ (Edge 2.26.0) · 1.3.0 UI แนว ข (สนุก สดใส) รอบ 1: เมนูข้างไอคอนกลม + ตัวการ์ตูนประจำกลุ่มงาน · หน้ารายการเป็นการ์ด + กล่องสรุป + คะแนนบนการ์ด (Edge 2.25.0 · 44_svy_stats.sql) · มือถือเมนูล่าง 5 ปุ่ม · 1.2.1 ช่องเปิดรับ/ปิดรับเป็น พ.ศ. (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคลเป็น พ.ศ. · วันที่สร้างตามเวลาไทย · 1.2.0 QR สำหรับเจ้าหน้าที่ (แบบสอบถามเจ้าหน้าที่/ทั้งสอง) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 1.1.2 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 1.1.1 ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล (claude/PHC37_Survey_PersonEval.md) · 1.0.0 23 พ.ย. 2569) : ระบบแบบสอบถามกลาง (หน้าเจ้าหน้าที่ · เปิดในแอปผ่าน svy.js)
      เมนู: รอฉันตอบ · แบบสอบถามของกลุ่มงาน · สร้าง · ผลที่แชร์ถึงฉัน · ภาพรวมทั้งหมด (superadmin) · กลับหน้าหลัก
      ข้อตกลงผู้ใช้ 22–23 พ.ย. 2569 อยู่ในเอกสาร claude/PHC37_SurveyCenter.md -->
 <style>
@@ -1100,18 +1100,22 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
   function printRoomQrs(x, pts) {
     Promise.all([Promise.all(pts.map(function (p) { return qrSvg(roomUrl(x.code, p.code), 10); })), logoDataUrl()]).then(function (got) {
       var svgs = got[0], logo = got[1];
+      // 1.7.2 ป้ายตามธีม: ตัวการ์ตูนของธีมมุมซ้ายล่าง + ป้ายชื่อห้องสีตามธีม (ผู้ใช้เลือก 17/12/2569)
+      var TH = {}, mz = '';
+      try { var tk = (SvyRun.themes && SvyRun.themes[x.theme]) ? x.theme : 'health'; TH = SvyRun.themes[tk] || {}; mz = SvyRun.themeMascot(tk, 'hi') || ''; } catch (e) {}
+      var pill = 'background:' + (TH.tint || '#E8F5EE') + ';color:' + (TH.p || '#0E5A2E');
       if (svgs.some(function (v) { return !v; })) return toast('สร้าง QR ไม่ได้ ใช้ลิงก์แทน', true);
       var w = window.open('', '_blank'); if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์', true);
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
       var pages = pts.map(function (p, i) {
         return '<section>' + (logo ? '<img class="lg" src="' + logo + '" alt="ตรา ศบส.37">' : '') + '<div class="br">' + QR_BR + '</div>' +
-          '<div class="rm">📍 ' + esc(p.name) + '</div><h1>ห้องนี้เป็นอย่างไรบ้าง?</h1><h2>' + esc(x.title) + '</h2><div class="q">' + svgs[i] + '</div>' +
-          '<p>สแกนเพื่อประเมิน · ไม่ถึง 1 นาที · ไม่ต้องลงชื่อ<br>ความคิดเห็นของท่านส่งถึงผู้รับผิดชอบห้องนี้ทันที</p></section>';
+          '<div class="rm" style="' + pill + '">📍 ' + esc(p.name) + '</div><h2>' + esc(x.title) + '</h2><div class="q">' + svgs[i] + '</div>' +
+          '<p>สแกนเพื่อประเมิน</p>' + (mz ? '<div class="mz">' + mz.replace(/(id="|url\(#)/g, '$1pg' + i + '_') + '</div>' : '') + '</section>';   // id ไล่สีไม่ซ้ำกันทุกหน้า (พิมพ์หลายห้องแล้วสีไม่จาง)   // 1.7.1 ผู้ใช้ปรับป้าย 17/12/2569: ไม่มีหัวข้อใหญ่ · ชื่อแบบสอบถามหนาขึ้น · ใต้ QR เหลือบรรทัดเดียว
       }).join('');
       w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>QR รายห้อง</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap"><style>' +
-        '@page{size:A5;margin:10mm}body{margin:0;font-family:Sarabun,sans-serif;color:#0F172A}section{page-break-after:always;text-align:center;padding-top:4mm}section:last-child{page-break-after:auto}' +
+        '@page{size:A5;margin:10mm}body{margin:0;font-family:Sarabun,sans-serif;color:#0F172A;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{page-break-after:always;text-align:center;padding-top:4mm;position:relative;height:186mm;box-sizing:border-box}.mz{position:absolute;left:-4mm;bottom:0;width:34mm;height:34mm}.mz svg{width:100%;height:100%}section:last-child{page-break-after:auto}' +
         '.lg{width:22mm;height:22mm;object-fit:contain}.br{font-size:12pt;color:#475569;margin:2mm 0 4mm}.rm{display:inline-block;background:#E8F5EE;color:#0E5A2E;border-radius:999px;padding:2mm 6mm;font-size:18pt;font-weight:800}' +
-        'h1{font-size:20pt;margin:5mm 0 1mm}h2{font-size:13pt;font-weight:400;color:#475569;margin:0 0 4mm}.q svg{width:78mm;height:78mm}p{font-size:12pt;color:#334155;margin:4mm 0 0}</style></head><body>' + pages +
+        'h2{font-size:15pt;font-weight:700;color:#1E293B;margin:5mm 0 4mm}.q svg{width:78mm;height:78mm}p{font-size:14pt;font-weight:700;color:#1E293B;margin:4mm 0 0}</style></head><body>' + pages +
         '<script>document.fonts&&document.fonts.ready?document.fonts.ready.then(function(){setTimeout(function(){print()},300)}):setTimeout(function(){print()},800)<\/script></body></html>');
       w.document.close();
     });
@@ -1595,7 +1599,7 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
       var saved = PTS.filter(function (p) { return RM.indexOf(p.roomId) >= 0; });
       if (saved.length) {
         var a = el('div', 'acts'); a.style.marginTop = '8px';
-        a.appendChild(btn('📱 QR รายห้อง (' + saved.length + ')', 'pri sm', function () { roomQrs({ id: S.id, code: S.code, title: S.title, status: S.status }, saved); }));
+        a.appendChild(btn('📱 QR รายห้อง (' + saved.length + ')', 'pri sm', function () { roomQrs({ id: S.id, code: S.code, title: S.title, status: S.status, theme: S.theme || S.themeUsed }, saved); }));
         w.appendChild(a);
       } else if (RM.length) w.appendChild(el('div', 'hint', 'บันทึกแล้วจะได้ QR ของแต่ละห้อง'));
     }
@@ -1798,7 +1802,7 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
       if (r.canManage) right.push(btn('ตั้งค่า / แชร์ผล', 'edit', function () { go('edit/' + S.id); }));
       if (S.status !== 'draft') right.push(btn('QR', '', function () { qr({ id: S.id, code: S.code, title: S.title, status: S.status, audience: S.audience }); }));
       if (r.rooms && r.canManage) { var rp = r.rooms.rooms.filter(function (x) { return x.code && !x.off; }).map(function (x) { return { code: x.code, roomId: x.roomId, name: x.name, floor: x.floor }; });
-        if (rp.length) right.push(btn('📱 QR รายห้อง', '', function () { roomQrs({ id: S.id, code: S.code, title: S.title, status: S.status }, rp); })); }
+        if (rp.length) right.push(btn('📱 QR รายห้อง', '', function () { roomQrs({ id: S.id, code: S.code, title: S.title, status: S.status, theme: S.themeUsed || S.theme }, rp); })); }
       right.push(btn('⬇ ส่งออก Excel', '', function () { exportCsv(S.id); }));
       right.push(btn('🖨 PDF', '', function () { window.print(); }));
       if (r.total) right.push(btn('🖥 โหมดนำเสนอ', 'pri', function () { present(r, P, ch); }));
