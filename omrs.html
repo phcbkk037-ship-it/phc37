@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>เวชระเบียนออนไลน์ · ศบส.37</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap">
-<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.4.0 · 15 ธ.ค. 2569 · 2.4.0 ช่องคำนำหน้ามีรายการแนะนำจากรายการกลาง (prefix.js) · 2.3.0 เมนู 📊 สถิติบริการออนไลน์ (ostat.js · Edge omr.stats) · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
+<!-- PHC37 PWA — omrs.html (PHC37-OMR-STAFF-2.5.0 · 21 ธ.ค. 2569 · 2.5.0 แสดง/แก้ข้อมูลครอบครัว: คู่สมรส (ฝากครรภ์) · บิดา มารดา (ฉีดวัคซีนเด็กดี) · 2.4.0 15 ธ.ค. 2569 · 2.4.0 ช่องคำนำหน้ามีรายการแนะนำจากรายการกลาง (prefix.js) · 2.3.0 เมนู 📊 สถิติบริการออนไลน์ (ostat.js · Edge omr.stats) · 2.2.0 หลายคลินิก + ย่อยคลินิกส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา (Edge OMR-2.2.0) · 2.1.0 วันที่ dd/mm/yyyy พ.ศ. ทุกจุด (thdate.js · ช่องเลือกวันเป็น พ.ศ.) · 2.0.1 ปุ่มกลับหน้าหลัก + ป้ายเลขบัตรอาจผิด) : เวชระเบียนออนไลน์ v3 ฝั่งเจ้าหน้าที่ (เปิดในแอป · เมนู online_mr)
      กระดาน 3 คอลัมน์: บันทึกข้อมูลเสร็จสิ้น → เจ้าหน้าที่ตรวจสอบข้อมูล → เวชระเบียนพร้อมให้บริการ (แจ้งเปลี่ยน: แก้ไขข้อมูลเรียบร้อย)
      ส่งกลับให้แก้ (ข้อความถึงประชาชน) · แก้ข้อมูลแทน (ประชาชนโทรมา) · ขอลบ → ลบ · พร้อม = ลงทะเบียนกลาง (ใหม่ = สร้างด้วย HN · พบแล้ว = อัปเดตที่อยู่/เบอร์)
      แบบที่ผ่าน: claude/PHC37_OnlineMR_v3_Mockup.html · Edge omr.* 2.0.0 · แตะบรรทัด = คัดลอก -->
@@ -97,6 +97,10 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
     return [q.house, q.moo ? 'หมู่ ' + q.moo : '', q.soi ? 'ซ.' + q.soi : '', q.road ? 'ถ.' + q.road : '', q.subd ? (bkk ? 'แขวง' : 'ต.') + q.subd : '', q.dist ? (bkk ? 'เขต' : 'อ.') + q.dist : '', q.provName ? (bkk ? 'กรุงเทพมหานคร' : 'จ.' + q.provName) : '', q.zip].filter(Boolean).join(' '); }
   function allergyTxt(p) { return p.allergy === 'yes' ? 'แพ้: ' + (p.drugs || []).filter(Boolean).join(', ') : p.allergy === 'no' ? 'ไม่แพ้' : '–'; }
   function disTxt(p) { return p.disNone ? 'ไม่มี' : (p.dis || []).concat(p.disOther ? [p.disOther] : []).join(' · ') || '–'; }
+  /** 2.5.0 ข้อมูลครอบครัว: [รหัส, ชื่อ, บริการ] · แสดง/แก้เมื่อเลือกบริการนั้น */
+  var FAM = [['sp', 'คู่สมรส', 'anc'], ['fa', 'บิดา', 'wbc'], ['mo', 'มารดา', 'wbc']];
+  function famOn(p, f) { return (Array.isArray(p.pro) ? p.pro : []).indexOf(f[2]) >= 0; }
+  function famTxt(p, k) { return p[k + 'None'] ? 'ไม่มี / ไม่ทราบ' : p[k + 'Fn'] ? (p[k + 'Prefix'] || '') + p[k + 'Fn'] + ' ' + (p[k + 'Ln'] || '') : '–'; }
   function emTxt(p) { return p.emFn ? (p.emPrefix || '') + p.emFn + ' ' + (p.emLn || '') + ' (' + (p.emRel || '') + ') ' + (p.emPhone || '') : '–'; }
   function birthTxt(p) { return p.bd && p.bm && p.by ? ('0' + p.bd).slice(-2) + '/' + ('0' + p.bm).slice(-2) + '/' + p.by : '–'; }
   function copy(t, el) {
@@ -173,6 +177,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       info.push(h('div', { class: 'sec', text: 'แตะบรรทัดเพื่อคัดลอก' }), cl('คลินิก', clinTxt(x, p) || 'ไม่ระบุ'), p.reason ? cl('อาการ', p.reason) : null, cl('เลขบัตร', p.cid), cl('คำนำหน้า', p.prefix), cl('ชื่อ', p.fn), cl('นามสกุล', p.ln), cl('เพศ', p.gender),
         cl('กรุ๊ปเลือด', p.blood || ''), cl('ศาสนา', relTxt(p)),
         cl('วันเกิด', birthTxt(p)), cl('เบอร์โทร', p.phone), cl('ที่อยู่', addrTxt(p)), cl('แพ้ยา', allergyTxt(p), p.allergy === 'yes'), cl('โรคประจำตัว', disTxt(p), (p.dis || []).length), cl('ผู้ติดต่อฉุกเฉิน', emTxt(p)));
+      FAM.forEach(function (f) { if (famOn(p, f)) info.push(cl(f[1], famTxt(p, f[0]))); });
     }
     var reg = upd ? h('div', { class: 'alert a-amb', text: 'ผู้ป่วยเก่าแจ้งเปลี่ยนข้อมูล' + (x.hnDecl ? ' · แจ้ง HN ' + x.hnDecl : ' · ไม่ได้แจ้ง HN') + ' · ค้นในโปรแกรมศูนย์ แล้วแก้เฉพาะเรื่องที่แจ้ง' + (x.match ? ' · พบในทะเบียนกลาง' + (x.match.hn ? ' HN ' + x.match.hn : '') + ' (ที่อยู่/เบอร์ อัปเดตให้เมื่อกดเรียบร้อย)' : '') })
       : x.status === 'delreq' ? null : x.match ? h('div', { class: 'alert a-mint', text: 'พบในทะเบียนกลาง' + (x.match.hn ? ' · HN ' + x.match.hn : '') + ' · อัปเดตที่อยู่/เบอร์ให้เมื่อกด "พร้อม" (ไม่ทับสิทธิการรักษาเดิม)' + (x.match.birthOk ? '' : ' · ⚠️ วันเกิดไม่ตรงกับทะเบียน ตรวจก่อน') }) : h('div', { class: 'alert a-blue', text: 'ไม่พบในทะเบียนกลาง · สร้างใหม่เมื่อกด "เวชระเบียนพร้อม" (ใส่ HN จากโปรแกรมศูนย์)' });
@@ -226,6 +231,9 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}tab
       var bs = h('select', { class: 'big' }, [h('option', { value: '', text: '– กรุ๊ปเลือด –' })].concat(BLOOD.map(function (b) { return h('option', { value: b, text: b }); }))); bs.value = p.blood || ''; bs.onchange = function () { p.blood = bs.value; };
       var rs = h('select', { class: 'big' }, [h('option', { value: '', text: '– ศาสนา –' })].concat(RELIG.map(function (b) { return h('option', { value: b, text: b }); }))); rs.value = p.religion || ''; rs.onchange = function () { p.religion = rs.value; if (rs.value !== 'อื่น ๆ') p.relOther = ''; };
       kids.push(h('label', { class: 'lbl', text: 'กรุ๊ปเลือด / ศาสนา / ศาสนาอื่น (ระบุ)' }), g('110px 1fr 1fr', [bs, rs, inpF(p, 'relOther')]));
+      FAM.forEach(function (f) { if (!famOn(p, f)) return; var k = f[0];   // 2.5.0 ข้อมูลครอบครัว
+        var nb = h('button', { class: 'pill' + (p[k + 'None'] ? ' on' : ''), text: 'ไม่มี / ไม่ทราบ', onclick: function () { p[k + 'None'] = !p[k + 'None']; render(); } });
+        kids.push(h('label', { class: 'lbl', text: f[1] + ': คำนำหน้า / ชื่อ / นามสกุล' }), p[k + 'None'] ? nb : g('110px 1fr 1fr 130px', [inpF(p, k + 'Prefix'), inpF(p, k + 'Fn'), inpF(p, k + 'Ln'), nb])); });
     }
     if (need('phone')) kids.push(h('label', { class: 'lbl', text: 'เบอร์โทร' }), inpF(p, 'phone'));
     if (need('addr')) kids.push(h('label', { class: 'lbl', text: 'บ้านเลขที่ / หมู่ / ซอย / ถนน' }), g('1fr 70px 1fr 1fr', [inpF(p, 'house'), inpF(p, 'moo'), inpF(p, 'soi'), inpF(p, 'road')]),
