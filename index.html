@@ -127,10 +127,14 @@
         <section id="view-vac" class="view mr-view" hidden>
           <iframe id="vac-frame" class="mr-frame" title="ระบบวัคซีน"></iframe>
         </section>
+        <!-- ระบบบันทึกเวลาสำรอง หลังบ้าน (att.html · attapp.js · 2.64.0) -->
+        <section id="view-att" class="view mr-view" hidden>
+          <iframe id="att-frame" class="mr-frame" title="ระบบบันทึกเวลาสำรอง" allow="geolocation; clipboard-write"></iframe>
+        </section>
         <!-- ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง LTC (หน้าเดิมทั้งหน้า ltc.html · ltc.js) -->
         <section id="view-ltc" class="view mr-view" hidden>
           <div id="ltc-note" class="mr-note" role="status" hidden></div>
-          <iframe id="ltc-frame" class="mr-frame" title="ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง" allow="geolocation"></iframe>
+          <iframe id="ltc-frame" class="mr-frame" title="ระบบดูแลสุขภาพที่บ้าน (HHC)" allow="geolocation"></iframe>
         </section>
 
         <!-- ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชน (หน้าเดิมทั้งหน้า cnr.html · cnr.js) -->
@@ -210,7 +214,7 @@
         <!-- ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม (หน้าเดิมทั้งหน้า it.html · itasset.js) -->
         <section id="view-itasset" class="view mr-view" hidden>
           <div id="ita-note" class="mr-note" role="status" hidden></div>
-          <iframe id="ita-frame" class="mr-frame" title="ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม"></iframe>
+          <iframe id="ita-frame" class="mr-frame" title="ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม" allow="camera"></iframe>
         </section>
 
         <!-- ทะเบียนบุคลากรกลาง (หน้าตาตามระบบเดิม · สร้างโดย personnel.js) -->
@@ -223,6 +227,7 @@
               <div><h3>🏥 เวชระเบียนกลาง</h3></div>
               <div class="gw-hero-actions">
                 <button id="pt-add" type="button" class="gbtn gbtn-green" hidden>➕ เพิ่มข้อมูลผู้ป่วย</button>
+                <button id="pt-scan" type="button" class="gbtn gbtn-green" hidden>📷 สแกนใบ</button>
                 <button id="pt-refresh" type="button" class="gbtn">↻ รีเฟรช</button>
                 <button id="pt-back" type="button" class="gbtn">🏠 กลับเมนูหลัก</button>
               </div>
@@ -977,6 +982,7 @@
   <script src="patient-form.js"></script>
   <script src="geoaddr.js"></script>
   <script src="prefix.js"></script>
+  <script src="mrscan.js"></script>
   <script src="patients.js"></script>
   <script src="personnel.js"></script>
   <script src="area.js"></script>
@@ -987,6 +993,7 @@
   <script src="ltc.js"></script>
   <script src="omrapp.js"></script>
   <script src="vacapp.js"></script>
+  <script src="attapp.js"></script>
   <script src="oss.js"></script>
   <script src="cdc.js"></script>
   <script src="lvs.js"></script>

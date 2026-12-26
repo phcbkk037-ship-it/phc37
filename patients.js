@@ -1,4 +1,4 @@
-/* PHC37 PWA — patients.js (PHC37-PWA-PATIENTS-1.3.0 · 1.3.0 แจ้งว่าเวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่แล้ว) : เวชระเบียนกลาง — หน้าตาแบบ Gateway เดิม
+/* PHC37 PWA — patients.js (PHC37-PWA-PATIENTS-1.4.0 · 1.4.0 สแกนใบเวชระเบียน · 1.3.0 แจ้งว่าเวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่แล้ว) : เวชระเบียนกลาง — หน้าตาแบบ Gateway เดิม
  * การ์ดสรุป 4 ใบ · ค้นหา · ตาราง 11 คอลัมน์ (ดู / แก้ไข) · แฟ้มใต้ตาราง · เพิ่ม/แก้ด้วยฟอร์ม Patient Kit (patient-form.js)
  * ไม่เก็บข้อมูลผู้ป่วยไว้ในเครื่อง (ไม่ใช้แคช localStorage) — เก็บเฉพาะตัวเลขสรุปภาพรวม */
 (function () {
@@ -30,6 +30,7 @@
     window.scrollTo(0, 0);
     loadOverview();
     setTimeout(function () { $('pt-q').focus(); }, 50);
+    if (!S.ov) { $('pt-add').hidden = false; if ($('pt-scan')) $('pt-scan').hidden = !window.PHC37Scan; }   // ปุ่มเพิ่มไม่ต้องรอกดอัปเดตภาพรวม · สิทธิ์ตรวจที่เซิร์ฟเวอร์ตอนเปิดฟอร์ม
   }
 
   function sumCard(cls, label, value, foot) {
@@ -52,6 +53,7 @@
       S.ov = r;
       $('pt-form').hidden = false;
       $('pt-add').hidden = !r.canAdd;
+      if ($('pt-scan')) $('pt-scan').hidden = !(r.canAdd || r.canEdit) || !window.PHC37Scan;
       box.appendChild(sumCard('total', 'ผู้ป่วยทั้งหมด', r.total, 'ทุกสถานะ'));
       box.appendChild(sumCard('success', 'ใช้งาน', r.active, 'พร้อมใช้งาน'));
       box.appendChild(sumCard('fail', 'ปิดใช้งาน', r.inactive, 'ปิดการใช้งาน'));
@@ -107,7 +109,7 @@
     var v = el('button', 'gw-view', '👁️ ดู'); v.type = 'button';
     v.addEventListener('click', function (e) { e.stopPropagation(); openPatient(p.patientID); });
     box.appendChild(v);
-    if (S.ov && S.ov.canEdit) {
+    if (!S.ov || S.ov.canEdit) {
       var ed = el('button', 'gw-edit', '✏️ แก้ไข'); ed.type = 'button';
       ed.addEventListener('click', function (e) { e.stopPropagation(); editPatient(p.patientID); });
       box.appendChild(ed);
@@ -159,7 +161,7 @@
   function renderActions() {
     var a = $('pt-dacts'); if (!a || !S.cur) return;
     a.textContent = '';
-    if (S.ov && S.ov.canEdit) {
+    if (!S.ov || S.ov.canEdit) {
       var e = el('button', 'gbtn gbtn-orange gbtn-sm', '✏️ แก้ไขข้อมูล'); e.type = 'button';
       if (S.pending === S.cur) { e.disabled = true; e.title = 'รอบันทึกครั้งก่อนให้เสร็จก่อน'; }
       e.addEventListener('click', function () { editPatient(S.cur); }); a.appendChild(e);
@@ -283,11 +285,11 @@
     r.updatedAt = 'กำลังบันทึก...'; r.updatedBy = '';
     return r;
   }
-  function editPatient(pid, draft, draftError) {
+  function editPatient(pid, draft, draftError, scan) {
     if (!window.PHC37PatientForm) return P.toast('โหลดฟอร์มไม่สำเร็จ กรุณารีเฟรช', 'err');
     var prev = null;
     window.PHC37PatientForm.open({
-      patientID: pid, draft: draft, draftError: draftError, onPick: openPatient,
+      patientID: pid, draft: draft, draftError: draftError, scan: scan === true, onPick: openPatient,
       onPending: function (d) {
         prev = S.rec && S.rec.patientID === pid ? S.rec : null;
         S.pending = pid;
@@ -307,6 +309,15 @@
     window.PHC37PatientForm.open({ onSaved: afterSave, onPick: openPatient });
   }
 
+  function scanPatient() {
+    if (!window.PHC37Scan) return P.toast('โหลดหน้าสแกนไม่สำเร็จ กรุณารีเฟรช', 'err');
+    window.PHC37Scan.open({
+      canAdd: !S.ov || !!S.ov.canAdd, canEdit: !S.ov || !!S.ov.canEdit, onView: openPatient,
+      onNew: function (x) { window.PHC37PatientForm.open({ prefill: x, scan: true, onSaved: afterSave, onPick: openPatient }); },
+      onEdit: function (pid, draft) { editPatient(pid, draft, '', true); }
+    });
+  }
+
   // ---------- เหตุการณ์ ----------
   $('pt-form').addEventListener('submit', function (e) { e.preventDefault(); search(true); });
   $('pt-q').addEventListener('input', function () { search(false); });
@@ -314,6 +325,7 @@
   $('pt-clear').addEventListener('click', function () { $('pt-q').value = ''; search(true); closeDetail(); $('pt-q').focus(); });
   $('pt-refresh').addEventListener('click', function () { loadOverview(true); if ($('pt-q').value.trim().length >= 2) search(true); });
   $('pt-add').addEventListener('click', addPatient);
+  if ($('pt-scan')) $('pt-scan').addEventListener('click', scanPatient);
   $('pt-back').addEventListener('click', function () {
     if (history.state && history.state.phc37View === 'patients') { history.back(); return; }
     leave();

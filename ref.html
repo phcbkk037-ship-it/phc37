@@ -984,6 +984,19 @@ button,input,select,textarea{font-family:inherit}
 .role-tab.active *{color:#fff!important}
 .thai-cal-day.selected{background:var(--phc-primary)!important;color:#fff!important}
 </style>
+<style id="ref-dp">
+/* REFC_BATCH_WORK_V1 งานประเมินผ้าอ้อม */
+.dp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.dp-tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D8DED9;background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#17201A}.dp-tabs .on{background:#15703A;border-color:#15703A;color:#fff}
+.dp-card{border:1px solid #D8DED9;border-radius:12px;background:#fff;padding:16px;margin-bottom:12px}.dp-hot{animation:dpHot 1.6s}@keyframes dpHot{0%,45%{background:#FFF0C2}}.dp-h{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center}.dp-h h3{margin:0;font-size:18px}.dp-h p{margin:0}.dp-n b{font-size:28px;color:#15703A}
+.dp-bar{height:12px;border-radius:99px;background:#E3E8E5;overflow:hidden;margin:10px 0}.dp-bar i{display:block;height:100%;border-radius:99px;background:#15703A;width:var(--z);animation:dpGr .7s ease both}@keyframes dpGr{from{width:var(--a)}}
+.dp-body{margin-top:12px;border-top:1px solid #D8DED9;padding-top:10px}.dp-day{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.dp-day label{font-weight:600;margin:0}.dp-day input{width:auto!important;min-height:44px}
+.dp-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #EEF1EF}.dp-r>div:first-child span{display:block;font-size:14px}
+.dp-b{display:inline-flex;gap:8px}.dp-b button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #A9B3AD;background:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;color:#17201A;transition:background .2s,transform .12s}.dp-b button:active{transform:scale(.94)}.dp-b .y{background:#15703A;border-color:#15703A;color:#fff}.dp-b .r{background:#B42318;border-color:#B42318;color:#fff}.dp-b .m{background:#FFF4E5;border-color:#8A4B00;color:#8A4B00}
+.dp-w{grid-column:1/-1;background:#FDECEB;border-radius:10px;padding:12px;overflow:hidden}.dp-w label{display:block;font-weight:700;color:#B42318;margin-bottom:6px}.dp-w input{width:100%;min-height:46px;border:2px solid #B42318;border-radius:8px;padding:0 12px;font:inherit;font-size:17px;background:#fff;color:#17201A}.dp-w.mid{background:#FFF4E5}.dp-w.mid label{color:#8A4B00}.dp-w.mid input{border:1px solid #A9B3AD}.dp-w.nw{animation:dpW .35s ease}@keyframes dpW{from{max-height:0;opacity:0}to{max-height:200px}}
+.dp-ok{font-weight:700;color:#15703A;text-align:right}.dp-ok.bad{color:#B42318}.dp-ok.mid{color:#8A4B00}.dp-save{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;background:#fff;border-top:1px solid #D8DED9;padding:12px 0;margin-top:6px}.dp-save span{color:#B42318;font-weight:700}.dp-save .btn{min-height:46px}
+@media(max-width:700px){.dp-r{grid-template-columns:minmax(0,1fr)}.dp-b{display:flex}.dp-b button{flex:1;padding:0 6px;min-height:48px}.dp-ok{text-align:left}.dp-save .btn{flex:1 1 100%}.dp-day input{flex:1}}
+@media(prefers-reduced-motion:reduce){.dp *,.dp-hot{animation:none!important;transition:none!important}}
+</style>
 <style id="ref-kit-skin">
 /* ระบบส่งต่อกลาง × PHC37 UI kit (2.16.0) */
 body,body input,body select,body textarea,body button,body table,body th,body td,body label,body h1,body h2,body h3,body h4,body p,body li{font-family:var(--phc-font)!important}
@@ -1042,6 +1055,7 @@ body > .topbar{display:none!important}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<script src="thtime.js"></script>
 </head>
 <body>
 <!--p37b:start--><div id="p37b" class="p37b" role="status" aria-live="polite" data-phc-boot><div class="p37b-card"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><div class="p37b-text" id="p37bText">กำลังเปิดระบบผ่าน Gateway</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>
@@ -1081,6 +1095,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
         </div>
         <div class="menu-section">
           <div class="menu-section-title">ติดตามและตรวจสอบ</div>
+          <button data-page="diaper"><span class="label"><span class="menu-icon" data-icon="diaper"></span>งานประเมินผ้าอ้อม</span></button>
           <button data-page="batches"><span class="label"><span class="menu-icon" data-icon="users"></span>ชุดงานส่งต่อ</span></button>
           <button data-page="history"><span class="label"><span class="menu-icon" data-icon="history"></span><span>ประวัติ</span></span></button>
         </div>
@@ -1095,6 +1110,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
     <div id="notice" aria-live="polite" aria-atomic="true"></div>
     <section id="page-dashboard" class="panel hide"></section>
     <section id="page-create" class="panel hide"></section>
+    <section id="page-diaper" class="panel hide"></section>
     <section id="page-batches" class="panel hide"></section>
     <section id="page-workspace" class="panel"></section>
     <section id="page-history" class="panel hide"></section>
@@ -1234,7 +1250,7 @@ function refcHistorySyncSoon_(){
 function refcPickResumeView_(urlView){
   const local=refcReadResumeView_();
   const u=urlView||{};
-  const allowedPages=['dashboard','create','batches','workspace','history','reports'];
+  const allowedPages=['dashboard','create','diaper','batches','workspace','history','reports'];
   const page=allowedPages.includes(String(u.page||''))?String(u.page):String(local.page||'workspace');
   return {
     page:allowedPages.includes(page)?page:'workspace',
@@ -1305,8 +1321,8 @@ const ICON_PATHS = {
   trash:'path d="M3 6h18" path d="M8 6V4h8v2" path d="M19 6l-1 14H6L5 6"'
 };
 /* PHC37 UI Kit 1.1.0 (06/10/2569): ไอคอนอีโมจิตามมาตรฐาน (แสดงได้บน Windows 10) — ชื่อที่ไม่มีในตารางใช้ไอคอนลายเส้นเดิม */
-const REFC_UI_EMOJI = {home:'↩️',dashboard:'📊',report:'📈',filePlus:'➕',workflow:'🔁',inbox:'📥',users:'👥',user:'👤',history:'🕘',pdf:'🖨️',play:'▶️',done:'✅',check:'✔️',undo:'↪️',x:'✖️',edit:'✏️',trash:'🗑️',refresh:'🔄',search:'🔍',send:'📤',alert:'⚠️',clock:'🕒',activity:'⏳',list:'📋'};
-const REFC_MENU_EMOJI = {gateway:'↩️',dashboard:'📊',create:'➕',workspace:'🔁',batches:'🗃️',history:'🕘',reports:'📈'};
+const REFC_UI_EMOJI = {home:'↩️',diaper:'🏠',dashboard:'📊',report:'📈',filePlus:'➕',workflow:'🔁',inbox:'📥',users:'👥',user:'👤',history:'🕘',pdf:'🖨️',play:'▶️',done:'✅',check:'✔️',undo:'↪️',x:'✖️',edit:'✏️',trash:'🗑️',refresh:'🔄',search:'🔍',send:'📤',alert:'⚠️',clock:'🕒',activity:'⏳',list:'📋'};
+const REFC_MENU_EMOJI = {gateway:'↩️',dashboard:'📊',create:'➕',workspace:'🔁',batches:'🗃️',diaper:'🏠',history:'🕘',reports:'📈'};
 function refcEmoji_(e){ return `<span class="emo" aria-hidden="true">${e}</span>`; }
 function ico(name){ if(REFC_UI_EMOJI[name]) return refcEmoji_(REFC_UI_EMOJI[name]); const p = ICON_PATHS[name] || ICON_PATHS.list; const nodes = String(p).split(/\s+(?=(?:path|circle|rect|polygon)\s)/).map(seg => { const m = seg.match(/^(path|circle|rect|polygon)\s+(.+)$/); return m ? `<${m[1]} ${m[2]} />` : ''; }).join(''); return `<svg class="svgico" viewBox="0 0 24 24" aria-hidden="true">${nodes}</svg>`; }
 function hydrateIcons(root){ (root || document).querySelectorAll('[data-icon]').forEach(el => { const name = el.getAttribute('data-icon'); if(name && !el.dataset.iconReady){ const btn = el.classList.contains('menu-icon') ? el.closest('button') : null; const key = btn ? (btn.getAttribute('data-page') || btn.getAttribute('data-action') || '') : ''; el.innerHTML = (key && REFC_MENU_EMOJI[key]) ? refcEmoji_(REFC_MENU_EMOJI[key]) : ico(name); el.dataset.iconReady = '1'; } }); }
@@ -1513,6 +1529,7 @@ function setPage(page){
   if(page==='dashboard') loadDashboard();
   if(page==='create') renderCreate();
   if(page==='batches') loadBatchesPage();
+  if(page==='diaper') dpLoad();
   if(page==='workspace') loadReferralWorkspace(state.workspaceRole);
   if(page==='history') renderHistory();
   if(page==='reports') loadReportsPage();
@@ -1809,6 +1826,87 @@ function batchStatusOptions(selected){
     {value:'pulled_back', label:'ดึงผลกลับแล้ว'}
   ];
   return rows.map(x => `<option value="${esc(x.value)}" ${(selected===x.value)?'selected':''}>${esc(x.label)}</option>`).join('');
+}
+/************************************************************
+ * REFC_BATCH_WORK_V1 (PWA 2.72.0 · 24/12/2569) — งานประเมินผ้าอ้อม 1 ชุมชน = 1 งาน (กลุ่มงานเยี่ยมบ้าน)
+ * รับทั้งชุด → พิมพ์ใบรายชื่อ → กรอกผลทั้งชุด (บันทึกบางส่วนก่อนได้) · ไม่ผ่านต้องพิมพ์เหตุผล · Edge refcUiAcceptBatch / refcUiCompleteBatch
+ ************************************************************/
+const DP_APP='SocialWork_AdultDiaperSupport_App';
+function dpState(){ return state.dp=state.dp||{tab:'open',list:null,open:'',det:{},ed:{},day:{}}; }
+function dpToday(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function dpDone(b){ return (Number(b.CompletedCount)||0)+(Number(b.ReturnedCount)||0)+(Number(b.CancelledCount)||0)>=(Number(b.TotalItems)||0); }
+function dpName(b){ const c=(Array.isArray(b.CommunitySummary)?b.CommunitySummary:[]).map(x=>x.CommunityName||x.communityName).filter(Boolean); return c.length?c.join(', '):String(b.BatchName||b.BatchSN||'').split(' · ').pop(); }
+async function dpLoad(force){
+  const D=dpState(), box=$('page-diaper');
+  if(!D.list) box.innerHTML='<div class="panel-body">'+inlineLoading('กำลังโหลดงานประเมินผ้าอ้อม...')+'</div>'; else dpDraw();
+  const res=await refcRunCached_('refcUiListBatches',[state.sessionToken,{SourceApp:DP_APP,limit:300}],{key:'batches|dp',ttl:REFC_RUNTIME_TTL.batches,force:!!force});
+  if(!ok(res)){ box.innerHTML=`<div class="panel-body"><div class="alert err">${esc(res.message||'โหลดไม่สำเร็จ')}</div></div>`; return; }
+  D.list=(res.rows||[]).filter(b=>(Number(b.CancelledCount)||0)<(Number(b.TotalItems)||0));
+  if(state.currentPage==='diaper') dpDraw();
+}
+function dpDraw(){
+  const D=dpState(), L=D.list||[], a=L.filter(b=>!dpDone(b)), z=L.filter(dpDone), rows=D.tab==='open'?a:z, wait=a.reduce((n,b)=>n+(Number(b.TotalItems)||0)-(Number(b.CompletedCount)||0)-(Number(b.ReturnedCount)||0)-(Number(b.CancelledCount)||0),0);
+  $('page-diaper').innerHTML=`<div class="panel-head"><div><div class="panel-title">${refcEmoji_('🏠')}งานประเมินผ้าอ้อม</div><div class="muted">1 ชุมชนเท่ากับ 1 งาน ไม่มีกำหนดวันครบ บันทึกบางส่วนก่อนได้</div></div><button class="btn" onclick="dpLoad(true)">${ico('refresh')}โหลดใหม่</button></div>
+    <div class="panel-body dp"><div class="dp-tabs"><button class="${D.tab==='open'?'on':''}" onclick="dpState().tab='open';dpDraw()">ยังไม่เสร็จ ${a.length} งาน${wait?' ('+wait+' คน)':''}</button><button class="${D.tab==='done'?'on':''}" onclick="dpState().tab='done';dpDraw()">เสร็จแล้ว ${z.length} งาน</button></div>
+    ${rows.map(dpCard).join('')||`<div class="empty-state">${D.tab==='open'?'ไม่มีงานค้าง':'ยังไม่มีงานที่เสร็จ'}</div>`}</div>`;
+  hydrateIcons($('page-diaper'));
+}
+function dpCard(b){
+  const D=dpState(), id=b.BatchID, t=Number(b.TotalItems)||0, c=(Number(b.CompletedCount)||0), out=(Number(b.ReturnedCount)||0)+(Number(b.CancelledCount)||0), sent=Number(b.SentCount)||0, isOpen=D.open===id, p=t?Math.round((c+out)*100/t):0, was=(D.was||{})[id];
+  D.was=D.was||{}; D.was[id]=p;
+  return `<article class="dp-card ${D.hot===id?'dp-hot':''}" id="dp_${esc(id)}"><div class="dp-h"><div><h3>${esc(dpName(b))}</h3><p class="muted">${esc(b.BatchSN||'')} · ส่งเมื่อ ${esc(fmtDateBE(b.CreatedAt||''))} · ${t} คน</p></div>
+    ${sent===t?`<button class="btn btn-primary" onclick="dpAccept('${esc(id)}',this)">รับงานและพิมพ์ใบรายชื่อ</button>`:`<p class="dp-n">บันทึกแล้ว <b>${c}</b> / ${t-out} คน</p>`}</div>
+    ${sent===t?'':`<div class="dp-bar"><i style="--a:${was===undefined?p:was}%;--z:${p}%"></i></div><div class="actions"><button class="btn ${isOpen||dpDone(b)?'':'btn-primary'}" onclick="dpOpen('${esc(id)}')">${isOpen?'ปิดรายชื่อ':dpDone(b)?'ดูผล':'กรอกผล'}</button><button class="btn" onclick="dpPrint('${esc(id)}')">🖨️ พิมพ์ใบรายชื่อ</button></div>`}
+    ${isOpen?`<div class="dp-body">${dpRows(b)}</div>`:''}</article>`;
+}
+async function dpDetail(id,force){
+  const D=dpState(); if(D.det[id]&&!force) return D.det[id];
+  const res=await refcRunCached_('refcUiGetBatchDetail',[state.sessionToken,id],{key:'batchDetail|'+id,ttl:REFC_RUNTIME_TTL.detail,force:!!force});
+  if(!ok(res)){ alertBox(res.message||'โหลดรายชื่อไม่สำเร็จ','err'); return null; }
+  D.det[id]=res.referrals||[]; return D.det[id];
+}
+async function dpOpen(id){ const D=dpState(); D.open=D.open===id?'':id; dpDraw(); if(D.open===id&&!D.det[id]){ await dpDetail(id); if(D.open===id&&state.currentPage==='diaper') dpDraw(); } }
+async function dpAccept(id,btn){
+  btn.disabled=true; const res=await run('refcUiAcceptBatch',[state.sessionToken,id]);
+  if(!ok(res)){ btn.disabled=false; alertBox(res.message||'รับงานไม่สำเร็จ','err'); return; }
+  refcInvalidateAfterMutation_(); dpTake(res); const D=dpState(); D.open=id; dpDraw(); alertBox('รับงานแล้ว '+res.accepted+' คน'+((res.failed||[]).length?' · ไม่สำเร็จ '+res.failed.length+' คน':''),(res.failed||[]).length?'err':'ok'); dpPrint(id);
+}
+function dpTake(res){ const D=dpState(), id=res.batch.BatchID; D.det[id]=res.referrals||[]; D.hot=id; const i=(D.list||[]).findIndex(b=>b.BatchID===id), n=Object.assign({},res.batch), k={sent:0,completed:0,returned:0,cancelled:0}; D.det[id].forEach(r=>{ const s=normalizeReferralStatus(r.ReferralStatus); if(k[s]!==undefined) k[s]++; }); n.TotalItems=D.det[id].length; n.SentCount=k.sent; n.CompletedCount=k.completed; n.ReturnedCount=k.returned; n.CancelledCount=k.cancelled; if(i>=0) D.list[i]=Object.assign({},D.list[i],n); }
+const DP_R=[['passed','ผ่าน','y'],['not_passed','ไม่ผ่าน','r'],['unable','ประเมินไม่ได้','m']];
+function dpDayHtml(v){ return thaiDateInputHtml_('dpDay','').replace('id="dpDayDisplay"','id="dpDayDisplay" value="'+esc(fmtDateBE(v))+'"').replace('value=""','value="'+esc(v)+'"'); }
+function dpWho(r){ return String(r.PatientDisplay||r.PatientName||'-').split(' | ')[0]; }
+function dpRows(b){
+  const D=dpState(), id=b.BatchID, L=D.det[id]; if(!L) return inlineLoading('กำลังโหลดรายชื่อ...');
+  const ed=D.ed[id]=D.ed[id]||{}, live=L.filter(r=>!['completed','returned','cancelled'].includes(normalizeReferralStatus(r.ReferralStatus)));
+  return `${live.length?`<div class="dp-day"><label for="dpDayDisplay">วันที่ออกประเมิน</label>${dpDayHtml(D.day[id]||dpToday())}<button class="btn" onclick="dpAll('${esc(id)}')">ที่ยังไม่เลือก = ผ่าน</button></div>`:''}
+    ${L.map(r=>{ const st=normalizeReferralStatus(r.ReferralStatus), k=r.ReferralID, e=ed[k]||{};
+      const who=`<div><b>${esc(dpWho(r))}</b><span class="muted">HN ${esc(r.HN||'-')}${r.PatientPhone?' · โทร '+esc(r.PatientPhone):''}</span></div>`;
+      if(st==='completed') return `<div class="dp-r">${who}<span class="dp-ok ${/^ไม่ผ่าน/.test(r.ResultNote||'')?'bad':/^ประเมินไม่ได้/.test(r.ResultNote||'')?'mid':''}">${esc(r.ResultNote||'บันทึกผลแล้ว')}</span></div>`;
+      if(st==='returned'||st==='cancelled') return `<div class="dp-r">${who}${statusBadge(r)}</div>`;
+      return `<div class="dp-r" id="dpr_${esc(k)}">${who}<span class="dp-b">${DP_R.map(x=>`<button type="button" class="${e.r===x[0]?x[2]:''}" aria-pressed="${e.r===x[0]}" onclick="dpPick('${esc(id)}','${esc(k)}','${x[0]}')">${x[1]}</button>`).join('')}</span>${e.r==='not_passed'||e.r==='unable'?`<div class="dp-w ${e.r==='unable'?'mid':''} ${e.nw?'nw':''}"><label for="dpw_${esc(k)}">${e.r==='unable'?'ประเมินไม่ได้เพราะอะไร (ไม่บังคับ)':'ไม่ผ่านเพราะอะไร'}</label><input id="dpw_${esc(k)}" maxlength="300" value="${esc(e.w||'')}" placeholder="พิมพ์เหตุผล" oninput="dpWhy('${esc(id)}','${esc(k)}',this.value)"></div>`:''}</div>`; }).join('')}
+    ${live.length?`<div class="dp-save"><span id="dpMsg" role="alert"></span><button class="btn btn-primary" id="dpSaveBtn" onclick="dpSave('${esc(id)}')">${dpSaveText(id)}</button></div>`:''}`;
+}
+function dpSaveText(id){ const n=Object.values(dpState().ed[id]||{}).filter(e=>e.r).length; return n?'บันทึกผล '+n+' คน':'บันทึกผล'; }
+function dpPick(id,k,v){ const D=dpState(), ed=D.ed[id]=D.ed[id]||{}, e=ed[k]=ed[k]||{}; e.r=e.r===v?'':v; e.nw=!!e.r&&e.r!=='passed'; dpRe(id); e.nw=false; const i=document.getElementById('dpw_'+k); if(i&&e.r==='not_passed') i.focus(); }
+function dpWhy(id,k,v){ const e=dpState().ed[id][k]; if(e) e.w=v; const m=$('dpMsg'); if(m) m.textContent=''; }
+function dpAll(id){ const D=dpState(), ed=D.ed[id]=D.ed[id]||{}; (D.det[id]||[]).forEach(r=>{ if(!['completed','returned','cancelled'].includes(normalizeReferralStatus(r.ReferralStatus))){ const e=ed[r.ReferralID]=ed[r.ReferralID]||{}; if(!e.r) e.r='passed'; } }); dpRe(id); }
+function dpRe(id){ const b=(dpState().list||[]).find(x=>x.BatchID===id), box=document.querySelector('#dp_'+CSS.escape(id)+' .dp-body'), d=$('dpDay'); if(d&&d.value) dpState().day[id]=d.value; if(b&&box) box.innerHTML=dpRows(b); }
+async function dpSave(id){
+  const D=dpState(), ed=D.ed[id]||{}, L=D.det[id]||[], items=[], day=$('dpDay').value, msg=t=>{ $('dpMsg').textContent=t; };
+  for(const r of L){ const e=ed[r.ReferralID]; if(!e||!e.r) continue; if(e.r==='not_passed'&&String(e.w||'').trim().length<2){ msg('พิมพ์เหตุผลที่ไม่ผ่านของ '+dpWho(r)); const i=document.getElementById('dpw_'+r.ReferralID); if(i) i.focus(); return; } items.push({ReferralID:r.ReferralID,result:e.r,reason:e.r==='passed'?'':String(e.w||'').trim()}); }
+  if(!items.length) return msg('ยังไม่ได้เลือกผลของใครเลย');
+  if(!day||day>dpToday()) return msg('วันที่ออกประเมินต้องไม่เกินวันนี้');
+  const btn=$('dpSaveBtn'); btn.disabled=true; btn.textContent='กำลังบันทึก…';
+  const res=await run('refcUiCompleteBatch',[state.sessionToken,id,{actionDate:day,items}]);
+  if(!ok(res)){ btn.disabled=false; btn.textContent=dpSaveText(id); msg(res.message||'บันทึกไม่สำเร็จ'); return; }
+  refcInvalidateAfterMutation_(); dpTake(res); D.ed[id]={}; const b=D.list.find(x=>x.BatchID===id), fin=b&&dpDone(b); if(fin) D.open='';
+  dpDraw(); D.hot=''; alertBox((fin?'ครบทั้งชุดแล้ว ผลส่งกลับไปที่สังคมสงเคราะห์':'บันทึกผลแล้ว '+res.saved+' คน')+((res.failed||[]).length?' · ไม่สำเร็จ: '+res.failed.join(' / '):''),(res.failed||[]).length?'err':'ok');
+}
+async function dpPrint(id){
+  const L=await dpDetail(id), b=(dpState().list||[]).find(x=>x.BatchID===id)||{}; if(!L||!L.length) return;
+  const bx='<span style="display:inline-block;width:11px;height:11px;border:1px solid #000"></span>', rows=L.filter(r=>normalizeReferralStatus(r.ReferralStatus)!=='cancelled');
+  refcKitPrint_({ title:'ใบรายชื่อประเมินผู้รับผ้าอ้อม', docNo:b.BatchSN||'', meta:[['ชุมชน',dpName(b)],['จำนวน',rows.length+' คน']], printedBy:(state.user&&(state.user.fullName||state.user.username))||'', pageMode:'A4L', fileName:'ใบรายชื่อประเมินผ้าอ้อม',
+    bodyHtml:`<table class="phc-p-table"><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ที่อยู่</th><th>โทร</th><th>ผ่าน</th><th>ไม่ผ่าน</th><th>ประเมินไม่ได้</th><th>เหตุผล / วันที่</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="phc-p-avoid"><td class="phc-p-num">${i+1}</td><td>${esc(dpWho(r))}<br><span style="font-size:8pt">HN ${esc(r.HN||'-')}</span></td><td>${esc(r.AddressText||r.CommunityName||'-')}</td><td>${esc(r.PatientPhone||'-')}</td><td style="text-align:center">${bx}</td><td style="text-align:center">${bx}</td><td style="text-align:center">${bx}</td><td style="width:24%"></td></tr>`).join('')}</tbody></table><p class="phc-p-note">ผู้ประเมิน ................................................ &nbsp; วันที่กรอกเข้าระบบ ....................</p>` });
 }
 function loadBatchesPage(){
   $('page-batches').innerHTML = `

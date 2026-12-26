@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <script>
-/* PHC37 PWA 2.7.0 — หน้าเดิมของคลินิกสุขภาพเด็กดี (WBC) (WBC1-1.5.0 · 15/12/2569: ลบช่วงอายุ/ข้อคำถาม DSPM · ช่วงทับกันได้ · กำหนดวันครบกำหนดประเมินซ้ำเอง · แก้ผลประเมินซ้ำ) ทำงานบนระบบใหม่
+/* PHC37 PWA 2.7.0 — หน้าเดิมของคลินิกสุขภาพเด็กดี (WBC) (WBC1-1.6.0 · 15/12/2569: ลบช่วงอายุ/ข้อคำถาม DSPM · ช่วงทับกันได้ · กำหนดวันครบกำหนดประเมินซ้ำเอง · แก้ผลประเมินซ้ำ) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge wbc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
 (function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
@@ -1129,6 +1129,18 @@ table.t td .chip.st{white-space:nowrap}
 .vac-side{flex:1 1 300px;min-width:270px;display:flex;flex-direction:column;gap:12px}
 .vac-due{border:2px solid #E9C46A;display:flex;flex-direction:column;gap:6px}
 .vac-ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:40px;cursor:pointer}
+.hd-pts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.hd-pt{border:1px solid var(--phc-border);background:#fff;border-radius:10px;padding:6px 14px;min-height:48px;cursor:pointer;text-align:left;font:inherit;color:var(--phc-ink)}
+.hd-pt b{display:block;font-size:15px}.hd-pt small{color:var(--phc-muted,#5B6660);font-size:12.5px}
+.hd-pt.on{background:var(--phc-primary);border-color:var(--phc-primary);color:#fff}.hd-pt.on small{color:#fff}
+.hd-pt:disabled{background:#F3F5F4;cursor:not-allowed}
+.hd-set{border:1px solid var(--phc-border);border-radius:12px;padding:12px;margin-bottom:12px}
+.hd-head{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.hd-head b{font-size:16px}
+.hd-row{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:center;padding:4px 0;border-top:1px dashed var(--phc-border)}
+.hd-row.off label{color:var(--phc-muted,#5B6660)}.hd-row.add{grid-template-columns:minmax(0,1fr) 278px}
+.hd-sel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}.hd-dt{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center}
+.hd-rota{margin:6px 0 4px;font-size:14px;color:#6B4200}
+@media(max-width:620px){.hd-row,.hd-row.add{grid-template-columns:1fr;gap:4px;padding:8px 0}}
 .vac-ck input{width:20px;height:20px;accent-color:var(--phc-primary)}
 .vs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid #EEF1EF}
 .vs-row b{font-size:14px}
@@ -1246,7 +1258,7 @@ window.addEventListener('error',function(e){ try{ if(window.__wbcBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"WBC1-1.5.0","appName":"คลินิกสุขภาพเด็กดี (WBC)","launchToken":"","returnUrl":""};
+const BOOT = {"version":"WBC1-1.6.0","appName":"คลินิกสุขภาพเด็กดี (WBC)","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, fixed:{}, list:null, detail:null, childTab:'vaccine', weekOf:'', week:null, follow:null, followTab:'missed', report:null, repFrom:'', repTo:'', setPage:null, apptLoad:null, filters:{q:'',st:'',flag:''}, reg:null, regStale:false, tpl:null };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -1667,11 +1679,12 @@ function vacTable(V){
 }
 function vacDetail(V){
   const ST={DONE:['ครบ','success','vt-done'],DUE:['ถึงกำหนด','warning','vt-due'],UP:['ยังไม่ถึง','neutral','vt-up']};
+  const canHist=S.detail.child.Status==='ACTIVE'&&can('add');
   const pts=V.points.map((p,i)=>{ const st=ST[p.state], last=i===V.points.length-1;
     const cnt=p.items.filter(x=>x.state==='CLINIC'||x.state==='OTHER').length, due=p.items.filter(x=>x.state==='DUE'||x.state==='LATE');
     const head=p.state==='DONE'?(p.items.some(x=>x.state==='EXP')?'ได้ '+cnt+' · เลยช่วงอายุ '+p.items.filter(x=>x.state==='EXP').length:'ครบ '+cnt+' วัคซีน'):(p.state==='DUE'?'ถึงกำหนด '+due.length+' วัคซีน':(cnt?'ได้แล้ว '+cnt+' · รออายุ '+p.items.filter(x=>x.state==='UP').length:'รออายุ'));
     return `<div class="vt-step ${st[2]}"><div class="vt-age">${esc(p.label)}<small>${esc(shortDate(p.state==='DONE'&&p.givenDate?p.givenDate:p.dateKey))}</small></div><div class="vt-rail"><span class="vt-dot"></span>${last?'':'<span class="vt-line"></span>'}</div>
-      <div class="vt-box"><div class="vt-bh"><b>${esc(head)}</b>${chip(st[0],st[1])}</div><div class="vt-chips">${p.items.map(x=>`<span class="vt-ch ${VSTATE[x.state]?VSTATE[x.state][0]:'vs-up'}" title="${esc(VSTATE[x.state]?VSTATE[x.state][1]:'')}${x.givenDate?' '+esc(shortDate(x.givenDate)):''}">${esc(x.name)} ${x.dose}</span>`).join('')}</div>${p.state==='DUE'?'<div class="small" style="color:#6B4200">เลือกเข็มที่จะฉีดในกล่อง "ควรฉีดวันนี้"</div>':''}</div></div>`; }).join('');
+      <div class="vt-box"><div class="vt-bh"><b>${esc(head)}</b>${chip(st[0],st[1])}</div><div class="vt-chips">${p.items.map(x=>`<span class="vt-ch ${VSTATE[x.state]?VSTATE[x.state][0]:'vs-up'}" title="${esc(VSTATE[x.state]?VSTATE[x.state][1]:'')}${x.givenDate?' '+esc(shortDate(x.givenDate)):''}">${esc(x.name)} ${x.dose}</span>`).join('')}</div>${p.state==='DUE'?'<div class="small" style="color:#6B4200">เลือกเข็มที่จะฉีดในกล่อง "ควรฉีดวันนี้"</div>':''}${canHist&&p.dateKey&&p.dateKey<=todayKey()&&hdItems(p).length?`<button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" style="margin-top:8px;align-self:flex-start;justify-self:start" data-rec="${esc(p.rec)}" onclick="historyDoseForm(this.dataset.rec)">📅 บันทึกย้อนหลังทั้งชุด</button>`:''}</div></div>`; }).join('');
   return `<div class="vt">${pts||'<div class="card empty">ยังไม่มีตารางวัคซีน</div>'}</div>`;
 }
 function vacSide(V, open){
@@ -1704,27 +1717,61 @@ function polioForm(){
 }
 async function savePolio(){ const b=$('plB'); setBusy(b,true); try{ const r=await api('apiUpdateChild',{ChildID:S.detail.child.ChildID,PolioScheme:$('plS').value}); closeModal(); afterChildWrite(r,'บันทึกแล้ว'); }catch(e){ toast(e.message,true); setBusy(b,false); } }
 
-/* ---------- วัคซีนย้อนหลัง ---------- */
+/* ---------- วัคซีนย้อนหลัง (1.6.0: เลือกช่วงอายุ → วัคซีนขึ้นตามที่ตั้งค่าไว้ · ใส่วันที่ครั้งเดียวทั้งชุด · เพิ่มเข็มที่ตกหล่นได้) ----------
+ * HD = ชุดที่เลือก [{key: อายุแนะนำ ('' = เพิ่มเอง), label, due: วันที่ครบอายุ, date: วันที่ของชุด, rows: [{Vaccine, DoseNo, GivenDate, own: วันที่แก้เอง, on: ติ๊ก, fixed: มาจากตาราง}]}] */
 let HD=[];
-function historyDoseForm(){
-  HD=[{Vaccine:'',DoseNo:'',GivenDate:''}];
+function isRota(code){ return String(code||'').indexOf('ROTA')===0; }
+/** เข็มของช่วงอายุนั้นที่ยังไม่มีบันทึก (โรต้า: ได้ยี่ห้อใดแล้วในช่วงนั้น = ไม่เสนอยี่ห้ออื่น) */
+function hdItems(p){ const rota=p.items.some(x=>isRota(x.code)&&x.givenDate); return p.items.filter(x=>!x.givenDate&&!(rota&&isRota(x.code))); }
+function hdAge(rec,label){ const n=parseInt(rec,10), u={d:'วัน',w:'สัปดาห์',m:'เดือน',y:'ปี'}[String(rec).slice(-1)]; return n&&u?n+' '+u:label; }
+function hdPoints(){ const lim=addDays(todayKey(),30); return (S.detail.vaccine.points||[]).filter(p=>p.dateKey&&p.dateKey<=lim); }
+function historyDoseForm(rec){
+  HD=[]; const src=S.hdSrc||'OTHER';
   openModal('บันทึกวัคซีนย้อนหลัง / ฉีดที่อื่น',`<p class="muted small" style="margin-top:0">ใช้กับเข็มที่ฉีดที่โรงพยาบาล/คลินิกอื่น หรือก่อนเริ่มใช้ระบบ (ดูจากสมุดสีชมพู) · ไม่นับในรายงานจำนวนครั้งที่ฉีดในคลินิก</p>
-    <div class="cb-row" style="margin-bottom:10px"><label><input type="radio" name="hdSrc" value="OTHER" checked> ฉีดที่อื่น</label><label><input type="radio" name="hdSrc" value="HISTORY"> ฉีดที่คลินิกก่อนใช้ระบบ</label></div>
-    <div id="hdRows"></div><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="HD.push({Vaccine:'',DoseNo:'',GivenDate:''});drawHD()">➕ เพิ่มอีกเข็ม</button>
+    <div class="cb-row" style="margin-bottom:10px"><label><input type="radio" name="hdSrc" value="OTHER" ${src==='OTHER'?'checked':''} onchange="S.hdSrc=this.value"> ฉีดที่อื่น</label><label><input type="radio" name="hdSrc" value="HISTORY" ${src==='HISTORY'?'checked':''} onchange="S.hdSrc=this.value"> ฉีดที่คลินิกก่อนใช้ระบบ</label></div>
+    <div class="phc-label">เลือกช่วงอายุ <span class="muted small">(เลือกได้หลายช่วง)</span></div><div class="hd-pts" id="hdPts"></div>
+    <div id="hdRows"></div><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="hdAddRow('')">➕ เพิ่มทีละเข็ม (ไม่ตามช่วงอายุ)</button>
     ${field('หมายเหตุ','<input class="phc-input" id="hdNote" placeholder="เช่น ฉีดที่ รพ. ...">')}`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="hdB" onclick="saveHD()">บันทึก</button>`);
-  lockModal(); drawHD();
+  lockModal(); if(rec) hdToggle(rec); else drawHD();
 }
+function hdToggle(rec){
+  const at=HD.findIndex(g=>g.key===rec);
+  if(at>=0) HD.splice(at,1);
+  else { const pts=hdPoints(), p=(S.detail.vaccine.points||[]).find(x=>x.rec===rec); if(!p) return;
+    HD.push({key:rec,label:hdAge(p.rec,p.label),due:p.dateKey,date:'',rows:hdItems(p).map(x=>({Vaccine:x.code,DoseNo:x.dose,GivenDate:'',on:!isRota(x.code),fixed:true}))});
+    const ord=pts.map(x=>x.rec); HD.sort((a,b)=>(a.key?ord.indexOf(a.key):99)-(b.key?ord.indexOf(b.key):99)); }
+  drawHD();
+}
+function hdAddRow(key){ let g=HD.find(x=>x.key===key); if(!g){ g={key:'',label:'เพิ่มทีละเข็ม',due:'',date:'',rows:[]}; HD.push(g); } g.rows.push({Vaccine:'',DoseNo:'',GivenDate:g.date,on:true,fixed:false}); drawHD(); }
+function hdDelRow(gi,i){ HD[gi].rows.splice(i,1); if(!HD[gi].rows.length) HD.splice(gi,1); drawHD(); }
+/** ติ๊กโรต้าได้ยี่ห้อเดียวต่อช่วงอายุ */
+function hdTick(gi,i,on){ const g=HD[gi], r=g.rows[i]; r.on=on; if(on&&isRota(r.Vaccine)) g.rows.forEach((x,k)=>{ if(k!==i&&x.fixed&&isRota(x.Vaccine)) x.on=false; }); drawHD(); }
 function vaccineSel(id, val, onch){ return `<select class="phc-select" id="${id}" onchange="${onch}">${opt('','เลือกวัคซีน…',!val)}${(S.fixed.vaccines||[]).map(v=>opt(v.code,v.name,v.code===val)).join('')}</select>`; }
 function doseSel(id, code, val, onch){ const v=(S.fixed.vaccines||[]).find(x=>x.code===code); return `<select class="phc-select" id="${id}" onchange="${onch}" ${v?'':'disabled'}>${opt('','ครั้งที่…',!val)}${(v?v.doses:[]).map(d=>opt(d,(isSeas(code)?'เข็ม ':'ครั้งที่ ')+d,Number(val)===d)).join('')}</select>`; }
 function drawHD(){
-  $('hdRows').innerHTML=HD.map((h,i)=>`<div class="dose-row" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 40px">${vaccineSel('hdV'+i,h.Vaccine,`HD[${i}].Vaccine=this.value;HD[${i}].DoseNo='';drawHD()`)}${doseSel('hdD'+i,h.Vaccine,h.DoseNo,`HD[${i}].DoseNo=this.value`)}${dateField('hdG'+i,h.GivenDate,{max:todayKey(),min:S.detail.child.BirthDate})}<button class="xbtn" onclick="HD.splice(${i},1);if(!HD.length)HD.push({Vaccine:'',DoseNo:'',GivenDate:''});drawHD()" aria-label="ลบแถว">×</button></div>`).join('');
-  HD.forEach((h,i)=>{ $('hdG'+i).addEventListener('change',()=>{ HD[i].GivenDate=dateVal('hdG'+i); }); });
+  const pts=hdPoints(), child=S.detail.child;
+  $('hdPts').innerHTML=pts.map(p=>{ const n=hdItems(p).length, on=HD.some(g=>g.key===p.rec); return `<button type="button" class="hd-pt ${on?'on':''}" data-rec="${esc(p.rec)}" aria-pressed="${on}" ${n?'':'disabled'} onclick="hdToggle(this.dataset.rec)"><b>${esc(hdAge(p.rec,p.label))}</b><small>${n?'ยังไม่บันทึก '+n:'✓ ครบแล้ว'}</small></button>`; }).join('')||'<span class="muted small">ยังไม่มีช่วงอายุที่ถึงกำหนด</span>';
+  $('hdRows').innerHTML=HD.map((g,gi)=>{
+    const rota=g.rows.filter(r=>r.fixed&&isRota(r.Vaccine));
+    const rows=g.rows.map((r,i)=>{
+      const dt=dateField('hdG'+gi+'_'+i,r.GivenDate,{max:todayKey(),min:child.BirthDate});
+      if(r.fixed) return `<div class="hd-row ${r.on?'':'off'}"><label class="vac-ck"><input type="checkbox" ${r.on?'checked':''} onchange="hdTick(${gi},${i},this.checked)"> ${esc(doseLabel(r.Vaccine,r.DoseNo))}</label>${r.on?dt:'<span class="muted small">ไม่บันทึก</span>'}</div>`;
+      return `<div class="hd-row add"><div class="hd-sel">${vaccineSel('hdV'+gi+'_'+i,r.Vaccine,`HD[${gi}].rows[${i}].Vaccine=this.value;HD[${gi}].rows[${i}].DoseNo='';drawHD()`)}${doseSel('hdD'+gi+'_'+i,r.Vaccine,r.DoseNo,`HD[${gi}].rows[${i}].DoseNo=this.value`)}</div><div class="hd-dt">${dt}<button class="xbtn" onclick="hdDelRow(${gi},${i})" aria-label="ลบแถว">×</button></div></div>`; }).join('');
+    return `<div class="hd-set"><div class="hd-head"><b>${g.key?'ช่วงอายุ ':''}${esc(g.label)}</b>${g.due?`<small class="muted">ครบอายุ ${esc(shortDate(g.due))}</small>`:''}</div>
+      ${field(g.key?'วันที่ฉีด (ใช้กับทุกเข็มในชุดนี้)':'วันที่ฉีด (ใช้กับทุกเข็มด้านล่าง)',dateField('hdS'+gi,g.date,{max:todayKey(),min:child.BirthDate}),'',1,'เข็มที่ฉีดคนละวัน แก้วันที่ของเข็มนั้นได้')}
+      ${rota.length>1?'<p class="hd-rota">โรต้า: ติ๊กยี่ห้อที่ฉีดจริง 1 ยี่ห้อ</p>':(rota.length===1?'<p class="hd-rota">โรต้า: ติ๊กถ้าฉีดยี่ห้อนี้</p>':'')}${rows}
+      <button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="hdAddRow('${esc(g.key)}')">➕ เพิ่มวัคซีน${g.key?'ในชุดนี้':''}</button></div>`; }).join('');
+  HD.forEach((g,gi)=>{
+    $('hdS'+gi).addEventListener('change',()=>{ g.date=dateVal('hdS'+gi); g.rows.forEach((r,i)=>{ if(r.own) return; r.GivenDate=g.date; const el=$('hdG'+gi+'_'+i); if(el){ el.dataset.key=g.date||''; el.value=g.date?shortDate(g.date):''; } }); });
+    g.rows.forEach((r,i)=>{ const el=$('hdG'+gi+'_'+i); if(el) el.addEventListener('change',()=>{ r.GivenDate=dateVal('hdG'+gi+'_'+i); r.own=!!r.GivenDate&&r.GivenDate!==g.date; }); });
+  });
 }
 async function saveHD(){
-  const rows=HD.filter(h=>h.Vaccine||h.DoseNo||h.GivenDate);
-  if(!rows.length){ toast('กรุณาเพิ่มวัคซีน',true); return; }
-  for(const h of rows){ if(!h.Vaccine||!h.DoseNo||!h.GivenDate){ toast('กรอกวัคซีน ครั้งที่ และวันที่ฉีดให้ครบทุกแถว',true); return; } }
+  const rows=[].concat(...HD.map(g=>g.rows.filter(r=>r.on&&(r.fixed||r.Vaccine||r.DoseNo)))).map(r=>({Vaccine:r.Vaccine,DoseNo:r.DoseNo,GivenDate:r.GivenDate}));
+  if(!rows.length){ toast('กรุณาเลือกช่วงอายุ หรือเพิ่มวัคซีน',true); return; }
+  for(const h of rows){ if(!h.Vaccine||!h.DoseNo){ toast('เลือกวัคซีนและครั้งที่ให้ครบทุกแถว',true); return; } if(!h.GivenDate){ toast('ใส่วันที่ฉีดของ '+doseLabel(h.Vaccine,h.DoseNo),true); return; } }
+  const dup={}; for(const h of rows){ const k=h.Vaccine+'|'+h.DoseNo; if(dup[k]){ toast(doseLabel(h.Vaccine,h.DoseNo)+' ซ้ำกันในรายการ',true); return; } dup[k]=1; }
   const b=$('hdB'); setBusy(b,true);
   try{ const r=await apiConfirm('apiAddHistoryDoses',{ChildID:S.detail.child.ChildID,doses:rows,Source:(document.querySelector('input[name=hdSrc]:checked')||{}).value,Note:$('hdNote').value.trim()},b);
     if(!r){ return; } closeModal(); afterChildWrite(r,'บันทึกวัคซีนย้อนหลังแล้ว '+r.result.added+' เข็ม'); }

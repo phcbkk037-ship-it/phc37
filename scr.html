@@ -1134,7 +1134,7 @@ async function openFile(pid, quiet){
   try{ S.file=await api('swApiPatient', pid); S.form=null; if(S.page!=='clients'){ go('clients','file'); } else drawFile(); }
   catch(e){ errBox(e, "openFile('"+esc(pid)+"')"); }
 }
-function adpChip(a){ if(!a||!a.found) return a&&a.error?chip('อ่านข้อมูลผ้าอ้อมไม่ได้','neutral'):''; return chip('🩲 ผ้าอ้อม: '+a.text, a.status==='ACTIVE'?(a.validNow?'success':'warning'):(a.status==='RESERVE'?'info':'neutral'))+(a.status==='ACTIVE'?(a.validNow?'<span class="xs muted"> ผลประเมินถึง '+esc(thDate(a.validUntil))+'</span>':'<span class="xs muted"> ยังไม่มีผลประเมินที่ใช้ได้</span>'):''); }
+function adpChip(a){ if(!a||!a.found) return a&&a.error?chip('อ่านข้อมูลผ้าอ้อมไม่ได้','neutral'):''; return chip('🩲 ผ้าอ้อม: '+a.text, a.status==='ACTIVE'?'success':(a.status==='RESERVE'?'info':'neutral')); }
 function contactsView(list){
   if(!list||!list.length) return '<div class="muted">ยังไม่มีข้อมูลผู้ติดต่อ</div>';
   return list.map(c=>'<div class="ct-view"><b>'+esc(c.RoleTH)+(c.Relation?' ('+esc(c.Relation)+')':'')+'</b>'+(c.Name?' · '+esc(c.Name):'')+(c.hasCID?' <span class="xs muted">'+esc(c.CIDMasked)+'</span>':'')+'<div>'+(c.Phones.length?c.Phones.map(p=>'<a href="tel:'+esc(digits(p))+'">📞 '+esc(p)+'</a>'+(c.PrimaryPhone&&digits(c.PrimaryPhone)===digits(p)?chip('เบอร์หลัก','success'):'')).join(' '):'<span class="muted small">ไม่มีเบอร์</span>')+'</div>'+(c.Note?'<div class="xs muted">'+esc(c.Note)+'</div>':'')+'</div>').join('');

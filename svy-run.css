@@ -127,3 +127,18 @@
 
 /* แบบสอบถามรายห้อง: ชื่อห้องจาก QR */
 .sr-room{display:inline-block;margin:6px auto 2px;background:var(--sr-tint,#E8F5EE);color:var(--sr-ink,#0F172A);border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px}
+/* 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขในหน้าเดียวกัน · วันที่ · เบอร์โทร */
+.sr-ext{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.sr-oth,.sr-kid{background:#fff;border-left:4px solid var(--sr-green2);border-radius:0 14px 14px 0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sr-oth label{font-size:14px;font-weight:600;color:var(--sr-green)}
+.sr-kq{font-size:16px;font-weight:600;color:var(--sr-ink);margin:0}
+.sr-in{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1.5px solid var(--sr-line);padding:10px 12px;font-size:17px;font-family:inherit;background:#fff;color:var(--sr-ink)}
+.sr-in:focus{outline:3px solid #BDE5C5;border-color:var(--sr-green2)}
+.sr-ta-s{min-height:80px}
+.sr-ph{font-size:20px;font-weight:600;letter-spacing:1px}
+.sr-lock{font-size:13px;color:#3F5A52;line-height:1.5}
+.sr-dq{display:flex;gap:8px;flex-wrap:wrap}
+.sr-dq .sr-chip{min-height:44px;border-radius:999px;padding:6px 16px}
+.sr-date{margin-top:8px}
+.sr-dshow{font-size:15px;font-weight:600;color:var(--sr-green);margin-top:6px}
+.sr-mini .sr-chip{min-height:48px}

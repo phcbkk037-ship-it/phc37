@@ -457,3 +457,6 @@ body.maint-locked { overflow: hidden; }
 #nf-notice { margin-bottom: 6px; }
 #dlg-notif .nc-tab { white-space: nowrap; padding: 8px 6px; }
 @media (max-width: 420px) { #dlg-notif .nc-tab { font-size: 13px; } }
+
+/* 2.66.0 มือถือ แบบ A+C (mkit): แถบบนสีเดียวกับหัวของระบบที่ทำหน้าจอมือถือใหม่แล้ว */
+@media (max-width: 860px) { body:has(#view-material:not([hidden])) .gw7-top, body:has(#view-itasset:not([hidden])) .gw7-top { background: #0D3B36; } }

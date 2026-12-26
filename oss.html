@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
 <script>
-/* PHC37 PWA 2.6.0 — หน้าเดิมของระบบประเมินสุขภาพ อสส. (OSS2-1.0.3) ทำงานบนระบบใหม่
+/* PHC37 PWA 2.6.0 — หน้าเดิมของระบบประเมินสุขภาพ อสส. (OSS2-1.0.4) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge oss.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
 (function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
@@ -951,7 +951,7 @@ window.addEventListener('error',function(e){ try{ if(window.__ossBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"OSS2-1.0.3","appName":"ระบบประเมินสุขภาพ อสส.","launchToken":"","returnUrl":""};
+const BOOT = {"version":"OSS2-1.0.4","appName":"ระบบประเมินสุขภาพ อสส.","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, endReasons:[], fyOptions:[], list:null, listAt:0, comms:null,
   board:null, boardFy:0, boardTab:'all', follow:null, followTab:'open', report:null, reportFy:0, file:null, fileFy:0, fileTab:'summary', back:'registry',
   filters:{q:'',c:'',s:'ACTIVE',a:''}, bf:{q:'',c:''}, ff:{q:'',c:''} };
@@ -1278,7 +1278,7 @@ function tabOfSec(s){ return s.charAt(0)==='D'?'domains':'main'; }
 /* unsaved form values per assessment (kept across tab switches and failed saves) */
 function draftsFor(a){ if(!S.drafts||S.drafts.aid!==(a&&a.AssessID)) { S.drafts={ aid:a?a.AssessID:'', secs:{} }; S.secErr={}; } return S.drafts.secs; }
 /* D3 needs only weight: carried weight from BASIC counts as an answer, so an unsaved D3 is saved with the tab */
-function baseVals(a, sec){ const x=a.sections[sec]; if(x) return Object.assign({},x.input); if(sec==='D3') return {}; return prefill(a,sec); }
+function baseVals(a, sec){ const x=a.sections[sec]; if(x) return inputOf(sec,x); if(sec==='D3') return {}; return prefill(a,sec); }
 function sameVal(x,y){ const f=v=>v===true?'true':(v===false||v===undefined||v===null?'':String(v)); return f(x)===f(y); }
 function isDirty(a, sec, raw){ const b=baseVals(a,sec); return FS[sec].some(f=>f.k&&!sameVal(raw[f.k],b[f.k])); }
 function captureDrafts(){ const a=curA(); if(!a||S.page!=='file') return; const d=draftsFor(a); document.querySelectorAll('#tabBody .ff[data-sec]').forEach(el=>{ const sec=el.dataset.sec, raw=rawFF(el); if(isDirty(a,sec,raw)) d[sec]=raw; else { delete d[sec]; if(S.secErr) delete S.secErr[sec]; } }); }
@@ -1311,7 +1311,7 @@ function blockHtml(a, sec, ro){
   const badge=st==='err'?chip('ยังไม่ได้บันทึก — แก้ตามแถบแดง','danger'):(st==='dirty'?chip('แก้ไขแล้ว ยังไม่บันทึก','warning'):(x?resChip(x.Result):chip('ยังไม่บันทึก','neutral')));
   return `<section class="sec-block ${err?'err':''}" id="blk_${sec}"><div class="sec-bh"><h3>${esc(S.text.section[sec])}</h3>${badge}</div>
     ${err?`<div class="sec-err">⚠️ ${esc(err.msg)}</div>`:''}${x&&x.Result==='REDO'?`<div class="alert-row w" style="margin-bottom:8px">${esc(x.Summary)}</div>`:''}${x&&x.Result!=='REDO'?`<p class="muted small" style="margin-top:0">บันทึกล่าสุด ${esc(thDateTime(x.UpdatedAt))} โดย ${esc(x.SavedByName||'-')} · ${esc(x.Summary)}</p>`:''}
-    ${renderFF(sec, draft||(x?Object.assign({},x.input):prefill(a,sec)), ro)}</section>`;
+    ${renderFF(sec, draft||(x?inputOf(sec,x):prefill(a,sec)), ro)}</section>`;
 }
 function jumpHtml(a){ return `<div class="jump" id="jump"><span class="muted small">ไปที่ด้าน</span>${TAB_SECS.domains.map(s=>{ const st=secState(a,s); return `<button type="button" class="${st}" title="${esc(S.text.section[s])}" onclick="gotoSec('${s}')">${s.slice(1)}${st==='ok'?' ✓':''}</button>`; }).join('')}<span class="muted small" style="margin-left:auto">✓ บันทึกแล้ว · แดง = ตอบไม่ครบ · ส้ม = ยังไม่บันทึก</span></div>`; }
 function tabHtml(a){
@@ -1354,6 +1354,7 @@ function prefill(a, sec){
   const b=(a.sections.BASIC&&a.sections.BASIC.input)||(S.drafts&&S.drafts.secs.BASIC)||{};
   if(sec==='BASIC') return { serviceLocation:S.settings.SERVICE_LOCATION||'', measurementPosition:'SITTING', armSide:'RIGHT' };
   if(sec==='FBS') return { fastingStatus:'FASTING', specimenMethod:'CAPILLARY_METER' };
+  if(sec==='D1') return { adlMode:'TOTAL' };
   if(sec==='D3') return { weightKg:b.weightKg||'' };
   if(sec==='D6') return { weightKg:b.weightKg||'', heightCm:b.heightCm||'' };
   return {};
@@ -1450,6 +1451,9 @@ const Q9O=[['0','ไม่มีเลย'],['1','เป็นบางวัน
 const Q8=['คิดอยากตาย หรือคิดว่าตายไปจะดีกว่า','อยากทำร้ายตัวเอง หรือทำให้ตัวเองบาดเจ็บ','คิดเกี่ยวกับการฆ่าตัวตาย','มีแผนการที่จะฆ่าตัวตาย','ได้เตรียมการที่จะทำร้ายตนเอง หรือเตรียมการจะฆ่าตัวตายโดยตั้งใจว่าจะให้ตายจริง ๆ','ได้ทำให้ตนเองบาดเจ็บ แต่ไม่ตั้งใจที่จะทำให้เสียชีวิต','ได้พยายามฆ่าตัวตาย โดยคาดหวังหรือตั้งใจที่จะให้ตาย','ตลอดชีวิตที่ผ่านมา เคยพยายามฆ่าตัวตาย'];
 const Q8W=[1,2,6,8,9,4,10,4];
 const ADL=[['feedingScore','รับประทานอาหาร',2],['groomingScore','ล้างหน้า หวีผม แปรงฟัน โกนหนวด',1],['transferScore','ลุกนั่งจากที่นอน/เตียงไปเก้าอี้',3],['toiletUseScore','ใช้ห้องน้ำ',2],['mobilityScore','เคลื่อนที่ภายในห้องหรือบ้าน',3],['dressingScore','สวมใส่เสื้อผ้า',2],['stairsScore','ขึ้นลงบันได 1 ชั้น',2],['bathingScore','อาบน้ำ',1],['bowelsScore','กลั้นอุจจาระ (1 สัปดาห์ที่ผ่านมา)',2],['bladderScore','กลั้นปัสสาวะ (1 สัปดาห์ที่ผ่านมา)',2]];
+function adlOut(s){ const l=s>=12?'SOCIAL':s>=5?'HOMEBOUND':'BEDBOUND'; return {html:'คะแนนรวม <b>'+s+'/20</b> · '+esc(S.text.adl[l]),tone:s>=12?'s':'w'}; }
+/* 1.0.4 ผล ADL เดิม (ก่อนมีช่องคะแนนรวม) = กรอกรายข้อ */
+function inputOf(sec, x){ const v=Object.assign({},x.input); if(sec==='D1'&&!v.adlMode) v.adlMode=v.unableToAssess?'TOTAL':'ITEMS'; return v; }
 function q2pos(v){ return v.q2_0==='1'||v.q2_1==='1'; }
 function q9done(v){ for(let i=0;i<9;i++) if(v['q9_'+i]===undefined||v['q9_'+i]==='') return false; return true; }
 function q9sum(v){ let s=0; for(let i=0;i<9;i++) s+=Number(v['q9_'+i]||0); return s; }
@@ -1478,7 +1482,8 @@ const FS={
   FBS:[{k:'glucoseMgDl',t:'num',l:'ระดับน้ำตาล (mg/dL)',req:1},{k:'fastingStatus',t:'seg',l:'สถานะอดอาหาร',req:1,o:[['FASTING','อดอาหาร'],['NOT_FASTING','ไม่ได้อด'],['UNKNOWN','ไม่ทราบ']]},{k:'fastingHours',t:'num',l:'อดอาหารมาแล้ว (ชั่วโมง)',req:1,nr:true,show:v=>v.fastingStatus==='FASTING'},{k:'specimenSource',t:'txt',l:'แหล่ง/หมายเหตุสิ่งส่งตรวจ',nr:v=>v.fastingStatus!=='FASTING'},
     {k:'specimenMethod',t:'seg',l:'วิธีตรวจ',req:1,o:[['CAPILLARY_METER','เจาะปลายนิ้ว (เครื่องตรวจ)'],['VENOUS_LAB','เจาะเลือดดำ (ห้องปฏิบัติการ)']],full:1},
     {t:'info',html:v=>{ const g=nv(v.glucoseMgDl); if(!(g>0)) return {html:'เกณฑ์: &lt; 70 ต่ำ · 70–100 ปกติ · 101–125 เสี่ยง · ≥ 126 ต้องตรวจยืนยัน (ใช้เกณฑ์เมื่ออดอาหารเท่านั้น)'}; if(v.fastingStatus!=='FASTING') return {html:'ไม่ได้อดอาหาร/ไม่ทราบ: บันทึกค่าได้ แต่ไม่ใช้เกณฑ์ FBS ระบบจะสร้างรายการ "ต้องตรวจซ้ำ"',tone:'w'}; const k=g<70?'LOW':g<=100?'NORMAL':g<=125?'RISK':'HIGH'; return {html:'ผล: <b>'+esc(S.text.fbs[k])+'</b>',tone:k==='NORMAL'?'s':(k==='RISK'?'w':'d')}; }}],
-  D1:dom(ADL.map(x=>({k:x[0],t:'seg',l:x[1],req:1,wide:1,o:Array.from({length:x[2]+1},(_,i)=>[String(i),String(i)])})).concat([{t:'info',html:v=>{ let s=0,n=0; ADL.forEach(x=>{ if(v[x[0]]!==undefined&&v[x[0]]!==''){ s+=Number(v[x[0]]); n++; } }); if(n<ADL.length) return {html:'ตอบแล้ว '+n+'/10 ข้อ · คะแนนรวม '+s+'/20'}; const l=s>=12?'SOCIAL':s>=5?'HOMEBOUND':'BEDBOUND'; return {html:'คะแนนรวม <b>'+s+'/20</b> · '+esc(S.text.adl[l]),tone:s>=12?'s':'w'}; }}])),
+  D1:dom([{k:'adlMode',t:'seg',l:'วิธีให้คะแนน',req:1,full:1,o:[['TOTAL','ใส่คะแนนรวม'],['ITEMS','กรอกรายข้อ (10 ข้อ)']]},{k:'adlTotal',t:'num',l:'คะแนนรวม ADL (0–20)',req:1,show:v=>v.adlMode!=='ITEMS'},{t:'info',show:v=>v.adlMode!=='ITEMS',html:v=>{ const x=String(v.adlTotal||''); if(x==='') return {html:'ใส่คะแนนรวมแล้วระบบแปลผลให้: ≥ 12 ติดสังคม · 5–11 ติดบ้าน · 0–4 ติดเตียง'}; const s=Number(x); if(!Number.isInteger(s)||s<0||s>20) return {html:'คะแนนรวมต้องเป็นจำนวนเต็ม 0–20',tone:'d'}; return adlOut(s); }}]
+    .concat(ADL.map(x=>({k:x[0],t:'seg',l:x[1],req:1,wide:1,show:v=>v.adlMode==='ITEMS',o:Array.from({length:x[2]+1},(_,i)=>[String(i),String(i)])}))).concat([{t:'info',show:v=>v.adlMode==='ITEMS',html:v=>{ let s=0,n=0; ADL.forEach(x=>{ if(v[x[0]]!==undefined&&v[x[0]]!==''){ s+=Number(v[x[0]]); n++; } }); if(n<ADL.length) return {html:'ตอบแล้ว '+n+'/10 ข้อ · คะแนนรวม '+s+'/20'}; return adlOut(s); }}])),
   D2:dom([{k:'screenResult',t:'seg',l:'ผลคัดกรองการมองเห็น (นับนิ้วที่ระยะ 3 เมตร)',req:1,o:[['NORMAL','ปกติ'],['ABNORMAL','ผิดปกติ']]},{k:'affectedSide',t:'seg',l:'ข้างที่ผิดปกติ',req:1,o:[['RIGHT','ขวา'],['LEFT','ซ้าย'],['BOTH','ทั้งสองข้าง']],show:v=>v.screenResult==='ABNORMAL'},
     {k:'usesGlasses',t:'yn',l:'ใช้แว่นตา',req:1,nr:true},{k:'testedWithGlasses',t:'yn',l:'ใส่แว่นขณะทดสอบ',req:1,show:v=>v.usesGlasses==='YES'},{k:'rightSnellen',t:'txt',l:'Snellen ตาขวา (ถ้าตรวจ)',nr:true},{k:'leftSnellen',t:'txt',l:'Snellen ตาซ้าย (ถ้าตรวจ)'},
     {k:'urgentSymptomFlag',t:'yn',l:'มีอาการทางตาเร่งด่วน (ตามัวทันที ปวดตารุนแรง เห็นแสงวาบ/ม่านบัง)',req:1,wide:1},{k:'urgentSymptomDetail',t:'txt',l:'รายละเอียดอาการเร่งด่วน',req:1,full:1,show:v=>v.urgentSymptomFlag==='YES'},
@@ -1709,7 +1714,7 @@ function ynTh(v){ return v==='YES'?'ใช่':v==='NO'?'ไม่ใช่':'-'
 function printAssess(){
   const a=curA(), v=S.file.volunteer, sec=a.sections, b=(sec.BASIC&&sec.BASIC.input)||{}, fb=(sec.FBS&&sec.FBS.input)||{};
   const lab=(f,val)=>{ if(f.t==='yn') return ynTh(val); if(f.t==='seg'){ const o=f.o.find(x=>String(x[0])===String(val)); return o?o[1]:(val||'-'); } return val===''||val===undefined?'-':val; };
-  const kvSec=(s)=>{ const x=sec[s]; if(!x) return '<p class="phc-p-note">ยังไม่บันทึก</p>'; const raw=x.input, c={sex:v.Sex,age:a.AgeYears}; const rows=FS[s].filter(f=>f.k&&f.t!=='chk'&&(!f.show||f.show(raw,c))&&raw[f.k]!==undefined&&raw[f.k]!=='').map(f=>`<tr><th>${esc(f.l)}</th><td>${esc(lab(f,raw[f.k]))}</td></tr>`).join(''); return `<table class="phc-p-kv"><tbody>${x.input.unableToAssess?`<tr><th>ประเมินไม่ได้</th><td>${esc(S.text.unable[x.input.unableReasonCode]||'')} ${esc(x.input.unableReasonDetail||'')}</td></tr>`:rows}<tr><th>ผล</th><td><b>${esc(x.Summary)}</b></td></tr></tbody></table>`; };
+  const kvSec=(s)=>{ const x=sec[s]; if(!x) return '<p class="phc-p-note">ยังไม่บันทึก</p>'; const raw=inputOf(s,x), c={sex:v.Sex,age:a.AgeYears}; const rows=FS[s].filter(f=>f.k&&f.t!=='chk'&&(!f.show||f.show(raw,c))&&raw[f.k]!==undefined&&raw[f.k]!=='').map(f=>`<tr><th>${esc(f.l)}</th><td>${esc(lab(f,raw[f.k]))}</td></tr>`).join(''); return `<table class="phc-p-kv"><tbody>${x.input.unableToAssess?`<tr><th>ประเมินไม่ได้</th><td>${esc(S.text.unable[x.input.unableReasonCode]||'')} ${esc(x.input.unableReasonDetail||'')}</td></tr>`:rows}<tr><th>ผล</th><td><b>${esc(x.Summary)}</b></td></tr></tbody></table>`; };
   const fl=(a.follow||[]).filter(f=>f.Status!=='CANCELLED');
   const doms=a.Geriatric?['D1','D2','D3','D4','D5','D6','D7','D8','D9'].map(s=>`<div class="phc-p-section"><h2>${esc(S.text.section[s])}</h2>${kvSec(s)}</div>`).join(''):'';
   kitPrint({ title:'แบบบันทึกผลการประเมินสุขภาพ อสส. ปีงบประมาณ '+a.FiscalYearBE, docNo:v.VolunteerNo, docDate:shortDate(a.AssessDate), density:'compact',

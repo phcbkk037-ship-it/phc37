@@ -493,6 +493,35 @@ textarea.in{min-height:110px;resize:vertical}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<style id="rp-ac">
+/* 2.66.0 หน้าจอมือถือ แบบ A+C (claude/PHC37_Mobile_Standard.md) — เปลี่ยนเฉพาะหน้าตา */
+:root{--phc-primary:#0D3B36;--phc-primary-hover:#0D3B36;--phc-primary-tint:#D6F3E7;--phc-ink:#1F1815;--phc-ink-2:#4A403B;--phc-border:#EFE6DE;--phc-border-input:#D9CCC2}
+body{background:#FFF8EF;font-size:17px;font-weight:500;color:#1F1815}
+.top{background:#0D3B36;border:0;border-radius:0 0 28px 28px;overflow:hidden}
+.top:before,.top:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;filter:blur(38px);opacity:.5;animation:rpD 11s ease-in-out infinite alternate}
+.top:before{background:#1FA57E;left:-60px;top:-70px}.top:after{background:#C9714F;right:-70px;bottom:-120px;--k:-1}@keyframes rpD{to{transform:translate(calc(var(--k,1)*80px),30px) scale(1.2)}}
+.top-in{position:relative;z-index:1;padding-bottom:12px}
+.brand b{color:#fff;font-size:21px}.brand span{color:#D3EDE6;font-size:15px}.brand .mk{width:44px;height:44px;border-radius:14px;background-color:#fff;background-size:86%}
+.tabs{gap:6px}.tab{flex:1 1 auto;white-space:nowrap;letter-spacing:-.1px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:15.5px;min-height:44px;padding:0 9px}.tab.on{background:#FFD9C7;color:#0D3B36;font-weight:700}
+.tab .n{background:#FF8A6B;color:#3A1208;font-weight:700}
+.card,.job{border:0;border-radius:24px;animation:rpU .45s cubic-bezier(.2,.8,.2,1) backwards}.card:nth-child(2),.job:nth-child(3){animation-delay:.06s}.card:nth-child(3),.job:nth-child(4){animation-delay:.12s}@keyframes rpU{from{opacity:0;transform:translateY(22px)}}
+.card h2{font-size:20px}.step{width:32px;height:32px;font-size:16px;background:#FFF0C2;color:#6E4E00}
+.small,.note,.job .fix,.err{font-size:15.5px}.xs,.opt small,.job small,.chip{font-size:15px}.sub,.lbl{font-size:16px;font-weight:700}
+.opt{border:1.5px solid #EFE6DE;border-radius:18px;min-height:60px;background:#FFFCF8;transition:transform .15s}.opt:active,.btn:active,.chip-q:active{transform:scale(.97)}.opt b{font-weight:700}
+.dev{border-radius:15px!important}
+.in{border:1.5px solid #D9CCC2;border-radius:16px;min-height:52px;font-size:18px;background:#FFFCF8}
+.btn{border-radius:16px;font-size:17px;transition:transform .15s}.btn.sec{border:1.5px solid #D9CCC2;color:#1F1815}.btn.ghost{color:#A83A22;min-height:44px}.btn.big{min-height:58px;border-radius:18px;font-size:20px;position:relative;overflow:hidden}
+.btn.big:not(:disabled):after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%);transform:translateX(-100%);animation:rpS 3s .5s infinite}@keyframes rpS{35%,100%{transform:translateX(100%)}}
+.btn:disabled{background:#D3D9D6;color:#43504B}
+.chip-q{border:1.5px solid #D9CCC2;min-height:46px;font-size:16px}.urg button{border:1.5px solid #D9CCC2;border-radius:16px;min-height:56px}
+.note{border-radius:16px;background:#DCEEFF;color:#1F4E85}.note .btn{min-height:44px;font-size:15.5px;border:0}
+.c-NEW{background:#FFF0C2;color:#6E4E00}.c-ACCEPTED{background:#DCEEFF;color:#1F4E85}.c-DONE{background:#D6F3E7;color:#165C44}.c-CANCELLED{background:#EFE9E3;color:#5A4E48}
+.card.done{background:radial-gradient(420px 330px at 50% 24%,#1FA57E,#0D5A48 60%,#0D3B36);color:#fff}.card.done h2,.card.done .muted{color:#fff}.card.done .muted{color:#E6F3EF}
+.card.done .ok{width:104px;height:104px;background:#fff;animation:rpP .55s .15s cubic-bezier(.3,1.6,.5,1) backwards}.card.done .ok svg{width:58px;height:58px;stroke:#0F7F62}@keyframes rpP{from{transform:scale(.6) rotate(-10deg)}}
+.card.done p b{font-size:34px;display:block}.card.done .btn{background:#fff;color:#0D3B36}.card.done .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.over{background:rgba(255,248,239,.95)}.toast{border-radius:18px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.top:before,.top:after,.card,.job,.btn.big:after,.card.done .ok{animation:none!important}}
+</style>
 </head>
 <body>
 <!--p37b:start--><div id="p37b" class="p37b" role="status" aria-live="polite" data-phc-boot><div class="p37b-card"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><div class="p37b-text" id="p37bText">กำลังเปิดระบบ…</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>

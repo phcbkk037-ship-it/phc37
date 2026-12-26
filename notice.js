@@ -1,4 +1,4 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.7.0 · 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.9.0 · 21 ธ.ค. 2569 · 1.9.0 แบบสอบถาม: เรื่องแจ้งเตือน (ร้องเรียน / ขอให้ติดต่อกลับ) ดูรายละเอียด + เบอร์โทร + ดำเนินการแล้ว (Edge 2.44.0) · 1.8.0 มาตรฐานการเรียกข้อมูล ชุด 5: ตัวเลขกระดิ่ง/แถบงานรอบนหน้าหลักใช้จำนวนจากเลขรุ่น (Edge 2.43.0 + 52_notice_counts.sql) · โหลดรายการเต็มเมื่อเปิดกระดิ่ง/หน้าเรื่องเท่านั้น · Edge/SQL เก่า = โหลดแบบเดิม · 1.7.0 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
  * 1.5.0: เวชระเบียนออนไลน์ — เปิดคำขอตรงจากแจ้งเตือน · รับเรื่องจากกระดิ่ง
  * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
@@ -15,7 +15,7 @@
   var P = window.PHC37;
   if (!P) return;
   var $ = function (id) { return document.getElementById(id); };
-  var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null };
+  var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null, cnt: null, stale: false };
   var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['omr', 'เวชระเบียนออนไลน์'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['svy', 'ประเมินเจ้าหน้าที่รายบุคคล'], ['material', 'เบิก–จ่ายวัสดุ']];
   var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers';
 
@@ -50,17 +50,28 @@
     return call('notice.ver').then(function (r) {
       if (!r || !r.ok) return null;
       S.u = r.u || 0; badge();
-      if (r.v !== S.v || force || !S.data) return load();
-      return S.data;
+      var changed = r.v !== S.v;
+      if (r.lite && r.counts) S.cnt = r.counts;
+      if (!(changed || force || !S.data || S.stale)) return S.data;
+      if (r.lite && r.counts && !wantFull()) {
+        // 1.8.0 ยังไม่ได้เปิดกระดิ่ง/หน้าเรื่อง → ใช้จำนวนจากเลขรุ่น · รายการเต็มโหลดตอนเปิดกระดิ่ง
+        if (changed || !S.data) S.stale = true;
+        S.v = r.v;
+        renderStrip();
+        if (changed && window.PHC37Tasks) window.PHC37Tasks.refresh(true);
+        return S.data;
+      }
+      return load();
     });
   }
+  function wantFull() { var a = $('dlg-notif'), b = $('dlg-notice'); return !!((a && a.open) || (b && b.open)); }
   function load() {
     if (S.loading) return S.loading;
     S.loading = call('notice.inbox').then(function (r) {
       S.loading = null;
       if (!r || !r.ok) return null;
       var changed = r.v !== S.v;
-      S.v = r.v; S.u = r.u || 0; S.data = r;
+      S.v = r.v; S.u = r.u || 0; S.data = r; S.stale = false; S.cnt = r.counts || S.cnt;
       renderStrip(); badge();
       if ($('dlg-notif') && $('dlg-notif').open) renderBellTab();
       if (changed && window.PHC37Tasks) window.PHC37Tasks.refresh(true);
@@ -70,7 +81,7 @@
     return S.loading;
   }
   function find(key) { return ((S.data && S.data.items) || []).filter(function (g) { return g.key === key; })[0] || null; }
-  function counts() { return (S.data && S.data.counts) || { group: 0, mine: 0 }; }
+  function counts() { return (!S.stale && S.data && S.data.counts) || S.cnt || (S.data && S.data.counts) || { group: 0, mine: 0 }; }
   function tasks() { return (window.PHC37Tasks && window.PHC37Tasks.summary && window.PHC37Tasks.summary()) || null; }
   function tasksUnread() { return (window.PHC37Tasks && window.PHC37Tasks.unread) ? window.PHC37Tasks.unread() : 0; }
   /** ตัวเลขกระดิ่ง = แจ้งเตือนงานเดิมที่ยังไม่อ่าน + ผู้ป่วย/รายการที่มีเรื่องยังไม่เปิดดู */
@@ -129,7 +140,7 @@
     S.bellTab = S.wantTab || (c.group ? 'group' : (c.mine ? 'mine' : (tasksUnread() ? 'other' : (S.bellTab || 'group'))));
     S.wantTab = '';
     renderBellTab(); bellPushHint();
-    check(false);
+    if (S.stale || !S.data) load(); else check(false);   // 1.8.0 รายการเต็มโหลดตอนเปิดกระดิ่ง
   }
   function renderBellTab() {
     var c = counts(), n = { group: c.group || 0, mine: c.mine || 0, other: tasksUnread() };
@@ -144,6 +155,7 @@
     $('nf-readall').hidden = !other;
     var box = $('nf-notice'); box.hidden = other; box.textContent = '';
     if (other) return;
+    if ((S.stale || !S.data) && P.token()) { box.appendChild(el('p', 'empty', 'กำลังโหลด…')); return; }
     var items = ((S.data && S.data.items) || []).filter(function (g) { return g.tab === S.bellTab; });
     if (!items.length) { box.appendChild(el('p', 'empty', S.bellTab === 'group' ? 'ไม่มีเรื่องรอรับในกลุ่มงานของคุณ' : 'ไม่มีเรื่องที่ต้องดำเนินการ')); return; }
     items.forEach(function (g) { box.appendChild(rowOf(g)); });
@@ -179,6 +191,13 @@
         acts.appendChild(ni);
         acts.appendChild(btn('btn btn-primary btn-sm', '✅ ดำเนินการแล้ว', function (ev) { roomDone(e, ni.value, ev.currentTarget); }));
       }
+      if (g.app === 'svy' && e.topic === 'cmp' && e.mode === 'todo') {   // 1.9.0 เรื่องแจ้งเตือนจากแบบสอบถาม
+        var cbox = el('div', 'nc-case'); card.appendChild(cbox);
+        acts.appendChild(btn('btn btn-edit btn-sm', '📞 ดูรายละเอียด / เบอร์โทร', function (ev) { caseOpen(e, cbox, ev.currentTarget); }));
+        var ci = document.createElement('input'); ci.className = 'input'; ci.placeholder = 'บันทึกการดำเนินการ (ไม่บังคับ) เช่น โทรกลับแล้ว'; ci.style.cssText = 'flex:1 1 220px;min-width:0';
+        acts.appendChild(ci);
+        acts.appendChild(btn('btn btn-primary btn-sm', '✅ ดำเนินการแล้ว', function (ev) { roomDone(e, ci.value, ev.currentTarget); }));
+      }
       if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
       if (acts.childNodes.length) card.appendChild(acts);
       body.appendChild(card);
@@ -192,6 +211,21 @@
         S.v = ''; check(true);
       });
     }
+  }
+  function caseOpen(e, box, b) {   // 1.9.0 คำตอบทั้งชุด + เบอร์โทร (การเปิดดูเบอร์บันทึกในประวัติระบบ)
+    if (b.disabled) return;
+    b.disabled = true;
+    call('svy.case', { id: e.ref, phone: true }, true).then(function (r) {
+      b.disabled = false;
+      if (!r || !r.ok) { P.toast((r && r.message) || 'เปิดเรื่องไม่สำเร็จ', 'err'); return; }
+      box.textContent = '';
+      (r.lines || []).forEach(function (l) { var p = el('p', 'small'); p.appendChild(el('b', null, l.q + ': ')); p.appendChild(document.createTextNode(l.a)); box.appendChild(p); });
+      if (r.phone) {
+        var a = document.createElement('a'); a.href = 'tel:' + r.phone; a.className = 'btn btn-primary btn-sm';
+        a.textContent = '📞 โทร ' + r.phone.replace(/^(\d{3})(\d{3})(\d+)$/, '$1-$2-$3'); box.appendChild(a);
+        box.appendChild(el('p', 'muted small', 'เบอร์จะถูกลบเมื่อกด "ดำเนินการแล้ว" หรือครบ 30 วัน'));
+      } else if (r.hasPhone === false) box.appendChild(el('p', 'muted small', 'ไม่มีเบอร์ติดต่อกลับ (ไม่ได้ให้ไว้ หรือถูกลบแล้ว)'));
+    });
   }
   function roomDone(e, note, b) {
     if (b.disabled) return;
@@ -534,7 +568,7 @@
       var f = null; try { f = sessionStorage.getItem(KEY_OPEN); sessionStorage.removeItem(KEY_OPEN); } catch (e) {}
       if (f) check(true).then(function () { openBell(''); });
     },
-    reset: function () { S.v = ''; S.u = 0; S.data = null; S.at = 0; S.bellTab = ''; S.group = null; var b = $('home-pending'); if (b) b.hidden = true; },
+    reset: function () { S.v = ''; S.u = 0; S.data = null; S.at = 0; S.cnt = null; S.stale = false; S.bellTab = ''; S.group = null; var b = $('home-pending'); if (b) b.hidden = true; },
     /** ออกจากระบบ: ตัดการผูกเครื่องนี้กับบัญชีที่เซิร์ฟเวอร์ (คนอื่นในเครื่องไม่ได้รับของคนก่อน) · ไม่ยกเลิกในเบราว์เซอร์ → คนเดิมเข้าใหม่ผูกกลับให้เอง */
     logout: function (token) {
       return getSub().then(function (sub) {
@@ -544,7 +578,7 @@
       }).catch(function () {});
     },
     openSettings: openPushDlg,
-    version: 'PHC37-PWA-NOTICE-1.6.0'
+    version: 'PHC37-PWA-NOTICE-1.8.0'
   };
   init();
 })();

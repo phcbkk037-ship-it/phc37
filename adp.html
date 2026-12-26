@@ -3,7 +3,8 @@
 <html lang="th">
 <head>
 <script>
-/* PHC37 PWA 2.7.0 — หน้าเดิมของระบบสนับสนุนผ้าอ้อมผู้ใหญ่ (ADP3-1.2.0) ทำงานบนระบบใหม่
+/* 2.72.0 (24/12/2569) สถานะทั้งกลุ่ม · บันทึกการรับ 2 ปุ่ม · ไม่ใช้ผลประเมินเป็นเงื่อนไข · หน้ามือถือแบบ A+C (mkit) · Edge 2.52.0
+ * PHC37 PWA 2.7.0 — หน้าเดิมของระบบสนับสนุนผ้าอ้อมผู้ใหญ่ (ADP3-1.2.0) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge adp.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
 (function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent.PHC37 : null; } catch (e) { P = null; }
@@ -173,6 +174,8 @@
 .phc-dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
 @media (prefers-reduced-motion:reduce){.phc-btn{transition:none}}
+
+@media(max-width:860px){.save-bar .idle{display:none}}
 </style>
 <style id="phc37-load">
 /* ---------- PHC37 Loading (UI Kit 1.2.0 · 23/10/2569) ---------- */
@@ -981,6 +984,27 @@ tr.row-dirty td:first-child{box-shadow:inset 3px 0 0 var(--phc-warning)}
 .pick b{display:block}
 .pick span{font-size:13px;color:var(--phc-ink-2)}
 
+/* 2.72.0 สถานะทั้งกลุ่ม · บันทึกการรับ */
+.stp{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 14px;position:relative;align-items:start}
+.stp .ln{position:absolute;left:12.5%;right:12.5%;top:19px;height:6px;background:#E3E8E5}.stp .ln i{display:block;height:100%;background:var(--phc-primary);width:var(--z);animation:gsGr .9s ease both}@keyframes gsGr{from{width:var(--a)}}
+.stp button{position:relative;border:0;background:none;padding:0 2px;font-size:15px;line-height:1.35;color:var(--phc-ink-2);font-weight:600;cursor:pointer}.stp button:disabled{cursor:default}
+.stp b{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:50%;background:#fff;border:3px solid var(--phc-border-input);font-size:17px;transition:transform .15s}.stp button:not(:disabled):hover b{transform:scale(1.1)}
+.stp .d b{background:var(--phc-primary);border-color:var(--phc-primary);color:#fff}.stp .d{color:var(--phc-primary-hover)}
+.stp .c b{background:var(--phc-warning-bg);border-color:var(--phc-warning);color:var(--phc-warning);animation:gsCu .5s .6s backwards,gsRing 1.8s 1.1s infinite}.stp .c{color:var(--phc-ink);font-weight:700}
+@keyframes gsCu{from{transform:scale(.4)}}@keyframes gsRing{from{box-shadow:0 0 0 0 #E8A33D99}to{box-shadow:0 0 0 15px #E8A33D00}}
+.gsw{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;margin-bottom:10px;border:0;background:none;cursor:pointer;color:inherit}.gsw i{width:56px;height:32px;border-radius:20px;background:var(--phc-border-input);position:relative;transition:background .25s;flex:none}.gsw i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .25s}.gsw[aria-checked=true] i{background:var(--phc-primary)}.gsw[aria-checked=true] i::after{left:27px}
+.gcard{margin-bottom:14px}.gcard.lk{box-shadow:0 0 0 2px var(--phc-primary),0 0 0 6px var(--phc-primary-tint)}.gcard .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gcard .gh h3{margin:0}.gcard .phc-alert{margin-bottom:12px}
+.gfl{animation:gsFl 1.6s}@keyframes gsFl{0%,45%{background:#FFF0C2}}
+.gft{display:grid;gap:6px;text-align:center;font-weight:700}.gft span{border-radius:10px;padding:9px;background:var(--phc-neutral-bg)}.gft span:last-child{background:var(--phc-warning-bg);color:var(--phc-warning)}.gft em{font-style:normal}
+.gpv{background:var(--phc-success-bg);color:var(--phc-success);border-radius:10px;padding:10px 14px;margin-top:12px}.gpv b{display:block;font-size:19px}
+.rc2{display:inline-flex;gap:8px}.rc2 button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--phc-border-input);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--phc-ink);transition:background .2s,color .2s,transform .12s}.rc2 button:active:not(:disabled){transform:scale(.94)}.rc2 button:disabled{cursor:not-allowed}.rc2 button:disabled:not(.y):not(.r){color:var(--phc-ink-2);background:var(--phc-surface-2)}
+.rc2 .y{background:var(--phc-primary);border-color:var(--phc-primary);color:#fff}.rc2 .r{background:var(--phc-danger);border-color:var(--phc-danger);color:#fff}
+.dts{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}.dts i{width:13px;height:13px;border-radius:50%;border:2px solid var(--phc-primary)}.dts i.f{background:var(--phc-primary)}.dts i.w{animation:gsCu .45s}
+#mTop{display:none}html.mk #mTop{display:block}html.mk .content{padding:14px 14px 118px!important}html.mk .page-head h2{display:none}html.mk .page-head p{font-size:16px;color:var(--m-ink2)}
+html.mk .rc2{display:flex}html.mk .rc2 button{flex:1;min-height:50px;border-radius:15px;border-color:var(--m-line)}html.mk .rc2 .y{background:var(--m-deep);border-color:var(--m-deep)}html.mk .rc2 .r{background:#FFE1DC;color:#92281C;border:2px solid #B23A2C}
+html.mk .save-bar{bottom:96px;border-radius:20px}html.mk .save-bar .grow{flex:1 1 100%}html.mk .save-bar .phc-btn{flex:1 1 auto}
+@media(prefers-reduced-motion:reduce){.stp *,.gfl,.dts i{animation:none!important;transition:none!important}}
+
 /* ปฏิทิน พ.ศ. */
 .date-field{display:flex;gap:6px}
 .date-field input{flex:1;cursor:pointer;background:#fff}
@@ -1083,6 +1107,7 @@ table.t td .chip.slot{white-space:nowrap}
 @media(max-width:560px){.g4,.g3{grid-template-columns:1fr 1fr}.toolbar .phc-input,.toolbar .phc-select{min-width:0;width:100%}.kpair{grid-template-columns:1fr}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<link rel="stylesheet" href="mkit.css">
 <style id="phc37-ecg-boot">
 /* ---------- PHC37-ECG-BOOT 1.0.0 : หน้าเปิดระบบแบบเดียวกับ Gateway ---------- */
 .p37b{position:fixed;inset:0;z-index:2147482995;background:#F4F6F4;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .25s ease;font-family:var(--phc-font,'Sarabun',Tahoma,sans-serif)}
@@ -1121,6 +1146,7 @@ window.addEventListener('error',function(e){ try{ if(window.__adpBooted) return;
       <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="dashboard"><span class="ico">📊</span>ภาพรวม</button>
+      <button type="button" data-page="status"><span class="ico">🚦</span>สถานะทั้งกลุ่ม</button>
       <button type="button" data-page="registry"><span class="ico">👤</span>ทะเบียนผู้รับ</button>
       <button type="button" data-page="reserve"><span class="ico">📋</span>รายชื่อสำรอง<span class="count tone-n hidden" id="cntReserve"></span></button>
       <button type="button" data-page="assess"><span class="ico">🔁</span>ส่งประเมิน<span class="count hidden" id="cntAssess"></span></button>
@@ -1134,18 +1160,20 @@ window.addEventListener('error',function(e){ try{ if(window.__adpBooted) return;
   <div class="backdrop" id="backdrop" onclick="toggleSide(false)"></div>
   <main class="main">
     <header class="topbar"><button class="hamb" type="button" onclick="toggleSide(true)" aria-label="เมนู">☰</button><h1 id="pageTitle">ภาพรวม</h1><span class="chip tone-success" id="fyBadge"></span></header>
+    <div id="mTop"></div>
     <div class="content" id="content"></div>
   </main>
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"ADP3-1.2.0","appName":"ระบบสนับสนุนผ้าอ้อมผู้ใหญ่","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, list:null, listAt:0, sel:'', detail:null, comms:null, board:null, assessTab:'queue', roundsFy:0, round:null, follow:null, followTab:'all', report:null, fyOptions:[], closeReasons:[], filters:{q:'',g:'',c:'',s:''} };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const TITLES = {dashboard:'ภาพรวม',registry:'ทะเบียนผู้รับ',reserve:'รายชื่อสำรอง',assess:'ส่งประเมิน',rounds:'รอบแจก',follow:'ต้องติดตาม',reports:'รายงาน',settings:'ตั้งค่า'};
+const TITLES = {dashboard:'ภาพรวม',status:'สถานะทั้งกลุ่ม',registry:'ทะเบียนผู้รับ',reserve:'รายชื่อสำรอง',assess:'ส่งประเมิน',rounds:'รอบแจก',follow:'ต้องติดตาม',reports:'รายงาน',settings:'ตั้งค่า'};
 const GROUP_TH = {A:'กลุ่ม A',B:'กลุ่ม B',ALL:'ทุกกลุ่ม'};
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1200,7 +1228,7 @@ function confirmBox(title, html, okText, danger){
 function chip(text, tone){ return `<span class="chip tone-${esc(tone||'neutral')}">${esc(text)}</span>`; }
 function grp(g){ return `<span class="chip grp-${esc(g)}">${esc(GROUP_TH[g]||g)}</span>`; }
 function stChip(st){ return chip(st.label, st.tone)+(st.sub?`<small>${esc(st.sub)}</small>`:''); }
-function prog(count,max){ const p=Math.min(100,Math.round((count||0)*100/(max||6))); return `<div class="prog" title="${count}/${max}"><div style="width:${p}%"></div></div><small>รับแล้ว ${count||0}/${max||6}</small>`; }
+function prog(count,max){ const p=Math.min(100,Math.round((count||0)*100/(max||5))); return `<div class="prog" title="${count}/${max}"><div style="width:${p}%"></div></div><small>รับแล้ว ${count||0}/${max||5}</small>`; }
 function toggleSide(on){ $('sidebar').classList.toggle('open',on); $('backdrop').classList.toggle('show',on); }
 function goGateway(){ try{ sessionStorage.removeItem('adp3.session'); }catch(e){} const url=BOOT.returnUrl; if(/^https:\/\/script\.google\.com\//.test(url||'')) window.open(url,'_top'); }
 function can(a){ return a==='edit'?!!(S.user&&S.user.canEdit):!!(S.user&&S.user.canAdd); }
@@ -1262,17 +1290,18 @@ function updateBadges(){
   const d=S.dash||{}; if(!d.fy) return;
   $('fyBadge').textContent='ปีงบประมาณ '+d.fy;
   const set=(id,n)=>{ const el=$(id); el.textContent=n||''; el.classList.toggle('hidden',!n); };
-  set('cntFollow', (d.owedPersons||0)+(d.assessOverdue||0)+(d.expired||0));
-  set('cntAssess', (d.renewDue||0)+(d.expired||0)+(d.newWait||0));
+  set('cntFollow', d.owedPersons||0);
+  set('cntAssess', 0);
   set('cntRounds', (d.needClose||[]).length);
   if(d.slots){ S.ov=d.slots; set('cntReserve', d.slots.reserve||0); }
+  mob();
 }
 function go(page){
   document.body.classList.remove('m-lock');
   S.page=page; try{ sessionStorage.setItem('adp3.page',page); }catch(e){}
   document.querySelectorAll('#nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-  $('pageTitle').textContent=TITLES[page]; closeModal();
-  ({dashboard:()=>renderDashboard(false),registry:renderRegistry,reserve:renderReserve,assess:renderAssess,rounds:renderRounds,follow:renderFollow,reports:renderReports,settings:renderSettings}[page])();
+  $('pageTitle').textContent=TITLES[page]; closeModal(); mob();
+  ({dashboard:()=>renderDashboard(false),status:renderStatus,registry:renderRegistry,reserve:renderReserve,assess:renderAssess,rounds:renderRounds,follow:renderFollow,reports:renderReports,settings:renderSettings}[page])();
 }
 function loading(msg){ const m=(typeof msg!=='undefined'&&msg)||'กำลังโหลด…'; let rows=''; for(let k=0;k<6;k++) rows+='<span class="phc-sk" style="height:16px;width:'+[92,78,85,70,88,64][k]+'%"></span>';
   $('content').innerHTML='<div aria-busy="true" style="display:flex;flex-direction:column;gap:16px"><span class="sr-only" role="status">'+esc(m)+'</span>'
@@ -1295,23 +1324,20 @@ async function renderDashboard(fromCache){
   const todo=[];
   if(d.needClose.length) d.needClose.forEach(r=>todo.push(['w','📦 '+r.label+' ยังไม่ปิดรอบ','ยังไม่บันทึก '+(r.counts.pending||0)+' คน',`openRound('${r.RoundID}')`,'เปิดรอบ']));
   if(d.owedPersons) todo.push(['d','🚩 ค้างรับ '+d.owedPersons+' คน ('+d.owedTimes+' ครั้ง)','สิทธิ์ยังอยู่ — โทรติดตาม / แจกนอกรอบ',`go('follow')`,'ดูรายชื่อ']);
-  if(d.assessOverdue) todo.push(['w','⏳ ผลประเมินค้างเกิน '+S.settings.ASSESS_OVERDUE_DAYS+' วัน '+d.assessOverdue+' คน','ส่งเยี่ยมบ้านแล้วยังไม่มีผล',`S.assessTab='pending';go('assess')`,'ดูรายการ']);
-  if(d.expired) todo.push(['d','⛔ สิทธิ์หมด ยังไม่ส่งประเมิน '+d.expired+' คน','ไม่มีชื่อในรอบแจกจนกว่าจะประเมินผ่าน',`S.assessTab='queue';go('assess')`,'ไปส่งประเมิน']);
-  if(d.renewDue) todo.push(['w','🔁 สิทธิ์จะหมดใน '+S.settings.RENEW_LEAD_DAYS+' วัน '+d.renewDue+' คน','ควรส่งประเมินใหม่ล่วงหน้า',`S.assessTab='queue';go('assess')`,'ไปส่งประเมิน']);
-  if(d.newWait) todo.push(['i','🆕 ลงทะเบียนใหม่รอส่งประเมิน '+d.newWait+' คน','',`S.assessTab='queue';go('assess')`,'ไปส่งประเมิน']);
   if(d.yearEnd && d.owedPersons) todo.push(['d','📅 ใกล้สิ้นปีงบ '+d.fy,'ค้างรับต้องชดเชยก่อน 30 ก.ย. (ข้ามปีงบไม่ได้)',`S.followTab='yearEnd';go('follow')`,'ดูรายชื่อ']);
   if(!todo.length) todo.push(['s','✅ ไม่มีงานค้าง','','','']);
   const cov=s.coverage==null?'-':s.coverage+'%';
-  const rounds=(d.rounds||[]).map(r=>`<tr class="click" onclick="openRound('${r.RoundID}')"><td><b>${esc(shortDate(r.RoundDate))}</b><small>${esc(r.RoundTime||'')} · ${esc(r.Place||'')}</small></td><td>${grp(r.GroupCode)}</td><td>${r.counts.total} คน${r.counts.grace?`<small>รับระหว่างรอผล ${r.counts.grace}</small>`:''}${r.counts.held?`<small>ค้างรอผล ${r.counts.held}</small>`:''}</td><td>${r.inDays===0?chip('วันนี้','success'):chip('อีก '+r.inDays+' วัน','info')}</td></tr>`).join('');
+  const rounds=(d.rounds||[]).map(r=>`<tr class="click" onclick="openRound('${r.RoundID}')"><td><b>${esc(shortDate(r.RoundDate))}</b><small>${esc(r.RoundTime||'')} · ${esc(r.Place||'')}</small></td><td>${grp(r.GroupCode)}</td><td>${r.counts.total} คน</td><td>${r.inDays===0?chip('วันนี้','success'):chip('อีก '+r.inDays+' วัน','info')}</td></tr>`).join('');
   const sug=(d.suggest||[]).map(x=>`<tr><td><b>${x.suggestDate?esc(shortDate(x.suggestDate)):'-'}</b><small>${x.lastDate?'รอบล่าสุด '+esc(shortDate(x.lastDate))+' + 2 เดือน':'ยังไม่เคยสร้างรอบ'}</small></td><td>${grp(x.GroupCode)}</td><td class="muted">ยังไม่สร้างรอบ</td><td>${can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="roundForm(null,'${x.GroupCode}','${x.suggestDate||''}')">➕ สร้างรอบ</button>`:''}</td></tr>`).join('');
   $('content').innerHTML=`<div class="page-head"><div><h2>ภาพรวม</h2><p>ปีงบประมาณ ${d.fy} (${esc(shortDate(d.fyRange.from))} – ${esc(shortDate(d.fyRange.to))})</p></div>
     <div class="actions"><span class="muted small" id="syncInfo">${S.lastSync?'ตรวจผลประเมินล่าสุด '+esc(thDateTime(S.lastSync)):''}</span><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="syncResults(true,this)">🔄 ตรวจผลจาก Refer</button></div></div>
     <div class="grid g4">
-      <div class="stat link" onclick="S.filters.s='ok';go('registry')"><span>ผู้รับที่มีสิทธิ์วันนี้</span><b>${el}</b><i>กลุ่ม A ${d.eligible.A||0} · กลุ่ม B ${d.eligible.B||0} · อยู่ในกลุ่ม ${d.active} คน</i></div>
-      <div class="stat"><span>แจกแล้วปีงบนี้</span><b>${s.received||0} ครั้ง</b><i>ในรอบ ${s.inRound||0} · นอกรอบ ${s.offRound||0} · ญาติรับแทน ${s.proxy||0}</i></div>
+      <div class="stat link" onclick="S.filters.s='ok';go('registry')"><span>ผู้รับที่รับได้</span><b>${el}</b><i>กลุ่ม A ${d.eligible.A||0} · กลุ่ม B ${d.eligible.B||0} · อยู่ในกลุ่ม ${d.active} คน</i></div>
+      <div class="stat"><span>แจกแล้วปีงบนี้</span><b>${s.received||0} ครั้ง</b><i>ในรอบ ${s.inRound||0} · นอกรอบ ${s.offRound||0} </i></div>
       <div class="stat ${s.coverage===100||s.coverage==null?'good':'warn'}"><span>ความครอบคลุม (เป้า 100%)</span><b>${cov}</b><i>แจกจริง ${s.received||0} / มีสิทธิ์ ${s.base||0} ครั้ง${s.waived?' · สละสิทธิ์ '+s.waived:''}</i></div>
       <div class="stat link ${d.owedTimes?'bad':'good'}" onclick="go('follow')"><span>ค้างรับ</span><b>${d.owedTimes||0} ครั้ง</b><i>${d.owedPersons||0} คน · ชดเชยด้วยแจกนอกรอบ</i></div>
     </div>
+    ${d.groupStatus?`<div class="grid g2" style="margin-top:12px">${['A','B'].map(g=>{ const x=d.groupStatus[g]; return `<div class="stat link" onclick="go('status')"><span>สถานะที่ประชาชนเห็น · ${GROUP_TH[g]}</span><b style="font-size:20px">${esc(stText(x))}</b></div>`; }).join('')}</div>`:''}
     <div style="margin-top:12px">${quotaCards(d.slots)}</div>
     <div class="grid g2" style="margin-top:14px;align-items:start">
       <div class="card"><h3>สิ่งที่ต้องทำ</h3><div class="grid" style="gap:8px">${todo.map(t=>`<div class="alert-row ${t[0]}"><b>${esc(t[1])}</b>${t[2]?`<span>${esc(t[2])}</span>`:''}${t[3]?`<button class="phc-btn phc-btn--secondary phc-btn--sm go" onclick="${t[3]}">${esc(t[4])}</button>`:''}</div>`).join('')}</div></div>
@@ -1430,13 +1456,13 @@ async function renderRegistry(){
   if(S.page!=='registry') return;
   const comms=[...new Set(S.list.map(r=>r.CommunityName||'ไม่ระบุชุมชน'))].sort((a,b)=>a.localeCompare(b,'th'));
   const f=S.filters;
-  $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนผู้รับ</h2><p>เรียงตามกลุ่มและลำดับ · สถานะคิดให้อัตโนมัติจากผลประเมินและการแจก</p></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนผู้รับ</h2><p>เรียงตามกลุ่มและลำดับ · ทุกคนในกลุ่ม A และ B รับได้</p></div>
     <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนผู้รับใหม่</button>':''}</div></div>
     ${quotaCards(S.ov)}
     <div class="toolbar" style="margin-top:12px"><input class="phc-input grow" id="fQ" placeholder="🔍 ค้นหา ชื่อ / HN / เลขทะเบียน / ลำดับ / เบอร์โทร" value="${esc(f.q)}" oninput="S.filters.q=this.value;drawRegistry()">
       <select class="phc-select" id="fG" onchange="S.filters.g=this.value;drawRegistry()">${opt('','ทุกกลุ่ม')}${opt('A','กลุ่ม A',f.g==='A')}${opt('B','กลุ่ม B',f.g==='B')}${opt('R','รายชื่อสำรอง',f.g==='R')}</select>
       <select class="phc-select" id="fC" onchange="S.filters.c=this.value;drawRegistry()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select>
-      <select class="phc-select" id="fS" onchange="S.filters.s=this.value;drawRegistry()">${opt('','ทุกสถานะ (ยกเว้นปิดเคส)')}${[['ok','มีสิทธิ์ (รับได้)'],['owed','ค้างรับ'],['renew','ใกล้หมด / หมด'],['wait','รอส่ง / รอผลประเมิน'],['bad','ประเมินไม่ผ่าน'],['full','ครบ 6 ครั้ง'],['vacant','ลำดับว่าง'],['closed','ปิดเคส']].map(x=>opt(x[0],x[1],f.s===x[0])).join('')}</select></div>
+      <select class="phc-select" id="fS" onchange="S.filters.s=this.value;drawRegistry()">${opt('','ทุกสถานะ (ยกเว้นปิดเคส)')}${[['ok','รับได้'],['owed','ค้างรับ'],['full','ครบ '+S.settings.MAX_PER_YEAR+' ครั้ง'],['vacant','ลำดับว่าง'],['closed','ปิดเคส']].map(x=>opt(x[0],x[1],f.s===x[0])).join('')}</select></div>
     <div class="split"><div id="regList"></div><div id="regPanel" class="panel-sticky"></div></div>`;
   drawRegistry();
   const want=S.wantOpen; S.wantOpen=false;
@@ -1445,11 +1471,8 @@ async function renderRegistry(){
 function stMatch(r, s){
   const c=r.st.code;
   if(!s) return r.Status!=='CLOSED';
-  if(s==='ok') return ['VALID','RENEW','GRACE'].includes(c);
+  if(s==='ok') return c==='VALID';
   if(s==='owed') return r.st.owed>0;
-  if(s==='renew') return ['RENEW','EXPIRED','HELD','GRACE'].includes(c);
-  if(s==='wait') return ['NOT_ASSESSED','WAIT_FIRST'].includes(c);
-  if(s==='bad') return c==='NOT_PASSED';
   if(s==='full') return c==='FULL';
   if(s==='closed') return c==='CLOSED';
   return true;
@@ -1516,7 +1539,7 @@ function drawPanel(){
   const x=S.detail, r=x.recipient, st=x.st, closed=r.Status==='CLOSED', reserve=r.Status==='RESERVE', T=S.text;
   const pnl=$('regPanel'); if(!pnl) return;
   const oldBody=pnl.querySelector('.dp-body'), keepTop=oldBody&&pnl.dataset.rid===r.RecipientID?oldBody.scrollTop:0;
-  const canOff=can('add')&&!closed&&['VALID','RENEW','GRACE'].includes(st.code);
+  const canOff=can('add')&&!closed&&st.code==='VALID';
   const canSend=can('add')&&!closed&&!x.pending;
   const tl=x.timeline.map(t=>{ let badge=''; if(t.kind==='DIST') badge=chip(t.statusText, t.status==='RECEIVED'?'success':(t.resolved?'neutral':'danger')); if(t.kind==='ASSESS_RESULT') badge=chip(T.assess[t.result]||t.result, t.result==='PASSED'?'success':'danger'); return `<li><span class="d">${esc(shortDate(t.date))}</span><div><b>${esc(t.title)} ${badge}</b>${t.detail?`<div>${esc(t.detail)}</div>`:''}${t.by?`<div class="by">โดย ${esc(t.by)}</div>`:''}</div></li>`; }).join('');
   const info=[['เพศ / อายุ',[r.Sex,r.BirthDate?ageOf(r.BirthDate)+' (เกิด '+shortDate(r.BirthDate)+')':''].filter(Boolean).join(' · ')],['สิทธิการรักษา',[r.MainRight,r.SubRight].filter(Boolean).join(' · ')],['สถานภาพ',r.MaritalStatus],['การศึกษา',r.EducationLevel],['อาชีพ',r.Occupation]].filter(a=>a[1]);
@@ -1526,9 +1549,9 @@ function drawPanel(){
     <div class="actions" style="justify-content:space-between;align-items:flex-start;margin-top:0"><div><h3 style="margin:0">${esc(r.PatientName)}</h3><div class="muted small">เลขทะเบียน ${esc(r.RecipientNo)} · HN ${esc(r.HN||'-')} · ${esc(r.CIDMasked||'')}</div><div class="muted small">${esc(r.CommunityName||'ไม่ระบุชุมชน')}${r.GroupDate&&!reserve?' · เข้ากลุ่ม '+esc(shortDate(r.GroupDate)):''}</div></div>${slotChip(r)}</div>
     ${syncLine(x)}
     <div style="margin-top:8px">${stChip(st)}</div>
-    ${reserve?`<div class="alert-row i"><span>📋 อยู่ในรายชื่อสำรองลำดับที่ ${r.ReserveOrder||'-'} · ยังไม่อยู่ในรอบแจก${st.validUntil?' · มีผลประเมินผ่านแล้ว เข้ากลุ่มแล้วรับได้ทันที':''}</span></div>`:(closed?'':`<div class="kpair"><div class="stat"><span>สิทธิ์ใช้ได้ถึง</span><b>${st.validUntil?esc(shortDate(st.validUntil)):'-'}</b><i>${x.lastPass?'ประเมินผ่าน '+esc(shortDate(x.lastPass.PassDate))+' · '+esc((T.doc[x.lastPass.DocumentType])||''):'ยังไม่มีผลประเมินผ่าน'}</i></div>
+    ${reserve?`<div class="alert-row i"><span>📋 อยู่ในรายชื่อสำรองลำดับที่ ${r.ReserveOrder||'-'} · ยังไม่อยู่ในรอบแจก</span></div>`:(closed?'':`<div class="kpair"><div class="stat"><span>ประเมินผ่านล่าสุด</span><b>${x.lastPass?esc(shortDate(x.lastPass.PassDate)):'-'}</b><i>ไม่มีผลต่อการรับ</i></div>
       <div class="stat"><span>ปีงบ ${x.fy}</span><b>${st.count}/${st.max} ครั้ง</b><i ${x.owed.length?'style="color:var(--phc-danger)"':''}>${x.owed.length?'ค้างรับ '+x.owed.length+' ครั้ง':'ไม่มีค้างรับ'}</i></div></div>`)}
-    ${x.pending?`<div class="alert-row i"><span>🔁 ส่งประเมินแล้ว ${esc(shortDate(x.pending.SentDate))} (${x.pending.days} วัน) · ${esc(T.refer[x.pending.ReferStatus]||x.pending.ReferStatus||'')}${x.pending.ReferralSN?' · เลขส่งต่อ '+esc(x.pending.ReferralSN):''}</span></div>`:''}
+    ${x.pending?`<div class="alert-row i"><span>🔁 ส่งประเมินแล้ว ${esc(shortDate(x.pending.SentDate))} · ${esc(T.refer[x.pending.ReferStatus]||x.pending.ReferStatus||'')}${x.pending.ReferralSN?' · เลขส่งต่อ '+esc(x.pending.ReferralSN):''}</span></div>`:''}
     ${closed?`<div class="alert-row" style="background:var(--phc-neutral-bg)"><span>จำหน่าย/ปิดเคส ${esc(shortDate(r.ClosedDate))} · <b>${esc(r.CloseReason)}</b>${r.CloseNote?' · '+esc(r.CloseNote):''}${rep?` · แทนโดย <a href="#" onclick="openRecipient('${esc(rep.RecipientID)}');return false">${esc(rep.PatientName)}</a> (${esc(rep.label)} ตั้งแต่ ${esc(shortDate(rep.StartDate))})`:''}</span></div>`:''}
     <div class="actions">${canOff?'<button class="phc-btn phc-btn--sm" onclick="offRoundForm()">📦 แจกนอกรอบ</button>':''}${reserve&&can('add')?'<button class="phc-btn phc-btn--sm" onclick="promoteForm(S.detail.recipient.RecipientID)">➡️ ย้ายเข้ากลุ่ม</button>':''}${canSend?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="sendOne()">🔁 ส่งประเมิน</button>':''}${can('add')&&!closed&&!reserve?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm(null)">📞 บันทึกการติดตาม</button>':''}
       ${S.user&&S.user.isAdmin&&!closed&&!reserve&&r.GroupSlot?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="moveSlotForm()">🔀 ย้าย/สลับลำดับ</button>':''}${can('edit')&&!closed?'<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="editRecipient()">✏️ แก้ไขข้อมูล</button><button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="closeCase()">ปิดเคส</button>':''}${can('edit')&&closed?'<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="reopenCase()">เปิดเคสอีกครั้ง</button>':''}</div></div>`;
@@ -1730,10 +1753,10 @@ async function renderReserve(){
 function drawReserve(){
   const R=S.reserve, ov=R.overview||{}, byId={}; R.rows.forEach(x=>byId[x.RecipientID]=x);
   const ids=S.resOrder||R.rows.map(x=>x.RecipientID), rows=ids.map(id=>byId[id]).filter(Boolean), dirty=!!S.resOrder, ed=can('edit');
-  $('content').innerHTML=`<div class="page-head"><div><h2>รายชื่อสำรอง</h2><p>ยังไม่เข้ากลุ่ม A/B · ไม่อยู่ในรอบแจก · เรียงตามลำดับลงทะเบียน${ed?' (ผู้มีสิทธิ์แก้ไขจัดลำดับได้)':''}</p></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>รายชื่อสำรอง</h2><p>ยังไม่เข้ากลุ่ม A/B · ประชาชนเห็นว่า “อยู่ในรายชื่อสำรอง” · เรียงตามลำดับลงทะเบียน${ed?' (ผู้มีสิทธิ์แก้ไขจัดลำดับได้)':''}</p></div>
     <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printReserve()">🖨️ พิมพ์รายชื่อสำรอง</button>${can('add')?`<button class="phc-btn" ${ov.reserveFull?'disabled title="รายชื่อสำรองเต็มแล้ว"':''} onclick="registerForm({Kind:'RESERVE'})">➕ ลงทะเบียนรายชื่อสำรอง</button>`:''}</div></div>
     ${quotaCards(ov)}
-    ${can('add')?`<div class="toolbar" style="margin-top:12px"><span class="muted small grow">เลือกคนที่ต้องการส่งประเมิน (ไม่บังคับ — ประเมินไว้ก่อน เข้ากลุ่มแล้วรับได้ทันที)</span><button class="phc-btn phc-btn--secondary phc-btn--sm" id="rsSend" disabled onclick="resSendSel()">🔁 ส่งประเมินที่เลือก</button></div>`:'<div style="height:12px"></div>'}
+    ${can('add')?`<div class="toolbar" style="margin-top:12px"><span class="muted small grow">เลือกคนที่ต้องการส่งประเมิน (ไม่บังคับ)</span><button class="phc-btn phc-btn--secondary phc-btn--sm" id="rsSend" disabled onclick="resSendSel()">🔁 ส่งประเมินที่เลือก</button></div>`:'<div style="height:12px"></div>'}
     <div class="table-wrap"><table class="t"><thead><tr>${can('add')?'<th></th>':''}<th>ลำดับ</th><th>ผู้รับ</th><th class="hide-sm">ลงทะเบียน</th><th>ผลประเมิน</th><th></th></tr></thead><tbody>${rows.map((x,i)=>`<tr>${can('add')?`<td style="min-width:0;width:1%">${x.canSend?`<input type="checkbox" class="chk rsc" value="${x.RecipientID}" onchange="resCount()" aria-label="เลือก">`:''}</td>`:''}<td class="slot-cell"><b class="res-no">${i+1}</b>${ed?`<span class="mv"><button type="button" class="xbtn" ${i?'':'disabled'} onclick="resMove('${x.RecipientID}',-1)" aria-label="เลื่อนขึ้น">▲</button><button type="button" class="xbtn" ${i<rows.length-1?'':'disabled'} onclick="resMove('${x.RecipientID}',1)" aria-label="เลื่อนลง">▼</button></span>`:''}</td><td class="click" onclick="openRecipient('${x.RecipientID}')"><b>${esc(x.PatientName)}</b><small>เลขทะเบียน ${esc(x.RecipientNo)} · HN ${esc(x.HN||'-')} · ${esc(x.CommunityName||'ไม่ระบุชุมชน')}</small></td><td class="hide-sm">${esc(shortDate(x.RegisteredDate))}</td><td>${chip(x.assess.text,x.assess.tone)}</td><td class="nowrap">${can('add')?`<button class="phc-btn phc-btn--sm" onclick="promoteForm('${x.RecipientID}')">➡️ เข้ากลุ่ม</button>`:''}</td></tr>`).join('')||`<tr><td colspan="6" class="empty">ยังไม่มีรายชื่อสำรอง</td></tr>`}</tbody></table></div>
     ${dirty?`<div class="save-bar"><span class="grow muted small">จัดลำดับใหม่แล้ว ยังไม่บันทึก</span><button class="phc-btn phc-btn--secondary" onclick="S.resOrder=null;drawReserve()">ยกเลิก</button><button class="phc-btn" id="rsoSave" onclick="saveResOrder()">✅ บันทึกลำดับ</button></div>`:''}`;
 }
@@ -1837,11 +1860,11 @@ async function sendOne(){ const r=S.detail.recipient; if(!(await confirmBox('ส
 /* ----- แจกนอกรอบ ----- */
 function offRoundForm(){
   const x=S.detail, r=x.recipient, hasOwed=x.owed.length>0;
-  openModal('📦 แจกนอกรอบ — '+r.PatientName,`<div class="alert-row s" style="margin-bottom:12px"><b>✅ ตรวจสิทธิ์ผ่าน</b><span>สิทธิ์ถึง ${esc(shortDate(x.st.validUntil))} · ปีงบ ${x.fy} รับแล้ว ${x.st.count}/${x.st.max}${hasOwed?' · ค้างรับ '+x.owed.length+' ครั้ง':''}</span></div>
+  openModal('📦 แจกนอกรอบ — '+r.PatientName,`<div class="alert-row s" style="margin-bottom:12px"><b>✅ รับได้</b><span>ปีงบ ${x.fy} รับแล้ว ${x.st.count}/${x.st.max}${hasOwed?' · ค้างรับ '+x.owed.length+' ครั้ง':''}</span></div>
     <div class="form-grid">${field('วันที่แจก',dateField('orD',todayKey(),{max:todayKey()}),'',1)}
     ${field('ประเภท',`<div class="seg" id="orT"><button type="button" class="${hasOwed?'on':''}" data-v="COMPENSATE" onclick="segPick(this);orType()" ${hasOwed?'':'disabled'}>ชดเชยรอบที่ขาด</button><button type="button" class="${hasOwed?'':'on'}" data-v="SUBSTITUTE" onclick="segPick(this);orType()">มารับก่อน/หลังรอบ</button></div>`,'',1)}
     <div class="full" id="orRef"></div>
-    ${field('ผู้รับของ',`<div class="actions"><div class="seg" id="orW"><button type="button" class="on" data-v="SELF" onclick="segPick(this);$('orPx').classList.add('hidden')">ตนเอง</button><button type="button" data-v="PROXY" onclick="segPick(this);$('orPx').classList.remove('hidden')">ญาติรับแทน</button></div><input class="phc-input hidden" id="orPx" placeholder="ชื่อผู้รับแทน (ไม่บังคับ)" style="max-width:240px"></div>`,'full',1)}
+    ${field('ชื่อญาติที่มารับ','<input class="phc-input" id="orPx" placeholder="ไม่บังคับ">','full')}
     ${field('บันทึกเพิ่มเติม','<input class="phc-input" id="orN" placeholder="เช่น ผู้ป่วยนอนโรงพยาบาลวันแจก">','full')}</div>
     <p class="muted small" id="orHint"></p>`,
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="orSave" onclick="saveOffRound()">✅ บันทึกการแจก</button>`,'sm');
@@ -1853,7 +1876,7 @@ function orType(){ const t=segVal('orT'), x=S.detail;
   $('orHint').textContent=t==='COMPENSATE'?'นับเป็น 1 ครั้ง และปิดยอดค้างรับของรอบที่เลือก (ชดเชยได้ภายในปีงบเดียวกัน)':'นับเป็น 1 ครั้ง แทนรอบที่เลือก (ในรอบนั้นจะแสดงว่า "รับนอกรอบแล้ว")';
 }
 async function saveOffRound(){ const x=S.detail, t=segVal('orT'), ref=$('orRefSel'); if(!ref){ toast('กรุณาเลือกรอบ',true); return; }
-  const p={RecipientID:x.recipient.RecipientID,DistDate:dateVal('orD'),OffRoundType:t,ReceiverType:segVal('orW'),ProxyName:$('orPx').value.trim(),Note:$('orN').value.trim()};
+  const p={RecipientID:x.recipient.RecipientID,DistDate:dateVal('orD'),OffRoundType:t,ReceiverType:'PROXY',ProxyName:$('orPx').value.trim(),Note:$('orN').value.trim()};
   if(t==='COMPENSATE') p.CompensatesDistID=ref.value; else p.RoundID=ref.value;
   const b=$('orSave'); setBusy(b,true);
   try{ const d=await api('apiOffRound',p); closeModal(); toast('บันทึกการแจกนอกรอบแล้ว'); S.list=null; afterRecipient(d); if(S.page==='registry'){ await loadRegistry(true); drawRegistry(); } if(S.page==='follow') drawFollow(); }catch(e){ toast(e.message,true); setBusy(b,false); } }
@@ -1889,21 +1912,21 @@ async function renderAssess(){
   catch(e){ if(!old){ errBox(e); return; } toast(e.message,true); }
 }
 function drawAssess(){
-  const B=S.board, T=S.text, tab=S.assessTab, qn=B.queue.reduce((a,g)=>a+g.rows.length,0), od=B.pending.filter(p=>p.overdue).length;
+  const B=S.board, T=S.text, tab=S.assessTab, qn=B.queue.reduce((a,g)=>a+g.rows.length,0);
   let body='';
   if(tab==='queue'){
     const cnt=k=>B.queue.reduce((a,g)=>a+g.rows.filter(r=>r.GroupCode===k).length,0);
     const bar=can('add')&&B.queue.length?`<div class="qbar"><span class="b">เลือกหลายชุมชน:</span><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="qSelGroup('A')" ${cnt('A')?'':'disabled'}>☑ ทั้งหมดกลุ่ม A (${cnt('A')})</button><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="qSelGroup('B')" ${cnt('B')?'':'disabled'}>☑ ทั้งหมดกลุ่ม B (${cnt('B')})</button><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="qClear()">ล้างที่เลือก</button><span class="grow"></span><button class="phc-btn phc-btn--sm" id="qAll" onclick="sendAllSelected()" disabled>🔁 ส่งที่เลือกทั้งหมด</button></div><p class="muted small" style="margin:-4px 0 10px">ส่งหลายชุมชนพร้อมกัน ระบบแยกเป็นชุดละชุมชนในระบบส่งต่อกลางให้เอง (เหมือนกดส่งทีละชุมชน)</p><div id="qProg"></div>`:'';
     body=bar+(B.queue.length?B.queue.map((g,gi)=>`<div class="qcard"><div class="qcard-head"><h3>${esc(g.CommunityName)} · ${g.rows.length} คน</h3><span class="grow"></span>${can('add')?`<label class="small"><input type="checkbox" class="chk" id="qAllC${gi}" onchange="document.querySelectorAll('.qc${gi}').forEach(c=>c.checked=this.checked);qCount(${gi})"> เลือกทั้งหมด</label><button class="phc-btn phc-btn--sm" id="qBtn${gi}" onclick="sendQueue(${gi})" disabled>🔁 ส่งต่อเยี่ยมบ้าน</button>`:''}</div>
-      <table class="t qt"><colgroup>${can('add')?'<col class="c-chk">':''}<col class="c-name"><col class="c-grp"><col></colgroup><thead><tr>${can('add')?'<th></th>':''}<th>ผู้รับ</th><th>กลุ่ม / ลำดับ</th><th>เหตุที่ต้องประเมิน</th></tr></thead><tbody>${g.rows.map(r=>`<tr>${can('add')?`<td><input type="checkbox" class="chk qc qc${gi}" data-g="${esc(r.GroupCode)}" data-gi="${gi}" value="${r.RecipientID}" onchange="qCount(${gi})" aria-label="เลือก"></td>`:''}<td><b>${esc(r.PatientName)}</b><small>HN ${esc(r.HN||'-')}</small></td><td>${r.SlotLabel?`<span class="chip grp-${esc(r.GroupCode)} slot">${esc(r.SlotLabel)}</span>`:grp(r.GroupCode)}</td><td>${chip(T.reason[r.reason.code]||r.reason.code,{EXPIRED:'danger',RENEW:'warning',NEW:'info',RESEND:'warning'}[r.reason.code])}<small>${esc(r.reason.text)}</small></td></tr>`).join('')}</tbody></table></div>`).join(''):'<div class="card empty">✅ ไม่มีผู้รับที่ต้องส่งประเมิน</div>');
+      <table class="t qt"><colgroup>${can('add')?'<col class="c-chk">':''}<col class="c-name"><col class="c-grp"><col></colgroup><thead><tr>${can('add')?'<th></th>':''}<th>ผู้รับ</th><th>กลุ่ม / ลำดับ</th><th>การประเมินที่ผ่านมา</th></tr></thead><tbody>${g.rows.map(r=>`<tr>${can('add')?`<td><input type="checkbox" class="chk qc qc${gi}" data-g="${esc(r.GroupCode)}" data-gi="${gi}" value="${r.RecipientID}" onchange="qCount(${gi})" aria-label="เลือก"></td>`:''}<td><b>${esc(r.PatientName)}</b><small>HN ${esc(r.HN||'-')}</small></td><td>${r.SlotLabel?`<span class="chip grp-${esc(r.GroupCode)} slot">${esc(r.SlotLabel)}</span>`:grp(r.GroupCode)}</td><td>${chip(T.reason[r.reason.code]||r.reason.code,{NEW:'info',RESEND:'warning',AGAIN:'success'}[r.reason.code])}<small>${esc(r.reason.text)}</small></td></tr>`).join('')}</tbody></table></div>`).join(''):'<div class="card empty">ทุกคนส่งประเมินแล้ว รอผลอยู่</div>');
   } else if(tab==='pending'){
-    body=`<div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>ส่งเมื่อ</th><th>สถานะใน Refer</th><th>รอบแจกถัดไป</th></tr></thead><tbody>${B.pending.map(p=>`<tr class="click" onclick="openRecipient('${p.RecipientID}')"><td><b>${esc(p.PatientName)}</b><small>${esc(p.CommunityName||'')} · ${p.firstTime?'รายใหม่':'ประเมินซ้ำ'}</small></td><td>${esc(shortDate(p.SentDate))}<small ${p.overdue?'style="color:var(--phc-danger);font-weight:700"':''}>${p.days} วัน${p.overdue?' · เกินกำหนด':''}</small></td><td>${chip(p.ReferStatusTH||'-',p.ReferStatus==='sent'?'danger':'info')}<small>${p.ReferralSN?'เลขส่งต่อ '+esc(p.ReferralSN):''}</small></td><td>${p.nextRound?esc(p.nextRound.label)+'<br>'+(p.nextRound.mode==='GRACE'?chip('รับระหว่างรอผลได้ 1 รอบ','warning'):p.nextRound.mode==='HELD'?chip('ค้างรับ (รอผลประเมิน)','danger'):p.nextRound.mode==='VALID'?chip('ยังมีสิทธิ์','success'):chip(p.firstTime?'รอผลก่อน (รายใหม่)':'ยังรับไม่ได้','neutral')):'<span class="muted">ยังไม่มีรอบ</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">ไม่มีรายการรอผล</td></tr>'}</tbody></table></div>`;
+    body=`<div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>ส่งเมื่อ</th><th>สถานะที่เยี่ยมบ้าน</th></tr></thead><tbody>${B.pending.map(p=>`<tr class="click" onclick="openRecipient('${p.RecipientID}')"><td><b>${esc(p.PatientName)}</b><small>${esc(p.CommunityName||'')} · ${p.firstTime?'รายใหม่':'ประเมินซ้ำ'}</small></td><td>${esc(shortDate(p.SentDate))}</td><td>${chip(p.ReferStatusTH||'-',p.ReferStatus==='sent'?'danger':'info')}<small>${p.ReferralSN?'เลขส่งต่อ '+esc(p.ReferralSN):''}</small></td></tr>`).join('')||'<tr><td colspan="3" class="empty">ไม่มีรายการรอผล</td></tr>'}</tbody></table></div>`;
   } else {
-    body=`<div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>ส่งเมื่อ</th><th>ผล</th><th>สิทธิ์</th></tr></thead><tbody>${B.recent.map(p=>`<tr class="click" onclick="openRecipient('${p.RecipientID}')"><td><b>${esc(p.PatientName)}</b><small>${esc(p.CommunityName||'')}</small></td><td>${esc(shortDate(p.SentDate))}</td><td>${chip(T.assess[p.Result]||p.Result,p.Result==='PASSED'?'success':'danger')}<small>${esc([T.doc[p.DocumentType]||'',p.ResultSummary||''].filter(Boolean).join(' · '))}</small></td><td>${p.ValidUntil?'ผ่าน '+esc(shortDate(p.PassDate))+'<small>ถึง '+esc(shortDate(p.ValidUntil))+'</small>':'-'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">ยังไม่มีผลใน 90 วันที่ผ่านมา</td></tr>'}</tbody></table></div>`;
+    body=`<div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>ส่งเมื่อ</th><th>ผล</th></tr></thead><tbody>${B.recent.map(p=>`<tr class="click" onclick="openRecipient('${p.RecipientID}')"><td><b>${esc(p.PatientName)}</b><small>${esc(p.CommunityName||'')}</small></td><td>${esc(shortDate(p.SentDate))}</td><td>${chip(T.assess[p.Result]||p.Result,p.Result==='PASSED'?'success':'danger')}<small${p.Result==='NOT_PASSED'?' style="color:var(--phc-danger);font-size:15px"':''}>${esc([p.PassDate?'ประเมิน '+shortDate(p.PassDate):'',T.doc[p.DocumentType]||'',p.ResultSummary||''].filter(Boolean).join(' · '))}</small></td></tr>`).join('')||'<tr><td colspan="3" class="empty">ยังไม่มีผลใน 90 วันที่ผ่านมา</td></tr>'}</tbody></table></div>`;
   }
-  $('content').innerHTML=`<div class="page-head"><div><h2>ส่งประเมิน (เยี่ยมบ้านผ่านระบบส่งต่อกลาง)</h2><p>ส่งประเมินซ้ำล่วงหน้า ${S.settings.RENEW_LEAD_DAYS} วันก่อนสิทธิ์หมด · ผลกลับมาระบบรับให้อัตโนมัติ</p></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ส่งประเมิน (เยี่ยมบ้านผ่านระบบส่งต่อกลาง)</h2><p>ส่งเมื่อไรก็ได้ ไม่มีกำหนดรอบ · ผลประเมินไม่มีผลต่อการรับผ้าอ้อม · ผลกลับมาระบบรับให้อัตโนมัติ</p></div>
     <div class="actions"><span class="muted small">${B.lastSyncAt?'ตรวจผลล่าสุด '+esc(thDateTime(B.lastSyncAt)):''}</span><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="syncResults(true,this)">🔄 ตรวจผลจาก Refer</button></div></div>
-    <div class="tabs">${[['queue','คิวส่งประเมิน',qn],['pending','รอผล',B.pending.length+(od?' (เกินกำหนด '+od+')':'')],['recent','ผลกลับแล้ว',B.recent.length]].map(t=>`<button class="tab ${tab===t[0]?'on':''}" onclick="S.assessTab='${t[0]}';drawAssess()">${t[1]} <span class="n">${t[2]}</span></button>`).join('')}</div>${body}`;
+    <div class="tabs">${[['queue','คิวส่งประเมิน',qn],['pending','รอผล',B.pending.length],['recent','ผลกลับแล้ว',B.recent.length]].map(t=>`<button class="tab ${tab===t[0]?'on':''}" onclick="S.assessTab='${t[0]}';drawAssess()">${t[1]} <span class="n">${t[2]}</span></button>`).join('')}</div>${body}`;
 }
 function qCount(gi){ const n=document.querySelectorAll('.qc'+gi+':checked').length, t=document.querySelectorAll('.qc'+gi).length, b=$('qBtn'+gi), a=$('qAllC'+gi); if(b){ b.disabled=!n||S.qSending; b.textContent='🔁 ส่งต่อเยี่ยมบ้าน'+(n?' ('+n+' คน)':''); } if(a){ a.checked=n>0&&n===t; a.indeterminate=n>0&&n<t; } qAllCount(); }
 function qAllCount(){ const b=$('qAll'); if(!b) return; const sel=[...document.querySelectorAll('.qc:checked')], comm=new Set(sel.map(c=>c.dataset.gi)).size; b.disabled=!sel.length||S.qSending; b.textContent='🔁 ส่งที่เลือกทั้งหมด'+(sel.length?' ('+sel.length+' คน · '+comm+' ชุมชน)':''); }
@@ -1934,6 +1957,69 @@ async function sendQueue(gi){ if(S.qSending) return; const ids=[...document.quer
   catch(e){ toast(e.message,true); setBusy(b,false); } }
 
 /* =====================================================================
+ * 2.72.0 สถานะทั้งกลุ่ม (สิ่งที่ประชาชนเห็นเมื่อตรวจสอบด้วยเลขบัตร)
+ * ===================================================================== */
+const GS_T=['ลงทะเบียนสำเร็จ','เสนอโครงการฯ','จัดซื้อจัดจ้าง','นัดรับผ้าอ้อม'], GS_H=[['ลงทะเบียน','สำเร็จ'],['เสนอ','โครงการฯ'],['จัดซื้อ','จัดจ้าง'],['นัดรับ','ผ้าอ้อม']].map(x=>`<span class="nowrap">${x[0]}</span><wbr><span class="nowrap">${x[1]}</span>`);
+const TH_W=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+function longDate(k){ if(!k) return ''; const [y,m,d]=k.split('-').map(Number); return 'วัน'+TH_W[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+'ที่ '+d+' '+TH_M[m-1]+' '+(y+543); }
+function timeTh(t){ t=String(t||'').trim(); if(!t) return ''; t=t.split(':').join('.').split('-').join('–'); return 'เวลา '+t+(/น\.?$/.test(t)?'':' น.'); }
+function stText(x){ if(!x) return '-'; if(x.step===3) return x.round?'นัด '+longDate(keyOf(x.round.RoundDate)):'รอนัดหมายรับผ้าอ้อม'; return x.step?'รอดำเนินการ: '+GS_T[x.step]:GS_T[0]; }
+async function renderStatus(){
+  const old=S.gst; if(old) drawStatus(); else loading();
+  try{ const d=await api('apiGroupStatus'); S.gst=d; if(S.page==='status'&&(!old||!sameData(old,d))) drawStatus(); }catch(e){ if(!old){ errBox(e); return; } toast(e.message,true); }
+}
+function drawStatus(){
+  const D=S.gst, ed=can('add'), both=!!S.gsBoth, was=S.gsWas||{}, hot=S.gsHot||{}; S.gsHot=null;
+  $('content').innerHTML=`<div class="page-head"><div><h2>สถานะทั้งกลุ่ม</h2><p>คือสิ่งที่ประชาชนเห็นเมื่อตรวจสอบด้วยเลขบัตร · ${ed?'กดขั้นที่ต้องการ ทุกคนในกลุ่มเปลี่ยนพร้อมกัน':'ดูได้อย่างเดียว'}</p></div></div>
+    ${ed?`<button type="button" class="gsw" role="switch" aria-checked="${both}" onclick="S.gsBoth=!S.gsBoth;this.setAttribute('aria-checked',S.gsBoth);document.querySelectorAll('.gcard').forEach(x=>x.classList.toggle('lk',S.gsBoth))"><i></i>เปลี่ยนกลุ่ม A และ B พร้อมกัน</button>`:''}
+    ${['A','B'].map(g=>{ const x=D.groups[g], z=x.step/3*100, a=was[g]===undefined?z:was[g]/3*100, r=x.round, past=r&&keyOf(r.RoundDate)<=D.today, busy=r&&(r.counts.received+r.counts.absent+r.counts.held)>0;
+      return `<section class="card gcard ${both?'lk':''}"><div class="gh"><h3>${GROUP_TH[g]}</h3><span class="chip grp-${g}">${x.people} คน</span></div>
+      <div class="stp"><div class="ln"><i style="--a:${a}%;--z:${z}%"></i></div>${GS_T.map((t,i)=>`<button type="button" class="${i<x.step?'d':i===x.step?'c':''}" aria-label="${t}" ${i===x.step?'aria-current="step"':''} ${ed?'':'disabled'} onclick="gsAsk('${g}',${i})"><b>${i<x.step?'✓':i+1}</b>${GS_H[i]}</button>`).join('')}</div>
+      ${x.step===3?(r?`<div class="phc-alert phc-alert--success ${hot[g]?'gfl':''}"><div><b>${esc(longDate(keyOf(r.RoundDate)))}</b><br>${esc(timeTh(r.RoundTime))} <span class="nowrap">${esc(r.Place||'')}</span></div></div>`:'<div class="phc-alert phc-alert--warning"><b>ยังไม่ได้ใส่วันนัด</b></div>'):''}
+      <div class="actions">${x.step===3?(r?`<button class="phc-btn ${past?'':'phc-btn--secondary'}" onclick="openRound('${r.RoundID}')">${past?'บันทึกการรับ':'ดูรายชื่อ'}</button>${ed&&!busy?`<button class="phc-btn phc-btn--secondary" onclick="gsAsk('${g}',3)">แก้วันนัด</button>`:''}`:(ed?`<button class="phc-btn" onclick="gsAsk('${g}',3)">ใส่วันนัด</button>`:'')):(ed?`<button class="phc-btn" onclick="gsAsk('${g}',${x.step+1})">ขั้นต่อไป: ${GS_T[x.step+1]}</button>`:'')}</div>
+      ${x.at?`<p class="muted small" style="margin:10px 0 0">เปลี่ยนล่าสุด ${esc(thDateTime(x.at))}${x.by?' โดย '+esc(x.by):''}</p>`:''}</section>`; }).join('')}
+    <div class="card"><b>รายชื่อสำรอง</b><p class="muted" style="margin:4px 0 0">ไม่ต้องเปลี่ยนสถานะ ประชาชนเห็นว่า “อยู่ในรายชื่อสำรอง” และเมื่อย้ายเข้ากลุ่มแล้วจะเห็นสถานะของกลุ่มนั้นทันที</p></div>`;
+  S.gsWas={A:D.groups.A.step,B:D.groups.B.step};
+}
+function gsTimes(t){ const m=String(t||'').match(/(\d{1,2})[.:](\d{2})(?:\D+(\d{1,2})[.:](\d{2}))?/), f=(h,n)=>String(h).padStart(2,'0')+'.'+n; return m?[f(m[1],m[2]),m[3]?f(m[3],m[4]):'']:['','']; }
+function gsAsk(g, step){
+  if(!can('add')) return;
+  const D=S.gst, G=S.gsBoth?['A','B']:[g], n=G.reduce((a,x)=>a+D.groups[x].people,0), nm='กลุ่ม '+G.join(' และ '), cur=D.groups[g];
+  if(step!==3&&G.every(x=>D.groups[x].step===step)) return;
+  S.gsA={G,step,n,nm};
+  if(step!==3){ openModal('เปลี่ยนสถานะ '+nm,`<div class="gft">${G.map(x=>`<span>กลุ่ม ${x}: ${GS_T[D.groups[x].step]}</span>`).join('')}<em aria-hidden="true">↓</em><span>${GS_T[step]}</span></div><p style="text-align:center;margin:12px 0 0">ประชาชน ${n} คนจะเห็นสถานะนี้</p>`,
+    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="gsOk" onclick="gsSave(false)">ยืนยัน</button>`,'sm'); return; }
+  const r=cur.round, t=gsTimes(r?r.RoundTime:S.settings.ROUND_TIME), t1=t[0]||'12.00', t2=t[1]||(t1<'16.00'?'16.00':'');
+  const list=[]; for(let h=7;h<=18;h++) ['00','30'].forEach(m=>list.push(String(h).padStart(2,'0')+'.'+m)); [t1,t2].forEach(x=>{ if(x&&!list.includes(x)) list.push(x); }); list.sort();
+  const sel=v=>list.map(x=>opt(x,x+' น.',x===v)).join('');
+  openModal('นัดรับผ้าอ้อม '+nm,`<div class="form-grid">${field('วันที่นัด',dateField('gsD',r?keyOf(r.RoundDate):'',{min:todayKey()}),'full',1)}
+    ${field('เริ่ม',`<select class="phc-select" id="gsT1" onchange="gsPv()">${sel(t1)}</select>`,'',1)}${field('ถึง',`<select class="phc-select" id="gsT2" onchange="gsPv()">${sel(t2)}</select>`,'',1)}
+    ${field('สถานที่',`<input class="phc-input" id="gsP" maxlength="160" value="${esc(r?r.Place:S.settings.ROUND_PLACE)}" oninput="gsPv()">`,'full',1)}</div>
+    <div class="gpv" id="gsV"></div><p class="phc-error" id="gsE" role="alert" style="margin:8px 0 0"></p>`,
+    `${cur.step===3&&!cur.round?'':`<button class="phc-btn phc-btn--secondary" onclick="gsSave(false)">ยังไม่ได้วันนัด</button>`}<button class="phc-btn" id="gsOk" onclick="gsSave(true)">บันทึกวันนัด</button>`,'sm');
+  $('gsD').addEventListener('change',gsPv); gsPv();
+}
+function gsPv(){ const k=dateVal('gsD'), v=$('gsV'); if(!v) return; $('gsE').textContent=''; v.innerHTML=k?`ประชาชน ${S.gsA.n} คนจะเห็น<b>${esc(longDate(k))}</b>เวลา ${esc($('gsT1').value)}–${esc($('gsT2').value)} น. ${esc($('gsP').value)}`:'เลือกวันที่นัด แล้วจะเห็นตัวอย่างข้อความที่ประชาชนเห็นตรงนี้'; }
+async function gsSave(withDate){
+  const A=S.gsA, p={groups:A.G,step:A.step}, er=t=>{ $('gsE').textContent=t; };
+  if(withDate){ p.RoundDate=dateVal('gsD'); p.Place=$('gsP').value.trim(); const a=$('gsT1').value, b=$('gsT2').value; p.RoundTime=a+'–'+b;
+    if(!p.RoundDate) return er('กรุณาเลือกวันที่นัด'); if(b<=a) return er('เวลาสิ้นสุดต้องหลังเวลาเริ่ม'); if(!p.Place) return er('กรุณาระบุสถานที่'); }
+  const b=$('gsOk'); setBusy(b,true);
+  try{ const d=await api('apiSaveGroupStatus',p); closeModal(); S.gst={groups:d.groups,today:d.today}; S.rounds=null; S.dash=d.dashboard; S.gsHot={}; A.G.forEach(g=>S.gsHot[g]=1); updateBadges(); if(S.page==='status') drawStatus(); toast(A.nm+' เปลี่ยนสถานะแล้ว '+A.n+' คน'); }
+  catch(e){ setBusy(b,false); if($('gsE')) er(e.message); else toast(e.message,true); }
+}
+/* ---------- 2.72.0 มือถือ (mkit แบบ A+C): หัวหน้า + เมนูล่าง ---------- */
+const MOB_MORE=[['dashboard','ภาพรวม'],['assess','ส่งประเมิน'],['follow','ต้องติดตาม'],['reports','รายงาน'],['settings','ตั้งค่า']];
+function mob(){
+  if(!window.MK||!document.documentElement.classList.contains('mk')||!S.user) return;
+  const d=S.dash||{}, t=S.page==='rounds'&&S.round?'รอบแจก':TITLES[S.page];
+  $('mTop').innerHTML=MK.head({title:t,sub:d.fy?'ผ้าอ้อมผู้ใหญ่ · ปีงบประมาณ '+d.fy:'ผ้าอ้อมผู้ใหญ่',back:'goGateway()',backLabel:'กลับหน้าหลัก'});
+  MK.nav([{k:'status',t:'สถานะ',ic:'check',go:"go('status')"},{k:'rounds',t:'รอบแจก',ic:'box',n:(d.needClose||[]).length,go:"go('rounds')"},{k:'registry',t:'ทะเบียน',ic:'doc',go:"go('registry')"},{k:'reserve',t:'สำรอง',ic:'clip',n:(d.slots||{}).reserve,go:"go('reserve')"},{k:'more',t:'เพิ่มเติม',ic:'more',n:d.owedPersons,go:'mobMore()'}],MOB_MORE.some(x=>x[0]===S.page)?'more':S.page);
+}
+if(window.MK) MK.onChange=mob;
+function mobMore(){ openModal('เพิ่มเติม',MOB_MORE.filter(x=>x[0]!=='settings'||can('edit')).map(x=>`<button type="button" class="m-it" onclick="go('${x[0]}')"><b>${x[1]}</b></button>`).join(''),'','sm'); }
+
+/* =====================================================================
  * รอบแจก
  * ===================================================================== */
 async function renderRounds(){
@@ -1945,7 +2031,7 @@ async function renderRounds(){
 function drawRounds(){
   const d=S.rounds, fy=S.roundsFy||(S.dash&&S.dash.fy);
   const rows=d.rounds.map(r=>{ const c=r.counts; return `<tr class="click" onclick="openRound('${r.RoundID}')"><td><b>${esc(shortDate(r.RoundDate))}</b><small>${esc(r.RoundTime||'')} · ${esc(r.Place||'')}</small></td><td>${grp(r.GroupCode)}</td><td>${r.Status==='CLOSED'?chip('ปิดรอบแล้ว','neutral'):(r.RoundDate>todayKey()?chip('รอวันแจก','info'):chip('เปิดอยู่ · ยังไม่บันทึก '+c.pending,'warning'))}</td><td class="num">${c.total}</td><td class="num">${c.received}</td><td class="num">${c.absent+c.held}</td></tr>`; }).join('');
-  $('content').innerHTML=`<div class="page-head"><div><h2>รอบแจก</h2><p>แต่ละกลุ่มแจกทุก 2 เดือน นัดทุกคนในกลุ่มวันเดียวกัน · ระบบดึงรายชื่อผู้มีสิทธิ์ให้เอง</p></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>รอบแจก</h2><p>วันนัดรอบใหม่ตั้งที่ “สถานะทั้งกลุ่ม” · รอบที่แจกไปแล้วแต่ยังไม่บันทึก กดสร้างรอบแจกแล้วเลือกวันที่ผ่านมา</p></div>
     <div class="actions"><select class="phc-select" onchange="S.roundsFy=Number(this.value);renderRounds()">${(S.fyOptions.length?S.fyOptions:[fy]).map(y=>opt(y,'ปีงบ '+y,Number(y)===Number(fy))).join('')}</select>${can('add')?'<button class="phc-btn" onclick="roundForm()">➕ สร้างรอบแจก</button>':''}</div></div>
     ${(d.suggest||[]).length&&can('add')?`<div class="alert-row i" style="margin-bottom:12px"><b>รอบถัดไปที่ควรสร้าง</b>${d.suggest.map(x=>`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="roundForm(null,'${x.GroupCode}','${x.suggestDate||''}')">${esc(GROUP_TH[x.GroupCode])} ${x.suggestDate?'~ '+esc(shortDate(x.suggestDate)):''}</button>`).join('')}</div>`:''}
     <div class="table-wrap"><table class="t"><thead><tr><th>วันที่</th><th>กลุ่ม</th><th>สถานะ</th><th class="num">รายชื่อ</th><th class="num">รับแล้ว</th><th class="num">ค้างรับ</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">ยังไม่มีรอบแจกในปีงบนี้</td></tr>'}</tbody></table></div>`;
@@ -1961,7 +2047,7 @@ function roundForm(r, g, dateKey){
 async function saveRoundForm(id){ const p={RoundID:id,RoundDate:dateVal('rdD'),GroupCode:segVal('rdG'),RoundTime:$('rdT').value.trim(),Place:$('rdP').value.trim(),Note:$('rdN').value.trim()};
   if(!p.RoundDate){ toast('กรุณาเลือกวันที่',true); return; } if(!p.GroupCode){ toast('กรุณาเลือกกลุ่ม',true); return; }
   const b=$('rdSave'); setBusy(b,true);
-  try{ const d=await api('apiSaveRound',p); closeModal(); toast(id?'แก้ไขรอบแล้ว':'สร้างรอบแจกแล้ว'); S.round=d.view; S.page='rounds'; document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page==='rounds')); $('pageTitle').textContent=TITLES.rounds; drawRound(); }catch(e){ toast(e.message,true); setBusy(b,false); } }
+  try{ const d=await api('apiSaveRound',p); closeModal(); S.gst=null; toast(id?'แก้ไขรอบแล้ว':'สร้างรอบแจกแล้ว'); S.round=d.view; S.page='rounds'; document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page==='rounds')); $('pageTitle').textContent=TITLES.rounds; drawRound(); }catch(e){ toast(e.message,true); setBusy(b,false); } }
 async function openRound(id){
   if(S.page!=='rounds'){ S.page='rounds'; try{ sessionStorage.setItem('adp3.page','rounds'); }catch(e){} document.querySelectorAll('#nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page==='rounds')); $('pageTitle').textContent=TITLES.rounds; }
   loading('กำลังดึงรายชื่อผู้มีสิทธิ์…');
@@ -1973,33 +2059,32 @@ function drawRound(){
   const ex=v.excluded;
   $('content').innerHTML=`<div class="page-head"><div><h2>รอบแจก ${esc(shortDate(r.RoundDate))} · ${esc(GROUP_TH[r.GroupCode])}</h2><p>${esc(r.RoundTime||'')} น. · ${esc(r.Place||'')} · รอบที่ ${r.seqNo}/${r.seqTotal} ของปีงบ ${r.fy} ${closed?chip('ปิดรอบแล้ว','neutral'):''}</p></div>
     <div class="actions"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="go('rounds')">‹ รอบทั้งหมด</button><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printRound()">🖨️ พิมพ์รายชื่อ (ช่องลงชื่อ)</button>${can('add')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="roundForm(S.round.round)">✏️ แก้ไขรอบ</button>`:''}${(S.user&&S.user.isAdmin)&&!c.received&&!c.absent&&!(c.held&&closed)?'<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="deleteRound()">🗑️ ลบรอบ</button>':''}</div></div>
-    <div class="grid g4"><div class="stat"><span>รายชื่อในรอบ</span><b>${c.total}</b><i>${c.grace?'รับระหว่างรอผล '+c.grace:''}</i></div><div class="stat good"><span>รับแล้ว</span><b>${c.received}</b></div><div class="stat ${c.absent+c.held?'bad':''}"><span>ไม่มารับ / ค้างรอผล</span><b>${c.absent}${c.held?' / '+c.held:''}</b><i>→ ค้างรับ + ต้องติดตาม</i></div><div class="stat ${c.pending?'warn':''}"><span>ยังไม่บันทึก</span><b>${c.pending}</b></div></div>
+    <div class="grid g4"><div class="stat"><span>รายชื่อในรอบ</span><b>${c.total}</b><i></i></div><div class="stat good"><span>รับแล้ว</span><b>${c.received}</b></div><div class="stat ${c.absent+c.held?'bad':''}"><span>ไม่มาตามนัด</span><b>${c.absent+c.held}</b><i>→ ค้างรับ + ต้องติดตาม</i></div><div class="stat ${c.pending?'warn':''}"><span>ยังไม่บันทึก</span><b>${c.pending}</b></div></div>
     ${r.RoundDate>v.today?`<div class="alert-row i" style="margin-top:12px">ยังไม่ถึงวันแจก — รายชื่อนี้คำนวณจากสิทธิ์ ณ วันแจก (พิมพ์ไว้โทรแจ้งได้) · บันทึกผลได้ตั้งแต่วันแจก</div>`:''}
-    ${ex.expired.length?`<div class="alert-row d" style="margin-top:12px"><b>สิทธิ์หมด ยังไม่ส่งประเมิน ${ex.expired.length} คน</b><span>ไม่มีชื่อในรอบนี้: ${esc(ex.expired.slice(0,6).join(', '))}${ex.expired.length>6?' …':''}</span><button class="phc-btn phc-btn--secondary phc-btn--sm go" onclick="S.assessTab='queue';go('assess')">ไปส่งประเมิน</button></div>`:''}
     ${ex.full?`<p class="muted small">ครบ ${S.settings.MAX_PER_YEAR} ครั้งในปีงบแล้ว ${ex.full} คน (ไม่อยู่ในรายชื่อ)</p>`:''}
-    <div class="table-wrap" style="margin-top:12px"><table class="t rt"><thead><tr><th>ผู้รับ</th><th>ผลวันแจก</th><th>ผู้รับของ</th><th class="hide-sm">หมายเหตุ</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">ไม่มีผู้มีสิทธิ์ในรอบนี้</td></tr>'}</tbody></table></div>
-    ${canRec?`<div class="save-bar"><span class="grow muted small" id="dirtyInfo"></span>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="markAllReceived()">ทุกคนที่ยังไม่บันทึก = รับแล้ว</button>':''}<button class="phc-btn" id="rsSave" onclick="saveRoster()">✅ บันทึกผล</button>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="closeRoundAsk()">ปิดรอบ</button>':(can('edit')?'<button class="phc-btn phc-btn--edit" onclick="reopenRound()">เปิดรอบอีกครั้ง</button>':'')}</div>`:''}`;
+    <div class="table-wrap" style="margin-top:12px"><table class="t rt"><thead><tr><th>ผู้รับ</th><th>รับแล้วในปีงบ</th><th>ผลวันแจก</th><th class="hide-sm">หมายเหตุ</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">ไม่มีผู้มีสิทธิ์ในรอบนี้</td></tr>'}</tbody></table></div>
+    ${canRec?`<div class="save-bar"><span class="grow muted small" id="dirtyInfo"></span>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="markAllReceived()">ที่เหลือทั้งหมด = ญาติรับ</button>':''}<button class="phc-btn" id="rsSave" onclick="saveRoster()">✅ บันทึกผล</button>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="closeRoundAsk()">ปิดรอบ</button>':(can('edit')?'<button class="phc-btn phc-btn--edit" onclick="reopenRound()">เปิดรอบอีกครั้ง</button>':'')}</div>`:''}`;
   dirtyInfo();
 }
-function curOf(x){ const e=S.edits[x.RecipientID]; if(e) return e; const rc=x.record; return rc?{Status:rc.Status,ReceiverType:rc.ReceiverType||'SELF',ProxyName:rc.ProxyName||'',Note:rc.Note||''}:{Status:'',ReceiverType:'SELF',ProxyName:'',Note:''}; }
+/** จุดนับครั้งที่รับในปีงบ (x.count = ไม่รวมรอบนี้) */
+function dots(x,now){ const m=x.max||S.settings.MAX_PER_YEAR||5, n=Math.min(m,(x.count||0)+(now?1:0)); return `<span class="dts" aria-hidden="true">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''} ${now&&i===n-1?'w':''}"></i>`).join('')}</span><span class="nowrap">${n} จาก ${m}</span>`; }
+function curOf(x){ const e=S.edits[x.RecipientID]; if(e) return e; const rc=x.record; return rc?{Status:rc.Status,ReceiverType:rc.ReceiverType||'PROXY',ProxyName:rc.ProxyName||'',Note:rc.Note||''}:{Status:'',ReceiverType:'PROXY',ProxyName:'',Note:''}; }
 function roundRow(x, canRec){
   const rc=x.record, cur=curOf(x), dirty=!!S.edits[x.RecipientID], id=x.RecipientID;
-  let flags=''; if(x.owed) flags+=chip('ค้าง '+x.owed+' ครั้ง (ชดเชยที่แจกนอกรอบ)','danger')+' '; if(x.mode==='GRACE'||(rc&&rc.Grace)) flags+=chip('รับระหว่างรอผลประเมิน','warning')+' ';
+  let flags=''; if(x.owed) flags+=chip('ค้าง '+x.owed+' ครั้ง (ชดเชยที่แจกนอกรอบ)','danger')+' ';
   const who=`${x.SlotLabel?`<span class="chip grp-${esc(x.GroupCode)} slot">${esc(x.SlotLabel)}</span> `:''}<b>${esc(x.PatientName)}</b><small>HN ${esc(x.HN||'-')} · ${esc(x.CommunityName||'ไม่ระบุชุมชน')}${x.Phone?' · 📞 '+esc(x.Phone):''}</small>${flags?'<div>'+flags+'</div>':''}`;
-  if(rc&&rc.Kind==='OFFROUND') return `<tr class="row-locked"><td>${who}</td><td>${chip('รับนอกรอบแล้ว '+shortDate(rc.DistDate),'success')}</td><td>${rc.ReceiverType==='PROXY'?'ญาติรับแทน'+(rc.ProxyName?' ('+esc(rc.ProxyName)+')':''):'ตนเอง'}</td><td class="hide-sm small">${esc(rc.Note||'')}</td></tr>`;
-  if((rc&&rc.Status==='HELD')||(!rc&&x.mode==='HELD')) return `<tr class="row-held"><td>${who}</td><td>${chip('ค้างรับ (รอผลประเมิน)','warning')}<small>${esc(x.reason||'')}</small></td><td class="muted small">${rc?esc((rc.Resolved?S.text.resolved[rc.Resolved]:'')||'สิทธิ์ไม่หาย ชดเชยได้เมื่อผลผ่าน'):'บันทึกอัตโนมัติเมื่อปิดรอบ'}</td><td class="hide-sm"></td></tr>`;
+  if(rc&&rc.Kind==='OFFROUND') return `<tr class="row-locked"><td>${who}</td><td>${dots(x,true)}</td><td>${chip('รับนอกรอบแล้ว '+shortDate(rc.DistDate),'success')}</td><td class="hide-sm small">${esc(rc.Note||'')}</td></tr>`;
   const lock=!canRec||(rc&&rc.Resolved);
-  const seg=`<span class="seg"><button type="button" class="${cur.Status==='RECEIVED'?'on':''}" ${lock?'disabled':''} onclick="rEdit('${id}','Status','RECEIVED')">รับแล้ว</button><button type="button" class="${cur.Status==='ABSENT'?'on no':''}" ${lock?'disabled':''} onclick="rEdit('${id}','Status','ABSENT')">ไม่มารับ</button></span>${rc&&rc.Resolved?'<small>'+esc(S.text.resolved[rc.Resolved]||'')+'</small>':''}`;
-  const w=cur.Status==='RECEIVED'?`<span class="seg"><button type="button" class="${cur.ReceiverType!=='PROXY'?'on':''}" ${lock?'disabled':''} onclick="rEdit('${id}','ReceiverType','SELF')">ตนเอง</button><button type="button" class="${cur.ReceiverType==='PROXY'?'on':''}" ${lock?'disabled':''} onclick="rEdit('${id}','ReceiverType','PROXY')">ญาติรับแทน</button></span>${cur.ReceiverType==='PROXY'?` <input class="phc-input proxy-in" placeholder="ชื่อผู้รับแทน" value="${esc(cur.ProxyName)}" ${lock?'disabled':''} oninput="rEdit('${id}','ProxyName',this.value,true)">`:''}`:'';
-  return `<tr class="${dirty?'row-dirty':''}" id="rr_${id}"><td>${who}</td><td>${seg}</td><td>${w}</td><td class="hide-sm"><input class="phc-input note-in" value="${esc(cur.Note)}" ${lock?'disabled':''} placeholder="หมายเหตุ" oninput="rEdit('${id}','Note',this.value,true)"></td></tr>`;
+  const seg=`<span class="rc2"><button type="button" class="${cur.Status==='RECEIVED'?'y':''}" aria-pressed="${cur.Status==='RECEIVED'}" ${lock?'disabled':''} onclick="rEdit('${id}','Status','RECEIVED')">ญาติรับ</button><button type="button" class="${cur.Status==='ABSENT'||cur.Status==='HELD'?'r':''}" aria-pressed="${cur.Status==='ABSENT'}" ${lock?'disabled':''} onclick="rEdit('${id}','Status','ABSENT')">ไม่มาตามนัด</button></span>${rc&&rc.Resolved?'<small>'+esc(S.text.resolved[rc.Resolved]||'')+'</small>':''}`;
+  return `<tr class="${dirty?'row-dirty':''}" id="rr_${id}"><td>${who}</td><td>${dots(x,cur.Status==='RECEIVED')}</td><td>${seg}</td><td class="hide-sm"><input class="phc-input note-in" value="${esc(cur.Note)}" ${lock?'disabled':''} placeholder="หมายเหตุ" oninput="rEdit('${id}','Note',this.value,true)"></td></tr>`;
 }
 function rEdit(id,k,v,quiet){
   const x=S.round.rows.find(r=>r.RecipientID===id); const cur=Object.assign({},curOf(x)); cur[k]=v; S.edits[id]=cur;
   if(!quiet){ const tr=$('rr_'+id); if(tr) tr.outerHTML=roundRow(x,true); } else { const tr=$('rr_'+id); if(tr) tr.classList.add('row-dirty'); }
   dirtyInfo();
 }
-function dirtyInfo(){ const el=$('dirtyInfo'); if(!el) return; const n=Object.keys(S.edits||{}).length; el.textContent=n?('มีการเปลี่ยนแปลง '+n+' รายการ ยังไม่บันทึก'):'คลิก "รับแล้ว" / "ไม่มารับ" ทีละคน แล้วกดบันทึกผลครั้งเดียว'; }
-function markAllReceived(){ S.round.rows.forEach(x=>{ if(x.record||x.mode==='HELD') return; const c=curOf(x); if(!c.Status) S.edits[x.RecipientID]=Object.assign({},c,{Status:'RECEIVED'}); }); drawRound(); }
+function dirtyInfo(){ const el=$('dirtyInfo'); if(!el) return; const n=Object.keys(S.edits||{}).length; el.classList.toggle('idle',!n); el.textContent=n?('มีการเปลี่ยนแปลง '+n+' รายการ ยังไม่บันทึก'):'เลือก "ญาติรับ" หรือ "ไม่มาตามนัด" แล้วกดบันทึกผลครั้งเดียว'; }
+function markAllReceived(){ S.round.rows.forEach(x=>{ if(x.record) return; const c=curOf(x); if(!c.Status) S.edits[x.RecipientID]=Object.assign({},c,{Status:'RECEIVED',ReceiverType:'PROXY'}); }); drawRound(); }
 async function saveRoster(silent){
   const items=Object.keys(S.edits||{}).map(id=>Object.assign({RecipientID:id},S.edits[id])).filter(x=>x.Status);
   if(!items.length){ if(!silent) toast('ไม่มีการเปลี่ยนแปลง'); return true; }
@@ -2011,8 +2096,8 @@ async function saveRoster(silent){
 async function closeRoundAsk(){
   if(Object.keys(S.edits||{}).length){ const ok=await saveRoster(true); if(!ok) return; }
   const c=S.round.counts;
-  if(!(await confirmBox('ปิดรอบ',`${c.pending?'<b>ยังไม่บันทึก '+c.pending+' คน</b> → จะบันทึกเป็น "ไม่มารับ" (ค้างรับ) ทั้งหมด<br>':''}${c.held?'ค้างรับรอผลประเมิน '+c.held+' คน → บันทึกเป็น "ค้างรับ (รอผลประเมิน)"<br>':''}<span class="muted small">ค้างรับทุกรายการสิทธิ์ไม่หาย และจะขึ้นในเมนูต้องติดตาม</span>`,'ปิดรอบ'))) return;
-  try{ const d=await api('apiCloseRound',{RoundID:S.round.round.RoundID}); S.round=d.view; S.dash=d.dashboard; updateBadges(); drawRound(); toast('ปิดรอบแล้ว'+(d.result.autoRecorded?' · บันทึกค้างรับ '+d.result.autoRecorded+' คน':'')); }catch(e){ toast(e.message,true); }
+  if(!(await confirmBox('ปิดรอบ',`${c.pending?'<b>ยังไม่บันทึก '+c.pending+' คน</b> → จะบันทึกเป็น "ไม่มาตามนัด" ทั้งหมด<br>':''}<span class="muted small">ค้างรับทุกรายการสิทธิ์ไม่หาย และจะขึ้นในเมนูต้องติดตาม<br>ถ้าเป็นรอบที่ประชาชนเห็นอยู่ กลุ่มนี้จะเริ่มรอบใหม่ที่ “เสนอโครงการฯ”</span>`,'ปิดรอบ'))) return;
+  try{ const d=await api('apiCloseRound',{RoundID:S.round.round.RoundID}); S.round=d.view; S.dash=d.dashboard; S.gst=null; updateBadges(); drawRound(); toast('ปิดรอบแล้ว'+(d.result.autoRecorded?' · บันทึกค้างรับ '+d.result.autoRecorded+' คน':'')); }catch(e){ toast(e.message,true); }
 }
 async function reopenRound(){ if(!(await confirmBox('เปิดรอบอีกครั้ง','เปิดรอบนี้เพื่อแก้ผล?','เปิดรอบ'))) return; try{ const d=await api('apiReopenRound',{RoundID:S.round.round.RoundID}); S.round=d.view; drawRound(); }catch(e){ toast(e.message,true); } }
 async function deleteRound(){ const reason=await reasonBox('ลบรอบแจก','ลบรอบ <b>'+esc(S.round.round.label)+'</b> ออกจากระบบ (ลบได้เฉพาะรอบที่ยังไม่มีการบันทึกผล) ระบบเก็บสำเนาไว้ในประวัติ ผู้ดูแลสคริปต์กู้คืนได้','เหตุผลการลบ','เช่น สร้างรอบซ้ำ / ใส่วันที่ผิด','ลบรอบ'); if(reason===null) return; try{ await api('apiDeleteRound',{RoundID:S.round.round.RoundID,fy:S.round.round.fy,Reason:reason}); toast('ลบรอบแล้ว'); go('rounds'); }catch(e){ toast(e.message,true); } }
@@ -2037,14 +2122,14 @@ async function renderFollow(){
 }
 function drawFollow(){
   const L=S.follow||[], T=S.text, tab=S.followTab;
-  const cats=[['all','ทั้งหมด',()=>true],['absent','ไม่มารับ / ค้างรับ',f=>f.topic==='ABSENT'||f.topic==='HELD'],['assess','ผลประเมินค้าง',f=>f.topic==='ASSESS'],['expired','สิทธิ์หมด ยังไม่ส่งประเมิน',f=>f.topic==='EXPIRED'],['yearEnd','ใกล้สิ้นปีงบ',f=>!!f.yearEnd]];
+  const cats=[['all','ทั้งหมด',()=>true],['absent','ไม่มารับ / ค้างรับ',f=>f.topic==='ABSENT'||f.topic==='HELD'],['yearEnd','ใกล้สิ้นปีงบ',f=>!!f.yearEnd]];
   const cur=cats.find(c=>c[0]===tab)||cats[0], rows=L.filter(cur[2]);
   $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>ทุกคนที่สิทธิ์ยังไม่ได้ใช้ครบ — เป้าหมายแจกครบ 100%</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨️ พิมพ์รายชื่อ</button></div></div>
     <div class="tabs">${cats.map(c=>`<button class="tab ${c[0]===cur[0]?'on':''}" onclick="S.followTab='${c[0]}';drawFollow()">${c[1]} <span class="n">${L.filter(c[2]).length}</span></button>`).join('')}</div>
     <div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>เหตุ</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${rows.map((f,i)=>`<tr><td class="click" onclick="openRecipient('${f.RecipientID}')"><b>${esc(f.PatientName)}</b><small>📞 ${esc(f.Phone||'-')} · ${esc(GROUP_TH[f.GroupCode]||'')} · ${esc(f.CommunityName||'ไม่ระบุชุมชน')}</small></td><td>${chip(T.topic[f.topic==='HELD'?'ABSENT':f.topic]||f.topic,f.topic==='ABSENT'||f.topic==='HELD'||f.topic==='EXPIRED'?'danger':'warning')}<small>${esc(f.text)}</small></td><td>${f.last?esc(f.last.OutcomeTH)+(f.last.AppointDate?' '+esc(shortDate(f.last.AppointDate)):'')+'<small>'+esc(thDateTime(f.last.CreatedAt))+(f.last.Note?' · '+esc(f.last.Note):'')+'</small>':'<span class="muted">ยังไม่ได้ติดตาม</span>'}</td><td class="nowrap">${can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm(S.followRows[${i}])">📞 บันทึก</button>`:''}${can('add')&&(f.topic==='ABSENT')?` <button class="phc-btn phc-btn--sm" onclick="offFromFollow('${f.RecipientID}')">📦 แจกนอกรอบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">✅ ไม่มีรายการ</td></tr>'}</tbody></table></div>`;
   S.followRows=rows;
 }
-async function offFromFollow(rid){ try{ S.detail=await api('apiRecipient',rid); if(!['VALID','RENEW','GRACE'].includes(S.detail.st.code)){ toast('ยังแจกไม่ได้: '+S.detail.st.label,true); return; } offRoundForm(); }catch(e){ toast(e.message,true); } }
+async function offFromFollow(rid){ try{ S.detail=await api('apiRecipient',rid); if(S.detail.st.code!=='VALID'){ toast('ยังแจกไม่ได้: '+S.detail.st.label,true); return; } offRoundForm(); }catch(e){ toast(e.message,true); } }
 
 /* =====================================================================
  * รายงาน
@@ -2069,19 +2154,19 @@ function drawReport(){
       <div class="card"><h3>จำนวนครั้งที่แจกรายเดือน</h3><div class="bars">${R.months.map(m=>`<div class="bar-row"><span>${esc(m.label)}</span><div class="bar-track"><div class="bar-a" style="width:${m.inRound*100/max}%"></div><div class="bar-b" style="width:${m.offRound*100/max}%"></div></div><span class="num">${m.inRound+m.offRound}</span></div>`).join('')}</div><div class="legend"><span><i style="background:var(--phc-primary)"></i>ในรอบ</span><span><i style="background:#7BC48D"></i>นอกรอบ</span></div></div>
       <div class="card"><h3>การประเมินสิทธิ์ (เยี่ยมบ้าน)</h3><table class="t"><tbody><tr><td>ส่งประเมิน</td><td class="num">${A.sent}</td></tr><tr><td>ผ่าน</td><td class="num">${A.passed}</td></tr><tr><td>ไม่ผ่าน</td><td class="num">${A.notPassed}</td></tr><tr><td>ผลยังไม่สรุป</td><td class="num">${A.incomplete}</td></tr><tr><td>ส่งกลับ / ยกเลิก</td><td class="num">${A.returned}</td></tr><tr><td>รอผล</td><td class="num">${A.pending}</td></tr><tr><td>เวลาเฉลี่ยจนได้ผล</td><td class="num">${A.avgDays==null?'-':A.avgDays+' วัน'}</td></tr></tbody></table></div></div>
     <div class="card" style="margin-top:14px"><h3>แยกตามชุมชน</h3><div class="table-wrap"><table class="t"><thead><tr><th>ชุมชน</th><th class="num">ผู้รับ</th><th class="num">ครั้งที่มีสิทธิ์</th><th class="num">แจกจริง</th><th class="num">ค้างรับ</th><th>ความครอบคลุม</th></tr></thead><tbody>${R.communities.map(c=>`<tr><td>${esc(c.CommunityName)}</td><td class="num">${c.recipients}</td><td class="num">${c.base}</td><td class="num">${c.received}</td><td class="num">${c.owed}</td><td>${pctBar(c.coverage)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>
-    <div class="card" style="margin-top:14px"><h3>รอบแจก</h3><div class="table-wrap"><table class="t"><thead><tr><th>รอบ</th><th class="num">รายชื่อ</th><th class="num">รับแล้ว</th><th class="num">ไม่มารับ</th><th class="num">ค้างรอผล</th></tr></thead><tbody>${R.rounds.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${r.counts.total}</td><td class="num">${r.counts.received}</td><td class="num">${r.counts.absent}</td><td class="num">${r.counts.held}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">ไม่มีรอบแจก</td></tr>'}</tbody></table></div></div>`;
+    <div class="card" style="margin-top:14px"><h3>รอบแจก</h3><div class="table-wrap"><table class="t"><thead><tr><th>รอบ</th><th class="num">รายชื่อ</th><th class="num">รับแล้ว</th><th class="num">ไม่มาตามนัด</th></tr></thead><tbody>${R.rounds.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${r.counts.total}</td><td class="num">${r.counts.received}</td><td class="num">${r.counts.absent+r.counts.held}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">ไม่มีรอบแจก</td></tr>'}</tbody></table></div></div>`;
 }
 
 /* =====================================================================
  * ตั้งค่า
  * ===================================================================== */
 function renderSettings(){
-  const s=S.settings, f=[['MAX_PER_YEAR','รับได้กี่ครั้งต่อปีงบประมาณ','ครั้ง'],['VALID_MONTHS','สิทธิ์ใช้ได้กี่เดือนนับจากวันประเมินผ่าน','เดือน'],['RENEW_LEAD_DAYS','ส่งประเมินซ้ำล่วงหน้ากี่วันก่อนสิทธิ์หมด','วัน'],['ASSESS_OVERDUE_DAYS','ส่งประเมินแล้วกี่วันยังไม่มีผล ให้เตือน','วัน'],['GRACE_ROUNDS','ผู้รับรายเดิม รับระหว่างรอผลประเมินได้กี่รอบ','รอบ'],['YEAR_END_MONTH','เริ่มเตือนใกล้สิ้นปีงบตั้งแต่เดือนที่ 1-9 (8 = ส.ค.)',''],['QUOTA_A','จำนวนผู้รับกลุ่ม A สูงสุด','คน'],['QUOTA_B','จำนวนผู้รับกลุ่ม B สูงสุด','คน'],['QUOTA_RESERVE','จำนวนรายชื่อสำรองสูงสุด','คน']];
+  const s=S.settings, f=[['MAX_PER_YEAR','รับได้กี่ครั้งต่อปีงบประมาณ','ครั้ง'],['YEAR_END_MONTH','เริ่มเตือนใกล้สิ้นปีงบตั้งแต่เดือนที่ 1-9 (8 = ส.ค.)',''],['QUOTA_A','จำนวนผู้รับกลุ่ม A สูงสุด','คน'],['QUOTA_B','จำนวนผู้รับกลุ่ม B สูงสุด','คน'],['QUOTA_RESERVE','จำนวนรายชื่อสำรองสูงสุด','คน']];
   $('content').innerHTML=`<div class="page-head"><div><h2>ตั้งค่า</h2><p>ค่ากติกาของระบบ (มีผลกับการคำนวณสิทธิ์ทันที)</p></div></div>
     <div class="card" style="max-width:760px"><div class="form-grid">${f.map(x=>field(x[1]+(x[2]?' ('+x[2]+')':''),`<input class="phc-input" type="number" min="0" id="set_${x[0]}" value="${esc(s[x[0]])}">`)).join('')}${field('สถานที่แจกตั้งต้น',`<input class="phc-input" id="set_ROUND_PLACE" value="${esc(s.ROUND_PLACE)}">`)}${field('เวลาแจกตั้งต้น',`<input class="phc-input" id="set_ROUND_TIME" value="${esc(s.ROUND_TIME)}">`)}</div>
     <div class="actions" style="margin-top:14px"><button class="phc-btn" id="setSave" onclick="saveSettings()">บันทึก</button></div></div>`;
 }
-async function saveSettings(){ const p={}; ['MAX_PER_YEAR','VALID_MONTHS','RENEW_LEAD_DAYS','ASSESS_OVERDUE_DAYS','GRACE_ROUNDS','YEAR_END_MONTH','QUOTA_A','QUOTA_B','QUOTA_RESERVE','ROUND_PLACE','ROUND_TIME'].forEach(k=>p[k]=$('set_'+k).value.trim()); const b=$('setSave'); setBusy(b,true);
+async function saveSettings(){ const p={}; ['MAX_PER_YEAR','YEAR_END_MONTH','QUOTA_A','QUOTA_B','QUOTA_RESERVE','ROUND_PLACE','ROUND_TIME'].forEach(k=>p[k]=$('set_'+k).value.trim()); const b=$('setSave'); setBusy(b,true);
   try{ const d=await api('apiSaveSettings',p); S.settings=d.settings; S.dash=d.dashboard; updateBadges(); toast('บันทึกการตั้งค่าแล้ว'); S.list=null; S.reserve=null; }catch(e){ toast(e.message,true); } finally{ setBusy(b,false); } }
 
 /* =====================================================================
@@ -2090,11 +2175,11 @@ async function saveSettings(){ const p={}; ['MAX_PER_YEAR','VALID_MONTHS','RENEW
 function kitPrint(o){ if(!window.PHC37Print){ toast('ไม่พบชุดพิมพ์มาตรฐาน',true); return; } PHC37Print.print(PHC37Print.document(Object.assign({systemName:'ระบบสนับสนุนผ้าอ้อมผู้ใหญ่',systemShort:'ผ้าอ้อม',printedBy:S.user.fullName},o)),{onDone:e=>{ if(e) toast('เปิดหน้าพิมพ์ไม่สำเร็จ: '+e.message,true); }}); }
 function printRound(){
   const v=S.round, r=v.round;
-  const rows=v.rows.map((x,i)=>{ const rc=x.record; let note=[]; if(x.owed) note.push('ค้าง '+x.owed+' ครั้ง'); if(x.mode==='GRACE'||(rc&&rc.Grace)) note.push('รับระหว่างรอผล'); if((rc&&rc.Status==='HELD')||(!rc&&x.mode==='HELD')) note.push('ค้างรับ (รอผลประเมิน) ยังแจกไม่ได้'); if(rc&&rc.Kind==='OFFROUND') note.push('รับนอกรอบแล้ว '+shortDate(rc.DistDate));
-    const got=rc&&rc.Status==='RECEIVED'?(rc.ReceiverType==='PROXY'?'ญาติ'+(rc.ProxyName?' ('+rc.ProxyName+')':''):'รับแล้ว'):(rc&&rc.Status==='ABSENT'?'ไม่มารับ':'');
+  const rows=v.rows.map((x,i)=>{ const rc=x.record; let note=[]; if(x.owed) note.push('ค้าง '+x.owed+' ครั้ง'); if(rc&&rc.Kind==='OFFROUND') note.push('รับนอกรอบแล้ว '+shortDate(rc.DistDate));
+    const got=rc&&rc.Status==='RECEIVED'?(rc.ReceiverType==='PROXY'?'ญาติรับ'+(rc.ProxyName?' ('+rc.ProxyName+')':''):'รับแล้ว'):(rc&&rc.Status==='ABSENT'?'ไม่มาตามนัด':'');
     return `<tr class="phc-p-avoid"><td class="phc-p-num">${i+1}</td><td class="phc-p-num">${esc(x.SlotLabel||'-')}</td><td>${esc(x.PatientName)}<br><span style="font-size:8pt">HN ${esc(x.HN||'-')}</span></td><td>${esc(x.CommunityName||'-')}</td><td>${esc(x.Phone||'-')}</td><td>${esc(note.join(' · '))}${got?'<br><b>'+esc(got)+'</b>':''}</td><td style="width:26%"></td></tr>`; }).join('');
   kitPrint({ title:'รายชื่อผู้รับผ้าอ้อมผู้ใหญ่ รอบ '+shortDate(r.RoundDate)+' '+GROUP_TH[r.GroupCode], docNo:'รอบที่ '+r.seqNo+'/'+r.seqTotal+' ปีงบ '+r.fy, docDate:shortDate(r.RoundDate), meta:[['เวลา',(r.RoundTime||'')+' น.'],['สถานที่',r.Place||'']],
-    bodyHtml:`<table class="phc-p-table"><thead><tr><th>ที่</th><th>ลำดับ</th><th>ชื่อ-สกุล</th><th>ชุมชน</th><th>โทร</th><th>หมายเหตุ</th><th>ลงชื่อผู้รับ (ถ้าญาติรับแทน ระบุความสัมพันธ์)</th></tr></thead><tbody>${rows||'<tr><td colspan="7">ไม่มีรายชื่อ</td></tr>'}</tbody></table><p class="phc-p-note">รวม ${v.rows.length} คน · ค้าง = ยังมีรอบที่ไม่ได้รับ ชดเชยได้ด้วยการแจกนอกรอบ</p>`,
+    bodyHtml:`<table class="phc-p-table"><thead><tr><th>ที่</th><th>ลำดับ</th><th>ชื่อ-สกุล</th><th>ชุมชน</th><th>โทร</th><th>หมายเหตุ</th><th>ลงชื่อญาติผู้มารับ / ความสัมพันธ์</th></tr></thead><tbody>${rows||'<tr><td colspan="7">ไม่มีรายชื่อ</td></tr>'}</tbody></table><p class="phc-p-note">รวม ${v.rows.length} คน · ค้าง = ยังมีรอบที่ไม่ได้รับ ชดเชยได้ด้วยการแจกนอกรอบ</p>`,
     signatures:['ผู้จ่าย','ผู้ตรวจสอบ'] });
 }
 function printFollow(){

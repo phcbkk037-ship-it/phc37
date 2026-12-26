@@ -885,6 +885,7 @@ table.stk td{vertical-align:middle}
 @media(max-width:560px){.g4,.g3{grid-template-columns:1fr 1fr}.toolbar .phc-input,.toolbar .phc-select{min-width:0;width:100%}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<link rel="stylesheet" href="mkit.css">
 <style id="phc37-ecg-boot">
 /* ---------- PHC37-ECG-BOOT 1.0.0 : หน้าเปิดระบบแบบเดียวกับ Gateway ---------- */
 .p37b{position:fixed;inset:0;z-index:2147482995;background:#F4F6F4;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .25s ease;font-family:var(--phc-font,'Sarabun',Tahoma,sans-serif)}
@@ -1032,7 +1033,7 @@ async function boot(){
   let stored=''; try{ stored=sessionStorage.getItem('mr2.session')||''; }catch(e){}
   try{
     const r=await call('apiBootstrap',{launchToken:BOOT.launchToken, sessionToken:stored});
-    S.token=r.sessionToken; S.user=r.user; S.dash=r.dashboard; S.dashFresh=true; S.categories=r.categories; S.materials=r.materials; S.matAt=Date.now(); S.roundOptions=r.roundOptions||null; S.statusText=r.statusText||{}; S.org=r.org;
+    S.token=r.sessionToken; S.user=r.user; S.dash=r.dashboard; S.dashFresh=true; S.categories=r.categories; S.materials=r.materials; S.matAt=Date.now(); S.roundOptions=r.roundOptions||null; S.recv=r.recv||null; S.statusText=r.statusText||{}; S.org=r.org;
     try{ sessionStorage.setItem('mr2.session',S.token); }catch(e){}
     $('uName').textContent=S.user.fullName; $('uMeta').textContent=[S.user.position,S.user.workGroup,S.user.isMrAdmin?'ผู้ดูแลระบบพัสดุ':''].filter(Boolean).join(' · ')||S.user.username; $('avatar').textContent=(S.user.fullName||'-').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'').slice(0,2);
     document.querySelectorAll('.role-approve').forEach(b=>b.classList.toggle('hidden',!S.user.canApprove));
@@ -1110,7 +1111,7 @@ function renderCreate(detail){
     <div class="phc-field"><label class="phc-label">งาน (กลุ่มงาน) <span class="phc-required">*</span></label><input class="phc-input" id="fWork" value="${esc(S.draft.form.work)}"></div>
     <div class="phc-field"><label class="phc-label">ต้องการใช้พัสดุภายในวันที่</label>${dateField('fNeed',S.draft.form.need)}</div>
     <div class="phc-field full"><label class="phc-label">เพื่อใช้ในงาน <span class="phc-required">*</span></label><input class="phc-input" id="fPurpose" maxlength="300" placeholder="เช่น ใช้ในการให้บริการคลินิกโรคเรื้อรัง" value="${esc(S.draft.form.purpose)}"></div>
-    <div class="phc-field"><label class="phc-label">มอบให้ (ผู้รับพัสดุแทน) <span class="phc-required">*</span></label><input class="phc-input" id="fRecv" maxlength="150" placeholder="ชื่อ–นามสกุล ผู้มารับพัสดุ" value="${esc(S.draft.form.recv)}"></div>
+    <div class="phc-field"><label class="phc-label">มอบให้ (ผู้รับพัสดุแทน) <span class="phc-required">*</span></label><input class="phc-input" id="fRecv" maxlength="150" placeholder="ชื่อ–นามสกุล ผู้มารับพัสดุ (เลือกจากรายชื่อ หรือพิมพ์เอง)" value="${esc(S.draft.form.recv)}" list="recvList" autocomplete="off" onfocus="recvFill()" oninput="recvPick()"><datalist id="recvList"></datalist></div>
     <div class="phc-field"><label class="phc-label">ตำแหน่งผู้รับแทน <span class="phc-required">*</span></label><input class="phc-input" id="fRecvPos" maxlength="150" value="${esc(S.draft.form.recvPos)}"></div>
   </div></div>
   <div class="card shop-card"><h3>รายการวัสดุที่ขอเบิก</h3>
@@ -1129,6 +1130,10 @@ function renderCreate(detail){
   drawChips(); drawCatalog(); renderItems();
   refreshMaterialsQuiet();
 }
+/* 1.4.0 (PWA 2.66.0): รายชื่อผู้รับแทนตามกลุ่มงานในช่อง "งาน" (ทะเบียนบุคลากรกลาง · เฉพาะกลุ่มงานของผู้เขียน) */
+function recvPeople(){ const gs=(S.recv&&S.recv.groups)||[], w=$('fWork')?$('fWork').value.trim():'', g=gs.find(x=>x.name===w); return g?g.people:[]; }
+function recvFill(){ $('recvList').innerHTML=recvPeople().map(p=>`<option value="${esc(p[0])}">${esc(p[1])}</option>`).join(''); }
+function recvPick(){ const v=$('fRecv').value, p=recvPeople().find(x=>x[0]===v); if(p&&p[1]) $('fRecvPos').value=p[1]; }
 function toggleCart(on){ const c=$('cart'); if(c) c.classList.toggle('open',on); }
 /* 1.3.6: ใบเบิก 1 ใบ = วัสดุหมวดเดียว · หมวดที่ไม่มี/ถูกปิด = "ไม่ระบุหมวด" (ตรงกับ mr2ItemCategoryKey_ ฝั่ง server) */
 function catKeyOf(m){ const id=m&&m.CategoryID; return id&&S.categories.some(c=>c.CategoryID===id)?id:''; }
@@ -1647,5 +1652,7 @@ boot();
 window.goGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
 <script src="fx.js"></script>
+<script src="mkit.js"></script>
+<script src="mr-m.js"></script>
 </body>
 </html>

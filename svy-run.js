@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.2.0 · 11 ธ.ค. 2569 · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.3.0 · 21 ธ.ค. 2569 · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ผู้ใช้ตัดสินใจ 23 พ.ย.: ทีละข้อทีละหน้าจอ · โหมดสดใส/เรียบ · หมอน้อย A/B/D · หน้าอารมณ์ 5 หรือ 3 หน้า + ดาวแบบมีมิติ + ระดับคำ
  *   คะแนนต่ำ = หมอน้อยพยักหน้ารับฟัง + ข้อความ "ขอบคุณที่แสดงความคิดเห็น" (ผู้สร้างตั้งข้อความเองได้) — ไม่ให้ความสนุกบิดคำตอบ
  *   ไม่ใส่เสียง · สั่นเบา ๆ (Android) · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว"
@@ -261,8 +261,14 @@
     // ขั้น: แนะนำ → (อายุ) → คำถาม (หัวข้อส่วนติดไปกับข้อถัดไป) → ส่ง → จบ
     var steps = [{ t: 'intro' }];
     if (S.askAge) steps.push({ t: 'age' });
-    var sec = '';
-    QS.forEach(function (q) { if (q.kind === 'section') { sec = q.title; return; } steps.push({ t: 'q', q: q, sec: sec }); });
+    var sec = '', bySeq = {}, stepOf = {};
+    QS.forEach(function (q) { if (q.seq) bySeq[q.seq] = q; });
+    QS.forEach(function (q) {
+      if (q.kind === 'section') { sec = q.title; return; }
+      var par = q.cond && q.cond.seq ? bySeq[q.cond.seq] : null;
+      if (par && stepOf[par.id]) { stepOf[par.id].kids.push(q); return; }   // 1.3.0 ข้อที่มีเงื่อนไข = อยู่ในหน้าเดียวกับข้อที่อ้าง
+      var stp = { t: 'q', q: q, sec: sec, kids: [] }; stepOf[q.id] = stp; steps.push(stp);
+    });
     steps.push({ t: 'send' }); steps.push({ t: 'end' });
     var nAsk = steps.filter(function (x) { return x.t === 'q' || x.t === 'age'; }).length;
     if (opt.start) steps.forEach(function (x, k) { if (x.t === 'q' && x.q.id === opt.start && !st.i) st.i = k; });   // 1.5.0 ตัวอย่างสดในตัวสร้าง: เริ่มที่ข้อที่กำลังแก้
@@ -330,6 +336,8 @@
       if (q.kind === 'multi') return 'เลือกได้หลายข้อ';
       if (q.kind === 'yesno') return 'เลือก 1 ข้อ';
       if (q.kind === 'text') return q.required ? 'พิมพ์คำตอบ' : 'ไม่บังคับ ข้ามได้';
+      if (q.kind === 'date') return 'แตะ วันนี้ / เมื่อวาน หรือเลือกจากปฏิทิน';
+      if (q.kind === 'phone') return 'ตัวเลข 9–10 หลัก';
       return '';
     }
     function skipBtn(c, q) {
@@ -350,11 +358,130 @@
       if (step.t === 'send') return rSend(c);
       if (step.t === 'end') return rEnd(c);
       var q = step.q;
+      st.step = step;
       title(c, step);
       if (q.kind === 'rating') { if (q.style === 'star') rStars(c, q); else if (q.style === 'words') rWords(c, q); else rFaces(c, q); }
       else if (q.kind === 'single' || q.kind === 'multi') rChoice(c, q);
       else if (q.kind === 'yesno') rYesNo(c, q);
       else if (q.kind === 'text') rText(c, q);
+      else if (q.kind === 'date') rDateStep(c, q);
+      else if (q.kind === 'phone') rPhoneStep(c, q);
+      if (hold(step)) { st.step = step; extras(c, step); holdGo(c, step); }
+    }
+    // ---------- 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไข (หน้าเดียวกัน) · วันที่ · เบอร์โทร ----------
+    function holdNow() { return !!(st.step && st.step.q && hold(st.step) && steps[st.i] === st.step); }
+    function hold(step) { return step.t === 'q' && (step.kids.length > 0 || (step.q.options || []).some(function (o) { return o.other; })); }
+    function picked(q) { var v = st.ans[q.id]; return v === undefined || v === null ? [] : (Array.isArray(v) ? v : [v]); }
+    function shown(kid) { var p = bySeq[kid.cond.seq]; if (!p) return false; var v = picked(p); return v.some(function (x) { return kid.cond.opts.indexOf(x) >= 0; }); }
+    function otherOn(q) { var v = picked(q); return (q.options || []).filter(function (o, k) { return o.other && v.indexOf(k) >= 0; })[0] || null; }
+    function extras(c, step) {
+      var box = c.querySelector('.sr-ext'); if (!box) { box = el('div', 'sr-ext'); var g0 = c.querySelector('.sr-mzbox'); c.insertBefore(box, g0 || null); }
+      box.textContent = '';
+      var q = step.q, oo = otherOn(q);
+      if (oo) {
+        var w = el('div', 'sr-oth'), lb = el('label', null, 'โปรดระบุ "' + oo.label + '"'), inp = el('input', 'sr-in');
+        inp.id = 'sro-' + q.id; lb.htmlFor = inp.id; inp.maxLength = 200; inp.value = st.ans[q.id + '_o'] || '';
+        inp.addEventListener('input', function () { if (inp.value.trim()) st.ans[q.id + '_o'] = inp.value.trim(); else delete st.ans[q.id + '_o']; errOf(c).textContent = ''; });
+        w.appendChild(lb); w.appendChild(inp); box.appendChild(w);
+      } else delete st.ans[q.id + '_o'];
+      step.kids.forEach(function (k) {
+        if (!shown(k)) { delete st.ans[k.id]; delete st.ans[k.id + '_o']; return; }
+        var w2 = el('div', 'sr-kid');
+        var h = el('p', 'sr-kq', k.title); if (k.required) h.appendChild(el('span', 'sr-req', ' *')); w2.appendChild(h);
+        if (k.help) w2.appendChild(el('p', 'sr-qs', k.help));
+        kidInput(w2, k); box.appendChild(w2);
+      });
+    }
+    function errOf(c) { var e = c.querySelector('.sr-err.sr-hold'); if (!e) { e = el('div', 'sr-err sr-hold'); c.appendChild(e); } return e; }
+    function holdGo(c, step) {
+      var old = c.querySelector('.sr-go'); if (old && step.q.kind === 'multi') old.remove();
+      var go = el('button', 'sr-go', 'ถัดไป'); go.type = 'button';
+      var skip = c.querySelector('.sr-skip'); c.insertBefore(go, skip || null);
+      errOf(c);
+      go.addEventListener('click', function () {
+        var m = checkStep(step);
+        if (m) { errOf(c).textContent = m; return; }
+        next();
+      });
+    }
+    function kidInput(w, k) {
+      if (k.kind === 'text') {
+        var ta = el('textarea', 'sr-ta sr-ta-s'); ta.maxLength = 1000; ta.value = st.ans[k.id] || ''; ta.setAttribute('aria-label', k.title);
+        ta.addEventListener('input', function () { var v = ta.value.trim(); if (v) st.ans[k.id] = v; else delete st.ans[k.id]; });
+        w.appendChild(ta); w.appendChild(el('div', 'sr-warn', 'อย่าใส่ชื่อ เบอร์โทร หรือเลขบัตรประชาชนนะคะ'));
+      } else if (k.kind === 'date') dateInput(w, k);
+      else if (k.kind === 'phone') phoneInput(w, k);
+      else if (k.kind === 'yesno' || k.kind === 'single' || k.kind === 'multi' || k.kind === 'rating') {
+        var multi = k.kind === 'multi', opts = k.kind === 'yesno' ? [{ label: 'ใช่' }, { label: 'ไม่ใช่' }] : (k.kind === 'rating' ? [5, 4, 3, 2, 1].map(function (v) { return { label: LEVEL_L[v - 1], v: v }; }) : (k.options || []));
+        var box = el('div', 'sr-chips sr-one sr-mini');
+        opts.forEach(function (o, i) {
+          var val = k.kind === 'yesno' ? (i === 0 ? 1 : 0) : (k.kind === 'rating' ? o.v : i);
+          var on = function () { var v = st.ans[k.id]; return multi ? (v || []).indexOf(val) >= 0 : v === val; };
+          var b = el('button', 'sr-chip' + (on() ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(on()));
+          if (multi) b.appendChild(el('span', 'sr-box', on() ? '✓' : ''));
+          b.appendChild(el('span', null, o.label));
+          b.addEventListener('click', function () {
+            if (multi) { var cur = (st.ans[k.id] || []).slice(), at = cur.indexOf(val); if (at >= 0) cur.splice(at, 1); else cur.push(val); if (cur.length) st.ans[k.id] = cur.sort(); else delete st.ans[k.id]; }
+            else st.ans[k.id] = val;
+            Array.prototype.forEach.call(box.children, function (x, j) {
+              var v2 = k.kind === 'yesno' ? (j === 0 ? 1 : 0) : (k.kind === 'rating' ? opts[j].v : j), o2 = multi ? (st.ans[k.id] || []).indexOf(v2) >= 0 : st.ans[k.id] === v2;
+              x.classList.toggle('on', o2); x.setAttribute('aria-pressed', String(o2)); var bx = x.querySelector('.sr-box'); if (bx) bx.textContent = o2 ? '✓' : '';
+            });
+            vibrate(12);
+          });
+          box.appendChild(b);
+        });
+        w.appendChild(box);
+      }
+    }
+    function bkk(days) { var d = new Date(Date.now() + 7 * 3600000 + (days || 0) * 86400000); return d.toISOString().slice(0, 10); }
+    function be(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + (+m[1] + 543) : ''; }
+    function dateInput(w, q) {
+      var cf = q.cfg || { noFuture: true, back: 90 };
+      var row = el('div', 'sr-date'), inp = el('input', 'sr-in'); inp.type = 'date'; inp.setAttribute('aria-label', q.title);
+      if (cf.noFuture) inp.max = bkk(0); if (cf.back) inp.min = bkk(-cf.back);
+      inp.value = st.ans[q.id] || '';
+      var show = el('div', 'sr-dshow', st.ans[q.id] ? 'วันที่ ' + be(st.ans[q.id]) : 'ยังไม่ได้เลือกวันที่');
+      var set = function (v) { if (v) st.ans[q.id] = v; else delete st.ans[q.id]; inp.value = v || ''; show.textContent = v ? 'วันที่ ' + be(v) : 'ยังไม่ได้เลือกวันที่'; sync(); };
+      inp.addEventListener('change', function () { set(inp.value); });
+      var quick = el('div', 'sr-dq'), btns = [];
+      [['วันนี้', 0], ['เมื่อวาน', -1]].forEach(function (x) {
+        if (cf.back && -x[1] > cf.back) return;
+        var b = el('button', 'sr-chip'); b.type = 'button'; b.appendChild(el('span', null, x[0])); b.dataset.d = bkk(x[1]);
+        b.addEventListener('click', function () { set(b.dataset.d); vibrate(12); }); quick.appendChild(b); btns.push(b);
+      });
+      function sync() { btns.forEach(function (b) { var on = b.dataset.d === st.ans[q.id]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+      row.appendChild(inp); w.appendChild(quick); w.appendChild(row); w.appendChild(show); sync();
+    }
+    function phoneInput(w, q) {
+      var inp = el('input', 'sr-in sr-ph'); inp.type = 'tel'; inp.inputMode = 'tel'; inp.autocomplete = 'tel'; inp.maxLength = 12; inp.placeholder = '08x-xxx-xxxx';
+      inp.setAttribute('aria-label', q.title); inp.value = st.ans[q.id] || '';
+      inp.addEventListener('input', function () { var d = inp.value.replace(/\D/g, '').slice(0, 10); inp.value = d.length > 6 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : (d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d); if (d) st.ans[q.id] = d; else delete st.ans[q.id]; });
+      w.appendChild(inp);
+      w.appendChild(el('div', 'sr-lock', '🔒 เบอร์นี้เข้ารหัสไว้ เห็นได้เฉพาะเจ้าหน้าที่ผู้รับเรื่อง และจะถูกลบเมื่อดำเนินการเสร็จ หรือครบ 30 วัน'));
+    }
+    function badVal(q) {
+      var v = st.ans[q.id];
+      if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return q.required ? 'กรุณาตอบข้อ "' + q.title + '"' : '';
+      if (q.kind === 'phone' && !/^0\d{8,9}$/.test(String(v))) return 'เบอร์โทรต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0';
+      if (q.kind === 'date') { var cf = q.cfg || {}; if (cf.noFuture && v > bkk(0)) return 'เลือกวันในอนาคตไม่ได้'; if (cf.back && v < bkk(-cf.back)) return 'เลือกย้อนหลังได้ไม่เกิน ' + cf.back + ' วัน'; }
+      return '';
+    }
+    function checkStep(step) {
+      var q = step.q, m = badVal(q); if (m) return m;
+      var oo = otherOn(q); if (oo && !String(st.ans[q.id + '_o'] || '').trim()) return 'กรุณาระบุ "' + oo.label + '"';
+      for (var k = 0; k < step.kids.length; k++) {
+        var kid = step.kids[k]; if (!shown(kid)) continue;
+        m = badVal(kid); if (m) return m;
+      }
+      return '';
+    }
+    function rDateStep(c, q) { dateInput(c, q); simpleGo(c, q); skipBtn(c, q); }
+    function rPhoneStep(c, q) { phoneInput(c, q); simpleGo(c, q); skipBtn(c, q); }
+    function simpleGo(c, q) {
+      var err = el('div', 'sr-err'); c.appendChild(err);
+      var go = el('button', 'sr-go', 'ถัดไป'); go.type = 'button'; c.appendChild(go);
+      go.addEventListener('click', function () { var m = badVal(q); if (m) { err.textContent = m; return; } next(); });
     }
     function rIntro(c) {
       var nMin = Math.max(1, Math.ceil(nAsk * 0.25));
@@ -486,18 +613,20 @@
             if (at >= 0) cur.splice(at, 1); else cur.push(k);
             var now = cur.indexOf(k) >= 0; b.classList.toggle('on', now); b.setAttribute('aria-pressed', String(now));
             b.querySelector('.sr-box').textContent = now ? '✓' : '';
-            go.disabled = q.required && !cur.length;
+            if (go) go.disabled = q.required && !cur.length;
+            if (holdNow()) { if (cur.length) st.ans[q.id] = cur.slice().sort(); else delete st.ans[q.id]; extras(c, st.step); }
             return;
           }
           Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
           b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
           st.ans[q.id] = k;
           var mb = c.querySelector('.sr-mzbox'); if (fun && mb) { mb.textContent = ''; mb.appendChild(mz('happy', 'รับทราบค่ะ')); }
-          later(fun ? 900 : 350);
+          if (holdNow()) extras(c, st.step); else later(fun ? 900 : 350);
         });
         box.appendChild(b);
       });
       c.appendChild(el('div', 'sr-mzbox')).appendChild(mz('hi', ''));
+      if (multi && holdNow()) { skipBtn(c, q); return; }
       if (multi) {
         go = el('button', 'sr-go', 'ถัดไป'); go.type = 'button'; go.disabled = q.required && !cur.length;
         go.addEventListener('click', function () { if (cur.length) st.ans[q.id] = cur.slice().sort(); else delete st.ans[q.id]; next(); });
@@ -514,7 +643,7 @@
           Array.prototype.forEach.call(box.children, function (y) { y.classList.remove('on'); }); b.classList.add('on'); vibrate(12);
           st.ans[q.id] = x[0];
           var mb = c.querySelector('.sr-mzbox'); if (fun && mb) { mb.textContent = ''; mb.appendChild(mz('happy', 'รับทราบค่ะ')); }
-          later(fun ? 900 : 350);
+          if (holdNow()) extras(c, st.step); else later(fun ? 900 : 350);
         });
         box.appendChild(b);
       });
@@ -540,10 +669,7 @@
       for (var k = 0; k < steps.length; k++) {
         var s = steps[k];
         if (s.t === 'age' && !(st.age >= 1 && st.age <= 120)) return k;
-        if (s.t === 'q' && s.q.required) {
-          var v = st.ans[s.q.id];
-          if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return k;
-        }
+        if (s.t === 'q' && checkStep(s)) return k;
       }
       return -1;
     }
@@ -557,6 +683,7 @@
         var m = missing();
         if (m >= 0) { st.i = m; render(); return; }
         st.sending = true; go.disabled = true; go.textContent = 'กำลังส่ง…'; err.textContent = '';
+        steps.forEach(function (s2) { if (s2.t === 'q') s2.kids.forEach(function (kd) { if (!shown(kd)) { delete st.ans[kd.id]; delete st.ans[kd.id + '_o']; } }); });
         var payload = { answers: st.ans };
         if (S.askAge) payload.age = +st.age;
         Promise.resolve(opt.submit ? opt.submit(payload) : { ok: true }).then(function (res) {
@@ -599,5 +726,5 @@
   // มาสคอตตามธีม (ใช้ในหน้าเจ้าหน้าที่: ตัวเลือกธีม · การ์ด QR)
   function themeMascot(k, m) { k = themeKey(k); return k === 'health' ? mascotSvg('A', m || 'hi') : TM[k](m || 'hi'); }
   var THEME_LIST = [['health', 'สุขภาพ'], ['tooth', 'ฟันสดใส'], ['pill', 'ยา'], ['move', 'ขยับกาย'], ['mind', 'ใจสบาย'], ['home', 'บ้านและชุมชน'], ['drop', 'สิ่งแวดล้อม'], ['robot', 'ไอที'], ['office', 'สำนักงาน']];
-  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, VERSION: 'PHC37-SVY-RUN-1.1.0' };
+  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, VERSION: 'PHC37-SVY-RUN-1.3.0' };
 })();

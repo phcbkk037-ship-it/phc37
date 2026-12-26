@@ -1,11 +1,11 @@
-/* PHC37 PWA — patient-form.js (PHC37-PWA-PATIENTFORM-1.1.0) : ฟอร์มผู้ป่วยมาตรฐาน = Patient Kit ของเว็บลูก
+/* PHC37 PWA — patient-form.js (PHC37-PWA-PATIENTFORM-1.2.0 · 1.2.0 รับข้อมูลจากการสแกนใบ) : ฟอร์มผู้ป่วยมาตรฐาน = Patient Kit ของเว็บลูก
  * ส่วน PK ด้านล่างคัดลอกจาก PHC37_PatientKit.html (PHC37-PATIENTKIT-1.0.1) ตรงตัว — ช่อง ลำดับ กติกา เหมือนทุกเว็บลูก
  * หน้าต่าง/ปุ่ม/การบันทึก (PHC37PatientForm) เป็นของระบบใหม่: ข้อมูลตั้งต้นจาก patient.formData · บันทึกด้วย patient.save
  * (Edge → Gateway เดิม → ดึงรายนั้นกลับทันที) · ไม่เก็บข้อมูลผู้ป่วยไว้ในเครื่อง */
 (function () {
   var st = document.createElement('style');
   st.id = 'phc37-patientkit-css';
-  st.textContent = '\n.pk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n.pk-grid .pk-full{grid-column:1/-1}\n.pk-grid>*{min-width:0}\n.pk-sub{font-weight:700;font-size:14px;color:var(--phc-ink-2,#334155);border-top:1px dashed var(--phc-border,#e2e8f0);padding-top:8px;margin-top:2px}\n.pk-hint{font-size:12px;color:var(--phc-muted,#64748b);margin-top:4px;min-height:0}\n.pk-hint:empty{display:none}\n.pk-hint.ok{color:#047857}.pk-hint.bad{color:#b42318}\n.pk-seg{display:flex;gap:6px;flex-wrap:wrap}\n.pk-seg button{border:1px solid var(--phc-border,#cbd5e1);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;cursor:pointer}\n.pk-seg button.on{background:var(--phc-primary,#0f766e);border-color:var(--phc-primary,#0f766e);color:#fff}\n.pk-ph-list{display:grid;gap:8px;margin:6px 0 8px}\n.pk-ph{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(130px,1fr) minmax(130px,1.2fr) auto 40px;gap:8px;align-items:center}\n.pk-ph.pk-self .pk-nm{visibility:hidden}\n.pk-ph .pk-pr{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}\n.pk-ph .pk-pr input{width:auto;margin:0}\n.pk-x{width:40px;height:40px;border:1px solid var(--phc-border,#cbd5e1);background:#fff;border-radius:10px;cursor:pointer;font-size:16px}\n.pk-dup{border:1px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:12px;margin:10px 0}\n.pk-dup table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}\n.pk-dup td{padding:6px;border-top:1px solid #fde68a;vertical-align:top}\n.pk-note{font-size:12px;color:var(--phc-muted,#64748b)}\n.pk-warn{border:1px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}\n@media(max-width:700px){\n  .pk-grid{grid-template-columns:1fr}\n  .pk-ph{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--phc-border,#e2e8f0);border-radius:10px;background:var(--phc-surface-2,#f8fafc)}\n  .pk-ph .pk-nm{grid-column:1/-1}\n  .pk-ph.pk-self .pk-nm{display:none}\n  .pk-ph .pk-x{justify-self:end}\n}\n';
+  st.textContent = '\nbody.pf-lock .dash-empty,body.pf-lock .dash-bar{display:none!important}\n.pk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n.pk-grid .pk-full{grid-column:1/-1}\n.pk-grid>*{min-width:0}\n.pk-sub{font-weight:700;font-size:14px;color:var(--phc-ink-2,#334155);border-top:1px dashed var(--phc-border,#e2e8f0);padding-top:8px;margin-top:2px}\n.pk-hint{font-size:12px;color:var(--phc-muted,#64748b);margin-top:4px;min-height:0}\n.pk-hint:empty{display:none}\n.pk-hint.ok{color:#047857}.pk-hint.bad{color:#b42318}\n.pk-seg{display:flex;gap:6px;flex-wrap:wrap}\n.pk-seg button{border:1px solid var(--phc-border,#cbd5e1);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;cursor:pointer}\n.pk-seg button.on{background:var(--phc-primary,#0f766e);border-color:var(--phc-primary,#0f766e);color:#fff}\n.pk-ph-list{display:grid;gap:8px;margin:6px 0 8px}\n.pk-ph{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(130px,1fr) minmax(130px,1.2fr) auto 40px;gap:8px;align-items:center}\n.pk-ph.pk-self .pk-nm{visibility:hidden}\n.pk-ph .pk-pr{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}\n.pk-ph .pk-pr input{width:auto;margin:0}\n.pk-x{width:40px;height:40px;border:1px solid var(--phc-border,#cbd5e1);background:#fff;border-radius:10px;cursor:pointer;font-size:16px}\n.pk-dup{border:1px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:12px;margin:10px 0}\n.pk-dup table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}\n.pk-dup td{padding:6px;border-top:1px solid #fde68a;vertical-align:top}\n.pk-note{font-size:12px;color:var(--phc-muted,#64748b)}\n.pk-warn{border:1px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}\n@media(max-width:700px){\n  .pk-grid{grid-template-columns:1fr}\n  .pk-ph{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--phc-border,#e2e8f0);border-radius:10px;background:var(--phc-surface-2,#f8fafc)}\n  .pk-ph .pk-nm{grid-column:1/-1}\n  .pk-ph.pk-self .pk-nm{display:none}\n  .pk-ph .pk-x{justify-self:end}\n}\n';
   document.head.appendChild(st);
 })();
 
@@ -202,6 +202,7 @@ window.PHC37PatientForm = (function () {
   function close() {
     if (F.busy) return;
     F.open = false; root().innerHTML = ''; document.body.classList.remove('pf-lock');
+    if (F.opts && F.opts.scan && window.PHC37Scan) window.PHC37Scan.wipe();   // ทิ้งรูปใบเมื่อปิดฟอร์ม
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && F.open && !F.busy) close(); });
 
@@ -231,8 +232,10 @@ window.PHC37PatientForm = (function () {
       }
       F.data = r; PK.setLists(r.lists);
       var x = r.patient || F.opts.prefill || {};
+      if (F.opts.scan && !r.patient && window.PHC37Scan) x = window.PHC37Scan.fit(Object.assign({}, x));
       if (F.opts.draft) {   // ค่าที่ผู้ใช้กรอกไว้ก่อนบันทึกไม่สำเร็จ
         var dp = F.opts.draft.person || {};
+        if (F.opts.scan && window.PHC37Scan) dp = window.PHC37Scan.fit(Object.assign({}, dp));
         x = Object.assign({}, x, dp, { CIDMasked: x.CIDMasked, PatientID: x.PatientID, Phones: F.opts.draft.phones || x.Phones });
       }
       render(x);
@@ -263,6 +266,7 @@ window.PHC37PatientForm = (function () {
     $('pf-save').addEventListener('click', function () { save(false); });
     PK.mount('pk', x, x.Phones);
     F.before = x;
+    if (F.opts.scan && window.PHC37Scan && window.PHC37Scan.active()) { window.PHC37Scan.attach($('pf-body')); return; }
     var first = $('pkFn'); if (first && isNew) setTimeout(function () { first.focus(); }, 30);
   }
 

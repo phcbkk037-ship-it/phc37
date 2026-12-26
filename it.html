@@ -919,6 +919,7 @@ button:focus-visible,.tile:focus-visible,.pick:focus-visible{outline:3px solid v
 @media(max-width:860px){.cpu-row{grid-template-columns:1fr 1fr}.cpu-row .phc-input{grid-column:1/-1}}
 .qr-tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--phc-info-bg);color:var(--phc-info);font-size:12.5px;font-weight:700;vertical-align:1px}
 </style>
+<link rel="stylesheet" href="mkit.css">
 <style id="phc37-ecg-boot">
 /* ---------- PHC37-ECG-BOOT 1.0.0 : หน้าเปิดระบบแบบเดียวกับ Gateway ---------- */
 .p37b{position:fixed;inset:0;z-index:2147482995;background:#F4F6F4;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .25s ease;font-family:var(--phc-font,'Sarabun',Tahoma,sans-serif)}
@@ -1754,5 +1755,7 @@ boot();
 window.goGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
 <script src="fx.js"></script>
+<script src="mkit.js"></script>
+<script src="it-m.js"></script>
 </body>
 </html>
