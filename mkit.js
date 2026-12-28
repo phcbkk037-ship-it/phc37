@@ -1,4 +1,6 @@
-/* PHC37 MKIT 1.0.0 (PWA 2.66.0 · 22/12/2569) — ชุดกลางหน้าจอมือถือ แบบ A+C ใช้ร่วมทุกระบบ (คู่กับ mkit.css)
+/* PHC37 MKIT 1.1.0 (PWA 2.74.0 · 28/12/2569) — ชุดกลางหน้าจอมือถือ "แบบนิ่ง" ใช้ร่วมทุกระบบ (คู่กับ mkit.css)
+   โครง 4 ส่วนตายตัว: แถบบน · แถบรอง · ปุ่มหลัก · เมนูล่าง — เลื่อนเฉพาะ #content · แถบไม่ถูกวาดใหม่ตอนเปลี่ยนหน้า
+   แถบบนใช้แถบเดียวกับ PHC37 (window.parent.PHC37.childBar) · เปิดหน้านี้เดี่ยว ๆ จะวาดแถบบนเอง
    มือถือ = หน้าต่างแอปกว้างไม่เกิน 860px หรือเครื่องจอสัมผัสขนาดมือถือ (หมุนแนวนอนยังเป็นแบบมือถือ) · คอมพิวเตอร์ไม่ถูกแตะ
    ไม่เรียกข้อมูลจากเซิร์ฟเวอร์ · ภาพจากกล้องอ่านในเครื่องเท่านั้น ไม่เก็บ ไม่ส่งออก */
 (function () {
@@ -21,34 +23,97 @@
     pc: 'M3 4h18v12H3zM9 20h6M12 16v4', warn: 'M12 4 2.500 20h19zM12 10v4M12 17h.01', print: 'M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z'
   };
   function icon(k, s, w) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="' + (I[k] || k) + '"/></svg>'; }
-  /** o = {title, sub, back:'คำสั่ง', step, right:html, extra:html, tall} · title/sub เป็นข้อความธรรมดา */
-  function head(o) {
-    return '<div class="m-hd' + (o.tall ? ' m-tall' : '') + '"><div class="m-hr">' + (o.back ? '<button type="button" class="m-ib" aria-label="' + esc(o.backLabel || 'กลับ') + '" onclick="' + esc(o.back) + '">' + icon('back') + '</button>' : '') +
-      '<div>' + (o.subTop && o.sub ? '<p>' + esc(o.sub) + '</p>' : '') + '<h1>' + esc(o.title) + '</h1>' + (!o.subTop && o.sub ? '<p>' + esc(o.sub) + '</p>' : '') + '</div>' + (o.step ? '<span class="m-step">' + esc(o.step) + '</span>' : '') + (o.right || '') + '</div>' + (o.extra || '') + '</div>';
-  }
   /** แถบตัวกรอง: items = [[ค่า, ข้อความ]] · fn = ชื่อฟังก์ชันที่รับค่า */
   function strip(items, cur, fn, label) {
     return '<div class="m-strip" role="group" aria-label="' + esc(label || 'ตัวกรอง') + '">' + items.map(function (x) {
       return '<button type="button" class="' + (String(cur) === String(x[0]) ? 'on' : '') + '" aria-pressed="' + (String(cur) === String(x[0])) + '" data-v="' + esc(x[0]) + '" onclick="' + fn + '(this.dataset.v)">' + esc(x[1]) + '</button>';
     }).join('') + '</div>';
   }
-  /** หลังวาดหน้า: เลื่อนตัวที่เลือกให้เห็น (เลื่อนเฉพาะแถบ ไม่เลื่อนหน้า) */
-  function after() {
-    [].forEach.call(document.querySelectorAll('.m-strip'), function (el) { var b = el.querySelector('.on'); if (b) el.scrollLeft = Math.max(0, b.offsetLeft - (el.clientWidth - b.offsetWidth) / 2); });
-  }
   function bar(n, done) { var h = '<div class="m-bar" aria-hidden="true" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">'; for (var i = 0; i < n; i++) h += '<i class="' + (i < done ? 'on' : '') + '"></i>'; return h + '</div>'; }
-  function none(ic, t) { return '<div class="m-none m-en">' + icon(ic, 54, 1.4) + esc(t) + '</div>'; }
-  /** เมนูล่าง: items = [{k, t, ic, n, go:'คำสั่ง', plus:1, wide:1}] */
-  function nav(items, cur) {
-    if (!NAV) { NAV = document.createElement('nav'); NAV.className = 'm-nav'; NAV.setAttribute('aria-label', 'เมนูหลัก'); NAV.setAttribute('data-fx', 'off'); document.body.appendChild(NAV); }
-    NAV.innerHTML = items.map(function (x) {
-      var on = x.k === cur, at = ' type="button" data-k="' + esc(x.k) + '" onclick="' + esc(x.go) + '"' + (on ? ' aria-current="page"' : '');
-      if (x.wide) return '<button' + at + ' class="wd">' + icon('plus', 22, 2.6) + esc(x.t) + '</button>';
-      if (x.plus) return '<button' + at + ' aria-label="' + esc(x.t) + '"><span class="pl">' + icon('plus', 26, 2.6) + '</span></button>';
-      return '<button' + at + ' class="' + (on ? 'on' : '') + '">' + icon(x.ic, 23) + esc(x.t) + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '</button>';
-    }).join('');
+  function none(ic, t) { return '<div class="m-none">' + icon(ic, 54, 1.4) + esc(t) + '</div>'; }
+  /* ---------- 1.1 โครงหน้าแบบนิ่ง ---------- */
+  var SH = null, CUR = '', SC = {}, WANT = null, WAT = 0, SPEC = null, SUBH = null, MDIRTY = false, ITEMS = [], SIG = '';
+  function mk(tag, cls) { var e = document.createElement(tag); e.className = cls; e.setAttribute('data-fx', 'off'); return e; }
+  function shell() {
+    if (SH) return SH;
+    var box = document.getElementById('content'), main = box.parentNode; SH = { box: box, top: mk('header', 'm-top'), sub: mk('div', 'm-subbar'), act: mk('div', 'm-act') };
+    SH.act.innerHTML = '<p role="status"></p><button type="button" class="m-pri"></button>';
+    SH.top.hidden = SH.sub.hidden = SH.act.hidden = true;
+    main.insertBefore(SH.top, box); main.insertBefore(SH.sub, box); main.insertBefore(SH.act, box.nextSibling);
+    SH.top.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'b') goBack(); else run(SPEC.right[Number(b.dataset.a)].go); });
+    SH.act.lastChild.addEventListener('click', function () { if (SPEC && SPEC.act && !this.disabled) run(SPEC.act.go); });
+    /* ข้อมูลมาทีหลัง (โครงกระดูก → ของจริง): คืนตำแหน่งที่เลื่อนค้างไว้ของหน้านั้น · ผู้ใช้เลื่อนเองแล้วเลิกคืน */
+    new MutationObserver(function () { if (WANT != null) back2(); }).observe(box, { childList: true, subtree: true });
+    var mr = document.getElementById('modalRoot');   // แผ่นที่กรอกค้างอยู่ (กดเมนูล่างแล้วถามก่อน)
+    if (mr) { mr.addEventListener('input', function (e) { if (e.isTrusted) MDIRTY = true; }); new MutationObserver(function (l) { if (l.some(function (x) { return x.target === mr; })) MDIRTY = false; }).observe(mr, { childList: true }); }
+    ['touchstart', 'wheel', 'pointerdown'].forEach(function (n) { box.addEventListener(n, function () { WANT = null; }, { passive: true }); });
+    return SH;
   }
-  function noNav(on) { root.classList.toggle('mk-nonav', !!on); }
+  function back2() { if (Date.now() > WAT) { WANT = null; return; } SH.box.scrollTop = WANT; if (WANT > 0 && Math.abs(SH.box.scrollTop - WANT) < 2) WANT = null; }
+  /** เรียกคำสั่งแบบเดียวกับ onclick ในหน้า (ไม่ใช้ eval) */
+  function run(cmd) { if (typeof cmd === 'function') { cmd(); return; } var b = document.createElement('button'); b.setAttribute('onclick', cmd); b.click(); }
+  /** ออกจากหน้าที่กรอกค้าง: MK.guard คืน Promise<true> = ออกได้ · คืนค่าว่าง = ไม่มีอะไรค้าง */
+  function leave(next) { var p = MK.guard ? MK.guard() : null; if (!p && MDIRTY && document.querySelector('#modalRoot .modal-wrap')) p = ask(); if (!p) { next(); return; } p.then(function (ok) { if (ok) { MDIRTY = false; next(); } }); }
+  function ask(what) { var t = document.getElementById('toasts'); if (t) t.innerHTML = ''; return Promise.resolve(window.confirmBox('ยังไม่ได้บันทึก', '<p>' + esc(what || 'ข้อมูลที่กรอกไว้') + 'จะหายไปถ้าออกตอนนี้</p>', 'ออกโดยไม่บันทึก', true)).then(function (r) { return r === true || !!(r && r.ok); }); }
+  function goBack() {
+    var d = document.querySelector('.m-dn'), c = document.querySelector('.m-sc'), m = document.querySelectorAll('.modal-wrap');
+    if (d) { d.querySelector('button').click(); return; }
+    if (c) { c.querySelector('[data-a=x]').click(); return; }
+    if (m.length) { var x = m[m.length - 1].querySelector('[data-a="0"]'); if (x) x.click(); else if (window.closeModal) window.closeModal(); return; }
+    if (SPEC && SPEC.back) { if (SPEC.ask === false) run(SPEC.back); else leave(function () { run(SPEC.back); }); }
+  }
+  function host() { try { return window.parent !== window && window.parent.PHC37 && window.parent.PHC37.childBar ? window.parent.PHC37 : null; } catch (e) { return null; } }
+  function drawTop() {
+    var h = host(), t = SH.top, o = MK.on ? SPEC : null;
+    if (h) {
+      var r = h.childBar(window, o && { title: o.title, dash: o.key === 'dashboard', back: o.back ? goBack : null, backLabel: o.backLabel || 'กลับ', right: (o.right || []).map(function (x) { return { svg: icon(x.ic, 23), label: x.label, on: !!x.on, fn: function () { run(x.go); } }; }) });
+      if (r) { t.hidden = true; root.style.setProperty('--sab', (r.sab || 0) + 'px'); return; }
+    }
+    root.style.setProperty('--sab', 'env(safe-area-inset-bottom,0px)');
+    t.hidden = !o; if (!o) return;
+    t.innerHTML = (o.back ? '<button type="button" data-a="b" aria-label="' + esc(o.backLabel || 'กลับ') + '">' + icon('back', 24, 2.2) + '</button>' : '') + '<h1>' + esc(o.title) + '</h1>' +
+      (o.right || []).map(function (x, i) { return '<button type="button" data-a="' + i + '" class="' + (x.on ? 'on' : '') + '" aria-label="' + esc(x.label) + '">' + icon(x.ic, 23) + '</button>'; }).join('');
+  }
+  /** ตั้งแถบของหน้า · o = {key:'ชื่อหน้า (จำตำแหน่งเลื่อน)', title, back:'คำสั่ง', backLabel, ask:false, right:[{ic,label,go,on}], sub:html, act:{note, btn, go, off, id}}
+      เรียกก่อนเปลี่ยนเนื้อหา: หน้าเดิม = อยู่ที่เดิม · หน้าอื่น = กลับไปตำแหน่งที่เลื่อนค้างไว้ */
+  function page(o) {
+    var s = shell(), b = s.box, was = SPEC; SPEC = o;
+    if (o.key !== CUR) { if (CUR) SC[CUR] = b.scrollTop; CUR = o.key; WANT = SC[CUR] || 0; WAT = Date.now() + 5000; if (!WANT) b.scrollTop = 0; }
+    drawTop();
+    var h = o.sub || ''; if (h !== SUBH) { var st = s.sub.querySelector('.m-strip'), x = st && was && was.key === o.key ? st.scrollLeft : 0; SUBH = h; s.sub.innerHTML = h; seen(x); }
+    s.sub.hidden = !h; act(o.act);
+  }
+  function act(a) {
+    var s = shell(), p = s.act.firstChild, b = s.act.lastChild; if (SPEC) SPEC.act = a || null; s.act.hidden = !a; root.classList.toggle('mk-act', !!a); if (!a) return;
+    if (p.textContent !== a.note) p.textContent = a.note || ''; if (a.busy) return; b.disabled = false; b.removeAttribute('aria-busy'); delete b.dataset.busy; delete b.dataset.t; if (b.textContent !== a.btn) b.textContent = a.btn;
+    b.id = a.id || ''; b.classList.toggle('off', !!a.off); 
+  }
+  /** วาดเนื้อหา โดยไม่ให้ตำแหน่งเลื่อนกระโดด */
+  function put(html) { var b = shell().box, y = b.scrollTop; if (WANT == null && y > 0) { WANT = y; WAT = Date.now() + 5000; } b.innerHTML = html; if (WANT != null) back2(); }
+  function forget(k) { Object.keys(SC).forEach(function (x) { if (x === k || x.indexOf(k + ':') === 0) delete SC[x]; }); if (CUR === k || CUR.indexOf(k + ':') === 0) CUR = ''; }
+  /** ตัวกรองที่เลือกอยู่ต้องมองเห็น (เลื่อนเฉพาะแถบ) */
+  function seen(x) { var el = SH && SH.sub.querySelector('.m-strip'); if (!el) return; if (x) el.scrollLeft = x; var b = el.querySelector('.on'); if (!b) return; var l = b.offsetLeft - el.offsetLeft, r = l + b.offsetWidth; if (l < el.scrollLeft || r > el.scrollLeft + el.clientWidth - 44) el.scrollLeft = Math.max(0, l - (el.clientWidth - b.offsetWidth) / 2); }
+  function steps(n, t) { var h = '<span>ขั้นที่ ' + n + ' จาก ' + t + '</span><span class="m-sg" aria-hidden="true">'; for (var i = 1; i <= t; i++) h += '<i class="' + (i <= n ? 'on' : '') + '"></i>'; return h + '</span>'; }
+  /** เมนูล่าง: items = [{k, t, ic, n, go:'คำสั่ง', plus:1}] · cur = ช่องที่เลือก · here = อยู่ที่หน้านั้นจริง (กดซ้ำ = กลับขึ้นบน) */
+  function nav(items, cur, here) {
+    if (!NAV) {
+      NAV = mk('nav', 'm-nav'); NAV.setAttribute('aria-label', 'เมนูหลัก'); document.body.appendChild(NAV);
+      NAV.addEventListener('click', function (e) {
+        var b = e.target.closest('button'), it = b && ITEMS[Number(b.dataset.i)]; if (!it) return;
+        var open = document.querySelector('#modalRoot .modal-wrap');
+        if (it.here && !open) { SH.box.scrollTop = 0; return; }
+        leave(function () { if (it.here) window.closeModal(); else run(it.go); });
+      });
+    }
+    var sig = JSON.stringify(items.map(function (x) { return [x.k, x.t, x.ic, x.plus]; }));
+    if (sig !== SIG) { SIG = sig; NAV.innerHTML = items.map(function (x, i) { return '<button type="button" data-i="' + i + '" data-k="' + esc(x.k) + '"' + (x.plus ? ' aria-label="' + esc(x.t) + '"><span class="pl">' + icon('plus', 26, 2.6) + '</span>' : '>' + icon(x.ic, 23) + '<span>' + esc(x.t) + '</span>') + '<em hidden></em></button>'; }).join(''); }
+    ITEMS = items;
+    items.forEach(function (x, i) {
+      var b = NAV.children[i], on = x.k === cur, m = b.lastChild, n = x.n ? String(x.n) : ''; x.here = on && here !== false;
+      b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      m.hidden = !n; if (m.textContent !== n) m.textContent = n;
+    });
+  }
   function buzz(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
   function confetti(cv) {
     if (RM.matches) return;
@@ -72,16 +137,6 @@
     confetti(d.querySelector('canvas')); buzz([30, 50, 30]);
     try { d.querySelector('button').focus({ preventScroll: true }); } catch (e) {}
   }
-  /** ของลอยจากปุ่มไปที่ตะกร้า */
-  function fly(from, to, html, cls) {
-    if (RM.matches || !from || !from.animate) { hit(to); return; }
-    var a = from.getBoundingClientRect(), b = to ? to.getBoundingClientRect() : { left: 26, top: innerHeight - 74, width: 48, height: 48 };
-    var el = document.createElement('span'); el.className = 'm-fly ' + (cls || 'm-c-b'); el.setAttribute('aria-hidden', 'true'); el.innerHTML = html;
-    var x = a.left + a.width / 2 - 27, y = a.top - 70; el.style.left = x + 'px'; el.style.top = y + 'px'; document.body.appendChild(el);
-    el.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .85 }, { transform: 'translate(' + (b.left + b.width / 2 - 27 - x) + 'px,' + (b.top + b.height / 2 - 27 - y) + 'px) scale(.35) rotate(200deg)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.5,-.25,.7,1)' }).onfinish = function () { el.remove(); hit(document.querySelector('.m-cart .bk')); };
-  }
-  function hit(el) { if (!el) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
-
   /* ---------- สแกน QR: กล้องหลัง → อ่านในเครื่อง (BarcodeDetector ถ้ามี · ไม่มีใช้ jsqr.js โหลดตอนกดสแกน) ---------- */
   var jsqrP = null;
   function loadJsQR() {
@@ -154,14 +209,23 @@
     window.addEventListener('pointermove', mm); window.addEventListener('pointerup', up);
   });
   document.addEventListener('wheel', function (e) { var el = e.target.closest && e.target.closest('.m-strip'); if (!el || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; var b = el.scrollLeft; el.scrollLeft += e.deltaY; if (el.scrollLeft !== b) e.preventDefault(); }, { passive: false });
-  /* แป้นพิมพ์ขึ้น = ซ่อนเมนูล่าง ไม่ให้บังช่องกรอก */
-  function typing(t) { return t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|file|button)$/.test(t.type) && !t.readOnly; }
-  document.addEventListener('focusin', function (e) { if (MK.on && typing(e.target)) root.classList.add('mk-kb'); });
+  /* แป้นพิมพ์มือถือขึ้น: แถบอยู่ที่เดิม (อยู่หลังแป้นพิมพ์) · เผื่อที่ว่างท้ายหน้าแล้วเลื่อนช่องที่กรอกขึ้นมาให้เห็น */
+  function typing(t) { return t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|file|button|range|color)$/.test(t.type) && !t.readOnly; }
+  document.addEventListener('focusin', function (e) {
+    if (!MK.on || !SH || !typing(e.target) || !SH.box.contains(e.target) || !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
+    root.classList.add('mk-kb'); var b = SH.box, r = e.target.getBoundingClientRect(), t = b.getBoundingClientRect();
+    if (r.bottom - t.top > t.height * .5) { WANT = null; b.scrollTop += r.top - t.top - Math.min(96, t.height * .2); }
+  });
   document.addEventListener('focusout', function () { setTimeout(function () { if (!typing(document.activeElement)) root.classList.remove('mk-kb'); }, 80); });
 
-  var MK = window.MK = { on: false, esc: esc, icon: icon, head: head, strip: strip, after: after, bar: bar, none: none, nav: nav, noNav: noNav, done: done, fly: fly, scan: scan, buzz: buzz, hold: null, onChange: null,
+  var MK = window.MK = { on: false, esc: esc, icon: icon, strip: strip, bar: bar, none: none, nav: nav, page: page, act: act, put: put, ask: ask, steps: steps, forget: forget, back: goBack, leave: leave, done: done, scan: scan, buzz: buzz, guard: null, hold: null, onChange: null,
+    box: function () { return shell().box; },
     /** ตั้งโหมดตามขนาดจอ · คืน true ถ้าโหมดเปลี่ยน */
-    apply: function () { var v = detect(), ch = v !== MK.on; MK.on = v; root.classList.toggle('mk', v); if (NAV) NAV.style.display = v ? '' : 'none'; return ch; } };
+    apply: function () {
+      var v = detect(), ch = v !== MK.on; MK.on = v; root.classList.toggle('mk', v); root.classList.toggle('mk-fix', v);
+      if (ch && !v && SH) { SH.sub.hidden = SH.act.hidden = SH.top.hidden = true; root.classList.remove('mk-act'); CUR = ''; drawTop(); }
+      return ch;
+    } };
   MK.apply();
-  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if (MK.hold && MK.hold()) return; if (MK.apply() && MK.onChange) MK.onChange(); }, 200); });
+  var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if (MK.hold && MK.hold()) return; if (MK.apply()) { if (MK.onChange) MK.onChange(); } else if (MK.on && SPEC) drawTop(); }, 200); });
 })();

@@ -18,26 +18,29 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="gw7.css">
   <link rel="stylesheet" href="psn.css">
+  <link rel="stylesheet" href="welcome.css">
   <script src="config.js"></script>
 </head>
 <body>
   <!-- หน้าเปิดระบบ (แสดงทันทีก่อนสคริปต์โหลด) + เส้นวิ่งด้านบน — PHC37 Loading แบบ B (เส้นชีพจร) -->
   <div id="topline" class="topline" aria-hidden="true"></div>
   <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-bg"></div>
+    <div class="wl-line base" aria-hidden="true"><svg viewBox="0 0 3200 150"><path d="M0 75H1547l12-16 13 16h14l14-60 22 118 17-74 10 16h12H3200"/></svg></div>
+    <div class="wl-line run" aria-hidden="true"><svg viewBox="0 0 3200 150"><path d="M0 75H1547l12-16 13 16h14l14-60 22 118 17-74 10 16h12H3200"/></svg></div>
+    <div class="wl-line wl-cut" aria-hidden="true"><svg viewBox="0 0 3200 150"><path d="M0 75H1525l10-14 9 22 8-8h12"/><path d="M1640 75H3200"/></svg></div>
     <div class="boot-card">
-      <span class="logo boot-logo" role="img" aria-label="ตรา ศบส.37"></span>
-      <svg class="ecg" viewBox="0 0 180 40" aria-hidden="true">
-        <path class="ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/>
-        <path class="ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/>
-      </svg>
+      <span class="boot-hb"><i></i><i></i><span class="logo boot-logo" role="img" aria-label="ตรา ศบส.37"></span></span>
+      <div class="boot-name">PHC37<small>ศูนย์บริการสาธารณสุข 37</small></div>
       <div id="boot-text" class="boot-text">กำลังเปิดระบบ…</div>
       <div id="boot-fail" class="boot-fail" hidden>
         <p id="boot-fail-text"></p>
-        <button id="boot-retry" type="button" class="btn btn-primary">↻ ลองใหม่</button>
+        <button id="boot-retry" type="button" class="btn btn-primary">ลองใหม่</button>
       </div>
-      <div class="boot-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div>
     </div>
   </div>
+  <!-- เปิดครั้งแรกของวันในเครื่องนี้ = เล่นเต็ม · ครั้งถัดไปสั้น (จำแค่วันที่ในเครื่อง) -->
+  <script>try { var wlD = new Date().toDateString(); if (localStorage.getItem('phc37.splash') !== wlD) { localStorage.setItem('phc37.splash', wlD); document.getElementById('boot').classList.add('full'); } } catch (e) {}</script>
   <div id="offline" class="banner banner-warn" hidden>ไม่มีการเชื่อมต่ออินเทอร์เน็ต — ใช้งานได้เมื่อกลับมาออนไลน์</div>
 
   <!-- โครงหลังเข้าระบบ: แถบเมนูซ้าย + หัวหน้า (แบบ Gateway เดิม GW7) -->
@@ -71,10 +74,13 @@
       </div>
     </nav>
     <div id="gw7-scrim" class="gw7-scrim"></div>
+    <i id="gw7-sab" class="gw7-sab" aria-hidden="true"></i>
     <div class="gw7-main">
       <header id="topbar" class="gw7-top">
         <button type="button" id="gw7-burger" class="gw7-burger" aria-label="เปิดเมนู" aria-controls="gw7-side"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        <button type="button" id="gw7-back" class="gw7-ic" aria-label="กลับ" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
         <h1 id="gw7-title" class="gw7-title">หน้าหลัก</h1>
+        <span id="gw7-acts" class="gw7-acts" hidden></span>
         <button id="btn-bell" type="button" class="gw7-bell" aria-label="การแจ้งเตือน">
           <span aria-hidden="true">🔔</span><span id="bell-badge" class="badge bell-badge" hidden></span>
         </button>
@@ -497,7 +503,7 @@
             <p class="auth-sub">ระบบ Web App ศบส.37</p>
           </div>
           <div id="login-maint" class="alert warn" role="status" hidden></div>
-          <div id="login-alert" class="alert" role="alert" hidden></div>
+          <div id="login-fields">
           <label class="field">
             <span>ชื่อผู้ใช้</span>
             <input id="login-username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="กรอกชื่อผู้ใช้" required>
@@ -510,7 +516,11 @@
             </span>
           </label>
           <button id="btn-login" class="btn btn-primary btn-block" type="submit">เข้าสู่ระบบ</button>
-          <p class="hint">ใช้ระบบใหม่ครั้งแรก: ใส่ชื่อผู้ใช้และรหัสผ่าน<b>เดิม</b>ของ Gateway เดิม แล้วยืนยันอีเมลเพื่อตั้งรหัสผ่านใหม่</p>
+          <div class="wl-slot">
+            <div id="login-alert" class="alert" role="alert" hidden></div>
+            <p class="hint">ใช้ระบบใหม่ครั้งแรก: ใส่ชื่อผู้ใช้และรหัสผ่าน<b>เดิม</b>ของ Gateway เดิม แล้วยืนยันอีเมลเพื่อตั้งรหัสผ่านใหม่</p>
+          </div>
+          </div>
           <div class="auth-row">
             <button id="btn-go-register" type="button" class="btn btn-soft">สมัครใช้งาน</button>
             <button id="btn-go-forgot" type="button" class="btn btn-orange">ลืมรหัสผ่าน</button>
@@ -564,6 +574,7 @@
         </div>
         <div id="fg-alert" class="alert" role="alert" hidden></div>
         <label class="field"><span>ชื่อผู้ใช้</span><input id="fg-username" autocapitalize="off" spellcheck="false" autocomplete="username"></label>
+        <div id="fg-body">
         <div id="fg-step1">
           <label class="field"><span>อีเมลที่ลงทะเบียนไว้</span><input id="fg-email" type="email" inputmode="email" autocomplete="email"></label>
           <button id="btn-fg-send" class="btn btn-primary btn-block" type="submit">ส่งรหัสยืนยันทางอีเมล</button>
@@ -581,6 +592,7 @@
           <label class="field"><span>ยืนยันรหัสผ่านใหม่</span><input id="fg-confirm" type="password" autocomplete="new-password"></label>
           <button id="btn-fg-reset" class="btn btn-primary btn-block" type="submit">ตั้งรหัสผ่านใหม่</button>
           <button id="btn-fg-resend" class="btn btn-ghost btn-block" type="button">ขอรหัสยืนยันใหม่</button>
+        </div>
         </div>
         <button id="btn-fg-back" class="btn btn-ghost btn-block" type="button">↩️ กลับหน้าเข้าสู่ระบบ</button>
       </form>
@@ -912,12 +924,13 @@
           <button id="np-toggle" type="button" class="btn btn-sm btn-primary">เปิดแจ้งเตือนในเครื่องนี้</button>
           <button id="np-test" type="button" class="btn btn-sm btn-edit" hidden>ส่งทดสอบ</button>
         </div>
-        <h3 class="np-h">ระบบที่ให้เด้งในเครื่องนี้</h3>
-        <div id="np-apps" class="np-apps"></div>
-        <div class="dialog-actions"><button id="np-save" type="button" class="btn btn-sm btn-ghost" hidden>บันทึกระบบที่เลือก</button></div>
         <h3 class="np-h">เครื่องที่เปิดแจ้งเตือนไว้</h3>
         <ul id="np-devs" class="np-devs"></ul>
       </div>
+      <h3 class="np-h">ระบบที่ให้แจ้งเตือน</h3>
+      <p class="muted small">มีผลทุกเครื่องของคุณ ระบบที่ไม่ติ๊กจะไม่เด้งและไม่นับในตัวเลขกระดิ่ง ยังเปิดดูได้ในแท็บ "ปิดไว้" · งานมอบหมายและเรื่องที่คุณรับไว้แล้วแจ้งเตือนเสมอ</p>
+      <div id="np-apps" class="np-apps" data-fx="off"></div>
+      <div class="dialog-actions"><button id="np-save" type="button" class="btn btn-sm btn-primary" hidden>บันทึก</button></div>
     </div>
   </dialog>
 
@@ -933,6 +946,7 @@
         <button type="button" class="nc-tab" role="tab" data-nf-tab="group">ของกลุ่มงาน <span class="badge" hidden></span></button>
         <button type="button" class="nc-tab" role="tab" data-nf-tab="mine">ของฉัน <span class="badge" hidden></span></button>
         <button type="button" class="nc-tab" role="tab" data-nf-tab="other">อื่น ๆ <span class="badge" hidden></span></button>
+        <button type="button" class="nc-tab" role="tab" data-nf-tab="mute" hidden>ปิดไว้ <span class="badge" hidden></span></button>
       </div>
       <div id="nf-notice" class="nc-list"></div>
       <div id="nf-list"></div>
@@ -974,6 +988,7 @@
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <script src="welcome.js"></script>
   <script src="app.js"></script>
   <script src="public.js"></script>
   <script src="admin.js"></script>

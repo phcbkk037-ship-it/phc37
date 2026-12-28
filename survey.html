@@ -78,6 +78,7 @@ html,body{margin:0;height:100%;background:#F3FBEF}
         if (res && res.code === 'already') return message('🙏', rcode ? 'ขอบคุณที่ประเมินค่ะ' : 'ประเมินแล้ววันนี้', res.message, false);
         if (res && res.code === 'closed') return message('🙏', 'ปิดรับคำตอบแล้ว', res.message || 'แบบสอบถามนี้ปิดรับคำตอบแล้ว ขอบคุณที่สนใจค่ะ', false);
         if (res && res.code === 'not_found') return message('🔍', pcode || rcode ? 'ใช้ QR นี้ไม่ได้' : 'ไม่พบแบบสอบถาม', res.message || 'ลิงก์อาจไม่ถูกต้อง', false);
+        if (res && /^maintenance/.test(res.code || '')) return message('🔧', 'ปิดปรับปรุงชั่วคราว', res.message && res.message !== 'ระบบปิดปรับปรุงชั่วคราว' ? res.message : 'กรุณากลับมาตอบอีกครั้งภายหลัง', true);   // 28/12/2569
         return message('⚠️', 'เปิดไม่สำเร็จ', (res && res.message) || 'กรุณาลองใหม่อีกครั้ง', true);
       }
       document.title = (res.person ? 'ประเมิน ' + res.person.name : res.survey.title + (res.survey.room ? ' · ' + res.survey.room.name : '')) + ' · ศบส.37';

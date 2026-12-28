@@ -1,4 +1,4 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-1.9.0 · 21 ธ.ค. 2569 · 1.9.0 แบบสอบถาม: เรื่องแจ้งเตือน (ร้องเรียน / ขอให้ติดต่อกลับ) ดูรายละเอียด + เบอร์โทร + ดำเนินการแล้ว (Edge 2.44.0) · 1.8.0 มาตรฐานการเรียกข้อมูล ชุด 5: ตัวเลขกระดิ่ง/แถบงานรอบนหน้าหลักใช้จำนวนจากเลขรุ่น (Edge 2.43.0 + 52_notice_counts.sql) · โหลดรายการเต็มเมื่อเปิดกระดิ่ง/หน้าเรื่องเท่านั้น · Edge/SQL เก่า = โหลดแบบเดิม · 1.7.0 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-2.0.0 · 28 ธ.ค. 2569 · 2.0.0 เลือกระบบที่ให้แจ้งเตือนต่อคน ใช้ทุกเครื่อง: ปิดแล้วไม่เด้ง ไม่นับในกระดิ่ง ดูได้ในแท็บ "ปิดไว้" · เอาเครื่องที่ไม่ใช้แล้วออกได้ · 1.9.0 แบบสอบถาม: เรื่องแจ้งเตือน (ร้องเรียน / ขอให้ติดต่อกลับ) ดูรายละเอียด + เบอร์โทร + ดำเนินการแล้ว (Edge 2.44.0) · 1.8.0 มาตรฐานการเรียกข้อมูล ชุด 5: ตัวเลขกระดิ่ง/แถบงานรอบนหน้าหลักใช้จำนวนจากเลขรุ่น (Edge 2.43.0 + 52_notice_counts.sql) · โหลดรายการเต็มเมื่อเปิดกระดิ่ง/หน้าเรื่องเท่านั้น · Edge/SQL เก่า = โหลดแบบเดิม · 1.7.0 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
  * 1.5.0: เวชระเบียนออนไลน์ — เปิดคำขอตรงจากแจ้งเตือน · รับเรื่องจากกระดิ่ง
  * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
@@ -16,8 +16,8 @@
   if (!P) return;
   var $ = function (id) { return document.getElementById(id); };
   var S = { v: '', u: 0, data: null, at: 0, bellTab: '', wantTab: '', group: null, loading: null, cnt: null, stale: false };
-  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'LTC (เยี่ยมบ้าน)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['omr', 'เวชระเบียนออนไลน์'], ['task', 'งานของฉัน (งานมอบหมาย)'], ['survey', 'แบบสอบถาม'], ['svy', 'ประเมินเจ้าหน้าที่รายบุคคล'], ['material', 'เบิก–จ่ายวัสดุ']];
-  var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers';
+  var APPS = [['ref', 'ระบบส่งต่อกลาง'], ['ltc', 'ดูแลสุขภาพที่บ้าน (HHC)'], ['ic', 'IC Watch'], ['wbc', 'คลินิกเด็กดี'], ['arv', 'ARV'], ['ncd', 'NCD'], ['adp', 'ผ้าอ้อมผู้ใหญ่'], ['imc', 'IMC'], ['oss', 'อสส.'], ['eld', 'ผู้สูงอายุ'], ['cdc', 'ควบคุมโรค'], ['cnr', 'กลุ่มเสี่ยงชุมชน'], ['lvs', 'ลูกน้ำยุงลาย'], ['ita', 'แจ้งซ่อม'], ['omr', 'เวชระเบียนออนไลน์'], ['vac', 'วัคซีน'], ['survey', 'แบบสอบถาม'], ['svy', 'ประเมินเจ้าหน้าที่รายบุคคล'], ['material', 'เบิก–จ่ายวัสดุ']];
+  var KEY_HINT = 'phc37.pushHint', KEY_SYNC = 'phc37.pushSync', KEY_OPEN = 'phc37.openNotice', KEY_USERS = 'phc37.pushUsers', KEY_EP = 'phc37.pushEp';
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -81,7 +81,7 @@
     return S.loading;
   }
   function find(key) { return ((S.data && S.data.items) || []).filter(function (g) { return g.key === key; })[0] || null; }
-  function counts() { return (!S.stale && S.data && S.data.counts) || S.cnt || (S.data && S.data.counts) || { group: 0, mine: 0 }; }
+  function counts() { return (!S.stale && S.data && S.data.counts) || S.cnt || (S.data && S.data.counts) || { group: 0, mine: 0, mute: 0 }; }
   function tasks() { return (window.PHC37Tasks && window.PHC37Tasks.summary && window.PHC37Tasks.summary()) || null; }
   function tasksUnread() { return (window.PHC37Tasks && window.PHC37Tasks.unread) ? window.PHC37Tasks.unread() : 0; }
   /** ตัวเลขกระดิ่ง = แจ้งเตือนงานเดิมที่ยังไม่อ่าน + ผู้ป่วย/รายการที่มีเรื่องยังไม่เปิดดู */
@@ -143,22 +143,38 @@
     if (S.stale || !S.data) load(); else check(false);   // 1.8.0 รายการเต็มโหลดตอนเปิดกระดิ่ง
   }
   function renderBellTab() {
-    var c = counts(), n = { group: c.group || 0, mine: c.mine || 0, other: tasksUnread() };
+    var c = counts(), n = { group: c.group || 0, mine: c.mine || 0, other: tasksUnread(), mute: (c.mute || 0) + mutedNotifs() };
+    if (S.bellTab === 'mute' && !n.mute) S.bellTab = 'mine';
     Array.prototype.forEach.call(document.querySelectorAll('[data-nf-tab]'), function (b) {
       var k = b.getAttribute('data-nf-tab');
       b.classList.toggle('active', k === S.bellTab);
       b.setAttribute('aria-selected', String(k === S.bellTab));
       var x = b.querySelector('.badge'); x.textContent = n[k]; x.hidden = !n[k];
+      if (k === 'mute') b.hidden = !n.mute;   // 2.0.0 แสดงเมื่อมีเรื่องของระบบที่ปิดไว้เท่านั้น
     });
-    var other = S.bellTab === 'other';
-    $('nf-list').hidden = !other;
+    var other = S.bellTab === 'other', mute = S.bellTab === 'mute', nl = $('nf-list');
+    nl.hidden = !(other || mute); nl.setAttribute('data-f', S.bellTab);
     $('nf-readall').hidden = !other;
     var box = $('nf-notice'); box.hidden = other; box.textContent = '';
+    listEmpty();
     if (other) return;
+    if (mute) {
+      var info = el('p', 'nc-mute-note', 'ระบบที่คุณปิดแจ้งเตือนไว้ ไม่เด้งและไม่นับในตัวเลขกระดิ่ง ');
+      info.appendChild(btn('btn btn-ghost btn-sm', 'เปลี่ยน', function () { $('dlg-notif').close(); openPushDlg(); }));
+      box.appendChild(info);
+    }
     if ((S.stale || !S.data) && P.token()) { box.appendChild(el('p', 'empty', 'กำลังโหลด…')); return; }
     var items = ((S.data && S.data.items) || []).filter(function (g) { return g.tab === S.bellTab; });
-    if (!items.length) { box.appendChild(el('p', 'empty', S.bellTab === 'group' ? 'ไม่มีเรื่องรอรับในกลุ่มงานของคุณ' : 'ไม่มีเรื่องที่ต้องดำเนินการ')); return; }
+    if (!items.length) { if (!mute) box.appendChild(el('p', 'empty', S.bellTab === 'group' ? 'ไม่มีเรื่องรอรับในกลุ่มงานของคุณ' : 'ไม่มีเรื่องที่ต้องดำเนินการ')); return; }
     items.forEach(function (g) { box.appendChild(rowOf(g)); });
+  }
+
+  /** รายการแจ้งเตือนงานเดิม (tasks.js วาดใน #nf-list) ของระบบที่ปิดไว้ */
+  function mutedNotifs() { return document.querySelectorAll('#nf-list .nf-item.mute').length; }
+  function listEmpty() {
+    var nl = $('nf-list'), old = nl.querySelector('.nf-none'); if (old) old.remove();
+    if (S.bellTab !== 'other' || !nl.querySelector('.nf-item')) return;
+    if (!nl.querySelector('.nf-item:not(.mute)')) nl.appendChild(el('p', 'empty nf-none', 'ยังไม่มีการแจ้งเตือน'));
   }
 
   // ---------- หน้าต่างผู้ป่วย 1 ราย: แต่ละเรื่อง ----------
@@ -293,7 +309,6 @@
   function b64e(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function reg() { return navigator.serviceWorker.ready; }
   function getSub() { if (!pushSupported()) return Promise.resolve(null); return reg().then(function (r) { return r.pushManager.getSubscription(); }).catch(function () { return null; }); }
-  function myApps() { try { var a = JSON.parse(lget('phc37.pushApps') || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } }
   /** ผู้ใช้ที่เปิดแจ้งเตือนไว้ในเครื่องนี้ (เปิดครั้งเดียวต่อคนต่อเครื่อง · คนอื่นในเครื่องเดียวกันต้องเปิดเอง) */
   function pushUsers() { try { var a = JSON.parse(lget(KEY_USERS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function pushUserSet(on) {
@@ -305,8 +320,8 @@
   function iEnabled() { return pushUsers().indexOf(me()) >= 0; }
   function sendSub(sub) {
     var j = sub.toJSON();
-    return call('notice.subscribe', { endpoint: j.endpoint, keys: j.keys, device: deviceLabel(), apps: myApps() }).then(function (r) {
-      if (r && r.ok) { lset(KEY_SYNC, me() + '|' + new Date().toISOString().slice(0, 10)); pushUserSet(true); }
+    return call('notice.subscribe', { endpoint: j.endpoint, keys: j.keys, device: deviceLabel(), oldEndpoint: lget(KEY_EP) || '' }).then(function (r) {
+      if (r && r.ok) { lset(KEY_EP, j.endpoint); lset(KEY_SYNC, me() + '|' + new Date().toISOString().slice(0, 10)); pushUserSet(true); }
       return r;
     });
   }
@@ -400,15 +415,11 @@
     var st = $('np-state'), body = $('np-body');
     st.textContent = 'กำลังตรวจสอบ…'; body.hidden = true;
     swVersion().then(function (v) { $('np-swver').textContent = v ? 'ตัวรับแจ้งเตือนในเครื่องนี้: รุ่น ' + v : ''; });
+    prefsLoad();
     var ios = isIos() && !standalone();
     $('np-ios').hidden = !ios;
     if (!pushSupported() && !ios) { st.textContent = '⚠️ เบราว์เซอร์นี้ไม่รองรับแจ้งเตือนเด้ง — ลองใช้ Chrome / Edge / Safari (iPhone ต้องเพิ่มไปหน้าจอโฮม)'; return; }
     if (ios) { st.textContent = '📱 ยังเปิดจากเบราว์เซอร์ — ต้องเพิ่มไปหน้าจอโฮมก่อน'; return; }
-    var apps = myApps(), boxes = $('np-apps'); boxes.textContent = '';
-    APPS.forEach(function (a) {
-      var l = el('label', 'check'), i = el('input'); i.type = 'checkbox'; i.value = a[0]; i.checked = !apps || apps.indexOf(a[0]) >= 0;
-      l.appendChild(i); l.appendChild(el('span', null, a[1])); boxes.appendChild(l);
-    });
     getSub().then(function (sub) {
       body.hidden = false;
       var on = !!sub && Notification.permission === 'granted' && iEnabled();
@@ -416,14 +427,33 @@
       $('np-toggle').textContent = on ? 'ปิดแจ้งเตือนในเครื่องนี้' : 'เปิดแจ้งเตือนในเครื่องนี้';
       $('np-toggle').className = 'btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary');
       $('np-toggle').disabled = Notification.permission === 'denied' && !on;
-      $('np-test').hidden = !on; $('np-save').hidden = !on;
+      $('np-test').hidden = !on;
       call('notice.devices', { endpoint: sub ? sub.endpoint : '' }).then(function (r) {
         var ul = $('np-devs'); ul.textContent = '';
         ((r && r.devices) || []).forEach(function (x) {
-          ul.appendChild(el('li', null, (x.current ? '📍 ' : '') + x.device + ' · เปิดเมื่อ ' + P.fmtTime(x.createdAt) + (x.lastOkAt ? ' · ส่งล่าสุด ' + P.fmtTime(x.lastOkAt) : '')));
+          var li = el('li'); li.appendChild(el('span', null, (x.current ? '📍 เครื่องนี้: ' : '') + x.device + ' · เปิดเมื่อ ' + P.fmtTime(x.createdAt) + (x.lastOkAt ? ' · ส่งล่าสุด ' + P.fmtTime(x.lastOkAt) : '')));
+          if (!x.current && x.id) li.appendChild(btn('btn btn-ghost btn-sm', 'เอาออก', function (ev) {   // 2.0.0 เครื่องเก่าที่ไม่ใช้แล้ว
+            var bb = ev.currentTarget; bb.disabled = true;
+            call('notice.unsubscribe', { deviceId: x.id }, true).then(function (q) { if (q && q.ok) { li.remove(); P.toast('เอาเครื่องนั้นออกแล้ว ไม่ส่งแจ้งเตือนไปอีก'); } else { bb.disabled = false; P.toast((q && q.message) || 'ไม่สำเร็จ', 'err'); } });
+          }));
+          ul.appendChild(li);
         });
         if (!ul.childNodes.length) ul.appendChild(el('li', 'muted', 'ยังไม่มีเครื่องที่เปิดแจ้งเตือน'));
       });
+    });
+  }
+  /** 2.0.0 ระบบที่ให้แจ้งเตือน: เก็บที่บัญชี มีผลทุกเครื่อง ทั้งแบบเด้งและตัวเลขกระดิ่ง */
+  function prefsLoad() {
+    var box = $('np-apps'), sv = $('np-save'); box.textContent = ''; sv.hidden = true;
+    box.appendChild(el('p', 'muted small', 'กำลังโหลด…'));
+    call('notice.prefs').then(function (r) {
+      box.textContent = '';
+      if (!r || !r.ok) { box.appendChild(el('p', 'muted small', (r && r.message) || 'โหลดไม่สำเร็จ')); return; }
+      APPS.forEach(function (a) {
+        var l = el('label', 'check'), i = el('input'); i.type = 'checkbox'; i.value = a[0]; i.checked = (r.mute || []).indexOf(a[0]) < 0;
+        l.appendChild(i); l.appendChild(el('span', null, a[1])); box.appendChild(l);
+      });
+      sv.hidden = false;
     });
   }
   function wirePushDlg() {
@@ -438,10 +468,13 @@
       }).then(function () { b.disabled = false; openPushDlg(); });
     });
     $('np-save').addEventListener('click', function () {
-      var sel = Array.prototype.filter.call($('np-apps').querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
-      if (!sel.length) { P.toast('เลือกอย่างน้อย 1 ระบบ หรือกด "ปิดแจ้งเตือนในเครื่องนี้"', 'err'); return; }
-      lset('phc37.pushApps', JSON.stringify(sel.length === APPS.length ? null : sel));
-      getSub().then(function (sub) { return sub ? sendSub(sub) : null; }).then(function (r) { P.toast(r && r.ok ? 'บันทึกระบบที่ให้เด้งแล้ว' : 'บันทึกไม่สำเร็จ', r && r.ok ? undefined : 'err'); });
+      var b = $('np-save'), mute = Array.prototype.filter.call($('np-apps').querySelectorAll('input'), function (i) { return !i.checked; }).map(function (i) { return i.value; });
+      b.disabled = true;
+      call('notice.prefs', { mute: mute }, true).then(function (r) {
+        b.disabled = false;
+        P.toast((r && r.message) || 'บันทึกไม่สำเร็จ', r && r.ok ? undefined : 'err');
+        if (r && r.ok) { S.v = ''; S.stale = true; check(true); if (window.PHC37Tasks) window.PHC37Tasks.refresh(true); }
+      });
     });
     $('np-test').addEventListener('click', function () {
       var b = $('np-test'); b.disabled = true;
@@ -561,6 +594,7 @@
     refresh: function (force) { var j = check(!!force); pushKeepAlive(false); return j; },
     badge: badge,
     unread: function () { return S.u || 0; },
+    listDrawn: function () { if ($('dlg-notif').open) renderBellTab(); },
     renderStrip: renderStrip,
     bellOpen: bellOpen,
     openBell: openBell,
@@ -578,7 +612,7 @@
       }).catch(function () {});
     },
     openSettings: openPushDlg,
-    version: 'PHC37-PWA-NOTICE-1.8.0'
+    version: 'PHC37-PWA-NOTICE-2.0.0'
   };
   init();
 })();

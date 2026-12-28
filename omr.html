@@ -882,7 +882,7 @@ html.p37b-on #loading{visibility:hidden!important}
   // ---------------- วาด ----------------
   function render() {
     var v = document.getElementById('view'); v.textContent = '';
-    var el = (V[S.scr] || V.home)(); v.appendChild(el);
+    var el = (S.maint && S.scr === 'home' ? V.maint : V[S.scr] || V.home)(); v.appendChild(el);
     var b = v.querySelector('.body'); if (S.anim && b) b.classList.add(S.anim); S.anim = '';
     window.scrollTo(0, 0);
     if (/^f\d$/.test(S.scr)) markNeed(v);
@@ -891,7 +891,13 @@ html.p37b-on #loading{visibility:hidden!important}
   var q = new URLSearchParams(location.search), t = digits(q.get('t'));
   /** 2.4.0 นับผู้เข้าชม: ครั้งแรกของวันในเครื่องนี้ส่ง nv:1 (จำแค่วันที่ในเครื่อง · ไม่มีไอดี ไม่มีข้อมูลส่วนบุคคล) */
   var nv = 0; try { var td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); if (localStorage.getItem('phc37.omr.seen') !== td) { localStorage.setItem('phc37.omr.seen', td); nv = 1; } } catch (e) { nv = 0; }
-  api('omr.pubBoot', nv ? { nv: 1 } : {}).then(function (r) { S.boot = r && r.ok ? r : { on: true }; if (S.scr === 'home') render(); });
+  /** 28/12/2569 ปิดปรับปรุง: บอกตั้งแต่เปิดหน้า ไม่ให้กรอกทั้งแบบแล้วส่งไม่ได้ */
+  function boot() { return api('omr.pubBoot', nv ? { nv: 1 } : {}).then(function (r) {
+    nv = 0; S.maint = r && !r.ok && /^maintenance/.test(r.code || '') ? (r.message || 'ระบบปิดปรับปรุงชั่วคราว') : '';
+    S.boot = r && r.ok ? r : { on: true }; if (S.scr === 'home') render(); }); }
+  V.maint = function () { return phone([h('div', { class: 'card', style: 'text-align:center;padding:26px 18px', role: 'status' }, [h('div', { style: 'font-size:46px;line-height:1.2', text: '🔧' }), h('h2', { style: 'margin:8px 0 6px', text: 'ปิดปรับปรุงชั่วคราว' }),
+    h('p', { style: 'margin:0 0 16px', text: S.maint === 'ระบบปิดปรับปรุงชั่วคราว' ? 'กรุณากลับมาทำรายการอีกครั้งภายหลัง' : S.maint }), btn('ลองใหม่', '', function (e) { var d = busy(e, 'กำลังตรวจสอบ…'); boot().then(d); })])]); };
+  boot();
   if (t.length === 6) openStatus(t.slice(0, 3) + ' ' + t.slice(3));
   else if (q.get('v')) openVac();
   else render();

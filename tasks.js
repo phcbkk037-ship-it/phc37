@@ -633,7 +633,7 @@
       if (!r.ok) { wrap.textContent = r.message; return; }
       if (!r.items.length) { wrap.appendChild(el('p', 'empty', 'ยังไม่มีการแจ้งเตือน')); return; }
       r.items.forEach(function (n) {
-        var b = el('button', 'nf-item' + (n.read ? '' : ' unread')); b.type = 'button';
+        var b = el('button', 'nf-item' + (n.read ? '' : ' unread') + (n.mute ? ' mute' : '')); b.type = 'button';
         b.appendChild(el('span', 'nf-icon', NF_ICON[n.kind] || '🔔'));
         var tx = el('span', 'nf-text');
         tx.appendChild(el('b', null, n.title));
@@ -647,6 +647,7 @@
         });
         wrap.appendChild(b);
       });
+      if (window.PHC37Notice && window.PHC37Notice.listDrawn) window.PHC37Notice.listDrawn();   // 28/12/2569 แยกของระบบที่ปิดแจ้งเตือนไว้
     });
   }
   $('btn-bell').addEventListener('click', openNotif);

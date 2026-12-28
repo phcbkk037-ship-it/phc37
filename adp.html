@@ -1000,9 +1000,10 @@ tr.row-dirty td:first-child{box-shadow:inset 3px 0 0 var(--phc-warning)}
 .rc2{display:inline-flex;gap:8px}.rc2 button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--phc-border-input);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--phc-ink);transition:background .2s,color .2s,transform .12s}.rc2 button:active:not(:disabled){transform:scale(.94)}.rc2 button:disabled{cursor:not-allowed}.rc2 button:disabled:not(.y):not(.r){color:var(--phc-ink-2);background:var(--phc-surface-2)}
 .rc2 .y{background:var(--phc-primary);border-color:var(--phc-primary);color:#fff}.rc2 .r{background:var(--phc-danger);border-color:var(--phc-danger);color:#fff}
 .dts{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}.dts i{width:13px;height:13px;border-radius:50%;border:2px solid var(--phc-primary)}.dts i.f{background:var(--phc-primary)}.dts i.w{animation:gsCu .45s}
-#mTop{display:none}html.mk #mTop{display:block}html.mk .content{padding:14px 14px 118px!important}html.mk .page-head h2{display:none}html.mk .page-head p{font-size:16px;color:var(--m-ink2)}
+html.mk-fix #content{padding:14px 14px 18px}html.mk-fix #content .grid>*,html.mk-fix #content .card{min-width:0}html.mk .page-head h2{display:none}html.mk .page-head p{font-size:16px;color:var(--m-ink2)}
 html.mk .rc2{display:flex}html.mk .rc2 button{flex:1;min-height:50px;border-radius:15px;border-color:var(--m-line)}html.mk .rc2 .y{background:var(--m-deep);border-color:var(--m-deep)}html.mk .rc2 .r{background:#FFE1DC;color:#92281C;border:2px solid #B23A2C}
-html.mk .save-bar{bottom:96px;border-radius:20px}html.mk .save-bar .grow{flex:1 1 100%}html.mk .save-bar .phc-btn{flex:1 1 auto}
+/* 2.74.0 แบบนิ่ง: แถบบันทึกอยู่ติดเหนือเมนูล่างเสมอ (ไม่ใช้ sticky ที่ลอยตามเนื้อหา) · แฟ้มผู้รับอยู่เหนือเมนูล่าง */
+html.mk-fix #content:has(.save-bar){padding-bottom:calc(var(--sbh,130px) + 14px)}html.mk .save-bar{position:fixed;left:0;right:0;bottom:calc(var(--nav,66px) + var(--sab,0px));margin:0;border:0;border-top:1px solid #E6DACF;border-radius:0;box-shadow:none;padding:9px 14px}html.mk .save-bar .grow{flex:1 1 100%}html.mk .save-bar .phc-btn{flex:1 1 auto;min-height:52px}html.mk #regPanel.m-open{bottom:calc(var(--nav,66px) + var(--sab,0px));z-index:40}html.mk #regPanel.m-open .dp-back{display:none}
 @media(prefers-reduced-motion:reduce){.stp *,.gfl,.dts i{animation:none!important;transition:none!important}}
 
 /* ปฏิทิน พ.ศ. */
@@ -1106,6 +1107,7 @@ table.t td .chip.slot{white-space:nowrap}
 }
 @media(max-width:560px){.g4,.g3{grid-template-columns:1fr 1fr}.toolbar .phc-input,.toolbar .phc-select{min-width:0;width:100%}.kpair{grid-template-columns:1fr}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pubq{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px}.pubq .q{flex:none;width:200px;min-height:200px;border:1px solid var(--line,#E2E8E4);border-radius:14px;padding:6px;background:#fff;display:grid;place-items:center;text-align:center}.pubq .q svg{width:100%;height:auto;display:block}.pubq .t{flex:1 1 260px;min-width:0}.pubq p{margin:0 0 8px}.pubq .lk{overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;font-weight:600}.pubq .actions{display:flex;flex-wrap:wrap;gap:8px}.pubq a.phc-btn{text-decoration:none}@media(max-width:560px){.pubq .q{margin:0 auto}}
 </style>
 <link rel="stylesheet" href="mkit.css">
 <style id="phc37-ecg-boot">
@@ -1160,7 +1162,6 @@ window.addEventListener('error',function(e){ try{ if(window.__adpBooted) return;
   <div class="backdrop" id="backdrop" onclick="toggleSide(false)"></div>
   <main class="main">
     <header class="topbar"><button class="hamb" type="button" onclick="toggleSide(true)" aria-label="เมนู">☰</button><h1 id="pageTitle">ภาพรวม</h1><span class="chip tone-success" id="fyBadge"></span></header>
-    <div id="mTop"></div>
     <div class="content" id="content"></div>
   </main>
 </div>
@@ -1300,7 +1301,7 @@ function go(page){
   document.body.classList.remove('m-lock');
   S.page=page; try{ sessionStorage.setItem('adp3.page',page); }catch(e){}
   document.querySelectorAll('#nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-  $('pageTitle').textContent=TITLES[page]; closeModal(); mob();
+  $('pageTitle').textContent=TITLES[page]; closeModal(); if(page==='rounds'){ S.round=null; S.canRec=false; } if(page!=='registry'){ const p=$('regPanel'); if(p) p.classList.remove('m-open'); } mob();
   ({dashboard:()=>renderDashboard(false),status:renderStatus,registry:renderRegistry,reserve:renderReserve,assess:renderAssess,rounds:renderRounds,follow:renderFollow,reports:renderReports,settings:renderSettings}[page])();
 }
 function loading(msg){ const m=(typeof msg!=='undefined'&&msg)||'กำลังโหลด…'; let rows=''; for(let k=0;k<6;k++) rows+='<span class="phc-sk" style="height:16px;width:'+[92,78,85,70,88,64][k]+'%"></span>';
@@ -1493,8 +1494,8 @@ function drawVacant(){
 /* 1.2.0 เปิดแฟ้มทันที (แคชในหน้า + ไม่รอเวชระเบียนกลาง) แล้วตรวจเวชระเบียนกลางเบื้องหลัง */
 function isNarrow(){ return window.matchMedia?window.matchMedia('(max-width:1100px)').matches:window.innerWidth<=1100; }
 function backBar(){ return '<div class="dp-back"><button type="button" class="phc-btn phc-btn--ghost phc-btn--sm" onclick="closePanelMobile()">‹ กลับไปรายชื่อ</button></div>'; }
-function openPanelMobile(){ const p=$('regPanel'); if(!p||!isNarrow()) return; p.classList.add('m-open'); document.body.classList.add('m-lock'); }
-function closePanelMobile(){ const p=$('regPanel'); if(p){ p.classList.remove('m-open'); p.innerHTML=''; } document.body.classList.remove('m-lock'); S.sel=''; drawRegistry(); }
+function openPanelMobile(){ const p=$('regPanel'); if(!p||!isNarrow()) return; p.classList.add('m-open'); document.body.classList.add('m-lock'); mob(); }
+function closePanelMobile(){ const p=$('regPanel'); if(p){ p.classList.remove('m-open'); p.innerHTML=''; } document.body.classList.remove('m-lock'); S.sel=''; drawRegistry(); mob(); }
 function putDetail(d){ if(!d||!d.recipient) return; S.dcache=S.dcache||{}; S.dcache[d.recipient.RecipientID]=d; const k=Object.keys(S.dcache); if(k.length>30) delete S.dcache[k[0]]; }
 async function openRecipient(id, keep){
   S.sel=id; if(S.page!=='registry'){ S.wantOpen=true; go('registry'); return; }
@@ -1970,7 +1971,7 @@ async function renderStatus(){
 }
 function drawStatus(){
   const D=S.gst, ed=can('add'), both=!!S.gsBoth, was=S.gsWas||{}, hot=S.gsHot||{}; S.gsHot=null;
-  $('content').innerHTML=`<div class="page-head"><div><h2>สถานะทั้งกลุ่ม</h2><p>คือสิ่งที่ประชาชนเห็นเมื่อตรวจสอบด้วยเลขบัตร · ${ed?'กดขั้นที่ต้องการ ทุกคนในกลุ่มเปลี่ยนพร้อมกัน':'ดูได้อย่างเดียว'}</p></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>สถานะทั้งกลุ่ม</h2><p>คือสิ่งที่ประชาชนเห็นเมื่อตรวจสอบด้วยเลขบัตร · ${ed?'กดขั้นที่ต้องการ ทุกคนในกลุ่มเปลี่ยนพร้อมกัน':'ดูได้อย่างเดียว'}</p></div><button type="button" class="phc-btn phc-btn--secondary" onclick="pubQrModal()">QR ให้ประชาชน</button></div>
     ${ed?`<button type="button" class="gsw" role="switch" aria-checked="${both}" onclick="S.gsBoth=!S.gsBoth;this.setAttribute('aria-checked',S.gsBoth);document.querySelectorAll('.gcard').forEach(x=>x.classList.toggle('lk',S.gsBoth))"><i></i>เปลี่ยนกลุ่ม A และ B พร้อมกัน</button>`:''}
     ${['A','B'].map(g=>{ const x=D.groups[g], z=x.step/3*100, a=was[g]===undefined?z:was[g]/3*100, r=x.round, past=r&&keyOf(r.RoundDate)<=D.today, busy=r&&(r.counts.received+r.counts.absent+r.counts.held)>0;
       return `<section class="card gcard ${both?'lk':''}"><div class="gh"><h3>${GROUP_TH[g]}</h3><span class="chip grp-${g}">${x.people} คน</span></div>
@@ -2008,16 +2009,20 @@ async function gsSave(withDate){
   try{ const d=await api('apiSaveGroupStatus',p); closeModal(); S.gst={groups:d.groups,today:d.today}; S.rounds=null; S.dash=d.dashboard; S.gsHot={}; A.G.forEach(g=>S.gsHot[g]=1); updateBadges(); if(S.page==='status') drawStatus(); toast(A.nm+' เปลี่ยนสถานะแล้ว '+A.n+' คน'); }
   catch(e){ setBusy(b,false); if($('gsE')) er(e.message); else toast(e.message,true); }
 }
-/* ---------- 2.72.0 มือถือ (mkit แบบ A+C): หัวหน้า + เมนูล่าง ---------- */
+/* ---------- 2.74.0 มือถือแบบนิ่ง (mkit 1.1): แถบบน + เมนูล่าง ---------- */
 const MOB_MORE=[['dashboard','ภาพรวม'],['assess','ส่งประเมิน'],['follow','ต้องติดตาม'],['reports','รายงาน'],['settings','ตั้งค่า']];
 function mob(){
-  if(!window.MK||!document.documentElement.classList.contains('mk')||!S.user) return;
-  const d=S.dash||{}, t=S.page==='rounds'&&S.round?'รอบแจก':TITLES[S.page];
-  $('mTop').innerHTML=MK.head({title:t,sub:d.fy?'ผ้าอ้อมผู้ใหญ่ · ปีงบประมาณ '+d.fy:'ผ้าอ้อมผู้ใหญ่',back:'goGateway()',backLabel:'กลับหน้าหลัก'});
-  MK.nav([{k:'status',t:'สถานะ',ic:'check',go:"go('status')"},{k:'rounds',t:'รอบแจก',ic:'box',n:(d.needClose||[]).length,go:"go('rounds')"},{k:'registry',t:'ทะเบียน',ic:'doc',go:"go('registry')"},{k:'reserve',t:'สำรอง',ic:'clip',n:(d.slots||{}).reserve,go:"go('reserve')"},{k:'more',t:'เพิ่มเติม',ic:'more',n:d.owedPersons,go:'mobMore()'}],MOB_MORE.some(x=>x[0]===S.page)?'more':S.page);
+  if(!window.MK||!MK.on||!S.user) return;
+  const d=S.dash||{}, rd=S.page==='rounds'&&S.round, pn=S.page==='registry'&&document.querySelector('#regPanel.m-open');
+  MK.page({key:pn?'registry':(rd?'rounds:'+S.round.round.RoundID:S.page), title:pn?'แฟ้มผู้รับผ้าอ้อม':(rd?'บันทึกรอบแจก':(S.page==='dashboard'?'ผ้าอ้อมผู้ใหญ่':TITLES[S.page])),
+    back:pn?'closePanelMobile()':(rd?"go('rounds')":(S.page==='status'?'goGateway()':(MOB_MORE.some(x=>x[0]===S.page)?'mobMore()':"go('status')"))), backLabel:S.page==='status'?'กลับหน้าหลัก':'กลับ', act:rd&&S.canRec?rdAct():null});
+  const more=MOB_MORE.some(x=>x[0]===S.page);
+  MK.nav([{k:'status',t:'สถานะ',ic:'check',go:"go('status')"},{k:'rounds',t:'รอบแจก',ic:'box',n:(d.needClose||[]).length,go:"go('rounds')"},{k:'registry',t:'ทะเบียน',ic:'doc',go:"go('registry')"},{k:'reserve',t:'สำรอง',ic:'clip',n:(d.slots||{}).reserve,go:"go('reserve')"},{k:'more',t:'เพิ่มเติม',ic:'more',n:d.owedPersons,go:'mobMore()'}],more?'more':S.page,!more&&!rd&&!pn);
 }
-if(window.MK) MK.onChange=mob;
-function mobMore(){ openModal('เพิ่มเติม',MOB_MORE.filter(x=>x[0]!=='settings'||can('edit')).map(x=>`<button type="button" class="m-it" onclick="go('${x[0]}')"><b>${x[1]}</b></button>`).join(''),'','sm'); }
+/* บันทึกค้างอยู่: ผลวันแจก / ลำดับรายชื่อสำรอง → ถามก่อนออก */
+if(window.MK){ MK.onChange=mob;
+  MK.guard=()=>S.page==='rounds'&&S.round&&Object.keys(S.edits||{}).length?MK.ask('ผลการรับที่เลือกไว้ '+Object.keys(S.edits).length+' คน '):(S.page==='reserve'&&S.resOrder?MK.ask('ลำดับที่จัดใหม่').then(ok=>{ if(ok) S.resOrder=null; return ok; }):null); }
+function mobMore(){ openModal('เพิ่มเติม',MOB_MORE.filter(x=>x[0]!=='settings'||can('edit')).map(x=>`<button type="button" class="m-it" style="min-height:58px" onclick="go('${x[0]}')"><b class="m-g1">${x[1]}</b>${x[0]==='follow'&&(S.dash||{}).owedPersons?`<span class="m-tag m-c-r">${S.dash.owedPersons} คน</span>`:''}${MK.icon('next',20)}</button>`).join('')+`<button type="button" class="m-it" style="min-height:58px" onclick="goGateway()"><b class="m-g1">กลับเมนูหลัก PHC37</b>${MK.icon('home',20)}</button>`,'','sm'); }
 
 /* =====================================================================
  * รอบแจก
@@ -2056,15 +2061,18 @@ async function openRound(id){
 function drawRound(){
   const v=S.round, r=v.round, c=v.counts, closed=r.Status==='CLOSED', canRec=can('add')&&(!closed||can('edit'))&&r.RoundDate<=v.today; S.edits=S.edits||{};
   const rows=v.rows.map(x=>roundRow(x,canRec)).join('');
+  /* มือถือแบบนิ่ง: ปุ่ม "บันทึกผล" อยู่แถบเหนือเมนูล่าง (mob) · ปุ่มรองอยู่เหนือรายชื่อ */
+  const mk=!!(window.MK&&MK.on), b2=!closed?'<button class="phc-btn phc-btn--secondary" onclick="markAllReceived()">ที่เหลือทั้งหมด = ญาติรับ</button>':'', b3=!closed?'<button class="phc-btn phc-btn--secondary" onclick="closeRoundAsk()">ปิดรอบ</button>':(can('edit')?'<button class="phc-btn phc-btn--edit" onclick="reopenRound()">เปิดรอบอีกครั้ง</button>':''); S.canRec=canRec;
   const ex=v.excluded;
   $('content').innerHTML=`<div class="page-head"><div><h2>รอบแจก ${esc(shortDate(r.RoundDate))} · ${esc(GROUP_TH[r.GroupCode])}</h2><p>${esc(r.RoundTime||'')} น. · ${esc(r.Place||'')} · รอบที่ ${r.seqNo}/${r.seqTotal} ของปีงบ ${r.fy} ${closed?chip('ปิดรอบแล้ว','neutral'):''}</p></div>
     <div class="actions"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="go('rounds')">‹ รอบทั้งหมด</button><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printRound()">🖨️ พิมพ์รายชื่อ (ช่องลงชื่อ)</button>${can('add')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="roundForm(S.round.round)">✏️ แก้ไขรอบ</button>`:''}${(S.user&&S.user.isAdmin)&&!c.received&&!c.absent&&!(c.held&&closed)?'<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="deleteRound()">🗑️ ลบรอบ</button>':''}</div></div>
     <div class="grid g4"><div class="stat"><span>รายชื่อในรอบ</span><b>${c.total}</b><i></i></div><div class="stat good"><span>รับแล้ว</span><b>${c.received}</b></div><div class="stat ${c.absent+c.held?'bad':''}"><span>ไม่มาตามนัด</span><b>${c.absent+c.held}</b><i>→ ค้างรับ + ต้องติดตาม</i></div><div class="stat ${c.pending?'warn':''}"><span>ยังไม่บันทึก</span><b>${c.pending}</b></div></div>
     ${r.RoundDate>v.today?`<div class="alert-row i" style="margin-top:12px">ยังไม่ถึงวันแจก — รายชื่อนี้คำนวณจากสิทธิ์ ณ วันแจก (พิมพ์ไว้โทรแจ้งได้) · บันทึกผลได้ตั้งแต่วันแจก</div>`:''}
     ${ex.full?`<p class="muted small">ครบ ${S.settings.MAX_PER_YEAR} ครั้งในปีงบแล้ว ${ex.full} คน (ไม่อยู่ในรายชื่อ)</p>`:''}
+    ${canRec&&mk?`<div class="actions" style="margin-top:12px">${b2}${b3}</div>`:''}
     <div class="table-wrap" style="margin-top:12px"><table class="t rt"><thead><tr><th>ผู้รับ</th><th>รับแล้วในปีงบ</th><th>ผลวันแจก</th><th class="hide-sm">หมายเหตุ</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">ไม่มีผู้มีสิทธิ์ในรอบนี้</td></tr>'}</tbody></table></div>
-    ${canRec?`<div class="save-bar"><span class="grow muted small" id="dirtyInfo"></span>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="markAllReceived()">ที่เหลือทั้งหมด = ญาติรับ</button>':''}<button class="phc-btn" id="rsSave" onclick="saveRoster()">✅ บันทึกผล</button>${!closed?'<button class="phc-btn phc-btn--secondary" onclick="closeRoundAsk()">ปิดรอบ</button>':(can('edit')?'<button class="phc-btn phc-btn--edit" onclick="reopenRound()">เปิดรอบอีกครั้ง</button>':'')}</div>`:''}`;
-  dirtyInfo();
+    ${canRec&&!mk?`<div class="save-bar"><span class="grow muted small" id="dirtyInfo"></span>${b2}<button class="phc-btn" id="rsSave" onclick="saveRoster()">✅ บันทึกผล</button>${b3}</div>`:''}`;
+  mob(); dirtyInfo();
 }
 /** จุดนับครั้งที่รับในปีงบ (x.count = ไม่รวมรอบนี้) */
 function dots(x,now){ const m=x.max||S.settings.MAX_PER_YEAR||5, n=Math.min(m,(x.count||0)+(now?1:0)); return `<span class="dts" aria-hidden="true">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''} ${now&&i===n-1?'w':''}"></i>`).join('')}</span><span class="nowrap">${n} จาก ${m}</span>`; }
@@ -2083,7 +2091,8 @@ function rEdit(id,k,v,quiet){
   if(!quiet){ const tr=$('rr_'+id); if(tr) tr.outerHTML=roundRow(x,true); } else { const tr=$('rr_'+id); if(tr) tr.classList.add('row-dirty'); }
   dirtyInfo();
 }
-function dirtyInfo(){ const el=$('dirtyInfo'); if(!el) return; const n=Object.keys(S.edits||{}).length; el.classList.toggle('idle',!n); el.textContent=n?('มีการเปลี่ยนแปลง '+n+' รายการ ยังไม่บันทึก'):'เลือก "ญาติรับ" หรือ "ไม่มาตามนัด" แล้วกดบันทึกผลครั้งเดียว'; }
+function rdAct(){ const n=Object.keys(S.edits||{}).length; return {note:n?'เลือกแล้ว '+n+' คน':'แตะผลของแต่ละคน',btn:'บันทึกผล',id:'rsSave',off:!n,go:'saveRoster()'}; }
+function dirtyInfo(){ if(window.MK&&MK.on&&S.page==='rounds'&&S.round&&S.canRec) MK.act(rdAct()); const el=$('dirtyInfo'); if(!el) return; const n=Object.keys(S.edits||{}).length; el.classList.toggle('idle',!n); el.textContent=n?('มีการเปลี่ยนแปลง '+n+' รายการ ยังไม่บันทึก'):'เลือก "ญาติรับ" หรือ "ไม่มาตามนัด" แล้วกดบันทึกผลครั้งเดียว'; }
 function markAllReceived(){ S.round.rows.forEach(x=>{ if(x.record) return; const c=curOf(x); if(!c.Status) S.edits[x.RecipientID]=Object.assign({},c,{Status:'RECEIVED',ReceiverType:'PROXY'}); }); drawRound(); }
 async function saveRoster(silent){
   const items=Object.keys(S.edits||{}).map(id=>Object.assign({RecipientID:id},S.edits[id])).filter(x=>x.Status);
@@ -2164,8 +2173,24 @@ function renderSettings(){
   const s=S.settings, f=[['MAX_PER_YEAR','รับได้กี่ครั้งต่อปีงบประมาณ','ครั้ง'],['YEAR_END_MONTH','เริ่มเตือนใกล้สิ้นปีงบตั้งแต่เดือนที่ 1-9 (8 = ส.ค.)',''],['QUOTA_A','จำนวนผู้รับกลุ่ม A สูงสุด','คน'],['QUOTA_B','จำนวนผู้รับกลุ่ม B สูงสุด','คน'],['QUOTA_RESERVE','จำนวนรายชื่อสำรองสูงสุด','คน']];
   $('content').innerHTML=`<div class="page-head"><div><h2>ตั้งค่า</h2><p>ค่ากติกาของระบบ (มีผลกับการคำนวณสิทธิ์ทันที)</p></div></div>
     <div class="card" style="max-width:760px"><div class="form-grid">${f.map(x=>field(x[1]+(x[2]?' ('+x[2]+')':''),`<input class="phc-input" type="number" min="0" id="set_${x[0]}" value="${esc(s[x[0]])}">`)).join('')}${field('สถานที่แจกตั้งต้น',`<input class="phc-input" id="set_ROUND_PLACE" value="${esc(s.ROUND_PLACE)}">`)}${field('เวลาแจกตั้งต้น',`<input class="phc-input" id="set_ROUND_TIME" value="${esc(s.ROUND_TIME)}">`)}</div>
-    <div class="actions" style="margin-top:14px"><button class="phc-btn" id="setSave" onclick="saveSettings()">บันทึก</button></div></div>`;
+    <div class="actions" style="margin-top:14px"><button class="phc-btn" id="setSave" onclick="saveSettings()">บันทึก</button></div></div>
+    <div class="card" style="max-width:760px;margin-top:14px"><b>ให้ประชาชนตรวจสอบสถานะเอง</b><div id="pubq">${pubQrHtml()}</div></div>`;
+  pubQrDraw();
 }
+/* 28/12/2569 QR / ลิงก์หน้าประชาชน (dpr.html) · สร้างในเครื่อง ไม่เรียกข้อมูล */
+const pubUrl=()=>location.href.split(/[?#]/)[0].replace(/[^\/]*$/,'')+'dpr.html';
+function pubQrHtml(){ return `<div class="pubq"><div class="q" id="pubqS" role="img" aria-label="QR หน้าตรวจสอบสถานะผ้าอ้อม"><p class="muted small">กำลังสร้าง QR…</p></div><div class="t"><p>สแกนแล้วกรอกเลขบัตรประชาชน 13 หลักของผู้รับผ้าอ้อม เห็นเฉพาะสถานะและวันนัด</p><p class="lk">${esc(pubUrl())}</p>
+  <div class="actions"><button type="button" class="phc-btn" onclick="pubCopy(this)">คัดลอกลิงก์</button><button type="button" class="phc-btn phc-btn--secondary" onclick="pubSave('png')">บันทึก PNG</button><button type="button" class="phc-btn phc-btn--secondary" onclick="pubSave('svg')">บันทึก SVG</button><a class="phc-btn phc-btn--secondary" href="${esc(pubUrl())}" target="_blank" rel="noopener">เปิดดูหน้า</a></div></div></div>`; }
+let PUBQ='';
+function pubQrDraw(){ const go=()=>{ const q=window.qrcode(0,'M'); q.addData(pubUrl()); q.make(); PUBQ=q.createSvgTag({cellSize:8,margin:4,scalable:true}); const b=$('pubqS'); if(b) b.innerHTML=PUBQ; };
+  if(window.qrcode) return go(); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=go;
+  s.onerror=()=>{ const b=$('pubqS'); if(b) b.innerHTML='<p class="muted small">สร้าง QR ไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่ ลิงก์ยังคัดลอกได้</p>'; }; document.head.appendChild(s); }
+function pubQrModal(){ openModal('QR ให้ประชาชน',pubQrHtml(),''); pubQrDraw(); }
+function pubCopy(b){ const u=pubUrl(), ok=()=>toast('คัดลอกลิงก์แล้ว'), old=()=>{ const t=document.createElement('textarea'); t.value=u; t.style.cssText='position:fixed;opacity:0'; b.parentNode.appendChild(t); t.select(); let y=false; try{ y=document.execCommand('copy'); }catch(e){} t.remove(); y?ok():toast('คัดลอกไม่ได้ กดค้างที่ลิงก์เพื่อคัดลอก',true); };
+  navigator.clipboard?navigator.clipboard.writeText(u).then(ok,old):old(); }
+function pubSave(k){ if(!PUBQ) return toast('QR ยังไม่พร้อม',true); const n='QR_ตรวจสอบสถานะผ้าอ้อม.'+k, dl=x=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(x); a.download=n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
+  if(k==='svg') return dl(new Blob([PUBQ],{type:'image/svg+xml'}));
+  const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=2048; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,2048,2048); x.imageSmoothingEnabled=false; x.drawImage(i,0,0,2048,2048); c.toBlob(dl); }; i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(PUBQ); }
 async function saveSettings(){ const p={}; ['MAX_PER_YEAR','YEAR_END_MONTH','QUOTA_A','QUOTA_B','QUOTA_RESERVE','ROUND_PLACE','ROUND_TIME'].forEach(k=>p[k]=$('set_'+k).value.trim()); const b=$('setSave'); setBusy(b,true);
   try{ const d=await api('apiSaveSettings',p); S.settings=d.settings; S.dash=d.dashboard; updateBadges(); toast('บันทึกการตั้งค่าแล้ว'); S.list=null; S.reserve=null; }catch(e){ toast(e.message,true); } finally{ setBusy(b,false); } }
 

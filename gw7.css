@@ -432,7 +432,7 @@ body.maint-locked { overflow: hidden; }
 .nc-bell-h { font-size: 14px; margin: 6px 0; color: #334155; }
 .np-state { font-weight: 600; }
 .np-h { font-size: 15px; margin: 14px 0 6px; }
-.np-apps { display: flex; flex-direction: column; gap: 4px; }
+.np-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
 .np-devs { margin: 0; padding-left: 18px; font-size: 14px; }
 .np-acts { justify-content: flex-start; }
 .nca-h { margin: 14px 0 4px; font-size: 15px; }
@@ -458,5 +458,29 @@ body.maint-locked { overflow: hidden; }
 #dlg-notif .nc-tab { white-space: nowrap; padding: 8px 6px; }
 @media (max-width: 420px) { #dlg-notif .nc-tab { font-size: 13px; } }
 
-/* 2.66.0 มือถือ แบบ A+C (mkit): แถบบนสีเดียวกับหัวของระบบที่ทำหน้าจอมือถือใหม่แล้ว */
-@media (max-width: 860px) { body:has(#view-material:not([hidden])) .gw7-top, body:has(#view-itasset:not([hidden])) .gw7-top { background: #0D3B36; } }
+/* 2.74.0 มือถือแบบนิ่ง (mkit 1.1): แถบบนแถบเดียวกับเว็บลูก · ทั้งหน้าไม่เลื่อน เว็บลูกเลื่อนเฉพาะเนื้อหาของตัวเอง */
+.gw7-ic { width: 46px; height: 46px; border: 0; border-radius: 14px; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; padding: 0; }
+.gw7-ic[hidden], .gw7-acts[hidden] { display: none; }
+.gw7-acts { display: flex; gap: 2px; }
+.gw7-sab { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
+html.gw7-still, html.gw7-still body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.gw7-still .gw7-main { position: fixed; inset: 0; z-index: 20; background: #0D3B36; }
+html.gw7-still .gw7-top { flex: none; position: relative; height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 7px 0; gap: 2px; background: #0D3B36; color: #fff; border-bottom: 0; }
+html.gw7-still .gw7-title { color: #fff; font-family: Sarabun, "Noto Sans Thai", sans-serif; font-size: 20px; padding-left: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.gw7-still .gw7-ic { color: #fff; }
+html.gw7-still .gw7-ic.on { background: #FFD9C7; color: #0D3B36; }
+html.gw7-still .gw7-ic:active { filter: brightness(1.2); }
+html.gw7-still .gw7-user { display: none; }
+html.gw7-still .gw7-bell { width: 46px; height: 46px; background: transparent; border-color: transparent; color: #fff; }
+html.gw7-still .gw7-bell .bell-badge { top: 1px; right: 0; }
+html.gw7-still .gw7-container { flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+html.gw7-still .gw7-container > .mr-view:not([hidden]) { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+html.gw7-still .mr-view > .mr-note { flex: none; }
+html.gw7-still .mr-view > .mr-frame { flex: 1; min-height: 0; height: auto !important; background: #FFF8EF; }
+html.gw7-still .dash-bar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+/* 28/12/2569 ระบบที่ปิดแจ้งเตือนไว้ (แท็บ "ปิดไว้") · เอาเครื่องเก่าออก */
+#nf-list[data-f="other"] .nf-item.mute, #nf-list[data-f="mute"] .nf-item:not(.mute) { display: none; }
+.nc-mute-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 6px; padding: 8px 12px; border-radius: 10px; background: #F1F5F9; color: #334155; font-size: 14px; }
+.np-devs li { padding: 3px 0; }
+.np-devs li .btn { margin-left: 8px; }

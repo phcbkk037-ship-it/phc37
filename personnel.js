@@ -406,9 +406,9 @@
     // ปุ่มล่าง
     x.foot.appendChild(btn('ยกเลิก', '', x.close));
     if (canWrite) {
-      var save = btn('บันทึก', 'pri', function () { doSave(); }); save.id = 'pf-save'; x.foot.appendChild(save);
+      var save = btn('บันทึก', 'pri', function () { doSave(false); }); save.id = 'pf-save'; x.foot.appendChild(save);
     }
-    function doSave() {
+    function doSave(sure) {
       if (S.saving) return;
       if (!F.first.value.trim() || !F.last.value.trim()) { P.toast('กรุณาระบุชื่อและนามสกุล', 'err'); (F.first.value.trim() ? F.last : F.first).focus(); return; }
       if (isNew && F.create.value === 'true' && !F.username.value.trim()) { P.toast('กรุณาระบุชื่อผู้ใช้ก่อนสร้างบัญชี', 'err'); F.username.focus(); return; }
@@ -421,11 +421,13 @@
       };
       if (hasAcc) { data.role = F.role.value; data.accountStatus = F.acc.value; data.email = F.email.value; }
       if (isNew && F.create.value === 'true') { data.createAccount = true; data.username = F.username.value.trim(); }
+      if (sure === true) data.confirmDuplicate = true;   // 28/12/2569 ยืนยันแล้วว่าเป็นคนละคนที่ชื่อเหมือนกัน
       // 1.2.0 ไม่ส่งชุมชน → ผู้รับผิดชอบชุมชนคงตามหน้า "พื้นที่และผู้รับผิดชอบ"
       S.saving = true; save.disabled = true; save.textContent = 'กำลังบันทึก…';
       call('personnel.save', { record: data }).then(function (r) {
         S.saving = false; save.disabled = false; save.textContent = 'บันทึก';
         if (!guard(r)) return;
+        if (!r.ok && r.code === 'duplicate_person') { askDuplicate(r, function () { doSave(true); }, function (id) { x.close(); editRow(id); }); return; }
         if (!r.ok) { P.toast(r.message || 'บันทึกไม่สำเร็จ', 'err'); return; }
         x.close();
         P.toast(r.message);
@@ -436,6 +438,20 @@
     setTimeout(function () { (isNew ? F.first : (canWrite ? F.first : x.d)).focus(); }, 30);
   }
 
+  /** 28/12/2569 ชื่อซ้ำในทะเบียน: เปิดคนเดิมมาแก้ หรือยืนยันว่าเป็นคนละคน */
+  function askDuplicate(r, go, open) {
+    var x = modal('มีชื่อนี้ในทะเบียนแล้ว', 'narrow');
+    x.body.appendChild(el('p', null, 'ถ้าเป็นคนเดียวกัน ให้เปิดรายการเดิมแล้วแก้ไข ไม่ต้องเพิ่มใหม่ เพราะรายชื่อในทุกระบบจะซ้ำ'));
+    (r.matches || []).forEach(function (m) {
+      var c = el('div', 'psn-dup'), t = el('div');
+      t.appendChild(el('b', null, m.fullName));
+      t.appendChild(el('div', 'psn-sub', [m.position || 'ไม่ระบุตำแหน่ง', m.hasAccount ? 'มีบัญชีผู้ใช้' : 'ยังไม่มีบัญชีผู้ใช้', m.active ? '' : 'ปิดสถานะแล้ว'].filter(Boolean).join(' · ')));
+      c.appendChild(t); c.appendChild(btn('เปิดรายการนี้', 'pri', function () { x.close(); open(m.id); }));
+      x.body.appendChild(c);
+    });
+    x.foot.appendChild(btn('กลับไปแก้ชื่อ', '', x.close));
+    x.foot.appendChild(btn('คนละคน บันทึกต่อ', '', function () { x.close(); go(); }));
+  }
   function showTemp(t) {
     var x = modal('รหัสผ่านชั่วคราวของบัญชีใหม่', 'narrow');
     var b = el('div', 'psn-pw');

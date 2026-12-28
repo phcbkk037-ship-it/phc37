@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th" class="mk"><head><meta charset="utf-8"><title>ตรวจสอบสถานะผ้าอ้อม · ศบส.37</title>
 <meta name="robots" content="noindex">
-<!-- PHC37 PWA — dpr.html (PHC37-DPR-1.0.0 · 24 ธ.ค. 2569) ประชาชนตรวจสอบสถานะผ้าอ้อมด้วยเลขบัตร 13 หลัก (ไม่ต้องเข้าสู่ระบบ · Edge dpr.pubFind)
+<!-- PHC37 PWA — dpr.html (PHC37-DPR-1.1.0 · 28 ธ.ค. 2569 บอกชัดเมื่อระบบปิดปรับปรุง · 1.0.0 · 24 ธ.ค. 2569) ประชาชนตรวจสอบสถานะผ้าอ้อมด้วยเลขบัตร 13 หลัก (ไม่ต้องเข้าสู่ระบบ · Edge dpr.pubFind)
      เลขบัตรไม่ถูกเก็บในเครื่องและไม่อยู่ในลิงก์ · แสดงเฉพาะชื่อ กลุ่ม สถานะทั้งกลุ่ม และวันนัด -->
 <link rel="icon" href="icons/icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,6 +55,7 @@ label{font-size:23px;font-weight:700;display:block;line-height:1.35}
 .rw{display:flex;gap:11px;align-items:center;margin-top:11px;font-size:22px;font-weight:700;line-height:1.35}.rw svg{flex:none;width:30px;height:30px}
 .late{background:#FFE1DC;color:#7D2015;border-radius:14px;padding:10px 13px;margin-top:12px;font-weight:700;font-size:21px;line-height:1.4}.big{font-size:22px;line-height:1.45;font-weight:600}
 .tel{display:flex;gap:12px;align-items:center;justify-content:center;min-height:66px;border-radius:16px;border:2px solid var(--g);background:#fff;color:var(--gd);font-weight:800;font-size:23px;text-decoration:none;margin-top:6px;line-height:1.25}.tel svg{width:30px;height:30px;flex:none}.tel small{display:block;font-size:17px;font-weight:600}
+.mt{border-color:#D49A00;background:var(--y);color:var(--yd);text-align:center;padding:18px 16px;margin-bottom:16px}.mt svg{width:76px;height:76px}.mt h2{font-size:27px;font-weight:800;padding:4px 0}.mt p{margin:0 0 10px}
 .bk{width:100%;background:none;min-height:54px;margin-top:8px;text-decoration:underline;color:var(--gd);font-weight:600}
 </style>
 <section class="v" id="v1" hidden><div id="res"></div>
@@ -89,9 +90,15 @@ function look(){if(busy)return;if(cid.length<13)return say(`ยังไม่�
  const u=(window.PHC37_CONFIG||{}).API_URL;if(!u)return say('ยังไม่ได้ตั้งค่าระบบ',1);
  busy=true;$('cid').blur();$('go').classList.add('wait');$('go').innerHTML='<span class="sp"></span>กำลังตรวจสอบ';
  const ab=window.AbortController?new AbortController():null,tm=setTimeout(()=>ab&&ab.abort(),25000);
- fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'dpr.pubFind',data:{cid}}),signal:ab?ab.signal:undefined}).then(x=>x.json()).then(r=>{if(!r||!r.ok)throw{m:r&&(r.code==='busy'||r.code==='invalid')?r.message:''};result(r)})
+ fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'dpr.pubFind',data:{cid}}),signal:ab?ab.signal:undefined}).then(x=>x.json()).then(r=>{if(r&&!r.ok&&/^maintenance/.test(r.code))return closed(r.message);if(!r||!r.ok)throw{m:r&&(r.code==='busy'||r.code==='invalid')?r.message:''};result(r)})
  .catch(e=>say(e&&e.m||'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง',1)).then(()=>{clearTimeout(tm);busy=false;$('go').classList.remove('wait');$('go').textContent='ตรวจสอบ'})}
+/* ระบบปิดปรับปรุง: บอกตั้งแต่เปิดหน้า (public.status) หรือเมื่อกดตรวจสอบ · มีเบอร์โทรและปุ่มลองใหม่ */
+function closed(m){$('v0').hidden=true;$('v1').hidden=false;$('v1').classList.remove('in');void $('v1').offsetWidth;$('v1').classList.add('in');scrollTo(0,0);$('bk').hidden=true;
+ $('res').innerHTML=`<div class="bx mt" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 7a4.500 4.500 0 0 1 6-4l-3 3 1.500 2.500L21 8a4.500 4.500 0 0 1-6 4l-8 8.500-3.500-3.500z"/></svg><h2>ปิดปรับปรุงชั่วคราว</h2><p class="big">${m&&m!=='ระบบปิดปรับปรุงชั่วคราว'?E(m):n('กรุณากลับมาตรวจสอบ')+n('อีกครั้งภายหลัง')}</p><p class="big">${n('ข้อมูลการลงทะเบียน')}${n('ของท่านยังอยู่ครบ')}</p><button class="go" id="mt">ลองใหม่</button></div>`;
+ $('mt').onclick=()=>{$('mt').classList.add('wait');$('mt').innerHTML='<span class="sp"></span>กำลังตรวจสอบ';status().then(on=>{if(!on){$('bk').hidden=false;$('bk').click()}else if($('mt')){$('mt').classList.remove('wait');$('mt').textContent='ลองใหม่'}})}}
+function status(){const u=(window.PHC37_CONFIG||{}).API_URL;if(!u)return Promise.resolve(false);
+ return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'public.status',data:{}})}).then(x=>x.json()).then(r=>{const m=r&&r.maintenance;if(m&&m.on){closed(m.text);return true}return false}).catch(()=>false)}
 $('go').onclick=look;$('bk').onclick=()=>{T.forEach(clearTimeout);T=[];$('v1').hidden=true;$('v0').hidden=false;$('v0').classList.add('in');$('res').innerHTML='';cid='';show();scrollTo(0,0);$('cid').focus()};
 window.addEventListener('pageshow',e=>{if(e.persisted)$('bk').click()});
-show();
+show();status();
 }</script></body></html>

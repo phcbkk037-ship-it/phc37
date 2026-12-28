@@ -1,0 +1,145 @@
+/* PHC37 PWA — welcome.css (PHC37-WELCOME-1.0.0 · 28 ธ.ค. 2569) อนิเมชันหน้าเปิดเว็บ / เข้าสู่ระบบ / สมัคร / ลืมรหัสผ่าน
+ * ใช้ทุกขนาดจอ (คอมพิวเตอร์ · ไอแพต · มือถือ) · เฉพาะหน้าเหล่านี้ หน้าทำงานเป็นแบบนิ่ง · เครื่องที่ตั้งลดการเคลื่อนไหว = ไม่เล่น
+ * แบบ: claude/PHC37_Welcome_Animation.md */
+@keyframes wl-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes wl-dn { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes wl-pop { 0% { transform: scale(.3); opacity: 0; } 65% { transform: scale(1.12); opacity: 1; } }
+@keyframes wl-draw { from { stroke-dashoffset: 100; } }
+@keyframes wl-shake { 12% { transform: translateX(-9px); } 30% { transform: translateX(8px); } 48% { transform: translateX(-6px); } 66% { transform: translateX(5px); } 84% { transform: translateX(-2px); } }
+.wl-shake { animation: wl-shake .42s cubic-bezier(.36, .07, .19, .97); }
+.wl-up { animation: wl-up .4s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both; }
+.wl-pop { animation: wl-pop .42s cubic-bezier(.2, .9, .3, 1) var(--d, 0s) both; }
+.wl-tick { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; animation: wl-draw .26s ease-out var(--d, .2s) both; }
+
+/* ---------- หน้าเปิดเว็บ: เส้นชีพจรเต็มความกว้างจอ ยอดอยู่ใต้ตรา ---------- */
+.boot { overflow: hidden; }
+.boot-bg { position: absolute; inset: 0; background: var(--bg); transition: opacity .35s; }
+.boot-card { position: absolute; left: 50%; top: 50%; width: min(100vw, 460px); max-width: none; transform: translate(-50%, -50%); gap: 0; height: 330px; justify-content: flex-start; }
+.boot-hb { position: relative; flex: none; }
+.boot-hb .boot-logo { position: relative; z-index: 1; display: block; width: 96px; height: 96px; border-radius: 23px; animation: wl-beat .5s ease-out .06s; }
+.boot-hb i { position: absolute; inset: 0; border: 3px solid var(--brand); border-radius: 23px; opacity: 0; animation: wl-ring .8s ease-out .06s; }
+.boot-hb i + i { display: none; }
+@keyframes wl-beat { 30% { transform: scale(1.13); } 55% { transform: scale(.97); } 75% { transform: scale(1.03); } }
+@keyframes wl-ring { 0% { opacity: .8; } 100% { transform: scale(2.1); opacity: 0; } }
+.wl-line { position: absolute; left: 0; right: 0; top: calc(50% - 82px); height: 150px; overflow: hidden; }
+.wl-line svg { position: absolute; left: 50%; top: 0; width: 3200px; height: 150px; margin-left: -1600px; fill: none; stroke: var(--brand); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.wl-line.base { clip-path: inset(0 100% 0 0); animation: wl-reveal .85s linear .6s forwards; }
+.wl-line.base svg { stroke: #BFE0C6; }
+.wl-line.run { clip-path: inset(0 100% 0 -30%); animation: wl-run 1.6s linear 1.45s infinite; }
+@keyframes wl-reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes wl-run { from { clip-path: inset(0 100% 0 -30%); } to { clip-path: inset(0 -30% 0 100%); } }
+.boot-name { margin-top: 122px; font-size: 27px; font-weight: 700; color: var(--primary); line-height: 1.25; }
+.boot-name small { display: block; font-size: 16px; font-weight: 500; color: var(--text-2); }
+.boot .boot-text { margin-top: 12px; animation: wl-up .3s 1.5s both; }
+.boot:not(.full) .boot-name { visibility: hidden; }
+/* เปิดครั้งแรกของวัน: เส้นวิ่งตั้งแต่แรก ตราเต้นเมื่อเส้นถึง */
+.boot.full .wl-line.base { animation-delay: 0s; }
+.boot.full .wl-line.base svg { stroke: var(--brand); animation: wl-fade 1s 1.3s forwards; }
+@keyframes wl-fade { to { stroke: #BFE0C6; } }
+.boot.full .boot-hb .boot-logo, .boot.full .boot-hb i { animation-delay: .43s; }
+.boot.full .boot-hb i + i { display: block; animation-delay: .55s; }
+.boot.full .boot-name { animation: wl-up .4s cubic-bezier(.2, .8, .2, 1) .5s both; }
+/* ออกจากหน้าเปิด */
+.boot.go { pointer-events: none; }
+.boot.go .boot-bg, .boot.go .wl-line, .boot.go .boot-name, .boot.go .boot-text { opacity: 0; transition: opacity .3s; animation-play-state: paused; }
+/* ไม่มีอินเทอร์เน็ต: เส้นขาด */
+.wl-cut { display: none; }
+.boot.fail .wl-line { display: none; }
+.boot.fail .wl-line.wl-cut { display: block; }
+.boot.fail .wl-cut path + path { stroke: var(--danger); }
+.boot.fail .boot-hb i { display: none; }
+.boot.fail .boot-logo { animation: none; }
+.boot.fail .boot-name { display: none; }
+.boot.fail .boot-text { animation: none; margin-top: 122px; font-size: 21px; font-weight: 700; }
+.boot.fail .boot-fail { width: 100%; padding: 0 26px; }
+.boot.fail .boot-fail .btn { width: 100%; max-width: 320px; min-height: 50px; }
+@media (min-width: 700px) {
+  .boot-card { height: 380px; }
+  .boot-hb .boot-logo { width: 120px; height: 120px; border-radius: 28px; }
+  .boot-hb i { border-radius: 28px; }
+  .boot-name { font-size: 34px; margin-top: 126px; }
+  .boot-name small { font-size: 19px; }
+  .wl-line { top: calc(50% - 82px); }
+}
+
+/* ---------- ปุ่มระหว่างรอ: เส้นชีพจรวิ่งในปุ่ม · ผิด = กากบาทแดง ---------- */
+.btn.wl-wait { position: relative; overflow: hidden; color: transparent !important; opacity: 1; }
+.btn .wl-ecg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.wl-ecg .b { opacity: .28; }
+.wl-ecg .r { stroke-dasharray: 26 74; animation: wl-ecg 1.05s linear infinite; }
+@keyframes wl-ecg { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -74; } }
+.wl-ecg .x { display: none; }
+.btn.wl-wait.wl-bad { background: var(--danger) !important; border-color: var(--danger) !important; }
+.wl-bad .wl-ecg .b, .wl-bad .wl-ecg .r { display: none; }
+.wl-bad .wl-ecg .x { display: block; }
+
+/* ---------- หน้าเข้าสู่ระบบ: การ์ดไม่ขยับเมื่อมีข้อความ ---------- */
+.login-main { justify-content: flex-start; padding-top: max(20px, calc(50vh - 338px)); }
+@supports (height: 1dvh) { .login-main { padding-top: max(20px, calc(50dvh - 338px)); } }
+.wl-slot { min-height: 66px; margin-top: 10px; display: flex; align-items: center; justify-content: center; }
+.wl-slot .alert { width: 100%; margin: 0; display: flex; gap: 9px; align-items: flex-start; line-height: 1.45; font-size: 16px; animation: wl-dn .28s cubic-bezier(.2, .8, .2, 1) both; }
+.wl-slot .alert::before { content: ''; flex: none; width: 20px; height: 20px; margin-top: 2px; background: currentColor; -webkit-mask: var(--wl-ic) center / contain no-repeat; mask: var(--wl-ic) center / contain no-repeat;
+  --wl-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8v5M12 16.5v.1M12 3l9.5 17h-19z'/%3E%3C/svg%3E"); }
+.wl-slot .alert.info::before { --wl-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+.wl-slot .alert:not([hidden]) ~ .hint { display: none; }
+.wl-slot .hint { margin: 0; }
+.field.wl-err input, .field.wl-err .select, .field.wl-err textarea { border-color: var(--danger); background-color: #FFF8F7; }
+.wl-msg { display: block; margin-top: 5px; color: var(--danger); font-size: 15px; font-weight: 500; line-height: 1.45; animation: wl-dn .25s both; }
+.wl-msg button { font: inherit; color: var(--primary); font-weight: 700; text-decoration: underline; background: none; border: 0; padding: 4px 0; min-height: 36px; cursor: pointer; }
+/* คำเตือนระหว่างพิมพ์: ภาษาไทย · อีเมล · Caps Lock */
+.wl-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 7px; padding: 9px 11px; border-radius: 11px; background: var(--warn-soft); color: #6E3C00; font-size: 15px; font-weight: 500; line-height: 1.35; animation: wl-dn .28s cubic-bezier(.2, .8, .2, 1) both; }
+.wl-hint > span:last-of-type { flex: 1; }
+.wl-hint button { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.wl-key { position: relative; flex: none; width: 40px; height: 34px; perspective: 200px; }
+.wl-key i { position: absolute; inset: 0; border-radius: 8px; background: #fff; box-shadow: 0 3px 0 #D9B98B; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 18px; backface-visibility: hidden; animation: wl-k1 2.4s infinite; }
+.wl-key i + i { animation-name: wl-k2; transform: rotateX(180deg); }
+@keyframes wl-k1 { 0%, 35% { transform: none; } 50%, 85% { transform: rotateX(-180deg); } 100% { transform: rotateX(-360deg); } }
+@keyframes wl-k2 { 0%, 35% { transform: rotateX(180deg); } 50%, 85% { transform: none; } 100% { transform: rotateX(-180deg); } }
+
+/* ---------- แผงสถานะในการ์ด: ล็อก · ปิดปรับปรุง · ส่งคำขอแล้ว · ส่งจดหมาย · ตั้งรหัสแล้ว ---------- */
+.wl-panel { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.wl-panel h2 { font-size: 22px; line-height: 1.35; margin: 10px 0 4px; }
+.wl-panel p { color: var(--text-2); margin: 0; line-height: 1.5; }
+.wl-panel p b { color: var(--text); }
+.wl-panel .btn { margin-top: 14px; }
+.wl-ic { width: 112px; height: 112px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.wl-ic svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.wl-ic.r { background: var(--danger-soft); color: var(--danger); } .wl-ic.y { background: #FFF0D2; color: var(--warn); } .wl-ic.g { background: var(--primary-soft); color: var(--primary); }
+.wl-shut { animation: wl-shut .5s cubic-bezier(.3, 1.4, .5, 1) .25s both; } @keyframes wl-shut { from { transform: translateY(-5px); } }
+.wl-open { transform-origin: 16px 11px; transform: rotate(24deg); animation: wl-open .5s cubic-bezier(.3, 1.4, .5, 1) .2s both; } @keyframes wl-open { from { transform: none; } }
+.wl-wrench { animation: wl-wrench 1s ease-in-out .2s 2; } @keyframes wl-wrench { 25% { transform: rotate(-24deg); } 70% { transform: rotate(12deg); } }
+.wl-plane { position: relative; width: 316px; max-width: 100%; height: 150px; margin: 0 auto; }
+.wl-plane svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.wl-trail { fill: none; stroke: #9CCBA8; stroke-width: 2.5; stroke-dasharray: 3 8; stroke-linecap: round; clip-path: inset(-20px 0 -20px 0); animation: wl-trail .85s ease-in both; } @keyframes wl-trail { from { clip-path: inset(-20px 100% -20px 0); } }
+.wl-fly { width: 54px; height: 54px; opacity: 0; offset-path: path("M20 118C90 128 120 20 185 58S270 60 316 2"); offset-rotate: auto; animation: wl-fly .9s ease-in; } @keyframes wl-fly { 0% { offset-distance: 0%; opacity: 0; } 8%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.wl-steps { list-style: none; text-align: left; margin: 14px auto 4px; padding: 0; max-width: 380px; }
+.wl-steps li { position: relative; padding: 0 0 16px 50px; line-height: 1.4; }
+.wl-steps b { display: block; } .wl-steps small { font-size: 15px; color: var(--text-2); overflow-wrap: anywhere; }
+.wl-steps li::before { content: ''; position: absolute; left: 16px; top: 36px; bottom: 0; width: 3px; border-radius: 2px; background: var(--line); } .wl-steps li:last-child::before { display: none; }
+.wl-dot { position: absolute; left: 0; top: 0; width: 35px; height: 35px; border-radius: 50%; background: #E8EDE9; color: var(--text-2); display: flex; align-items: center; justify-content: center; font-weight: 700; } .wl-dot.g { background: var(--primary); color: #fff; }
+.wl-mail { height: 150px; display: flex; align-items: center; justify-content: center; } .wl-mail svg { overflow: visible; }
+.wl-letter { animation: wl-letter .45s ease-in both; } @keyframes wl-letter { from { transform: translateY(-46px); } }
+.wl-flap { transform-origin: 60px 24px; animation: wl-flap .28s ease-in .42s both; } @keyframes wl-flap { from { transform: scaleY(0); } }
+.wl-back { visibility: hidden; animation: wl-back .42s both; } @keyframes wl-back { 0%, 99% { visibility: visible; } }
+.wl-mail.fly svg { animation: wl-send .5s cubic-bezier(.6, -.2, .8, .5) both; } @keyframes wl-send { to { transform: translate(210px, -240px) rotate(14deg) scale(.5); opacity: 0; } }
+/* ช่องรหัส 6 หลัก: ช่องกรอกจริงช่องเดียว (วาง/เติมจาก SMS ได้) วาดเป็น 6 ช่อง */
+.wl-code { position: relative; display: block; }
+.wl-code input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: text; }
+.wl-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.wl-boxes i { height: 54px; border: 1.5px solid var(--line); border-radius: 11px; background: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 25px; font-weight: 700; color: var(--text); }
+.wl-boxes i.on { border-color: var(--primary); } .wl-boxes i.on span { animation: wl-pop .2s both; }
+.wl-code input:focus ~ .wl-boxes i.at { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(21, 112, 58, .15); }
+.wl-boxes.bad i { border-color: var(--danger); color: var(--danger); background: #FFF8F7; } .wl-boxes i.ok { background: var(--primary); border-color: var(--primary); color: #fff; transition: background .15s; }
+
+/* ---------- เข้าสำเร็จ: แผ่นเขียวเปิดจากปุ่ม ---------- */
+.wl-done { position: fixed; inset: 0; z-index: 3500; background: var(--primary); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; cursor: pointer; animation: wl-disc .38s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes wl-disc { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150% at var(--x) var(--y)); } }
+.wl-done.off { animation: wl-lift .34s cubic-bezier(.5, 0, .8, .4) both; } @keyframes wl-lift { to { transform: translateY(-101%); } }
+.wl-done .wl-ok { width: 104px; height: 104px; border-radius: 50%; background: #fff; color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.wl-done b { font-size: 26px; line-height: 1.3; } .wl-done span.nm { font-size: 18px; color: #D3EFDA; }
+@media (min-width: 700px) { .wl-done .wl-ok { width: 128px; height: 128px; } .wl-done b { font-size: 34px; } .wl-done span.nm { font-size: 22px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .boot *, .wl-shake, .wl-up, .wl-pop, .wl-tick, .wl-slot .alert, .wl-msg, .wl-hint, .wl-key i, .wl-panel *, .wl-boxes *, .wl-done, .wl-done *, .wl-ecg .r { animation: none !important; transition: none !important; }
+  .wl-line.base { clip-path: none; } .wl-line.run { display: none; }
+}
