@@ -1,16 +1,18 @@
-/* PHC37 REF-W 1.0.0 (PWA 2.75.0 · 28/12/2569) — ระบบส่งต่อกลาง: หน้า "งานส่งต่อ" แบบใหม่
-   - รายชื่อซ้าย รายละเอียดขวา · แต่ละใบมีปุ่มหลักปุ่มเดียว (รับทราบ → บันทึกผล) · มือถือใช้แถบแบบนิ่ง (mkit)
-   - โหลดเฉพาะใบที่ยังไม่จบ (refcUiWork) · ใบที่จบแล้ว/ประวัติ/ค้นหา โหลดเมื่อเปิดดู
+/* PHC37 REF-W 2.0.0 (PWA 2.77.0 · 29/12/2569) — ระบบส่งต่อกลาง: หน้า "งานส่งต่อ" แบบ ก+ข (ผู้ใช้เลือก 29 ธ.ค. 2569)
+   - คอมพิวเตอร์/ไอแพตแนวนอน: สามช่อง รอรับทราบ | รับทราบ | เสร็จแล้ว ปุ่มอยู่บนการ์ด กดแล้วการ์ดเคลื่อนข้ามช่อง · กดชื่อ = รายละเอียดด้านขวา
+   - มือถือ/ไอแพตแนวตั้ง (mkit): 1 คน 1 แถว มีเส้นทาง 3 ขั้น กดแล้วไอคอนวิ่ง · กดชื่อ = ขยายในแถว
+   - ฟอร์มผลของแต่ละกลุ่มงาน (ช่องเดิมทุกช่อง) เปิดในใบเดิม · วาดหน้าใหม่แล้วข้อความที่พิมพ์ไม่หาย
+   - โหลดเฉพาะใบที่ยังไม่จบ (refcUiWork) · ใบที่จบ 30 ใบล่าสุดโหลดครั้งเดียว ไม่โหลดซ้ำถ้าจำนวนไม่เปลี่ยน
    - ส่งใบใหม่ / แก้ไขและส่งใหม่: จดหมายเข้าซอง = กำลังบันทึก · ซองบิน = เซิร์ฟเวอร์ตอบว่าส่งแล้วเท่านั้น
-   - ฟอร์ม กติกา สิทธิ์ ใบพิมพ์ ใช้ของ ref.html เดิมทั้งหมด · Edge รุ่นเก่า (ยังไม่มี refcUiWork) = กลับไปใช้หน้าเดิมเอง
+   - กติกา สิทธิ์ ใบพิมพ์ ใช้ของ ref.html เดิมทั้งหมด · Edge รุ่นเก่า (ยังไม่มี refcUiWork) = กลับไปใช้หน้าเดิมเอง
    ไฟล์นี้โหลดหลัง ref-addon.js และก่อน init() */
 window.RW = {};
 (function () {
   'use strict';
   if (typeof state === 'undefined' || typeof loadReferralWorkspace !== 'function') return;
   const W = window.RW, O = {};
-  ['loadReferralWorkspace', 'searchReferralWorkspace', 'setPage', 'renderCreate', 'renderCreateSuccess_', 'run', 'alertBox', 'doAction', 'submitResultForm', 'submitResultEdit', 'submitEditReferral', 'actCancel', 'actDeleteReferral', 'phc37OpenDetail', 'refcPrefetchWorkspace_', 'sourceDataHtml_'].forEach(k => { O[k] = window[k]; });
-  Object.assign(W, { rows: null, done: { in: 0, out: 0 }, cancelled: { in: 0, out: 0 }, batch: 0, me: null, way: 'in', st: 0, sel: '', kw: '', find: null, dl: {}, kind: 'done', one: null, full: {}, at: 0, off: false, hint: '', lock: false, cid: '', hist: '', more: false });
+  ['loadReferralWorkspace', 'searchReferralWorkspace', 'setPage', 'renderCreate', 'renderCreateSuccess_', 'run', 'alertBox', 'doAction', 'submitResultForm', 'submitResultEdit', 'submitEditReferral', 'actCancel', 'actDeleteReferral', 'phc37OpenDetail', 'refcPrefetchWorkspace_', 'sourceDataHtml_', 'renderResultModal', 'closeResultModal', 'openResultForm', 'collectResultFormPayload'].forEach(k => { O[k] = window[k]; });
+  Object.assign(W, { rows: null, done: { in: 0, out: 0 }, cancelled: { in: 0, out: 0 }, batch: 0, me: null, way: 'in', sel: '', kw: '', find: null, dl: {}, kind: 'done', one: null, full: {}, at: 0, off: false, hint: '', lock: false, cid: '', hist: '', more: false, form: null, fw: '', inl: '', kept: {}, ord: null, mv: '', older: false, showDone: false });
   const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches, mob = () => !!(window.MK && MK.on), z = n => String(n).padStart(2, '0'), wait = ms => new Promise(r => setTimeout(r, ms)), page = () => $('page-workspace');
   const onWork = () => state.currentPage === 'workspace' && !W.more && !W.off, call = (fn, q, bg) => run(fn, [state.sessionToken, q], bg ? { background: true } : undefined);
 
@@ -22,116 +24,168 @@ window.RW = {};
 
   /* ---------- ขั้นของงาน: 1 รอรับทราบ · 2 รับทราบ · 3 เสร็จ · 4 ส่งกลับ · 5 ยกเลิก ---------- */
   const step = r => ({ draft: 1, sent: 1, accepted: 2, in_progress: 2, completed: 3, pulled_back: 3, returned: 4, cancelled: 5 })[r.st] || 1;
-  const NM = { in: { 1: 'รอรับทราบ', 2: 'รับทราบ', 3: 'เสร็จแล้ว', 4: 'ส่งกลับแล้ว' }, out: { 1: 'รอรับทราบ', 2: 'รับทราบแล้ว', 3: 'ได้ผลแล้ว', 4: 'ถูกส่งกลับ' } };
   const all = () => !!(W.me && W.me.all), ways = () => all() ? [['in', 'งานทั้งศูนย์']] : [['in', 'งานเข้า'], ['out', 'งานที่เราส่ง']];
   const mine = w => (W.rows || []).filter(r => w === 'in' ? r.inn : r.out), cnt = (w, s) => s === 3 ? W.done[w] : mine(w).filter(r => step(r) === s).length, open = w => cnt(w, 1) + cnt(w, 2) + (w === 'out' || all() ? cnt(w, 4) : 0);
-  const urgent = r => r.pri === 'urgent' || r.pri === 'high', U = r => r.pri === 'urgent' ? '<span class="rw-u">ด่วนมาก </span>' : r.pri === 'high' ? '<span class="rw-u">เร่งด่วน </span>' : '';
+  const urgent = r => r.pri === 'urgent' || r.pri === 'high';
   const canEdit = () => { const p = state.permission || {}; return !(p.canEdit === false || p.edit === false); };
-  const first = () => { const L = W.way === 'out' ? [4, 1, 2] : [1, 2, 4]; return L.find(s => cnt(W.way, s)) || (cnt(W.way, 3) ? 3 : 1); };
   const why = r => r.why || r.title || r.type || '-';
   const dlKey = () => W.way + ':' + W.kind;
 
   /* ---------- โหลดข้อมูล ---------- */
-  function take(res) { W.rows = res.rows || []; W.done = res.done || W.done; W.cancelled = res.cancelled || W.cancelled; W.batch = res.batchOpen || 0; W.me = res.me || {}; W.at = Date.now(); W.dl = {}; }
+  function take(res) {
+    const same = W.rows && JSON.stringify([W.done, W.cancelled]) === JSON.stringify([res.done, res.cancelled]);   // จำนวนที่จบไม่เปลี่ยน = ใช้รายการที่จบชุดเดิม ไม่โหลดซ้ำ
+    W.rows = res.rows || []; W.done = res.done || W.done; W.cancelled = res.cancelled || W.cancelled; W.batch = res.batchOpen || 0; W.me = res.me || {}; W.at = Date.now(); if (!same) W.dl = {};
+    W.kept = {}; W.mv = ''; W.ord = null;
+    const f = W.form && W.rows.find(r => r.id === W.form.id); if (W.form && (!f || step(f) !== 2)) { W.form = null; say('ใบที่กำลังกรอกผล มีคนในกลุ่มงานทำไปแล้ว', 1); }
+  }
   async function load(bg) {
     let res; try { res = await call('refcUiWork', { tab: 'open' }, bg); } catch (e) { res = { success: false, message: e && e.message || String(e) }; }
     if (!ok(res)) { if (/ไม่รู้จักคำสั่ง/.test(res && res.message || '')) W.off = true; return res || {}; }
     take(res); return res;
   }
+  /** ใบที่จบแล้ว 30 ใบล่าสุด: คอมพิวเตอร์โหลดหลังงานค้างขึ้นแล้ว · มือถือโหลดเมื่อกดดู */
   async function loadDone(moreRows) {
-    const k = dlKey(), had = W.dl[k], off = moreRows && had ? had.rows.length : 0; if (had && !moreRows) return;
+    const k = dlKey(), had = W.dl[k], off = moreRows && had ? had.rows.length : 0; if ((had && !had.err && !moreRows) || !W.me) return;
     let res; try { res = await call('refcUiWork', { tab: 'done', kind: W.kind, dir: W.way, wg: W.me.workGroup, all: all(), offset: off }, true); } catch (e) { res = { message: e && e.message || String(e) }; }
     if (!ok(res)) { W.dl[k] = Object.assign({ rows: [], total: 0 }, had, { err: res.message || 'โหลดไม่สำเร็จ' }); return; }
     const now = W.dl[k]; W.dl[k] = { rows: (off && now ? now.rows : []).concat(res.rows || []), total: res.total, more: res.more };
   }
+  const wantDone = () => { if (W.kw || W.rows === null || (mob() && !W.showDone)) return; const k = dlKey(); if (W.dl[k] && !W.dl[k].err) return; loadDone().then(() => { if (dlKey() === k && onWork()) list(); }); };
   async function loadOne(id) { try { const r = await call('refcUiWork', { tab: 'one', id: id }, true); return ok(r) ? r.row : null; } catch (e) { return undefined; } }
   let findT = 0, findN = 0;
   async function find(deep) {
-    const k = W.kw, n = ++findN; if (k.length < 2) { W.find = null; list(); return; }
+    const k = W.kw, n = ++findN; if (k.length < 2) { W.find = null; draw(true); return; }
     W.find = { wait: true }; frame(); list(); let res; try { res = await call('refcUiWorkFind', { keyword: k, deep: !!deep }, true); } catch (e) { res = { message: e && e.message || String(e) }; }
-    if (n !== findN) return; W.find = ok(res) ? { rows: res.rows, total: res.total, deep: !!deep } : { rows: [], err: res.message || 'ค้นหาไม่สำเร็จ' }; list();
+    if (n !== findN) return; W.find = ok(res) ? { rows: res.rows, total: res.total, deep: !!deep } : { rows: [], err: res.message || 'ค้นหาไม่สำเร็จ' }; frame(); list();
   }
-  function shown() {   // แถวที่กำลังแสดงในรายการ (เรียงแล้ว)
-    if (W.kw) return W.find && W.find.rows || [];
-    if (W.st === 3) return (W.dl[dlKey()] || {}).rows || [];
-    return mine(W.way).filter(r => step(r) === W.st).sort((a, b) => (urgent(b) ? 1 : 0) - (urgent(a) ? 1 : 0) || days(b) - days(a) || (a.id < b.id ? -1 : 1));
+
+  /* ---------- แถวของแต่ละขั้น ---------- */
+  const srt = (a, b) => (urgent(b) ? 1 : 0) - (urgent(a) ? 1 : 0) || days(b) - days(a) || (a.id < b.id ? -1 : 1);
+  const doneDays = r => { const d = dt(r.doneAt || r.upd || r.at); return d ? (Date.now() - d) / 864e5 : 0; };
+  const back4 = () => W.way === 'out' && !all();   // ใบที่ถูกส่งกลับ: ต้นทางต้องแก้ = อยู่บนสุด · ฝั่งรับ/ทั้งศูนย์ = รอแก้ อยู่ท้าย
+  /** แถวในช่องที่ n (1 รอ · 2 รับทราบ · 3 จบ) · null = ยังไม่ได้โหลด */
+  function col(n) {
+    if (W.kw) { const L = W.find && W.find.rows || []; return L.filter(r => { const s = step(r); return n === 1 ? s === 1 || s === 4 : n === 2 ? s === 2 : s === 3 || s === 5; }); }
+    if (n === 3) { const d = W.dl[dlKey()]; return d ? (W.older || W.kind === 'cancelled' ? d.rows : d.rows.filter(r => doneDays(r) <= 31)) : null; }
+    const L = mine(W.way), g = s => L.filter(r => step(r) === s).sort(srt); let R = n === 2 ? g(2) : back4() ? g(4).concat(g(1)) : g(1).concat(g(4));
+    if (W.mv) R = R.filter(r => r.id === W.mv).concat(R.filter(r => r.id !== W.mv)); return R;
   }
-  const byId = id => id ? (W.one && W.one.id === id ? W.one : (W.rows || []).find(r => r.id === id) || shown().find(r => r.id === id) || null) : null;
+  /** มือถือ: ลำดับคงที่จนกว่าจะโหลดใหม่ ใบที่กดแล้วอยู่ที่เดิม */
+  function order() {
+    if (!W.ord) W.ord = col(1).filter(r => step(r) === (back4() ? 4 : 1)).concat(back4() ? col(1).filter(r => step(r) === 1) : [], col(2), back4() ? [] : col(1).filter(r => step(r) === 4)).map(r => r.id);
+    const L = W.ord.map(id => W.kept[id] || mine(W.way).find(r => r.id === id)).filter(Boolean); return L.concat(mine(W.way).filter(r => W.ord.indexOf(r.id) < 0 && step(r) !== 3 && step(r) !== 5));
+  }
+  const byId = id => id ? (W.one && W.one.id === id ? W.one : W.kept[id] || (W.rows || []).find(r => r.id === id) || (W.find && W.find.rows || []).find(r => r.id === id) || Object.keys(W.dl).reduce((x, k) => x || W.dl[k].rows.find(r => r.id === id), null) || null) : null;
 
   /* ---------- วาดหน้า ---------- */
-  const PLANE = '<svg width="19" height="19" viewBox="0 0 54 54" aria-hidden="true"><path fill="currentColor" d="M2 27L6 6l46 21L6 48z"/></svg>';
+  const PLANE = (s) => `<svg width="${s || 19}" height="${s || 19}" viewBox="0 0 54 54" aria-hidden="true"><path fill="currentColor" d="M2 27L6 6l46 21L6 48z"/></svg>`, L_ = (d, s, w) => `<svg width="${s || 22}" height="${s || 22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const MV = { 1: PLANE(22), 2: L_('<path d="M7 4h10v17H7z"/><path d="M10 10l1.5 1.5L14 9M10 16h4"/>', 23), 3: L_('<path d="M4 12l5 5L20 6"/>', 23, 3.4), 4: L_('<path d="M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 0 8"/>', 23, 2.6), 5: L_('<path d="M6 6l12 12M18 6L6 18"/>', 22, 3) };
+  const PIC = {
+    1: '<svg width="60" height="52" viewBox="0 0 66 58" aria-hidden="true"><path d="M6 22L33 4l27 18v30H6z" fill="#8A4B00"/><path d="M13 10h40v30H13z" fill="#fff"/><path d="M19 17h28M19 23h28M19 29h18" stroke="#F2C27B" stroke-width="3" stroke-linecap="round"/><path d="M6 22l27 19 27-19v30H6z" fill="#FFE2B0"/><path d="M6 52l21-16M60 52L39 36" stroke="#D08E35" stroke-width="2"/></svg>',
+    2: '<svg width="60" height="52" viewBox="0 0 66 58" aria-hidden="true"><rect x="12" y="8" width="42" height="48" rx="6" fill="#0E3260"/><rect x="9" y="5" width="42" height="48" rx="6" fill="#fff"/><rect x="20" y="1" width="20" height="10" rx="4" fill="#8DBBF0"/><path d="M17 21l3 3 5-6M17 34l3 3 5-6" stroke="#1F5FA8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 21h14M30 34h14M17 46h27" stroke="#C6D8EC" stroke-width="3" stroke-linecap="round"/></svg>',
+    3: '<svg width="60" height="52" viewBox="0 0 66 58" aria-hidden="true"><path d="M22 34l-7 22 11-5 7 7 7-7 11 5-7-22z" fill="#0A4A24"/><circle cx="33" cy="24" r="22" fill="#FFD766"/><circle cx="33" cy="24" r="16" fill="#fff"/><path d="M25 24l6 6 11-12" stroke="#15703A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
   function shell() {
     const p = page(); if (p.querySelector('.rw')) return; p.classList.add('rw-on');
-    p.innerHTML = '<div class="rw" data-fx="off"><div class="rw-hd"><nav class="rw-way" role="tablist" aria-label="ทิศทางงาน"></nav><button type="button" class="rw-b" data-rw="sync">โหลดล่าสุด</button><button type="button" class="rw-b p" data-rw="new">' + PLANE + 'ส่งต่อรายใหม่</button></div>' +
-      '<div class="rw-two"><section class="rw-list" aria-label="รายการส่งต่อ"><div class="rw-lh"><div class="rw-stp" role="group" aria-label="ขั้นของงาน"></div><div class="rw-q"><input type="search" id="rwQ" placeholder="ค้นหาทุกสถานะ: ชื่อ HN หรือเลขใบ" aria-label="ค้นหาทุกสถานะ" autocomplete="off"><button type="button" data-rw="clear" aria-label="ล้างคำค้น" hidden>×</button></div><button type="button" class="rw-bat" data-rw="batch" hidden></button></div><div class="rw-rows"></div></section><article class="rw-det" aria-live="polite"></article></div></div>';
+    p.innerHTML = '<div class="rw" data-fx="off"><div class="rw-hd"><h1>งานส่งต่อ</h1><nav class="rw-way" role="tablist" aria-label="ทิศทางงาน"></nav><div class="rw-q">' + L_('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 20, 2.4) + '<input type="search" id="rwQ" placeholder="ชื่อ HN หรือเลขใบ" aria-label="ค้นหาทุกสถานะ" autocomplete="off"><button type="button" data-rw="clear" aria-label="ล้างคำค้น" hidden>×</button></div>' +
+      '<button type="button" class="rw-b rw-ic" data-rw="sync" aria-label="โหลดข้อมูลล่าสุด" title="โหลดข้อมูลล่าสุด">' + L_('<path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/>', 21) + '</button><button type="button" class="rw-new" data-rw="new">' + PLANE(21) + 'ส่งต่อรายใหม่</button></div>' +
+      '<div class="rw-note" hidden></div><button type="button" class="rw-bat" data-rw="batch" hidden></button><div class="rw-main"></div><div class="rw-over" hidden><button type="button" class="rw-dim" data-rw="x" tabindex="-1" aria-label="ปิดรายละเอียด"></button><aside class="rw-dw" role="dialog" aria-label="รายละเอียดใบส่งต่อ" tabindex="-1"></aside></div></div>';
     p.addEventListener('click', onClick);
-    $('rwQ').addEventListener('input', e => { W.kw = e.target.value.trim(); p.querySelector('[data-rw=clear]').hidden = !e.target.value; clearTimeout(findT); if (!W.kw) { findN++; W.find = null; pick(); draw(); return; } findT = setTimeout(find, 450); });
+    p.addEventListener('input', e => { if (W.form && W.form.el.contains(e.target)) W.form.dirty = true; });
+    $('rwQ').addEventListener('input', e => { W.kw = e.target.value.trim(); q('[data-rw=clear]').hidden = !e.target.value; clearTimeout(findT); if (!W.kw) { findN++; W.find = null; draw(true); return; } findT = setTimeout(find, 450); });
     $('rwQ').addEventListener('keydown', e => { if (e.key === 'Enter' && W.kw) { clearTimeout(findT); find(true); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && W.sel && !mob() && onWork() && !$('modalHost').innerHTML && !$('actionModalHost').innerHTML && !$('rwFx')) closeOne(); });
   }
   const q = s => page().querySelector(s);
-  function fit() { const el = q('.rw'); if (!el || mob()) return; el.style.setProperty('--rwh', Math.max(480, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - 22) + 'px'); }
+  function fit() { const el = q('.rw'); if (!el || mob()) return; el.style.setProperty('--rwh', Math.max(440, window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - 1) + 'px'); }
   function frame() {
     if (!q('.rw')) return;
-    q('.rw-way').innerHTML = ways().map(([k, l]) => `<button type="button" role="tab" data-way="${k}" aria-selected="${W.way === k}">${l} ${open(k)}</button>`).join('');
-    const ss = [1, 2, 3]; if (cnt(W.way, 4)) { if (W.way === 'out') ss.unshift(4); else ss.push(4); }
-    q('.rw-stp').innerHTML = ss.map(s => `<button type="button" data-st="${s}" class="${s === 4 ? 'back' : ''}" aria-pressed="${!W.kw && W.st === s}"><b>${Number(cnt(W.way, s) || 0).toLocaleString('th-TH')}</b>${all() && s === 4 ? 'ส่งกลับ' : NM[W.way][s]}</button>`).join('');
-    const b = q('.rw-bat'); b.hidden = !W.batch; if (W.batch) b.innerHTML = `<span>งานประเมินผ้าอ้อมค้าง ${W.batch} งาน</span><span>เปิด ›</span>`;
+    q('.rw-way').innerHTML = ways().map(([k, l]) => `<button type="button" role="tab" data-way="${k}" aria-selected="${W.way === k}">${l} ${W.rows ? open(k) : ''}</button>`).join('');
+    const b = q('.rw-bat'); b.hidden = !W.batch || !!W.kw; if (W.batch) b.innerHTML = `<span>งานประเมินผ้าอ้อมค้าง ${W.batch} งาน</span><span>เปิด ›</span>`;
+    const n = q('.rw-note'), F = W.find; n.hidden = !W.kw || !!(F && F.wait);
+    if (!n.hidden) n.innerHTML = !F ? '<span>พิมพ์อย่างน้อย 2 ตัวอักษร</span>' : F.err ? `<span>${esc(F.err)}</span><button type="button" class="rw-lk" data-rw="refind">ลองใหม่</button>` : `<span>${F.total ? 'พบ ' + F.total + ' ใบ' + (F.total > F.rows.length ? ' แสดง ' + F.rows.length + ' ใบแรก' : '') : 'ไม่พบใบส่งต่อที่ตรงกับ "' + esc(W.kw) + '"'}</span>${F.deep ? '' : '<button type="button" class="rw-lk" data-rw="deep">ค้นชื่อจากเวชระเบียนกลางด้วย</button>'}`;
     bars();
   }
-  const tag = r => { const s = step(r); if (s === 3) return [day(r.doneAt || r.upd).slice(0, 5) ? 'เสร็จ ' + day(r.doneAt || r.upd).slice(0, 5) : 'เสร็จ', '']; if (s === 5) return ['ยกเลิก', '']; const d = days(r); return [d ? d + ' วันแล้ว' : 'วันนี้', d > 30 ? 'o' : '']; };
-  const item = r => { const t = tag(r); return `<button type="button" class="rw-it" data-id="${esc(r.id)}" aria-current="${r.id === W.sel}"><b>${esc(r.name || '-')}</b><em class="${t[1]}">${t[0]}</em><p>${U(r)}${esc(why(r))}</p><small>${esc(r.from || '-')} ส่งถึง ${esc(r.to || '-')} · ${esc(r.sn)}${W.kw ? ' · ' + esc(statusText(r.st)) : ''}</small></button>`; };
-  const SK = '<div role="status" aria-label="กำลังโหลด">' + [70, 52, 64, 48].map(w => `<div class="rw-sk"><i style="width:${w}%"></i><i style="width:${w + 22}%"></i></div>`).join('') + '</div>';
-  const none = (t, b) => `<div class="rw-none"><p>${esc(t)}</p>${b || ''}</div>`;
-  function list() {
-    const el = q('.rw-rows'); if (!el) return; const d = W.dl[dlKey()], L = shown();
-    if (W.rows === null || (W.kw ? W.find && W.find.wait : W.st === 3 && !d)) { el.innerHTML = SK; return; }
-    const err = W.kw ? W.find && W.find.err : W.st === 3 && d && d.err; if (err) { el.innerHTML = none(err, `<button type="button" class="rw-b" data-rw="${W.kw ? 'refind' : 'redone'}">ลองใหม่</button>`); return; }
-    if (W.kw && !W.find) { el.innerHTML = none('พิมพ์อย่างน้อย 2 ตัวอักษร'); return; }
-    let h = '';
-    if (W.kw) h = L.length ? `<h3>พบ ${W.find.total} ใบ${W.find.total > L.length ? ' แสดง ' + L.length + ' ใบแรก' : ''}</h3>` + L.map(item).join('') : none('ไม่พบใบส่งต่อที่ตรงกับ "' + W.kw + '"', W.find.deep ? '' : '<button type="button" class="rw-b" data-rw="deep">ค้นชื่อจากเวชระเบียนกลางด้วย</button>');
-    else if (W.st === 3) {
-      const c = W.cancelled[W.way] || 0;
-      h = (W.kind === 'cancelled' ? `<h3>ใบที่ยกเลิก (${d.total})</h3>` : '') + (L.length ? L.map(item).join('') : none(W.kind === 'cancelled' ? 'ไม่มีใบที่ยกเลิก' : 'ยังไม่มีใบที่เสร็จ')) + '<div class="rw-more">' + (d.more ? `<button type="button" class="rw-b" data-rw="more">ดูเพิ่ม (เหลือ ${d.total - L.length} ใบ)</button>` : '') +
-        (W.kind === 'cancelled' ? '<button type="button" class="rw-lk" data-rw="kd">กลับไปดูใบที่เสร็จแล้ว</button>' : c ? `<button type="button" class="rw-lk" data-rw="kc">ดูใบที่ยกเลิก (${c})</button>` : '') + '</div>';
-    } else if (!L.length) h = none({ 1: W.way === 'in' ? 'ไม่มีงานใหม่รอรับทราบ' : 'ไม่มีใบที่รอปลายทางรับทราบ', 2: W.way === 'in' ? 'ไม่มีงานที่รอบันทึกผล' : 'ไม่มีใบที่รอผล', 4: 'ไม่มีใบที่ถูกส่งกลับ' }[W.st]);
-    else h = [['ค้างเกิน 30 วัน', r => days(r) > 30, 'o'], ['8 ถึง 30 วัน', r => days(r) > 7 && days(r) <= 30, ''], ['ไม่เกิน 7 วัน', r => days(r) <= 7, '']].map(([t, f, c]) => { const g = L.filter(f); return g.length ? `<h3 class="${c}">${t} (${g.length})</h3>` + g.map(item).join('') : ''; }).join('');
-    const y = el.scrollTop; el.innerHTML = h; el.scrollTop = y;
+  /* คำบนการ์ด */
+  const dd = s => day(s) || '', old = r => (step(r) === 1 || step(r) === 2) && days(r) > 30;
+  const when = r => { const s = step(r), d = days(r); return s === 3 ? 'เสร็จ ' + dd(r.doneAt || r.upd) : s === 5 ? 'ยกเลิก ' + dd(r.canAt || r.upd) : s === 4 ? 'ส่งกลับ ' + dd(r.retAt || r.upd) : d > 30 ? 'ค้าง ' + d + ' วัน' : !d ? 'ส่งวันนี้' : (all() ? 'ส่งแล้ว ' : W.way === 'out' ? 'ส่งไป ' : 'ส่งมา ') + d + ' วัน'; };
+  const way2 = r => all() || W.kw ? esc(r.from || '-') + ' ส่งถึง ' + esc(r.to || '-') : W.way === 'out' ? 'ส่งถึง ' + esc(r.to || '-') : 'จาก ' + esc(r.from || '-');
+  const chip = r => { const s = step(r); return (r.pri === 'urgent' && s < 3 ? '<em class="u">ด่วนมาก</em>' : r.pri === 'high' && s < 3 ? '<em class="u">เร่งด่วน</em>' : '') + (s === 4 ? `<em class="r">${!all() && r.out && (W.way === 'out' || !r.inn) ? 'ถูกส่งกลับ' : 'ส่งกลับแล้ว'}</em>` : s === 5 ? '<em class="g">ยกเลิก</em>' : ''); };
+  /** ปุ่มหลักของใบ [ข้อความ, คำสั่ง] · ไม่มีสิทธิ์ทำ = null */
+  function todo(r) { const s = step(r); if (s === 1 && r.inn && canEdit()) return ['รับทราบ', 'take']; if (s === 2 && r.inn && canEdit()) return ['บันทึกผล', 'done']; if (s === 4 && r.out && (r.cap || {}).canResend) return ['แก้ไขและส่งใหม่', 'again']; return null; }
+  const go = r => { const t = todo(r); return t ? `<button type="button" class="rw-go" data-go="${t[1]}" data-id="${esc(r.id)}">${t[0]}</button>` : ''; };
+  const waitText = r => { const s = step(r); return s === 1 ? 'รอ ' + esc(r.to) + ' รับทราบ' : s === 2 ? esc(r.to) + ' รับทราบแล้ว รอผล' : s === 4 ? 'รอ ' + esc(r.from) + ' แก้ไขและส่งใหม่' : ''; };
+  const line2 = r => { const s = step(r); return s === 3 ? `<span class="k res">${esc(r.res || 'บันทึกผลแล้ว')}</span>` : `<span class="k">${esc(why(r))}</span>` + (s === 4 && r.retWhy ? `<span class="k bk">เหตุผล: ${esc(r.retWhy)}</span>` : s === 5 && r.canWhy ? `<span class="k">เหตุผล: ${esc(r.canWhy)}</span>` : ''); };
+  const card = r => { const s = step(r); return `<article class="rw-cd s${s}" data-card="${esc(r.id)}"><button type="button" class="rw-op" data-open="${esc(r.id)}"><span class="h"><b>${esc(r.name || '-')}</b>${chip(r)}</span>${line2(r)}</button><div class="f"><small>${way2(r)}${s === 3 || s === 5 || ((all() || W.kw) && !todo(r)) ? ' · ' : '<br>'}<span class="${old(r) ? 'o' : ''}">${when(r)}</span></small>${go(r)}</div></article>`; };
+  /* เส้นทาง 3 ขั้น · from = ขั้นเดิม (ให้ไอคอนวิ่งจากตรงนั้น) · full = มีเวลาและชื่อผู้ทำ */
+  const POS = { 1: 0, 2: 50, 3: 100, 4: 50, 5: 0 };
+  function track(r, from, full) {
+    const s = step(r), T = x => esc(day(x, full)), by = n => full && n ? '<br>' + esc(n) : '', p = POS[from || s];
+    const a = [`${esc(r.from || 'ต้นทาง')} ส่ง${r.again ? 'ใหม่' : ''}`, T(r.again || r.at) + (full && r.again ? '<br>ส่งครั้งแรก ' + esc(day(r.at)) : by(r.by))];
+    const b = s === 4 ? [esc(r.to || 'ปลายทาง') + ' ส่งกลับ', T(r.retAt) + by(r.retBy)] : [esc(r.to || 'ปลายทาง') + ' รับทราบ', s === 2 || s === 3 ? (T(r.accAt) || 'แล้ว') + by(r.accBy) : s === 5 ? '-' : 'รอ'];
+    const c = s === 5 ? ['ยกเลิก', T(r.canAt) + by(r.canBy)] : ['เสร็จแล้ว', s === 3 ? T(r.doneAt || r.upd) + by(r.doneBy) : 'รอ'];
+    return `<div class="rw-trk s${from || s}"><div class="bar"><i></i><i class="run" style="width:${p}%"></i><u style="left:0"></u><u style="left:50%"></u><u style="left:100%"></u><span class="mv" style="left:${p}%">${MV[s]}</span></div><ol>${[a, b, c].map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div>`;
   }
+  const rowM = (r, from) => { const s = step(r), on = r.id === W.sel, h = go(r); return `<article class="rw-rw s${s}" data-card="${esc(r.id)}"><button type="button" class="rw-op" data-open="${esc(r.id)}" aria-expanded="${on}"><span class="h"><b>${esc(r.name || '-')}</b>${chip(r)}${old(r) ? `<em class="o">ค้าง ${days(r)} วัน</em>` : ''}</span><span class="k">${esc(why(r))}</span>${s === 4 && r.retWhy ? `<span class="k bk">เหตุผล: ${esc(r.retWhy)}</span>` : ''}</button>${track(r, from)}<div class="bt">${on && W.form && W.form.id === r.id ? '' : h || (s === 3 ? `<p class="res">${esc(r.res || 'บันทึกผลแล้ว')}</p>` : s === 5 ? `<p>${esc(r.canWhy || 'ยกเลิกแล้ว')}</p>` : `<p>${waitText(r)}</p>`)}</div>${on ? `<div class="ex">${body(r)}</div>` : ''}</article>`; };
+  const SK = '<div role="status" aria-label="กำลังโหลด">' + [70, 52, 64].map(w => `<div class="rw-sk"><i style="width:${w}%"></i><i style="width:${w + 22}%"></i></div>`).join('') + '</div>';
+  const none = (t, b) => `<div class="rw-none"><p>${esc(t)}</p>${b || ''}</div>`;
+  /** ท้ายรายการที่จบแล้ว: ก่อนหน้านี้ / ดูเพิ่ม / ยกเลิก */
+  function doneFoot() {
+    const d = W.dl[dlKey()], c = W.cancelled[W.way] || 0, B = (k, t, l) => `<button type="button" class="${l ? 'rw-lk' : 'rw-b'}" data-rw="${k}">${t}</button>`; if (!d || W.kw) return ''; if (d.err) return none(d.err, B('redone', 'ลองใหม่'));
+    const n = col(3).length, hid = d.rows.length - n; let h = '';
+    if (hid > 0 || (!W.older && W.kind === 'done' && d.more && n === d.rows.length && n)) h += B('older', hid > 0 ? 'ดูใบก่อนหน้านี้' : 'ดูเพิ่ม'); else if (d.more) h += B('more', `ดูเพิ่ม (เหลือ ${d.total - d.rows.length} ใบ)`);
+    h += W.kind === 'cancelled' ? B('kd', 'กลับไปดูใบที่เสร็จแล้ว', 1) : c ? B('kc', `ดูใบที่ยกเลิก (${c})`, 1) : ''; return h ? `<div class="rw-more">${h}</div>` : '';
+  }
+  function head(n) {
+    const L = col(n), r4 = !W.kw && n === 1 ? cnt(W.way, 4) : 0, o = !W.kw && n === 2 ? L.filter(old).length : 0, d = W.dl[dlKey()];
+    const t = n === 1 ? (W.way === 'out' && !W.kw ? 'รอปลายทาง' : 'รอรับทราบ') : n === 2 ? 'รับทราบ' : W.kind === 'cancelled' && !W.kw ? 'ยกเลิกแล้ว' : 'เสร็จแล้ว';
+    const sub = r4 ? (back4() ? `ถูกส่งกลับ ${r4} ใบ` : `ส่งกลับแล้ว ${r4} ใบ รอแก้`) : o ? `ค้างเกิน 30 วัน ${o} ราย` : n === 3 && !W.kw && W.kind === 'done' && !W.older ? '30 วันล่าสุด' : '';
+    const c = W.rows === null || (W.kw && W.find && W.find.wait) ? '' : n === 1 && !W.kw ? cnt(W.way, 1) + (back4() ? r4 : 0) : n === 3 && !W.kw ? (!d ? '' : W.older || W.kind === 'cancelled' ? d.total : L.length + (d.more && L.length === d.rows.length ? '+' : '')) : L.length;
+    return `<header class="ch">${PIC[n]}<h2>${t}${sub ? `<small>${sub}</small>` : ''}</h2><b>${c}</b></header>`;
+  }
+  function list() {
+    const m = q('.rw-main'); if (!m) return; const f = keepFocus(), wait = W.rows === null || (W.kw && W.find && W.find.wait);
+    if (mob()) {
+      let h; if (wait) h = SK; else if (W.kw) { const L = W.find && W.find.rows || []; h = L.map(r => rowM(r)).join(''); }
+      else {
+        const L = order(), one = W.one && !L.some(r => r.id === W.one.id) ? rowM(W.one) : '', n = (W.done[W.way] || 0), D = W.showDone ? col(3) : null, sh = L.map(r => r.id).concat(W.one ? [W.one.id] : []);
+        h = one + (L.length ? L.map(r => rowM(r)).join('') : one ? '' : none(W.way === 'in' ? 'ไม่มีงานค้าง' : 'ไม่มีใบที่รอปลายทาง'));
+        if (W.showDone) h += `<h3>${W.kind === 'cancelled' ? 'ใบที่ยกเลิก' : 'เสร็จแล้ว' + (W.older ? '' : ' 30 วันล่าสุด')}</h3>` + (D === null ? SK : (D.filter(r => sh.indexOf(r.id) < 0).map(r => rowM(r)).join('') || none(W.kind === 'cancelled' ? 'ไม่มีใบที่ยกเลิก' : 'ไม่มีใบอื่นที่เสร็จใน 30 วันนี้')) + doneFoot());
+        else if (n || W.cancelled[W.way]) h += `<div class="rw-more"><button type="button" class="rw-b" data-rw="sd">ดูงานที่เสร็จแล้ว</button></div>`;
+      }
+      m.className = 'rw-main rw-rows'; m.innerHTML = h;
+    } else {
+      const Y = [...m.querySelectorAll('.scr')].map(x => x.scrollTop), E = { 1: W.way === 'in' ? 'ไม่มีงานรอรับทราบ' : 'ไม่มีใบที่รอปลายทาง', 2: W.way === 'in' ? 'ไม่มีงานที่รอบันทึกผล' : 'ไม่มีใบที่รอผล', 3: W.kind === 'cancelled' ? 'ไม่มีใบที่ยกเลิก' : 'ไม่มีใบที่เสร็จใน 30 วันนี้' };
+      m.className = 'rw-main rw-cols'; m.innerHTML = [1, 2, 3].map(n => { const L = wait ? null : col(n), d = W.dl[dlKey()]; return `<section class="rw-col c${n}" aria-label="${n === 1 ? 'รอรับทราบ' : n === 2 ? 'รับทราบ' : 'เสร็จแล้ว'}">${wait ? head(n).replace(/<b>.*<\/b>/, '<b></b>') : head(n)}<div class="scr">${L === null ? SK : (L.length ? L.map(card).join('') : W.kw || (n === 3 && d && d.err) ? '' : none(E[n])) + (n === 3 ? doneFoot() : '')}</div></section>`; }).join('');
+      m.querySelectorAll('.scr').forEach((x, i) => { x.scrollTop = Y[i] || 0; });
+    }
+    putForm(); keepFocus(f); wantDone();
+  }
+  /** จำปุ่มที่โฟกัสอยู่ข้ามการวาดใหม่ */
+  function keepFocus(k) { if (k === undefined) { const a = document.activeElement; return a && a !== document.body && page().contains(a) && a.dataset ? (a.dataset.open ? `[data-open="${CSS.escape(a.dataset.open)}"]` : a.dataset.go ? `[data-go][data-id="${CSS.escape(a.dataset.id)}"],[data-open="${CSS.escape(a.dataset.id)}"]` : a.dataset.rw && !a.closest('.rw-hd') ? `[data-rw="${a.dataset.rw}"]` : '') : ''; } if (k) { const e = q('.rw-main').querySelector(k); if (e) e.focus({ preventScroll: true }); } }
+  /* ---------- รายละเอียด 1 ใบ (คอมพิวเตอร์ = แผ่นด้านขวา · มือถือ = ขยายในแถว) ---------- */
   const TOP = ['โรค', 'อาการ / Lab', 'การรักษา', 'ที่อยู่', 'ชุมชน', 'โทรศัพท์'], LAST = ['ศาสนา'], rank = l => TOP.indexOf(l) >= 0 ? TOP.indexOf(l) : LAST.indexOf(l) >= 0 ? 99 : 50, sorted = L => L.map((x, i) => [x, i]).sort((a, b) => rank(a[0].label) - rank(b[0].label) || a[1] - b[1]).map(x => x[0]);
   const HIDE = ['หน่วยงานที่ส่ง → ถึง', 'วันที่ส่ง', 'อายุ', 'เพศ', 'ปัญหา / ความต้องการ'];
-  function main(r) {   // กล่องงานหลัก: [html, ปุ่มหลักของมือถือ]
-    const s = step(r), rc = r.inn && canEdit(), sd = r.out, id = esc(r.id), C = r.cap || {}, d = days(r), P = (a, t) => `<button type="button" class="rw-b p" data-do="${a}">${t}</button>`, back = '<button type="button" class="rw-b" data-do="back">ส่งกลับ</button>';
-    const box = (c, h, p, b, act) => [`<div class="rw-nx ${c}${act ? ' act-out' : ''}" data-id="${id}"><div><h3>${h}</h3>${p ? `<p${c === 'w res' ? ' class="res"' : ''}>${p}</p>` : ''}</div>${b || ''}</div>`, act];
-    if (s === 1 && rc) return box('', 'งานใหม่จาก ' + esc(r.from), 'กดรับทราบแล้ว ต้นทางเห็นทันที', back + P('take', 'รับทราบ'), { note: 'งานใหม่จาก ' + r.from, btn: 'รับทราบ', a: 'take' });
-    if (s === 2 && rc) return box('', 'ทำเสร็จแล้วบันทึกผล', 'ผลจะส่งกลับไปที่ ' + esc(r.from), back + P('done', 'บันทึกผล'), { note: 'ผลจะส่งกลับไปที่ ' + r.from, btn: 'บันทึกผล', a: 'done' });
-    if (s === 4 && sd) return C.canResend ? box('r', esc(r.to) + 'ส่งกลับมาให้แก้', esc(r.retWhy || ''), P('again', 'แก้ไขและส่งใหม่'), { note: r.to + 'ส่งกลับมาให้แก้', btn: 'แก้ไขและส่งใหม่', a: 'again' }) : box('r', esc(r.to) + 'ส่งกลับมา', esc(r.retWhy || '') + '\nใบนี้ส่งมาจากระบบอื่น แก้ไขและส่งใหม่ที่ระบบต้นทาง');
-    if (s === 3) return box('w res', 'ผลจาก ' + esc(r.to), esc(r.res || 'บันทึกผลแล้ว'), `<button type="button" class="rw-b" data-do="view">ดูผลทั้งหมด</button>${C.canEditResult ? '<button type="button" class="rw-b" data-do="fix">แก้ไขผล</button>' : ''}`);
-    if (s === 5) return box('w', 'ยกเลิกแล้ว ' + esc(day(r.canAt)), esc(r.canWhy || ''));
-    if (s === 4) return box('w', 'ส่งกลับให้ ' + esc(r.from) + ' แล้ว', esc(r.retWhy || ''));
-    return box('w', s === 1 ? 'รอ ' + esc(r.to) + ' รับทราบ' : esc(r.to) + ' รับทราบแล้ว รอผล', (d ? 'ส่งไป ' + d + ' วันแล้ว' : 'ส่งวันนี้') + ' เมื่อบันทึกผลจะแจ้งเตือนที่กระดิ่ง');
+  const kv = L => '<dl class="rw-kv">' + L.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('') + '</dl>';
+  function whoLine(r) { const f = r.form || {}, full = W.full[r.id], t = [f.age ? 'อายุ ' + esc(f.age) + ' ปี' : '', esc(f.gender || ''), r.hn ? 'HN ' + esc(r.hn) : '', esc(r.sn || '')].filter(Boolean).join(' · '); return t + (r.cid ? (t ? '<br>' : '') + '<span>บัตร ' + esc(W.cid === r.id && full ? full.cid : r.cid.replace(/x/g, '•')) + `<button type="button" data-do="cid">${W.cid === r.id ? 'ซ่อน' : 'แสดง'}</button></span>` : ''); }
+  function body(r) {
+    const C = r.cap || {}, src = r.src || [], full = W.full[r.id], s = step(r), m = mob(), B = (a, t, c) => `<button type="button" class="rw-b${c || ''}" data-do="${a}">${t}</button>`;
+    const sec = src.map(x => [x, sorted((x.rows || []).filter(y => HIDE.indexOf(y.label) < 0))]).filter(x => x[1].length), has = l => src.some(x => (x.rows || []).some(y => y.label === l)), base = [['ที่อยู่', r.addr], ['ชุมชน', r.com], ['โทรศัพท์', r.phone]].filter(x => x[1] && !has(x[0])).map(x => ({ label: x[0], value: x[1] }));
+    if (base.length && !r.part) sec.push([{ title: 'ข้อมูลติดต่อ' }, base]);
+    const form = W.form && W.form.id === r.id ? '<div data-fh></div>' : W.fw === r.id ? '<div class="rw-form">' + SK + '</div>' : '', t = todo(r);
+    const box = s === 3 ? `<div class="rw-box g"><h3>ผลจาก ${esc(r.to)}</h3><p>${esc(r.res || 'บันทึกผลแล้ว')}</p><div>${B('view', 'ดูผลทั้งหมด')}${C.canEditResult ? B('fix', 'แก้ไขผล') : ''}</div></div>` : s === 4 ? `<div class="rw-box r"><h3>${esc(r.to)} ส่งกลับ</h3><p>${esc(r.retWhy || '-')}</p>${r.out && !C.canResend ? '<p>ใบนี้ส่งมาจากระบบอื่น แก้ไขและส่งใหม่ที่ระบบต้นทาง</p>' : ''}</div>` : s === 5 ? `<div class="rw-box"><h3>ยกเลิกแล้ว ${esc(day(r.canAt))}</h3><p>${esc(r.canWhy || '-')}</p></div>` : !t && !m ? `<div class="rw-box b"><h3>${waitText(r)}</h3><p>เมื่อบันทึกผลจะแจ้งเตือนที่กระดิ่ง</p></div>` : '';
+    const more = `${s === 1 || s === 2 ? (r.inn && canEdit() ? B('back', 'ส่งกลับต้นทาง') : '') : ''}${B('pdf', 'พิมพ์ใบส่งต่อ')}${C.canEditReferral && s !== 4 ? B('edit', 'แก้ไข') : ''}${B('file', 'ใบอื่นของผู้ป่วยคนนี้')}${C.canCancel ? B('cancel', 'ยกเลิกใบนี้', ' x') : ''}${C.canDelete ? B('del', 'ลบ', ' x') : ''}`;
+    return (m ? `<p class="rw-who">${whoLine(r)}</p>` : '') + box + form + (t && !m && !form ? `<button type="button" class="rw-go big" data-go="${t[1]}" data-id="${esc(r.id)}">${t[0]}</button>` : '') +
+      (r.part ? SK : sec.map(x => `<div class="rw-sec">${sec.length > 1 || x[0].title !== 'แบบส่งต่อภายใน' ? `<h3>${esc(x[0].title)}</h3>` : ''}${kv(x[1])}</div>`).join('')) + `<div class="rw-act">${more}</div><div class="rw-hs">${W.hist === r.id ? hist(full) : '<button type="button" class="rw-lk" data-do="hist">ดูประวัติของใบนี้</button>'}</div>`;
   }
-  function track(r) {
-    const s = step(r), by = n => n ? '<br>' + esc(n) : '', T = [r.again ? ['ส่งใหม่แล้ว', esc(day(r.again, 1)) + '<br>ส่งครั้งแรก ' + esc(day(r.at)), 'd'] : ['ส่งแล้ว', esc(day(r.at, 1)) + by(r.by), 'd']];
-    T.push(s === 2 || s === 3 ? ['รับทราบ', (esc(day(r.accAt, 1)) || 'รับทราบแล้ว') + by(r.accBy), 'd'] : s === 4 ? ['ส่งกลับ', esc(day(r.retAt, 1)) + by(r.retBy), 'r'] : ['รับทราบ', s === 5 ? 'ยกเลิกก่อน' : 'ยังไม่รับทราบ', s === 1 ? 'n' : '']);
-    T.push(s === 3 ? ['บันทึกผล', esc(day(r.doneAt, 1)) + by(r.doneBy), 'd'] : ['บันทึกผล', 'ยังไม่มีผล', s === 2 ? 'n' : '']);
-    return '<ol class="rw-trk">' + T.map((t, i) => `<li data-n="${i + 1}" class="${t[2]}"><b>${t[0]}</b>${t[1]}</li>`).join('') + '</ol>';
-  }
-  const kv = L => '<dl class="rw-kv">' + L.map(x => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join('') + '</dl>';
   function detail(keep) {
-    const el = q('.rw-det'); if (!el) return; const r = byId(W.sel); q('.rw').classList.toggle('one', !!r);
-    if (!r) { el.innerHTML = W.rows === null ? '' : none(shown().length ? 'เลือกรายชื่อทางซ้ายเพื่อดูรายละเอียด' : 'ไม่มีใบส่งต่อในขั้นนี้'); return; }
-    const f = r.form || {}, C = r.cap || {}, src = r.src || [], full = W.full[r.id], s = step(r), m = main(r);
-    const sec = src.map((x, i) => [x, sorted((x.rows || []).filter(y => HIDE.indexOf(y.label) < 0)), i]).filter(x => x[1].length);
-    const has = l => src.some(x => (x.rows || []).some(y => y.label === l)), base = [['ที่อยู่', r.addr], ['ชุมชน', r.com], ['โทรศัพท์', r.phone]].filter(x => x[1] && !has(x[0])).map(x => ({ label: x[0], value: x[1] }));
-    if (base.length && !r.part) sec.push([{ title: 'ข้อมูลติดต่อ' }, base, sec.length]);
-    const who = [f.age ? 'อายุ ' + esc(f.age) + ' ปี' : '', esc(f.gender || ''), r.hn ? 'HN ' + esc(r.hn) : ''].filter(Boolean).join(' · ');
-    const more = `<button type="button" class="rw-b" data-do="pdf">พิมพ์ใบส่งต่อ</button>${C.canEditReferral && s !== 4 ? '<button type="button" class="rw-b" data-do="edit">แก้ไข</button>' : ''}<button type="button" class="rw-b" data-do="file">ใบอื่นของผู้ป่วยคนนี้</button>${C.canCancel ? '<button type="button" class="rw-b x" data-do="cancel">ยกเลิกใบนี้</button>' : ''}${C.canDelete ? '<button type="button" class="rw-b x" data-do="del">ลบ</button>' : ''}`;
-    const y = el.scrollTop;
-    el.innerHTML = `<div class="rw-din"><div class="rw-who"><h2>${esc(r.name || '-')}</h2><p>${who}${r.cid ? (who ? ' · ' : '') + '<span>บัตร ' + esc(W.cid === r.id && full ? full.cid : r.cid.replace(/x/g, '•')) + `<button type="button" data-do="cid">${W.cid === r.id ? 'ซ่อน' : 'แสดง'}</button></span>` : ''}</p></div>${track(r)}${m[0]}
-      <div class="rw-ask"><h3>เรื่องที่ขอให้ทำ</h3><p>${U(r)}${esc(why(r))}</p></div>${r.part ? '<div class="rw-sec">' + SK + '</div>' : sec.map((x, i) => `<div class="rw-sec">${sec.length > 1 || x[0].title !== 'แบบส่งต่อภายใน' ? `<h3>${esc(x[0].title)}</h3>` : ''}${kv(x[1])}</div>`).join('')}
-      <div class="rw-act">${more}</div><div class="rw-hs">${W.hist === r.id ? hist(full) : '<button type="button" class="rw-lk" data-do="hist" style="padding:0">ดูประวัติของใบนี้</button>'}</div></div>`;
-    el.scrollTop = keep ? y : 0;
+    const ov = q('.rw-over'); if (!ov) return; const r = byId(W.sel), was = !ov.hidden; if (mob()) { ov.hidden = true; const e = r && q(`[data-card="${CSS.escape(r.id)}"]`); if (e) { e.outerHTML = rowM(r); putForm(); } return; }
+    ov.hidden = !r; if (!r) return; const el = q('.rw-dw'), y = el.scrollTop, s = step(r); el.className = 'rw-dw s' + s;
+    el.innerHTML = `<div class="rw-top"><div><h2>${esc(r.name || '-')} ${chip(r)}</h2><p class="rw-who">${whoLine(r)}</p></div><button type="button" class="rw-x" data-rw="x" aria-label="ปิด">${L_('<path d="M5 5l14 14M19 5L5 19"/>', 20, 2.8)}</button></div><p class="rw-ask">${esc(why(r))}</p>${track(r, 0, 1)}${body(r)}`;
+    putForm(); el.scrollTop = keep ? y : 0; if (!was) el.focus({ preventScroll: true });
   }
+  /** ฟอร์มที่กรอกค้างเป็นชิ้นเดิมเสมอ วาดหน้าใหม่แล้วข้อความไม่หาย */
+  function putForm() { if (!W.form) return; const h = page().querySelector('[data-fh]'); if (h) h.replaceWith(W.form.el); }
   function hist(x) {
     if (!x) return '<h3>ประวัติของใบนี้</h3>' + SK; if (x.err) return `<h3>ประวัติของใบนี้</h3><p>${esc(x.err)}</p>`;
     return '<h3>ประวัติของใบนี้</h3><ul>' + x.acts.map(a => `<li><time>${esc(day(a.CreatedAt, 1))}</time><span>${esc(actionText(a.ActivityType || a.Action || '') || statusText(a.ToStatus))}${a.CreatedByName ? ' · ' + esc(a.CreatedByName) : ''}${a.ActionNote ? `<small>${esc(a.ActionNote)}</small>` : ''}</span></li>`).join('') + '</ul>';
@@ -140,71 +194,90 @@ window.RW = {};
     if (W.full[id] && !W.full[id].err) return W.full[id]; let res; try { res = await run('refcUiGetReferralDetail', [state.sessionToken, id], { background: true }); } catch (e) { res = { message: e && e.message || String(e) }; }
     W.full[id] = ok(res) && res.referral ? { cid: res.referral.CID || '-', acts: res.activities || [] } : { err: (res && res.message) || 'โหลดไม่สำเร็จ', cid: '-', acts: [] }; return W.full[id];
   }
-  function draw(keep) { if (state.currentPage !== 'workspace' || W.off) return; shell(); frame(); list(); detail(keep); fit(); }
-  /** เลือกใบแรกของรายการให้เอง (เฉพาะจอที่เห็นสองฝั่ง) */
-  function pick() { W.one = null; W.sel = mob() ? '' : (ordered()[0] || {}).id || ''; }
-  function ordered() { const L = shown(); if (W.kw || W.st === 3) return L; const f = [r => days(r) > 30, r => days(r) > 7 && days(r) <= 30, r => days(r) <= 7]; return [].concat(...f.map(x => L.filter(x))); }
-  async function goto(st) { W.st = st; W.kw = ''; findN++; if ($('rwQ')) { $('rwQ').value = ''; q('[data-rw=clear]').hidden = true; } if (st === 3 && !W.dl[dlKey()]) { W.sel = ''; W.one = null; draw(); await loadDone(); if (W.st !== 3 || W.kw || W.sel) { list(); return; } } pick(); draw(); }
-  W.setWay = function (w) { W.way = w; W.kind = 'done'; goto(first()); };
+  function draw(keep) { if (state.currentPage !== 'workspace' || W.off) return; shell(); frame(); list(); if (!mob()) detail(keep); else q('.rw-over').hidden = true; fit(); }
+  const reset = () => { W.one = null; W.sel = ''; W.cid = ''; W.hist = ''; W.form = null; W.fw = ''; };
+  /** ฟอร์มผลที่พิมพ์ค้าง: กดครั้งแรกเตือน กดซ้ำใน 4 วินาทีจึงทิ้ง */
+  let dirtyT = 0;
+  function held() { if (!W.form || !W.form.dirty || Date.now() - dirtyT < 4000) { dirtyT = 0; return false; } dirtyT = Date.now(); say('ยังไม่ได้บันทึกผล กดอีกครั้งถ้าต้องการทิ้งข้อความ', 1); return true; }
+  W.setWay = function (w) { if (held()) { bars(); return; } W.way = w; W.kind = 'done'; W.older = false; W.showDone = false; W.mv = ''; W.ord = null; W.kept = {}; W.kw = ''; W.find = null; findN++; if ($('rwQ')) { $('rwQ').value = ''; q('[data-rw=clear]').hidden = true; } reset(); draw(); if (mob()) MK.box && ($('content').scrollTop = 0); };
   async function openRow(id) {
-    const r = byId(id); if (!r) return; W.sel = id; if (W.one && W.one.id !== id) W.one = null; W.cid = ''; W.hist = ''; page().querySelectorAll('.rw-it').forEach(b => b.setAttribute('aria-current', String(b.dataset.id === id))); detail(); bars();
-    if (r.part) { const x = await loadOne(id); if (x) { if (W.find && W.find.rows) W.find.rows = W.find.rows.map(y => y.id === id ? x : y); if (W.one && W.one.id === id) W.one = x; if (W.sel === id) { detail(true); bars(); } } else if (W.sel === id) { r.part = false; r.src = []; detail(true); } }
+    const r = byId(id); if (!r) return; if (W.sel === id && mob()) { closeOne(); return; } if (W.sel !== id && held()) return; const prev = W.sel;
+    W.sel = id; if (W.one && W.one.id !== id) W.one = null; W.cid = ''; W.hist = ''; W.form = null; W.fw = '';
+    if (mob() && prev) { const o = q(`[data-card="${CSS.escape(prev)}"]`), x = byId(prev); if (o && x) o.outerHTML = rowM(x); } detail(); if (mob()) keepFocus(`[data-open="${CSS.escape(id)}"]`);
+    if (r.part) { const x = await loadOne(id); if (x) { if (W.find && W.find.rows) W.find.rows = W.find.rows.map(y => y.id === id ? x : y); if (W.one && W.one.id === id) W.one = x; } else { r.part = false; r.src = []; } if (W.sel === id) detail(true); }
   }
-  function closeOne() { W.sel = ''; W.one = null; list(); detail(); bars(); }
+  function closeOne() { if (held()) return; const id = W.sel; reset(); list(); detail(); if (id) keepFocus(`[data-open="${CSS.escape(id)}"]`); }
 
   /* ---------- ปุ่มต่าง ๆ ---------- */
   function onClick(e) {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-    if (d.way) { W.setWay(d.way); return; } if (d.st) { W.kind = 'done'; goto(+d.st); return; } if (d.id) { openRow(d.id); return; } if (d.do) { act(d.do, b); return; }
-    if (d.rw === 'new') setPage('create'); else if (d.rw === 'sync') W.refresh(b); else if (d.rw === 'batch') setPage('diaper'); else if (d.rw === 'clear') { goto(W.st); $('rwQ').focus(); }
-    else if (d.rw === 'refind' || d.rw === 'deep') find(true); else if (d.rw === 'redone') { delete W.dl[dlKey()]; goto(3); } else if (d.rw === 'kc' || d.rw === 'kd') { W.kind = d.rw === 'kc' ? 'cancelled' : 'done'; goto(3); q('.rw-rows').scrollTop = 0; }
-    else if (d.rw === 'more') { busy(b, 1); loadDone(true).then(list); }
+    if (d.way) { W.setWay(d.way); return; } if (d.open) { openRow(d.open); return; } if (d.go) { press(d.go, d.id, b); return; } if (d.do) { act(d.do, W.sel, b); return; } if (!d.rw) return;
+    if (d.rw === 'x') closeOne(); else if (d.rw === 'new') setPage('create'); else if (d.rw === 'sync') W.refresh(b); else if (d.rw === 'batch') setPage('diaper'); else if (d.rw === 'clear') { W.kw = ''; W.find = null; findN++; $('rwQ').value = ''; b.hidden = true; draw(true); $('rwQ').focus(); }
+    else if (d.rw === 'refind' || d.rw === 'deep') find(true); else if (d.rw === 'redone') { delete W.dl[dlKey()]; list(); } else if (d.rw === 'kc' || d.rw === 'kd') { W.kind = d.rw === 'kc' ? 'cancelled' : 'done'; W.older = false; list(); }
+    else if (d.rw === 'sd') { W.showDone = true; list(); } else if (d.rw === 'older') { W.older = true; list(); } else if (d.rw === 'more') { busy(b, 1); loadDone(true).then(list); }
   }
   function busy(b, on) { if (!b) return; b.disabled = !!on; if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); }
-  W.refresh = async function (b) { busy(b, 1); const r = await load(true); busy(b, 0); if (!ok(r)) { say(r.message || 'โหลดไม่สำเร็จ', 1); return; } if (W.st === 3) await loadDone(); if (W.sel && !byId(W.sel)) pick(); draw(true); say('ข้อมูลล่าสุดแล้ว'); };
-  async function act(a, b) {
-    const r = byId(W.sel); if (!r || W.lock) return; const id = r.id;
+  W.refresh = async function (b) { busy(b, 1); const r = await load(true); busy(b, 0); if (!ok(r)) { say(r.message || 'โหลดไม่สำเร็จ', 1); return; } if (W.sel && !byId(W.sel)) reset(); draw(true); say('ข้อมูลล่าสุดแล้ว'); };
+  /** ปุ่มหลักบนการ์ด/แถว */
+  function press(a, id, b) {
+    const r = byId(id); if (!r || W.lock) return; if (a !== 'done') { act(a, id, b); return; }
+    if (W.sel !== id) { if (held()) return; const prev = W.sel; reset(); W.sel = id; if (mob() && prev) { const o = q(`[data-card="${CSS.escape(prev)}"]`), x = byId(prev); if (o && x) o.outerHTML = rowM(x); } } openForm(id);
+  }
+  /** ฟอร์มผลของกลุ่มงานนั้น (ช่องเดิมทุกช่อง) เปิดในใบเดิม ไม่ขึ้นหน้าต่างใหม่ */
+  async function openForm(id) {
+    W.fw = id; W.form = null; W.inl = id; W.hint = id; detail(true); const r = byId(id); if (r && r.part) loadOne(id).then(x => { if (x) { swap(x); } });
+    try { await openResultForm(id); } finally { W.inl = ''; if (W.fw === id) { W.fw = ''; if (!W.form && W.sel === id) detail(true); } }
+  }
+  window.renderResultModal = function (res, opts) {
+    const id = W.inl, r = res.referral || {}, t = res.template || {}; if (!id || (opts && opts.edit) || !onWork()) return O.renderResultModal(res, opts); W.inl = ''; if (W.sel !== id) return;
+    const el = document.createElement('div'); el.className = 'rw-form'; el.innerHTML = `<h3>บันทึกผล${t.TemplateName ? ` <small>${esc(t.TemplateName)}</small>` : ''}</h3><input type="hidden" id="ResultTemplateID" value="${esc(t.TemplateID || '')}"><div class="grid form-card">${(res.fields || []).map(renderDynamicField).join('')}</div><div id="resultFormMsg" role="alert"></div><button type="button" class="rw-go big" data-do="save">บันทึกผลและส่งกลับให้ ${esc(r.FromWorkGroup || 'ต้นทาง')}</button>`;
+    hydrateIcons(el); W.form = { id: id, el: el, dirty: false }; W.fw = ''; detail(true); const f = el.querySelector('textarea,select,input:not([type=hidden])'); el.scrollIntoView({ block: mob() ? 'start' : 'nearest' }); if (f && !mob()) f.focus({ preventScroll: true });
+  };
+  window.closeResultModal = function () { if (W.form && !$('modalHost').innerHTML) W.form = null; O.closeResultModal(); };
+  async function act(a, id, b) {
+    const r = byId(id); if (!r || W.lock) return;
     if (a === 'pdf') { busy(b, 1); try { await exportReferralPdf(id); } finally { busy(b, 0); } }
     else if (a === 'cid') { if (W.cid === id) { W.cid = ''; detail(true); return; } busy(b, 1); const x = await loadFull(id); busy(b, 0); if (x.err) { say(x.err, 1); return; } W.cid = id; if (W.sel === id) detail(true); }
     else if (a === 'hist') { W.hist = id; detail(true); await loadFull(id); if (W.sel === id) detail(true); }
-    else if (a === 'file') { const k = r.hn || r.sn; setPage('history'); const i = $('histKey'); if (i) i.value = k; loadDetail(k); }
+    else if (a === 'file') { if (held()) return; const k = r.hn || r.sn; setPage('history'); const i = $('histKey'); if (i) i.value = k; loadDetail(k); }
     else if (a === 'view') { busy(b, 1); try { await openResultView(id); } finally { busy(b, 0); } }
     else if (a === 'fix') { W.hint = id; busy(b, 1); try { await openResultEdit(id); } finally { busy(b, 0); } }
-    else if (a === 'done') { W.hint = id; busy(b, 1); try { await openResultForm(id); } finally { busy(b, 0); } }
+    else if (a === 'save') { W.lock = true; busy(b, 1); W.as = 'ส่งผลกลับให้ ' + (r.from || 'ต้นทาง') + ' แล้ว'; try { await submitResultForm(id); } catch (e) { const m = $('resultFormMsg'); if (m) m.innerHTML = `<div class="alert err">${esc(netErr(e))}</div>`; } finally { W.as = ''; W.lock = false; busy(b, 0); } }
     else if (a === 'again' || a === 'edit') { W.hint = id; busy(b, 1); try { await openEditReferral(id, a === 'again'); } finally { busy(b, 0); } }
     else if (a === 'cancel') actCancel(id); else if (a === 'del') actDeleteReferral(id, r.sn);
-    else if (a === 'take') write(b, 'refcUiAcceptReferral', [state.sessionToken, id, 'รับทราบ'], r, { st: 'accepted', accAt: nowText(), accBy: state.user.fullName || state.user.username || '' }, 'รับทราบแล้ว ' + (r.from || 'ต้นทาง') + ' เห็นแล้ว');
+    else if (a === 'take') write(b, 'refcUiAcceptReferral', [state.sessionToken, id, 'รับทราบ'], r, { st: 'accepted', accAt: nowText(), accBy: state.user.fullName || state.user.username || '' }, 'รับทราบแล้ว ' + (r.from || 'ต้นทาง') + ' เห็นทันที');
     else if (a === 'back') { const t = await openActionDialog({ title: 'ส่งกลับให้ ' + (r.from || 'ต้นทาง'), subtitle: r.name || '', message: 'บอกสิ่งที่ต้องแก้ ต้นทางจะเห็นข้อความนี้', label: 'เหตุผล', value: '', placeholder: 'เช่น ขอเบอร์โทรผู้ดูแลที่ติดต่อได้', required: true, tone: 'returned', submitText: 'ส่งกลับ' }); if (t) write(b, 'refcUiReturnReferral', [state.sessionToken, id, t], r, { st: 'returned', retAt: nowText(), retWhy: t, retBy: state.user.fullName || state.user.username || '' }, 'ส่งกลับให้ ' + (r.from || 'ต้นทาง') + ' แล้ว'); }
   }
   /** บันทึกแล้วจึงย้ายขั้น · ไม่สำเร็จ = บอกเหตุผลและโหลดสถานะจริงของใบนั้น */
   async function write(b, fn, args, r, patch, msg) {
-    W.lock = true; busy(b, 1); if (mob() && MK.act) { const p = document.querySelector('.m-act .m-pri'); busy(p, 1); }
-    let res; try { res = await run(fn, args); } catch (e) { res = { success: false, message: e && e.message || String(e) }; } W.lock = false; busy(b, 0);
+    W.lock = true; busy(b, 1); let res; try { res = await run(fn, args); } catch (e) { res = { success: false, message: e && e.message || String(e) }; } W.lock = false; busy(b, 0);
     if (!ok(res)) {   // ไม่สำเร็จ: ดูสถานะจริงก่อน อาจมีคนในกลุ่มงานทำไปแล้ว
-      bars(); const x = await loadOne(r.id), ch = x && step(x) !== step(r); say(ch ? 'ใบนี้' + (step(x) === 2 ? 'รับทราบไปแล้ว' + (x.accBy ? ' โดย ' + x.accBy : '') : 'เปลี่ยนเป็น ' + statusText(x.st) + ' แล้ว') : res.message || 'บันทึกไม่สำเร็จ', !ch); if (x) move(r, x, ''); else if (x === null) move(r, null, ''); return;
+      const x = await loadOne(r.id), ch = x && step(x) !== step(r); say(ch ? 'ใบนี้' + (step(x) === 2 ? 'รับทราบไปแล้ว' + (x.accBy ? ' โดย ' + x.accBy : '') : 'เปลี่ยนเป็น ' + statusText(x.st) + ' แล้ว') : res.message || 'บันทึกไม่สำเร็จ', !ch); if (x) move(r, x, ''); else if (x === null) move(r, null, ''); return;
     }
-    refcInvalidateAfterMutation_(); move(r, Object.assign({}, r, patch), msg); const x = await loadOne(r.id); if (x) { swap(x); if (W.sel === x.id) detail(true); }
+    refcInvalidateAfterMutation_(); move(r, Object.assign({}, r, patch), msg); const x = await loadOne(r.id); if (x) { swap(x); soft(x.id); }
   }
-  function swap(x) { W.rows = (W.rows || []).map(y => y.id === x.id ? x : y); if (W.one && W.one.id === x.id) W.one = x; delete W.full[x.id]; }
-  /** ย้ายใบไปขั้นใหม่: แถวเลื่อนออก แล้วเลือกใบถัดไปให้ · n = null คือถูกลบ */
+  function swap(x) { const m = y => y.id === x.id ? x : y; W.rows = (W.rows || []).map(m); if (W.one && W.one.id === x.id) W.one = x; if (W.kept[x.id]) W.kept[x.id] = x; Object.keys(W.dl).forEach(k => { W.dl[k].rows = W.dl[k].rows.map(m); }); if (W.find && W.find.rows) W.find.rows = W.find.rows.map(m); delete W.full[x.id]; }
+  /** ปรับข้อความของใบเดียวหลังเอฟเฟกต์จบ */
+  function soft(id) { setTimeout(() => { const r = byId(id), e = r && onWork() && q(`[data-card="${CSS.escape(id)}"]`); if (e && !e.classList.contains('hid')) { const f = keepFocus(); e.outerHTML = mob() ? rowM(r) : card(r); putForm(); keepFocus(f); } if (r && W.sel === id && !mob() && onWork()) detail(true); }, RM() ? 0 : 850); }
+  /** ย้ายใบไปขั้นใหม่ · คอมพิวเตอร์ = การ์ดเคลื่อนข้ามช่อง · มือถือ = ไอคอนวิ่งไปขั้นถัดไป · n = null คือถูกลบ */
   function move(r, n, msg) {
-    const L = ordered().map(x => x.id), i = L.indexOf(r.id), nx = L[i + 1] || L[i - 1] || '', os = step(r), ns = n ? step(n) : 0, row = q(`.rw-it[data-id="${CSS.escape(r.id)}"]`), stay = n && os === ns;
-    const bump = (o, k, by) => { if (r.inn) o.in = Math.max(0, (o.in || 0) + by); if (r.out) o.out = Math.max(0, (o.out || 0) + by); };
-    const go = () => {
-      const inRows = (W.rows || []).some(x => x.id === r.id);
-      if (!stay) { if (os === 3) bump(W.done, 0, -1); if (ns === 3) bump(W.done, 0, 1); if (os === 5) bump(W.cancelled, 0, -1); if (ns === 5) bump(W.cancelled, 0, 1); if (os === 3 || ns === 3 || os === 5 || ns === 5) W.dl = {}; }
-      if (!n || ns === 3 || ns === 5) W.rows = (W.rows || []).filter(x => x.id !== r.id); else if (inRows) W.rows = W.rows.map(x => x.id === r.id ? n : x); else W.rows = (W.rows || []).concat([n]);
-      if (W.find && W.find.rows) W.find.rows = n ? W.find.rows.map(x => x.id === r.id ? n : x) : W.find.rows.filter(x => x.id !== r.id);
-      Object.keys(W.dl).forEach(k => { if (n) W.dl[k].rows = W.dl[k].rows.map(x => x.id === r.id ? n : x); });
-      delete W.full[r.id];
-      if (!stay && !W.kw) { W.one = null; W.sel = mob() ? '' : nx; if (!cnt(W.way, W.st) && W.st !== 3) { W.st = first(); if (W.st === 3) { goto(3); if (msg) say(msg); return; } if (!mob()) W.sel = (ordered()[0] || {}).id || ''; } } else if (W.one && W.one.id === r.id) W.one = n;
-      draw(stay || !!W.kw); if (msg) say(msg);
-    };
-    if (row && !stay && !W.kw && !RM() && row.offsetParent) { row.classList.add('out'); setTimeout(go, 280); } else go();
+    const id = r.id, os = step(r), ns = n ? step(n) : 0, stay = n && os === ns, was = q(`[data-card="${CSS.escape(id)}"]`), from = was && was.offsetParent && !mob() ? was.getBoundingClientRect() : null, sc = was && was.closest('.scr');
+    const seen = from && sc && from.bottom > sc.getBoundingClientRect().top && from.top < sc.getBoundingClientRect().bottom, bump = (o, by) => { if (r.inn) o.in = Math.max(0, (o.in || 0) + by); if (r.out) o.out = Math.max(0, (o.out || 0) + by); };
+    if (!stay) { if (os === 3) bump(W.done, -1); if (ns === 3) bump(W.done, 1); if (os === 5) bump(W.cancelled, -1); if (ns === 5) bump(W.cancelled, 1); }
+    const inRows = (W.rows || []).some(x => x.id === id); if (!n || ns === 3 || ns === 5) W.rows = (W.rows || []).filter(x => x.id !== id); else if (inRows) W.rows = W.rows.map(x => x.id === id ? n : x); else if (n) W.rows = (W.rows || []).concat([n]);
+    if (W.find && W.find.rows) W.find.rows = n ? W.find.rows.map(x => x.id === id ? n : x) : W.find.rows.filter(x => x.id !== id);
+    Object.keys(W.dl).forEach(k => { const D = W.dl[k], hit = D.rows.some(x => x.id === id), fits = n && k.split(':')[1] === (ns === 5 ? 'cancelled' : ns === 3 ? 'done' : '-') && (k.indexOf('in') === 0 ? n.inn : n.out); if (hit) D.rows = fits ? D.rows.map(x => x.id === id ? n : x) : D.rows.filter(x => x.id !== id); else if (fits) D.rows = [n].concat(D.rows); if (hit !== !!fits) D.total = Math.max(0, (D.total || 0) + (fits ? 1 : -1)); });
+    delete W.full[id]; delete W.kept[id]; if (n && (ns === 3 || ns === 5) && W.ord && W.ord.indexOf(id) >= 0) W.kept[id] = n;
+    if (W.sel === id && !stay) reset(); else if (W.one && W.one.id === id) W.one = n; if (!stay) W.mv = n ? id : '';
+    draw(true); if (msg) say(msg); const el = n && q(`[data-card="${CSS.escape(id)}"]`); if (!el) return; if (mob()) el.scrollIntoView({ block: 'nearest' }); if (stay || RM()) return;
+    if (mob()) { if (POS[os] !== POS[ns] || os !== ns) { el.outerHTML = rowM(n, os); const t = q(`[data-card="${CSS.escape(id)}"] .rw-trk`); void t.offsetWidth; t.classList.add('ani'); t.classList.remove('s' + os); t.classList.add('s' + ns); t.querySelector('.mv').style.left = t.querySelector('.run').style.width = POS[ns] + '%'; } return; }
+    if (!seen) return; const box = q('.rw').getBoundingClientRect(), cc = el.closest('.scr'); cc.scrollTop = 0; const to = el.getBoundingClientRect(), g = document.createElement('div'); el.classList.add('hid');
+    g.className = 'rw-cd rw-fly s' + ns; g.setAttribute('aria-hidden', 'true'); g.style.cssText = `left:${from.left - box.left}px;top:${from.top - box.top}px;width:${to.width}px`; g.innerHTML = `<span class="mv">${PLANE(22)}</span><b>${esc(n.name || '-')}</b>`; q('.rw').appendChild(g); void g.offsetWidth;
+    g.style.transform = `translate(${to.left - from.left}px,${to.top - from.top}px)`; setTimeout(() => { g.remove(); const e = q(`[data-card="${CSS.escape(id)}"]`); if (e) { e.classList.remove('hid'); e.classList.add('drop'); } }, 540);
   }
   /** หลังทำรายการด้วยหน้าต่างเดิม (บันทึกผล แก้ไข ยกเลิก ลบ): อ่านใบนั้นใหม่ใบเดียว */
   async function sync(id, msg, quiet) {
-    const r = byId(id) || (W.rows || []).find(x => x.id === id), n = await loadOne(id); if (n === undefined) { if (!quiet) { const x = await load(true); if (ok(x)) draw(true); } return; }
+    const r = byId(id), n = await loadOne(id); if (n === undefined) { if (!quiet) { const x = await load(true); if (ok(x)) draw(true); } return; }
     if (!r) { if (n) { W.rows = (W.rows || []).filter(x => x.id !== id); if (step(n) !== 3 && step(n) !== 5) W.rows.push(n); draw(true); } if (msg) say(msg); return; }
     move(r, n, msg);
   }
@@ -217,27 +290,29 @@ window.RW = {};
   W.say = say;
 
   /* ---------- ต่อกับหน้าเดิม ---------- */
-  const ST = { sent: 1, draft: 1, accepted: 2, in_progress: 2, completed: 3, returned: 4, cancelled: 3 };
+  /** ไปที่ฝั่ง/รายการที่ขอ (จากภาพรวม กระดาน แจ้งเตือน) */
+  function aim(w) { W.way = all() ? 'in' : w ? w.way : (open('in') || !open('out')) ? 'in' : 'out'; W.kind = w && w.kind || 'done'; W.showDone = !!(w && w.done); W.older = false; W.mv = ''; W.ord = null; }
   window.loadReferralWorkspace = async function (role) {
     if (W.off) return O.loadReferralWorkspace(role); state.workspaceRole = role || state.workspaceRole || 'received';
     const w = W.ask; W.ask = null; const fresh = W.rows && Date.now() - W.at < 60000;
-    if (W.rows) { if (w) { W.way = all() ? 'in' : w.way; W.kind = w.kind || 'done'; await goto(w.st && (w.st === 3 || cnt(W.way, w.st)) ? w.st : first()); } else draw(true); if (fresh) return; const r = await load(true); if (ok(r)) { if (W.st === 3) await loadDone(); if (W.sel && !byId(W.sel)) pick(); draw(true); } return; }
+    if (W.rows) { if (w) { reset(); aim(w); } draw(true); if (fresh) return; const r = await load(true); if (ok(r)) { if (W.sel && !byId(W.sel)) reset(); draw(true); } return; }
     draw(); const res = await load();
     if (W.off) { page().classList.remove('rw-on'); page().innerHTML = ''; return O.loadReferralWorkspace(role); }
-    if (!ok(res)) { const el = q('.rw-rows'); if (el) el.innerHTML = none(res.message || 'โหลดไม่สำเร็จ', '<button type="button" class="rw-b" onclick="RW.retry()">ลองใหม่</button>'); return; }
-    W.way = all() ? 'in' : w ? w.way : (open('in') || !open('out')) ? 'in' : 'out'; W.kind = w && w.kind || 'done'; const s = w && w.st && (w.st === 3 || cnt(W.way, w.st)) ? w.st : first();
-    if (W.sel && byId(W.sel)) { W.st = step(byId(W.sel)); draw(); return; } await goto(s);
+    if (!ok(res)) { const el = q('.rw-main'); if (el) el.innerHTML = none(res.message || 'โหลดไม่สำเร็จ', '<button type="button" class="rw-b" onclick="RW.retry()">ลองใหม่</button>'); return; }
+    if (!W.one) aim(w); draw();
   };
   W.retry = () => loadReferralWorkspace(state.workspaceRole);
   window.searchReferralWorkspace = async function (force) {
     if (W.off) return O.searchReferralWorkspace(force); const id = W.hint; W.hint = ''; const m = W.msg; W.msg = '';
-    if (id && W.rows) return sync(id, m); const r = await load(true); if (ok(r)) { if (W.st === 3) await loadDone(); if (W.sel && !byId(W.sel)) pick(); draw(true); }
+    if (id && W.rows) return sync(id, m); const r = await load(true); if (ok(r)) { if (W.sel && !byId(W.sel)) reset(); draw(true); }
   };
-  window.openWorkspaceFiltered = function (role, status) { state.workspaceRole = role || 'received'; state.workspaceStatus = status || 'active'; W.ask = { way: role === 'sent' ? 'out' : 'in', st: ST[status] || 0, kind: status === 'cancelled' ? 'cancelled' : 'done' }; setPage('workspace'); };
+  window.openWorkspaceFiltered = function (role, status) { state.workspaceRole = role || 'received'; state.workspaceStatus = status || 'active'; W.ask = { way: role === 'sent' ? 'out' : 'in', done: status === 'completed' || status === 'cancelled', kind: status === 'cancelled' ? 'cancelled' : 'done' }; setPage('workspace'); };
   window.refcPrefetchWorkspace_ = function () { if (W.off) O.refcPrefetchWorkspace_(); };
   /* ข้อความแจ้งของหน้าเดิม: หน้างานส่งต่อใช้แถบสั้นด้านล่าง ไม่ดันหน้าจอ */
   window.alertBox = function (msg, type) { if (onWork() && msg) { if (type === 'err') say(msg, 1); else if (type === 'ok') { if (W.hint) W.msg = W.as || msg; else say(msg); } return; } O.alertBox(msg, type); };
   const hinted = (fn, i) => { const o = O[fn]; window[fn] = async function () { W.hint = arguments[i]; return o.apply(this, arguments); }; };
+  /* ฟอร์มที่เปิดในใบเดิม: อ่านค่าจากฟอร์มนั้น (กติกาตรวจช่องเดิม) */
+  window.collectResultFormPayload = function () { const h = W.form && W.form.el; if (!h || !h.isConnected) return O.collectResultFormPayload(); state.resultRoot = h; try { return O.collectResultFormPayload(); } finally { state.resultRoot = null; } };
   hinted('submitResultForm', 0); hinted('submitResultEdit', 0); hinted('actCancel', 0); hinted('actDeleteReferral', 0);
   window.doAction = async function (fn, args) { if (onWork()) W.hint = args[1]; W.as = fn === 'refcUiCancelReferral' ? 'ยกเลิกใบนี้แล้ว' : ''; try { return await O.doAction(fn, args); } finally { W.as = ''; } };
   window.submitEditReferral = async function (id, resend) {
@@ -250,10 +325,9 @@ window.RW = {};
   window.phc37OpenDetail = async function (k) {
     k = String(k || '').trim(); if (W.off || !/^[A-Za-z0-9_.\-]{1,100}$/.test(k) || !state.sessionToken) return O.phc37OpenDetail(k);
     const r = await loadOne(k); if (!r || r.batch) return O.phc37OpenDetail(k); const s = step(r); more(false); state.resumeDetailKey = '';
-    W.way = r.inn ? 'in' : 'out'; W.kind = s === 5 ? 'cancelled' : 'done'; W.kw = ''; W.st = s === 5 ? 3 : s; W.sel = r.id; W.one = r; W.cid = ''; W.hist = '';
-    if (!W.rows) W.at = 0;
+    reset(); W.way = r.inn ? 'in' : 'out'; W.kind = s === 5 ? 'cancelled' : 'done'; W.kw = ''; W.find = null; findN++; if ($('rwQ')) $('rwQ').value = ''; W.showDone = false; W.older = false; W.mv = ''; W.ord = null; W.sel = r.id; W.one = r;
     state.currentPage = 'workspace'; document.querySelectorAll('#content > section').forEach(x => x.classList.toggle('hide', x.id !== 'page-workspace')); document.querySelectorAll('#sideMenu button').forEach(b => b.classList.toggle('active', b.dataset.page === 'workspace')); refcSaveResumeView_();
-    if (!W.rows || Date.now() - W.at > 60000) { draw(); await load(true); } else if ((W.rows.some(x => x.id === r.id))) swap(r); if (W.st === 3 && !W.dl[dlKey()]) loadDone().then(list); W.sel = r.id; W.one = r; draw(); if (!mob()) window.scrollTo(0, 0); return true;
+    if (!W.rows || Date.now() - W.at > 60000) { if (!W.rows) W.at = 0; draw(); await load(true); if (all()) W.way = 'in'; } else if (W.rows.some(x => x.id === r.id)) swap(r); W.sel = r.id; W.one = r; draw(); if (!mob()) window.scrollTo(0, 0); else { const e = q(`[data-card="${CSS.escape(r.id)}"]`); if (e) e.scrollIntoView({ block: 'start' }); } return true;
   };
 
   /* ---------- ฟอร์มส่งต่อรายใหม่: สลับเมนูแล้วข้อความไม่หาย ---------- */
@@ -298,11 +372,10 @@ window.RW = {};
     if (W.more) MK.page({ key: 'more', title: 'เพิ่มเติม', back: () => setPage('workspace') });
     else if (legacy) MK.page({ key: p, title: TT[p] || 'ระบบส่งต่อกลาง', back: () => setPage('workspace'), backLabel: 'กลับไปงานส่งต่อ' });
     else {
-      const r = byId(W.sel); if (r) { const a = main(r)[1]; MK.page({ key: 'one:' + r.id, title: r.sn || 'ใบส่งต่อ', back: closeOne, backLabel: 'กลับไปรายการ', act: a ? { note: a.note, btn: a.btn, go: () => act(a.a, document.querySelector('.m-act .m-pri')) } : null }); }
-      else MK.page({ key: 'ws', title: 'งานส่งต่อ', right: [{ ic: 'sync', label: 'โหลดข้อมูลล่าสุด', go: () => W.refresh() }], sub: W.me && ways().length > 1 ? MK.strip(ways().map(([k, l]) => [k, l + ' ' + open(k)]), W.way, 'RW.setWay', 'ทิศทางงาน') : '' });
+      MK.page({ key: 'ws', title: 'งานส่งต่อ', right: [{ ic: 'sync', label: 'โหลดข้อมูลล่าสุด', go: () => W.refresh() }], sub: W.me && ways().length > 1 ? MK.strip(ways().map(([k, l]) => [k, l + ' ' + open(k)]), W.way, 'RW.setWay', 'ทิศทางงาน') : '' });
     }
     const k = W.more ? 'more' : TT[p] && ['workspace', 'create', 'history'].indexOf(p) >= 0 ? p : 'more', n = W.rows ? mine('in').filter(r => step(r) === 1).length : 0;
-    MK.nav([{ k: 'workspace', t: 'งานส่งต่อ', ic: 'doc', n: n || '', go: () => { W.sel = ''; W.one = null; setPage('workspace'); } }, { k: 'create', t: 'ส่งต่อรายใหม่', plus: 1, go: () => setPage('create') }, { k: 'history', t: 'ประวัติ', ic: 'search', go: () => setPage('history') }, { k: 'more', t: 'เพิ่มเติม', ic: 'more', go: () => more(true) }], k, W.more ? true : k !== 'more' && !(k === 'workspace' && W.sel));
+    MK.nav([{ k: 'workspace', t: 'งานส่งต่อ', ic: 'doc', n: n || '', go: () => setPage('workspace') }, { k: 'create', t: 'ส่งต่อรายใหม่', plus: 1, go: () => setPage('create') }, { k: 'history', t: 'ประวัติ', ic: 'search', go: () => setPage('history') }, { k: 'more', t: 'เพิ่มเติม', ic: 'more', go: () => more(true) }], k, W.more ? true : k !== 'more');
   }
   function more(on) {
     const p = $('page-more'); if (!on) { W.more = false; if (p) p.classList.add('hide'); return; }
@@ -312,8 +385,12 @@ window.RW = {};
     s.className = 'm-bd'; s.innerHTML = `<p class="m-who">${esc((state.user || {}).fullName || '')}${(state.user || {}).workGroup ? ' · ' + esc(state.user.workGroup) : ''}</p>` + L.map(r => `<button type="button" class="m-it" data-p="${r[0]}"><span class="m-sq m-c-${r[4]}">${MK.icon(r[3], 24)}</span><span class="g1"><b>${r[1]}</b><span class="m-mu">${esc(r[2])}</span></span></button>`).join('') + `<button type="button" class="m-it"><span class="m-sq m-c-w">${MK.icon('back', 24)}</span><span class="g1"><b>กลับหน้าหลัก</b><span class="m-mu">ออกจากระบบส่งต่อกลาง</span></span></button>`;
     bars();
   }
-  if (window.MK) { MK.apply(); MK.onChange = () => { $('content').classList.remove('m-legacy'); if (W.more && !MK.on) { setPage(state.currentPage || 'workspace'); return; } if (state.currentPage === 'workspace' && !W.off) { if (!MK.on && !W.sel) pick(); draw(true); } else bars(); }; }
+  if (window.MK) { MK.apply(); MK.onChange = () => { $('content').classList.remove('m-legacy'); if (W.more && !MK.on) { setPage(state.currentPage || 'workspace'); return; } if (state.currentPage === 'workspace' && !W.off) draw(true); else bars(); }; }
   window.addEventListener('resize', fit);
-  document.addEventListener('visibilitychange', async () => { if (document.hidden || !onWork() || !W.rows || W.lock || W.kw || Date.now() - W.at < 300000 || $('modalHost').innerHTML || $('actionModalHost').innerHTML) return; const r = await load(true); if (ok(r) && onWork()) { if (W.st === 3) await loadDone(); if (W.sel && !byId(W.sel)) pick(); draw(true); } });
-  window.REFW_READY = 'REF-W 1.0.0';
+  document.addEventListener('visibilitychange', async () => { if (document.hidden || !onWork() || !W.rows || W.lock || W.kw || W.form || Date.now() - W.at < 300000 || $('modalHost').innerHTML || $('actionModalHost').innerHTML) return; const r = await load(true); if (ok(r) && onWork()) { if (W.sel && !byId(W.sel)) reset(); draw(true); } });
+  /* เมนูซ้ายแบบแคบ (คอมพิวเตอร์): ไอคอน + ชื่อสั้น ให้งานได้พื้นที่ · มือถือใช้เมนูล่างของ mkit */
+  const RAIL = { gateway: ['หน้าหลัก', '<path d="M4 11l8-7 8 7v9H4z"/>'], dashboard: ['ภาพรวม', '<path d="M4 4v16h16M8 16v-4M13 16V8M18 16v-6"/>'], create: ['ส่งต่อใหม่', '<path d="M12 5v14M5 12h14"/>'], workspace: ['งานส่งต่อ', '<path d="M3 6h18v13H3z"/><path d="M3 7l9 7 9-7"/>'], diaper: ['ประเมิน<br>ผ้าอ้อม', '<path d="M6 3h12v18H6z"/><path d="M9 9l1.500 1.500L13 8M9 15h6"/>'], batches: ['ชุดงาน', '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'], history: ['ประวัติ', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'], reports: ['รายงาน', '<path d="M5 20V10M12 20V4M19 20v-7"/>'] };
+  document.querySelectorAll('#sideMenu button').forEach(b => { const x = RAIL[b.dataset.page || b.dataset.action]; if (!x || b.querySelector('.rw-ri')) return; const e = document.createElement('span'); e.className = 'rw-ri'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = L_(x[1], 25, 2) + '<i>' + x[0] + '</i>'; b.appendChild(e); });
+  document.documentElement.classList.add('rw-rail');
+  window.REFW_READY = 'REF-W 2.0.0';
 })();

@@ -1,4 +1,4 @@
-/* PHC37 PWA — board.js (PHC37-PWA-BOARD-1.0.0 · 28 ธ.ค. 2569) : กระดานภาพรวม — ภาพรวมของทุกระบบในหน้าเดียว
+/* PHC37 PWA — board.js (PHC37-PWA-BOARD-1.1.0 · 29 ธ.ค. 2569 เพิ่มแถบตัวเลขที่หน้าภาพรวมเดิมเคยมี) : กระดานภาพรวม — ภาพรวมของทุกระบบในหน้าเดียว
  * ผู้ใช้กำหนด: เห็นเฉพาะช่องของระบบที่มีสิทธิ์ · ผู้ที่ได้รับสิทธิ์เห็นทุกช่อง · ARV เฉพาะผู้เข้าระบบ ARV ได้ · ใช้อินเทอร์เน็ตน้อย · นำเสนอได้
  * ตัวเลขมาจากฐานข้อมูลที่นับไว้แล้ว (Edge board.get · 60_board.sql) ~1 KB ต่อระบบ ไม่มีชื่อผู้ป่วย · ข้อมูล ณ เวลาที่นับแสดงเสมอ
  * โครง: CELL[ระบบ](d, js) → { v: ตัวเลขใหญ่ต่อช่วงเวลา, find, main, sub, see } แล้วกราฟแต่ละแบบวาดจาก R[ชนิด] */
@@ -146,6 +146,31 @@
         main: { t: 'คะแนนรายข้อ', ty: 'goal', un: '', rows: (d.qs || []).map(function (x) { return { l: x[0], s: fm(x[2]) + ' คำตอบ', v: [x[1]], t: null, mx: 5 }; }), none: 'ยังไม่มีคะแนน' }, sub: monS(d.v, 'คน', 'ผู้ตอบต่อเดือน') };
     }
   };
+  // ตัวเลขเพิ่ม (29 ธ.ค. 2569 · 61_board_more.sql): สิ่งที่หน้าภาพรวมเดิมของแต่ละระบบเคยแสดง · xs = [ชื่อ, ค่า, หน่วย, ควรดู] · add = แผนภูมิเพิ่ม · list = รายชื่อสั้น ๆ · jn = ส่วนที่คิดด้วยสูตรของระบบ (นับไม่ถี่)
+  var WG = { OPD: 'OPD', HOME_VISIT: 'เยี่ยมบ้าน', PHYSIOTHERAPY: 'กายภาพ', SOCIAL_WORK: 'สังคมสงเคราะห์', DENTAL: 'ทันตกรรม', PHARMACY: 'เภสัชกรรม', MENTAL_HEALTH: 'สุขภาพจิต' };
+  var last = function (v) { return v && v.length ? v[v.length - 1] : null; };
+  var EXTRA = {
+    ncd: function (d, j) { return { jn: 'ผลเทียบเป้า', xs: [['ต้องติดตาม', j && j.fu, 'คน', 1], ['นัดวันนี้', d.today, 'คน'], ['ผู้ป่วยในทะเบียน', d.n, 'คน']] }; },
+    wbc: function (d, j) { var x = d.x, f = x && x.fo || {}; return { jn: 'วัคซีน', xs: x ? [['นัดวันนี้', x.td, 'คน'], ['มารับบริการปีงบนี้', x.vf, 'ครั้ง'], ['เด็กที่มารับบริการ', x.kf, 'คน'], ['ผิดนัด', f.missed, 'ราย', 1], ['วัคซีนค้าง ไม่มีนัด', j && j.fv, 'ราย', 1], ['ซีด รอเจาะซ้ำ', f.anemia, 'ราย', 1], ['พัฒนาการ รอประเมินซ้ำ', f.development, 'ราย', 1], ['ติดตามโภชนาการ', f.nutrition, 'ราย', 1]] : [] }; },
+    eld: function (d) { var f = d.x && d.x.fo; if (!f) return {}; var g = f.personsByGroup || {}; return { xs: [['ต้องติดตาม', f.persons, 'คน', 1], ['เร่งด่วน', f.urgentPersons, 'คน', 1]], add: { t: 'ต้องติดตาม แยกตามกลุ่มงาน', ty: 'bar', u: 'คน', snap: 1, rows: Object.keys(WG).filter(function (k) { return g[k]; }).map(function (k) { return [WG[k], [g[k]]]; }).sort(function (a, b) { return b[1][0] - a[1][0]; }), none: 'ไม่มีผู้ที่ต้องติดตาม' } }; },
+    oss: function (d) { var f = d.x && d.x.fo; return f ? { xs: [['ต้องติดตาม', f.persons, 'คน', 1], ['เรื่องเร่งด่วน', f.urgent, 'เรื่อง', 1]] } : {}; },
+    imc: function (d, j) {
+      var x = d.x; if (!x) return {}; var b = x.bi || [0, 0, 0, 0];
+      return { xs: [['รับใหม่ปีงบนี้', x.ad, 'คน'], ['ปิดเคสปีงบนี้', x.cl, 'คน'], ['ครบโปรแกรมหรือหายดี', x.ok, 'คน'], ['ต้องติดตาม', j && j.fu, 'คน', 1], ['เร่งด่วน', j && j.urg, 'คน', 1]],
+        add: d.n ? { t: 'คะแนน BI ล่าสุดของผู้ที่ดูแลอยู่', ty: 'stack', u: 'คน', snap: 1, rows: [['12 ขึ้นไป', [b[0]], '#15703A'], ['5 ถึง 11', [b[1]], '#C79A00'], ['ต่ำกว่า 5', [b[2]], '#C93A33'], ['ยังไม่ประเมิน', [b[3]], '#8A948D']].filter(function (r) { return r[1][0]; }) } : null };
+    },
+    adp: function (d) { var n = (d.next || [])[0]; return d.x ? { xs: [['รอบแจกถัดไป', n ? dm(n[0]) : 'ยังไม่กำหนด', n && n[1] ? 'กลุ่ม ' + n[1] : ''], ['รอบที่เลยวันแล้ว ยังไม่ปิด', d.x.nc, 'รอบ', 1], ['คนค้างรับ', d.owp, 'คน', 1], ['รายชื่อสำรอง', d.rv, 'คน']] } : {}; },
+    scr: function (d) { var x = d.x; return x ? { xs: [['งานวันนี้', x.td, 'งาน'], ['งานเดือนนี้', x.m, 'งาน'], ['รายใหม่ปีงบนี้', x.nf, 'ราย']] } : {}; },
+    cdc: function (d) { var x = d.x, f = d.fc || {}; return x ? { xs: [['7 วันล่าสุด', x.d7, 'ราย'], ['เดือนนี้', last(d.v), 'ราย'], ['จุดใกล้ครบกำหนด', f.soon, 'จุด', 1], ['ยังไม่ปักหมุดบ้าน', d.np, 'ราย', 1]] } : {}; },
+    lvs: function (d) { var x = d.x; if (!x) return {}; return { xs: [['บ้านที่สำรวจเดือนนี้', x.u[0], 'หลัง'], ['บ้านที่พบลูกน้ำ', x.u[1], 'หลัง', 1], ['ค่า CI ชุมชน', x.c[0] ? Math.round(x.c[1] * 1000 / x.c[0]) / 10 : null, ''], ['สถานที่อื่นที่สำรวจ', x.o[0], 'แห่ง'], ['สถานที่อื่นที่พบ', x.o[1], 'แห่ง', 1], ['แผ่นรอรับรอง', d.wait, 'แผ่น', 1]] }; },
+    cnr: function (d, j) { if (!j || !j.cb) return {}; return { xs: [['เลยกำหนดติดตาม', j.od, 'เรื่อง', 1], ['อาการเร่งด่วน', j.urg, 'คน', 1], ['อยู่ในโปรแกรมลดเสี่ยง', j.pg[0], 'คน'], ['โปรแกรมเลยนัด', j.pg[1], 'คน', 1]], add: { t: 'เสี่ยงหรือสงสัยป่วยกี่โรคในคนเดียว', ty: 'bar', u: 'คน', snap: 1, rows: [['1 โรค', [j.cb[0]]], ['2 โรค', [j.cb[1]]], ['3 โรค', [j.cb[2]]]] } }; },
+    ref: function (d) { return { xs: [['รอรับทราบ', d.wait, 'ใบ', 1], ['เสร็จแล้วปีงบนี้', d.done, 'ใบ']] }; },
+    mr2: function (d) { var l = d.x && d.x.ln; return l && l.length ? { list: { t: 'วัสดุที่หมดหรือใกล้หมด', rows: l } } : {}; },
+    ita: function (d) { var x = d.x; return x ? { xs: [['รอรับเรื่อง', x.nw, 'งาน', 1], ['งานด่วน', d.urg, 'งาน', 1], ['ค้างตั้งแต่ ' + x.sd + ' วัน', x.st, 'งาน', 1], ['เครื่องสำรองไฟมีปัญหา', x.ub, 'เครื่อง', 1], ['คอมพิวเตอร์ไม่มีเครื่องสำรองไฟ', x.pu, 'เครื่อง', 1]] } : {}; }
+  };
+  function nums(xs) { var L = (xs || []).filter(function (x) { return x[1] !== null && x[1] !== undefined; }); return L.length ? '<ul class="b-kn">' + L.map(function (x) { return '<li' + (x[3] && Number(x[1]) > 0 ? ' class="w"' : '') + '><b>' + (typeof x[1] === 'number' ? fm(x[1]) : esc(x[1])) + (x[2] ? ' <small>' + esc(x[2]) + '</small>' : '') + '</b><span>' + esc(x[0]) + '</span></li>'; }).join('') + '</ul>' : ''; }
+  function names(l) { return l ? '<h3>' + esc(l.t) + '</h3><ul class="b-nm">' + l.rows.map(function (r) { return '<li' + (r[1] ? ' class="w"' : '') + '>' + esc(r[0]) + (r[1] ? ' <small>หมด</small>' : '') + '</li>'; }).join('') + '</ul>' : ''; }
+
   /* ผู้สูงอายุ / อสส. : ประเมินประจำปี (สะสมถึงสิ้นเดือนที่เลือก) */
   function assess(d, who, u, sub) {
     var ok = cumul(d.mok, d.ok), pa = cumul(d.mpart, d.part);
@@ -306,7 +331,7 @@
   }
   function put(x) {
     var d = x.d || {}, c = null;
-    if (x.d || x.js) { try { c = CELL[x.a](d, x.js || null); } catch (e) { console.error('board ' + x.a, e); c = null; } }
+    if (x.d || x.js) { try { c = CELL[x.a](d, x.js || null); if (EXTRA[x.a]) Object.assign(c, EXTRA[x.a](d, x.js || null)); } catch (e) { console.error('board ' + x.a, e); c = null; } }
     S.rows[x.a] = x; S.cells[x.a] = c;
   }
   function all() {
@@ -350,8 +375,8 @@
     if (a === 'arv' && S.data.arvLock) { el.innerHTML = h + lockHtml(); return; }
     if (!c) { el.innerHTML = h + '<div class="b-none">' + (S.pend[a] ? 'กำลังนับ' : 'นับข้อมูลของระบบนี้ไม่สำเร็จ กด "นับใหม่" เพื่อลองอีกครั้ง') + '</div><div class="b-foot">' + rep + '</div>'; return; }
     var t = x.at || x.jsAt, half = c.wait && S.pend[a];
-    el.innerHTML = h + '<p class="b-find">' + (half ? 'กำลังนับส่วนที่เหลือ' : c.find(c.V.length === 1 ? 0 : S.per)) + '</p>' + (half ? '<div class="b-sk" style="height:120px"></div>' : S.tbl ? table(c.main) : chart(c.main)) + (S.tbl ? table(c.sub) : chart(c.sub)) + (c.more ? '<p class="b-find" style="margin:14px 0 0!important;font-size:15.5px">' + esc(c.more) + '</p>' : '') +
-      '<div class="b-foot">' + rep + '<button class="b-btn" type="button" data-tbl aria-pressed="' + S.tbl + '">' + (S.tbl ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง') + '</button>' + (t ? '<small>นับเมื่อ ' + stamp(new Date(t)) + '</small>' : '') + '</div>';
+    el.innerHTML = h + '<p class="b-find">' + (half ? 'กำลังนับส่วนที่เหลือ' : c.find(c.V.length === 1 ? 0 : S.per)) + '</p>' + nums(c.xs) + (half ? '<div class="b-sk" style="height:120px"></div>' : S.tbl ? table(c.main) : chart(c.main)) + (S.tbl ? table(c.sub) : chart(c.sub)) + (c.add ? (S.tbl ? table(c.add) : chart(c.add)) : '') + names(c.list) + (c.more ? '<p class="b-find" style="margin:14px 0 0!important;font-size:15.5px">' + esc(c.more) + '</p>' : '') +
+      '<div class="b-foot">' + rep + '<button class="b-btn" type="button" data-tbl aria-pressed="' + S.tbl + '">' + (S.tbl ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง') + '</button>' + (t ? '<small>นับเมื่อ ' + stamp(new Date(t)) + (c.jn && x.jsAt && Date.parse(t) - Date.parse(x.jsAt) > 36e5 ? '<br>' + c.jn + 'นับเมื่อ ' + stamp(new Date(x.jsAt)) : '') + '</small>' : '') + '</div>';
   }
   function wOf(a) { var x = S.rows[a] || {}; return (x.d && x.d.w) || (x.js && x.js.w) || null; }
   function week() {
