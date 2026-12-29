@@ -9,12 +9,13 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="svy-run.css?v=2.78.0">
-<!-- PHC37 PWA 2.78.0 — survey.html (PHC37-SURVEY-PUBLIC-1.2.0 · 29 ธ.ค. 2569 · 1.2.0 เจ้าหน้าที่ตอบผ่าน QR/ลิงก์ ไม่ต้องเข้าสู่ระบบ (รหัสของเจ้าหน้าที่คนละตัวกับประชาชน · 1 เครื่อง 1 ครั้ง · พักแล้วทำต่อ) + ขอให้ติดต่อกลับ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล survey.html?p=<รหัส>) : หน้าตอบแบบสอบถามของประชาชน · ไม่ต้องเข้าสู่ระบบ
+<link rel="stylesheet" href="svy-run.css?v=2.78.1">
+<!-- PHC37 PWA 2.78.1 — survey.html (PHC37-SURVEY-PUBLIC-1.2.1 · 29 ธ.ค. 2569 · 1.2.0 เจ้าหน้าที่ตอบผ่าน QR/ลิงก์ ไม่ต้องเข้าสู่ระบบ (รหัสของเจ้าหน้าที่คนละตัวกับประชาชน · 1 เครื่อง 1 ครั้ง · พักแล้วทำต่อ) + ขอให้ติดต่อกลับ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล survey.html?p=<รหัส>) : หน้าตอบแบบสอบถามของประชาชน · ไม่ต้องเข้าสู่ระบบ
      ลิงก์/QR: survey.html?s=<รหัส> · ไม่เก็บชื่อ/เลขบัตร/เบอร์ · เก็บแค่อายุ · ใช้เครื่องเดียวตอบต่อกันได้ (ปุ่ม "ให้คนถัดไปตอบ") -->
 <style>
-html,body{margin:0;height:100%;background:#F3FBEF}
-#app{min-height:100%;display:flex;flex-direction:column}
+/* 1.2.1 หน้าจออยู่กับที่ เลื่อนเฉพาะคำถาม (แถบที่อยู่ของเบราว์เซอร์จึงไม่ยืดหด) */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#F3FBEF}
+#app{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column}
 #app>.sr{flex:1}
 /* หน้าเปิดระบบแบบเดียวกับ Gateway (เส้นชีพจร) */
 .p37b{position:fixed;inset:0;z-index:50;background:#F4F6F4;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .25s ease;font-family:'Sarabun',Tahoma,sans-serif}
@@ -42,7 +43,7 @@ html,body{margin:0;height:100%;background:#F3FBEF}
 <div class="p37b-text">กำลังเปิดแบบสอบถาม…</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>
 <div id="app"></div>
 <script src="config.js"></script>
-<script src="svy-run.js?v=2.78.0"></script>
+<script src="svy-run.js?v=2.78.1"></script>
 <script>
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.4.0 · 29 ธ.ค. 2569 · 1.4.0 ตอบทีละหมวด (ชุดยาว) · พักแล้วทำต่อ (เก็บในเครื่อง 7 วัน) · คำถามตัวเลข · ประโยคที่ผู้สร้างแก้เอง · ขอให้ติดต่อกลับก่อนส่ง · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.4.1 · 29 ธ.ค. 2569 · 1.4.1 หัวและแถบปุ่มล่างอยู่กับที่ เลื่อนเฉพาะคำถาม · ตัวเลือกทุกข้อเป็นแถวแบบเดียวกัน ไม่ยุบ ไม่ดันข้ออื่น · 1.4.0 ตอบทีละหมวด (ชุดยาว) · พักแล้วทำต่อ (เก็บในเครื่อง 7 วัน) · คำถามตัวเลข · ประโยคที่ผู้สร้างแก้เอง · ขอให้ติดต่อกลับก่อนส่ง · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ผู้ใช้ตัดสินใจ 23 พ.ย.: ทีละข้อทีละหน้าจอ · โหมดสดใส/เรียบ · หมอน้อย A/B/D · หน้าอารมณ์ 5 หรือ 3 หน้า + ดาวแบบมีมิติ + ระดับคำ
  *   คะแนนต่ำ = หมอน้อยพยักหน้ารับฟัง + ข้อความ "ขอบคุณที่แสดงความคิดเห็น" (ผู้สร้างตั้งข้อความเองได้) — ไม่ให้ความสนุกบิดคำตอบ
  *   ไม่ใส่เสียง · สั่นเบา ๆ (Android) · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว"
@@ -259,7 +259,6 @@
   /** เวลาที่ใช้โดยประมาณ (นาที) */
   function minutes(nAsk, long) { var m = Math.max(1, Math.ceil(nAsk * (long ? 0.17 : 0.25))); return m > 7 ? Math.ceil(m / 5) * 5 : m; }
   function thDigits(v) { return String(v).replace(/[๐-๙]/g, function (c) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(c); }); }
-  function visLen(t) { return String(t || '').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length; }
 
   // ---------- ตัวแสดงหลัก ----------
   function mount(root, form, opt) {
@@ -269,7 +268,7 @@
     var TK = themeKey(S.theme), TH = THEMES[TK], PER = form.person || null;
     var R = S.reactions || {};
     var LONG = S.view === 'section' && !PER, CT = S.contact && (S.contact.list || []).length ? S.contact : null;   // 1.4.0
-    var st = { i: 0, ans: {}, age: '', sending: false, timer: null, kioskTimer: null, bad: false, back: false, open: '', ct: { on: false, k: '', name: '', tel: '', msg: '', share: false } };
+    var st = { i: 0, ans: {}, age: '', sending: false, timer: null, kioskTimer: null, bad: false, back: false, ct: { on: false, k: '', name: '', tel: '', msg: '', share: false } };
     // ขั้น: แนะนำ → (อายุ) → คำถาม (หัวข้อส่วนติดไปกับข้อถัดไป) → ส่ง → จบ
     var steps = [{ t: 'intro' }];
     if (S.askAge) steps.push({ t: 'age' });
@@ -345,9 +344,10 @@
     function later(ms) { clearTimeout(st.timer); st.timer = setTimeout(next, ms); }
     function progress() {
       var step = steps[st.i];
+      if (LONG && !st.back && (step.t === 'sec' || step.t === 'send')) return longBar(step);
       prog.textContent = '';
-      if (step.t === 'intro' || st.back) return;
-      if (LONG) return longBar(step);
+      if (LONG) { lb = null; return; }
+      if (step.t === 'intro' || st.back) { lb = null; return; }
       var done = 0;
       for (var k = 0; k < st.i; k++) if (steps[k].t === 'q' || steps[k].t === 'age') done++;
       var p = step.t === 'end' ? 1 : (nAsk ? done / nAsk : 1), left = nAsk - done;
@@ -389,75 +389,87 @@
     function hasVal(q) { var v = st.ans[q.id]; return !(v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)); }
     function okItem(it) { return hasVal(it.q) && !checkStep(it); }
     function doneN() { return LONG ? secs.reduce(function (n, x) { return n + x.items.filter(okItem).length; }, 0) : steps.filter(function (x) { return (x.t === 'q' && okItem(x)) || (x.t === 'age' && st.age); }).length; }
+    var lb = null;
     function longBar(step) {
-      if (step.t !== 'sec') return;
-      var b = el('div', 'sr-lb'); b.appendChild(segs());
-      var p = el('p'); p.appendChild(el('span', null, 'หมวด ' + (secs.indexOf(step) + 1) + ' จาก ' + secs.length)); p.appendChild(el('span', null, 'ทั้งชุดตอบแล้ว ' + doneN() + ' จาก ' + secs.reduce(function (n, x) { return n + x.items.length; }, 0) + ' ข้อ')); b.appendChild(p); prog.appendChild(b);
+      if (step.t !== 'sec' && step.t !== 'send') { lb = null; return; }
+      if (!lb) { lb = { b: el('div', 'sr-lb'), s: segs(), l: el('span'), r: el('span') }; var p = el('p'); p.appendChild(lb.l); p.appendChild(lb.r); lb.b.appendChild(lb.s); lb.b.appendChild(p); }
+      if (lb.b.parentNode !== prog) { prog.textContent = ''; prog.appendChild(lb.b); }
+      secs.forEach(function (x, k) { lb.s.children[k].firstChild.style.width = Math.round(x.items.filter(okItem).length * 100 / x.items.length) + '%'; });
+      var a = step.t === 'send' ? 'ตรวจก่อนส่ง' : 'หมวด ' + (secs.indexOf(step) + 1) + ' จาก ' + secs.length, c = 'ทั้งชุดตอบแล้ว ' + doneN() + ' จาก ' + secs.reduce(function (n, x) { return n + x.items.length; }, 0) + ' ข้อ';
+      if (lb.l.textContent !== a) lb.l.textContent = a; if (lb.r.textContent !== c) lb.r.textContent = c;
     }
+    /** แถบปุ่มล่าง: อยู่ที่เดิมทุกหน้า เปลี่ยนแค่ข้อความ · back = null คือปุ่มเดียวเต็มแถบ */
+    var fb = null;
+    function footer(back, label, go) {
+      if (!fb) { fb = { w: el('div'), a: el('button', 'sr-go sr-ghost', 'ย้อนกลับ'), b: el('button', 'sr-go') }; fb.a.type = fb.b.type = 'button'; fb.a.addEventListener('click', function () { if (!st.sending) fb.back(); }); fb.b.addEventListener('click', function () { fb.go(); }); fb.w.appendChild(fb.a); fb.w.appendChild(fb.b); foot.appendChild(fb.w); }
+      fb.back = back; fb.go = go; fb.a.hidden = !back; fb.w.classList.toggle('one', !back); fb.b.disabled = false; fb.b.classList.remove('sr-left'); fb.b.textContent = label; foot.hidden = false; return fb.b;
+    }
+    function prevStep() { st.i--; st.bad = false; render(); }
     function rSec(step) {
       stage.textContent = '';
       var h = el('div', 'sr-sh'); h.appendChild(el('h2', null, step.title)); h.appendChild(el('p', null, (step.help ? step.help + ' · ' : '') + step.items.length + ' ข้อ')); stage.appendChild(h);
       var c = el('div', 'sr-card sr-sc'); stage.appendChild(c);
       step.items.forEach(function (it) { c.appendChild(qBlock(it, step)); });
-      foot.textContent = ''; foot.hidden = false;
-      var b1 = el('button', 'sr-go sr-ghost', 'ย้อนกลับ'), b2 = el('button', 'sr-go'); b1.type = b2.type = 'button';
-      b1.addEventListener('click', function () { st.i--; st.bad = false; render(); });
-      b2.addEventListener('click', function () {
+      var b2 = footer(prevStep, '', function () {
         var m = step.items.filter(function (it) { return checkStep(it); })[0];
         if (!m) return next();
         st.bad = true; Array.prototype.forEach.call(c.children, function (x) { x.srMark(); });
-        var t = c.querySelector('[data-q="' + m.q.id + '"]');
-        if (t) { toView(t); var f = t.querySelector('input,textarea,button'); if (f) f.focus({ preventScroll: true }); }
+        var t = c.querySelector('[data-q="' + m.q.id + '"]'); if (t) toView(t);
       });
-      var w = el('div'); w.appendChild(b1); w.appendChild(b2); foot.appendChild(w);
-      st.sync = function () { var left = step.items.filter(function (it) { return checkStep(it); }).length; b2.textContent = left ? 'เหลืออีก ' + left + ' ข้อ' : (steps[st.i + 1].t === 'sec' ? 'หมวดถัดไป' : 'ตรวจและส่ง'); b2.classList.toggle('sr-left', left > 0); progress(); };
+      st.sync = function () { var left = step.items.filter(function (it) { return checkStep(it); }).length, t = left ? 'เหลืออีก ' + left + ' ข้อ' : (steps[st.i + 1].t === 'sec' ? 'หมวดถัดไป' : 'ตรวจและส่ง'); if (b2.textContent !== t) b2.textContent = t; b2.classList.toggle('sr-left', left > 0); progress(); };
       st.sync();
     }
-    /** เลื่อนให้เห็นข้อ (ตัวเลื่อน = หน้าต่าง หรือกล่องตัวอย่างในตัวสร้าง) */
-    function toView(t) {
-      var sc = root; while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
-      var top0 = hdr.offsetHeight + 12, r = t.getBoundingClientRect();
-      if (sc && sc !== document.body) sc.scrollTop += r.top - sc.getBoundingClientRect().top - top0; else window.scrollBy({ top: r.top - top0, behavior: REDUCE ? 'auto' : 'smooth' });
+    /** เลื่อนเฉพาะเนื้อหาให้เห็นข้อ */
+    function toView(t) { stage.scrollTop += t.getBoundingClientRect().top - stage.getBoundingClientRect().top - 12; }
+    // แป้นพิมพ์มือถือขึ้น: แถบอยู่ที่เดิม · เผื่อที่ว่างท้ายเนื้อหาแล้วเลื่อนช่องที่กรอกขึ้นมา (แบบเดียวกับ mkit)
+    function typing(t) { return t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(checkbox|radio|date)$/.test(t.type); }
+    if (!opt.noScroll) {
+      stage.addEventListener('focusin', function (e) {
+        if (!typing(e.target) || !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
+        wrap.classList.add('sr-kb'); var a = e.target.getBoundingClientRect(), b = stage.getBoundingClientRect();
+        if (a.bottom - b.top > b.height * .45) stage.scrollTop += a.top - b.top - Math.min(96, b.height * .2);
+      });
+      stage.addEventListener('focusout', function () { setTimeout(function () { if (typing(document.activeElement)) return; wrap.classList.remove('sr-kb'); try { window.scrollTo(0, 0); } catch (e) {} }, 80); });
     }
-    function optList(q) { return q.kind === 'yesno' ? [{ label: 'ใช่', v: 1 }, { label: 'ไม่ใช่', v: 0 }] : (q.kind === 'rating' ? LEVEL_L.map(function (l, k) { return { label: l, v: k + 1 }; }) : (q.options || []).map(function (o, k) { return { label: o.label, icon: o.icon, other: o.other, v: k }; })); }
+    function optList(q) { return q.kind === 'yesno' ? [{ label: 'ใช่', v: 1 }, { label: 'ไม่ใช่', v: 0 }] : (q.kind === 'rating' ? (q.style === 'face3' ? FACE_L3 : (q.style === 'star' || q.style === 'words' ? LEVEL_L : FACE_L5)).map(function (l, k) { return { label: l, v: k + 1 }; }) : (q.options || []).map(function (o, k) { return { label: o.label, icon: o.icon, other: o.other, v: k }; })); }
+    /** ผู้สร้างพิมพ์เลขนำมาเองครบทุกตัวเลือก (1. 2. 3.) → ตัดออก เพราะระบบใส่เลขให้ทุกข้อแล้ว */
+    function noNum(ls) { var rx = /^\s*(\d+)\s*[.)]\s*(\S.*)$/; return ls.every(function (t, k) { var m = rx.exec(t); return m && +m[1] === k + 1; }) ? ls.map(function (t) { return rx.exec(t)[2]; }) : ls; }
+    /** 1.4.1 ตัวเลือกเป็นแถวเต็มความกว้างแบบเดียวกันทุกข้อ ทุกจอ · เลือกแล้วไม่ยุบ ไม่ขยับ */
+    function rowOpts(w, name, os, multi, get, set) {
+      var g = el('div', 'sr-ol' + (multi ? ' mu' : '')), ls = noNum(os.map(function (o) { return String(o.label || ''); })); g.setAttribute('role', multi ? 'group' : 'radiogroup'); g.setAttribute('aria-label', name);
+      function on(o) { var v = get(); return multi ? (v || []).indexOf(o.v) >= 0 : v === o.v; }
+      function sync() { os.forEach(function (o, k) { var x = g.children[k], y = on(o); x.classList.toggle('on', y); x.setAttribute(multi ? 'aria-pressed' : 'aria-checked', String(y)); }); }
+      os.forEach(function (o, k) {
+        var x = el('button'); x.type = 'button'; if (!multi) x.setAttribute('role', 'radio'); x.appendChild(el('i', null, String(k + 1))); x.appendChild(el('span', null, (o.icon ? o.icon + ' ' : '') + ls[k]));
+        x.addEventListener('click', function () { if (multi) { var c = (get() || []).slice(), at = c.indexOf(o.v); if (at >= 0) c.splice(at, 1); else c.push(o.v); set(c.sort(function (p, q) { return p - q; })); } else set(o.v); sync(); vibrate(10); }); g.appendChild(x);
+      });
+      sync(); w.appendChild(g);
+    }
+    function pickOpts(w, q, after) { rowOpts(w, q.title, optList(q), q.kind === 'multi', function () { return st.ans[q.id]; }, function (v) { if (Array.isArray(v) && !v.length) delete st.ans[q.id]; else st.ans[q.id] = v; if (after) after(); }); }
     function qBlock(it, step) {
       var q = it.q, b = el('div', 'sr-qi'), body = el('div', 'sr-qb'), err = el('div', 'sr-qe'); b.dataset.q = q.id;
       var h = el('p', 'sr-qt', q.title); if (!q.required) h.appendChild(el('small', null, ' ไม่บังคับ')); b.appendChild(h);
-      if (q.help) b.appendChild(el('p', 'sr-qh', q.help));
+      if (q.help || q.kind === 'multi') b.appendChild(el('p', 'sr-qh', (q.help || '') + (q.kind === 'multi' ? (q.help ? ' · ' : '') + 'เลือกได้หลายข้อ' : '')));
       b.appendChild(body); var ext = el('div', 'sr-ext'); b.appendChild(ext); b.appendChild(err); err.setAttribute('role', 'alert');
-      b.srMark = function () { var m = checkStep(it), bad = st.bad && !!m; b.classList.toggle('bad', bad); err.textContent = bad ? (hasVal(q) || !q.required ? m : 'ข้อนี้ยังไม่ได้ตอบ') : ''; };
-      function changed(redraw) { if (redraw) draw(true); extras(b, it); b.srMark(); if (st.sync) st.sync(); vibrate(redraw ? 10 : 0); }
-      function draw(focus) {
+      b.srMark = function () {   // ข้อที่ขาด: พื้นสี + ข้อความ · ตอบแล้วเปลี่ยนเป็น "ตอบแล้ว" ที่บรรทัดเดิม ข้อถัดไปจึงไม่ขยับ
+        var m = checkStep(it), bad = st.bad && !!m; if (bad) b.srWas = true; b.classList.toggle('bad', bad); err.classList.toggle('ok', !bad);
+        var t = bad ? (hasVal(q) || !q.required ? m : 'ข้อนี้ยังไม่ได้ตอบ') : (b.srWas ? '✓ ตอบแล้ว' : ''); if (err.textContent !== t) err.textContent = t;
+      };
+      function changed() { extras(b, it); b.srMark(); if (st.sync) st.sync(); }
+      function faces() {
         body.textContent = '';
-        var v = st.ans[q.id], set = function (x) { st.ans[q.id] = x; st.open = ''; changed(true); };
-        if (q.kind === 'number') numInput(body, q);
-        else if (q.kind === 'text' || q.kind === 'date' || q.kind === 'phone' || q.kind === 'multi') kidInput(body, q);
-        else if (q.kind === 'rating' && q.style !== 'words') {
-          var star = q.style === 'star', n3 = q.style === 'face3', row = el('div', star ? 'sr-stars' : 'sr-faces' + (n3 ? ' sr-n3' : '') + (v ? ' sr-dim' : ''));
-          (n3 ? [1, 2, 3] : [1, 2, 3, 4, 5]).forEach(function (x) {
-            var on = star ? v >= x : v === x, lab = star ? x + ' ดาว ' + LEVEL_L[x - 1] : (n3 ? FACE_L3 : FACE_L5)[x - 1], o = el('button', (star ? 'sr-st' : 'sr-f') + (on ? ' on' : '')); o.type = 'button';
-            o.setAttribute('aria-label', lab); o.setAttribute('aria-pressed', String(v === x)); o.innerHTML = star ? starSvg() : faceSvg(n3 ? [1, 3, 5][x - 1] : x); if (!star) o.appendChild(el('span', null, lab));
-            o.addEventListener('click', function () { set(x); }); row.appendChild(o);
-          });
-          body.appendChild(row); if (star && v) body.appendChild(el('div', 'sr-st-lab', LEVEL_L[v - 1]));
-        } else {
-          var os = optList(q), short5 = os.length >= 3 && os.length <= 5 && os.every(function (o) { return !o.icon && !o.other && visLen(o.label) <= 27; }) && (os.every(function (o) { return visLen(o.label) <= 14; }) || os.reduce(function (n, o) { return n + visLen(o.label); }, 0) <= 56), fold = !short5 && os.length > 3 && hasVal(q) && st.open !== q.id;
-          var g = el('div', short5 ? 'sr-s5' : 'sr-ol' + (os.length === 2 && os.every(function (o) { return visLen(o.label) <= 14; }) ? ' two' : '')); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', q.title);
-          if (short5) g.style.gridTemplateColumns = 'repeat(' + os.length + ',minmax(0,1fr))';
-          os.forEach(function (o, k) {
-            if (fold && v !== o.v) return;
-            var x = el('button', v === o.v ? 'on' : ''); x.type = 'button'; x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', String(v === o.v));
-            if (short5) x.appendChild(el('b', null, String(k + 1))); else x.appendChild(el('i'));
-            x.appendChild(el('span', null, (o.icon ? o.icon + ' ' : '') + o.label)); if (fold) x.appendChild(el('u', null, 'เปลี่ยน'));
-            x.addEventListener('click', function () { if (fold) { st.open = q.id; draw(true); } else set(o.v); }); g.appendChild(x);
-          });
-          body.appendChild(g);
-        }
-        if (focus) { var f = body.querySelector('[aria-checked=true],[aria-pressed=true]') || body.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+        var v = st.ans[q.id], star = q.style === 'star', n3 = q.style === 'face3', row = el('div', star ? 'sr-stars' : 'sr-faces' + (n3 ? ' sr-n3' : '') + (v ? ' sr-dim' : ''));
+        (n3 ? [1, 2, 3] : [1, 2, 3, 4, 5]).forEach(function (x) {
+          var on = star ? v >= x : v === x, lab = star ? x + ' ดาว ' + LEVEL_L[x - 1] : (n3 ? FACE_L3 : FACE_L5)[x - 1], o = el('button', (star ? 'sr-st' : 'sr-f') + (on ? ' on' : '')); o.type = 'button';
+          o.setAttribute('aria-label', lab); o.setAttribute('aria-pressed', String(v === x)); o.innerHTML = star ? starSvg() : faceSvg(n3 ? [1, 3, 5][x - 1] : x); if (!star) o.appendChild(el('span', null, lab));
+          o.addEventListener('click', function () { st.ans[q.id] = x; vibrate(10); faces(); changed(); var f = body.querySelector('[aria-pressed=true]'); if (f) f.focus({ preventScroll: true }); }); row.appendChild(o);
+        });
+        body.appendChild(row); if (star) body.appendChild(el('div', 'sr-st-lab', v ? LEVEL_L[v - 1] : 'แตะดาวเพื่อให้คะแนน'));
       }
-      draw(false); extras(b, it);
+      if (q.kind === 'rating' && q.style !== 'words') faces(); else if (q.kind === 'number') numInput(body, q); else if (q.kind === 'text' || q.kind === 'date' || q.kind === 'phone') kidInput(body, q); else pickOpts(body, q, changed);
+      extras(b, it);
       b.addEventListener('input', function () { b.srMark(); if (st.sync) st.sync(); });
-      b.addEventListener('click', function (e) { var inBody = body.contains(e.target); setTimeout(function () { if (b.isConnected) { if (q.kind === 'multi' && inBody) extras(b, it); b.srMark(); if (st.sync) st.sync(); } }, 0); });
+      b.addEventListener('click', function () { setTimeout(function () { if (b.isConnected) { b.srMark(); if (st.sync) st.sync(); } }, 0); });
       b.srMark();
       return b;
     }
@@ -477,10 +489,10 @@
       c.appendChild(el('p', 'sr-q', 'ทำค้างไว้ ' + doneN() + ' จาก ' + nAsk + ' ข้อ'));
       c.appendChild(el('p', 'sr-qs', 'คำตอบเก็บไว้ในเครื่องนี้เท่านั้น ยังไม่ได้ส่ง ปิดหน้านี้ได้ แล้วเปิดลิงก์หรือสแกน QR เดิมเพื่อทำต่อ ระบบลบเองเมื่อครบ 7 วัน'));
       if (LONG) c.appendChild(segs());
-      var g = el('button', 'sr-go', 'ทำต่อ'), x = el('button', 'sr-go sr-ghost', 'ลบคำตอบแล้วเริ่มใหม่'); g.type = x.type = 'button';
-      g.addEventListener('click', function () { st.back = false; render(); });
+      var goOn = function () { st.back = false; render(); }, x = el('button', 'sr-go sr-ghost', 'ลบคำตอบแล้วเริ่มใหม่'); x.type = 'button';
+      if (LONG) footer(null, 'ทำต่อ', goOn); else { var g = el('button', 'sr-go', 'ทำต่อ'); g.type = 'button'; g.addEventListener('click', goOn); c.appendChild(g); }
       x.addEventListener('click', function () { saveDrop(); st.back = false; st.i = 0; st.ans = {}; st.age = ''; st.bad = false; render(); });
-      c.appendChild(g); c.appendChild(x);
+      c.appendChild(x);
       c.appendChild(el('div', 'sr-warn', 'ถ้าใช้เครื่องร่วมกับคนอื่น ให้ลบคำตอบก่อนลุกจากเครื่อง'));
     }
     // ---------- 1.4.0 ขอให้ติดต่อกลับ (ผู้ตอบเลือกเอง ไม่บังคับ) ----------
@@ -493,9 +505,7 @@
       function draw() {
         t.setAttribute('aria-checked', String(F.on)); bx.textContent = ''; if (!F.on) return;
         bx.appendChild(el('p', 'sr-cl', 'อยากคุยกับใคร'));
-        var g = el('div', 'sr-ol'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'อยากคุยกับใคร');
-        CT.list.forEach(function (p) { var o = el('button', F.k === p.k ? 'on' : ''); o.type = 'button'; o.setAttribute('role', 'radio'); o.setAttribute('aria-checked', String(F.k === p.k)); o.appendChild(el('i')); o.appendChild(el('span', null, p.label)); o.addEventListener('click', function () { F.k = p.k; draw(); }); g.appendChild(o); });
-        bx.appendChild(g);
+        rowOpts(bx, 'อยากคุยกับใคร', CT.list.map(function (p) { return { label: p.label, v: p.k }; }), false, function () { return F.k; }, function (v) { F.k = v; });
         inp('ชื่อที่ให้เรียก', 'name', 60); inp('เบอร์โทรหรือไลน์', 'tel', 60); inp('อยากบอกอะไรไว้ก่อน (ไม่บังคับ)', 'msg', 500, true);
         var l2 = el('label', 'sr-ck'), k2 = el('input'); k2.type = 'checkbox'; k2.checked = F.share; k2.addEventListener('change', function () { F.share = k2.checked; note(); }); l2.appendChild(k2); l2.appendChild(el('span', null, 'ให้เขาเห็นคำตอบของฉันด้วย จะได้ไม่ต้องเล่าซ้ำ')); bx.appendChild(l2);
         var nt = el('div', 'sr-note'); bx.appendChild(nt);
@@ -511,16 +521,15 @@
       clearTimeout(st.timer); clearTimeout(st.kioskTimer);
       var step = steps[st.i];
       st.sync = null; foot.hidden = true;
-      bk.hidden = step.t === 'intro' || step.t === 'end' || step.t === 'sec' || st.back;
-      pz.hidden = !SKEY || st.back || step.t === 'intro' || step.t === 'end' || step.t === 'send'; bk.classList.toggle('gone', LONG && bk.hidden);
+      bk.hidden = step.t === 'intro' || step.t === 'end' || LONG || st.back;
+      pz.hidden = !SKEY || st.back || step.t === 'intro' || step.t === 'end' || (step.t === 'send' && !LONG); bk.classList.toggle('gone', LONG && bk.hidden);
       progress();
       if (step.t === 'sec' && !st.back) {
-        if (!opt.noScroll) try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}
-        return rSec(step);
+        rSec(step); stage.scrollTop = 0; var b0 = st.bad && stage.querySelector('.sr-qi.bad'); if (b0) toView(b0); return;
       }
       var c = card();
       if (st.back) return rBack(c);
-      if (!opt.noScroll) try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}   // 1.5.0 ตัวอย่างสดไม่เลื่อนหน้าตัวสร้าง
+      stage.scrollTop = 0;   // 1.4.1 หัวอยู่กับที่ เลื่อนเฉพาะเนื้อหา
       if (step.t === 'intro') return rIntro(c);
       if (step.t === 'age') return rAge(c);
       if (step.t === 'send') return rSend(c);
@@ -582,6 +591,7 @@
       else if (k.kind === 'phone') phoneInput(w, k);
       else if (k.kind === 'number') numInput(w, k);
       else if (k.kind === 'yesno' || k.kind === 'single' || k.kind === 'multi' || k.kind === 'rating') {
+        if (LONG) return pickOpts(w, k);
         var multi = k.kind === 'multi', opts = k.kind === 'yesno' ? [{ label: 'ใช่' }, { label: 'ไม่ใช่' }] : (k.kind === 'rating' ? [5, 4, 3, 2, 1].map(function (v) { return { label: LEVEL_L[v - 1], v: v }; }) : (k.options || []));
         var box = el('div', 'sr-chips sr-one sr-mini');
         opts.forEach(function (o, i) {
@@ -683,6 +693,7 @@
         if (S.breakdown) c.appendChild(el('div', 'sr-warn', 'ผลจะสรุปแยกรายกลุ่มงาน กลุ่มที่มีคนน้อยอาจทำให้รู้ได้ว่าใครตอบ'));
       }
       c.appendChild(mz('hi', fun || (TXS.say && !HD.say) ? tx('say') : ''));
+      if (LONG) { footer(null, tx('btn') || DT.btn, next); return; }
       var go = el('button', 'sr-go', tx('btn') || DT.btn); go.type = 'button'; go.addEventListener('click', next); c.appendChild(go);
     }
     function rAge(c) {
@@ -863,12 +874,12 @@
       } else c.appendChild(mz('happy', fun && S.channel !== 'staff' ? 'ขอบคุณที่ช่วย' + TH.who + 'นะคะ' : ''));
       if (CT) contactBox(c);
       var err = el('div', 'sr-err'); c.appendChild(err);
-      var go = el('button', 'sr-go', PER ? 'ส่งแบบประเมิน' : 'ส่งแบบสอบถาม'); go.type = 'button'; c.appendChild(go);
+      var go = LONG ? footer(prevStep, 'ส่งแบบสอบถาม', doSend) : el('button', 'sr-go', PER ? 'ส่งแบบประเมิน' : 'ส่งแบบสอบถาม'); if (!LONG) { go.type = 'button'; c.appendChild(go); go.addEventListener('click', doSend); }
       ['input', 'click'].forEach(function (ev) { c.addEventListener(ev, function (e) { if (!go.contains(e.target)) err.textContent = ''; }); });
-      go.addEventListener('click', function () {
+      function doSend() {
         var m = missing();
         if (m >= 0) { st.i = m; st.bad = true; render(); return; }
-        var cb = contactBad(); if (cb) { err.textContent = cb; return; }
+        var cb = contactBad(); if (cb) { err.textContent = cb; err.scrollIntoView({ block: 'nearest' }); return; }
         st.sending = true; go.disabled = true; go.textContent = 'กำลังส่ง…'; err.textContent = '';
         steps.reduce(function (l, s3) { return l.concat(s3.t === 'sec' ? s3.items : [s3]); }, []).forEach(function (s2) { if (s2.t === 'q') s2.kids.forEach(function (kd) { if (!shown(kd)) { delete st.ans[kd.id]; delete st.ans[kd.id + '_o']; } }); });
         var payload = { answers: st.ans };
@@ -879,12 +890,12 @@
           if (res && res.ok) { st.sent = true; saveDrop(); st.i = steps.length - 1; render(); return; }
           if (res && res.code === 'already') { st.sent = true; saveDrop(); st.i = steps.length - 1; st.already = true; render(); return; }
           go.disabled = false; go.textContent = 'ลองส่งอีกครั้ง';
-          err.textContent = (res && res.message) || 'ส่งไม่สำเร็จ กรุณาลองใหม่';
+          err.textContent = (res && res.message) || 'ส่งไม่สำเร็จ กรุณาลองใหม่'; if (LONG) err.scrollIntoView({ block: 'nearest' });
         }, function () {
           st.sending = false; go.disabled = false; go.textContent = 'ลองส่งอีกครั้ง';
-          err.textContent = 'เชื่อมต่อไม่ได้ ตรวจสัญญาณอินเทอร์เน็ตแล้วกดส่งอีกครั้ง (คำตอบยังอยู่ครบ)';
+          err.textContent = 'เชื่อมต่อไม่ได้ ตรวจสัญญาณอินเทอร์เน็ตแล้วกดส่งอีกครั้ง (คำตอบยังอยู่ครบ)'; if (LONG) err.scrollIntoView({ block: 'nearest' });
         });
-      });
+      }
     }
     function rEnd(c) {
       c.classList.add('sr-end');
@@ -912,11 +923,11 @@
     function restart() { clearTimeout(st.kioskTimer); st.i = 0; st.ans = {}; st.age = ''; st.already = false; st.sent = false; st.bad = false; st.ct = { on: false, k: '', name: '', tel: '', msg: '', share: false }; render(); }
     render();
     if (LONG && opt.start && steps[st.i].t === 'sec') { var t0 = stage.querySelector('[data-q="' + opt.start + '"]'); if (t0) setTimeout(function () { if (t0.isConnected) toView(t0); }, 0); }   // ตัวอย่างสด: เลื่อนไปข้อที่กำลังแก้
-    return { restart: restart, destroy: function () { clearTimeout(st.timer); clearTimeout(saveT); window.removeEventListener('pagehide', saveNow); clearTimeout(st.kioskTimer); root.textContent = ''; } };
+    return { restart: restart, dirty: function () { return !st.sent && steps[st.i].t !== 'end' && Object.keys(st.ans).length > 0; }, destroy: function () { clearTimeout(st.timer); clearTimeout(saveT); window.removeEventListener('pagehide', saveNow); clearTimeout(st.kioskTimer); root.textContent = ''; } };
   }
 
   // มาสคอตตามธีม (ใช้ในหน้าเจ้าหน้าที่: ตัวเลือกธีม · การ์ด QR)
   function themeMascot(k, m) { k = themeKey(k); return k === 'health' ? mascotSvg('A', m || 'hi') : TM[k](m || 'hi'); }
   var THEME_LIST = [['health', 'สุขภาพ'], ['tooth', 'ฟันสดใส'], ['pill', 'ยา'], ['move', 'ขยับกาย'], ['mind', 'ใจสบาย'], ['home', 'บ้านและชุมชน'], ['drop', 'สิ่งแวดล้อม'], ['robot', 'ไอที'], ['office', 'สำนักงาน']];
-  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, defTexts: defTexts, minutes: minutes, VERSION: 'PHC37-SVY-RUN-1.4.0' };
+  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, defTexts: defTexts, minutes: minutes, VERSION: 'PHC37-SVY-RUN-1.4.1' };
 })();

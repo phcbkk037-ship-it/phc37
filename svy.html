@@ -460,9 +460,10 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
 /* 2.78.0 ชุดยาว · QR เจ้าหน้าที่ · คะแนนรายหมวด · ขอให้ติดต่อกลับ */
 /* รายชื่อที่ค้นในช่องเลือกบุคคล เคยลอยไปอยู่บนสุดของหน้าเพราะชื่อคลาสซ้ำกับโหมดนำเสนอ */
 .pick .pres{position:static;display:block;z-index:auto;background:#fff}
-/* ตอบทีละหมวด: หัวและปุ่มท้ายค้างที่ขอบจอ */
-.runwrap.sr-lroot{overflow:visible}.phone .runwrap.sr-lroot{overflow-x:hidden;overflow-y:auto}
-@media (max-width:860px){body.anslong #bnav{display:none}body.anslong #main{padding-bottom:0}}
+/* 2.78.1 ตอบในแอป: หัวกับแถบปุ่มล่างอยู่กับที่ เลื่อนเฉพาะคำถาม · เมนูล่างอยู่ทุกหน้า */
+.runwrap>.sr{min-width:0}.phone .runwrap{overflow:hidden}
+body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height:0}body.ansview #main{min-height:0;box-sizing:border-box;padding:14px 22px;overflow:hidden}body.ansview .side{height:100%}body.ansview .runwrap{height:100%;min-height:0;max-width:760px}
+@media (max-width:860px){body.ansview #main{padding:0 0 calc(66px + env(safe-area-inset-bottom,0px))}body.ansview .runwrap{max-width:none;border:0;border-radius:0}body.ansview #bnav button.plus .e{width:38px;height:38px;margin-top:0;font-size:22px;box-shadow:none}body.ansview .sr-ft{padding-bottom:10px}}
 .note.ok{background:var(--gl);color:#0F4A26}
 .tgs{display:inline-flex;align-items:center;gap:9px;min-height:40px;border:0;background:none;padding:0;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
 .tgs i{flex:none;box-sizing:border-box;width:46px;height:27px;border-radius:20px;background:#8FA398;padding:3px;transition:background .2s}.tgs u{display:block;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}.tgs[aria-checked=true] i{background:var(--g)}.tgs[aria-checked=true] u{transform:translateX(19px)}
@@ -644,13 +645,14 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
   // ---------- เส้นทาง ----------
   function go(v) {
     if (ST.view.indexOf('edit') === 0 || ST.view === 'create') { if (!confirmLeave()) return; }
+    if (ST.run && ST.run.dirty() && !window.confirm('ยังไม่ได้ส่งคำตอบ ออกจากหน้านี้เลยไหม? คำตอบที่เลือกไว้จะหาย')) return;
     ST.dirty = false;
     v = v || 'mine';
     if (location.hash.slice(1) !== v) { try { history.replaceState(null, '', '#' + v); } catch (e) {} }
     ST.view = v;
     var base = v.split('/')[0];
     if (base === 'review') base = 'person';
-    document.body.classList.remove('anslong');
+    document.body.classList.remove('ansview'); ST.run = null;
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === base || (base === 'edit' && b.dataset.v === 'create' && !v.split('/')[1])); });
     Array.prototype.forEach.call(document.querySelectorAll('#bnav button[data-v]'), function (b) { b.classList.toggle('on', b.dataset.v === base); });
     closeSheet();
@@ -1016,8 +1018,8 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
       main.textContent = '';
       if (!r.ok) { toast(r.message || 'เปิดไม่สำเร็จ', true); go('inbox'); return; }
       var w = el('div', 'runwrap'); main.appendChild(w);
-      document.body.classList.toggle('anslong', r.survey.view === 'section');
-      SvyRun.mount(w, r, {
+      document.body.classList.add('ansview');
+      ST.run = SvyRun.mount(w, r, {
         submit: function (p) { return api('svy.submit', { id: id, answers: p.answers, contact: p.contact }); },
         onDone: function () { go('inbox'); }, doneLabel: 'กลับไปหน้ารอตอบ'
       });
@@ -2032,7 +2034,7 @@ b.up{color:#15703A}b.down{color:#C2410C}b.flat{color:var(--mute)}
   }
   function preview(S, QS) {
     var qs = QS.map(function (q, i) { return [q, i]; }).filter(function (x) { return String(x[0].title || '').trim(); }).map(function (x) { var q = x[0], c = qRun(QS, q, x[1]); c.id = 'p' + x[1]; c.options = (c.options || []).filter(function (o) { return String(o.label || '').trim(); }); return c; });
-    var w = el('div', 'runwrap'); w.style.minHeight = '82vh'; w.style.border = '0';
+    var w = el('div', 'runwrap'); w.style.minHeight = '0'; w.style.height = '82vh'; w.style.border = '0';
     modal(w, true);
     var GT2 = { opd: 'health', medical_records: 'health', bhz7: 'health', dental: 'tooth', pharmacy: 'pill', physical_therapy: 'move', mental_health: 'mind', social_work: 'mind', homecare: 'home', school_health: 'home', environment: 'drop', it: 'robot', admin_office: 'office', hr: 'office' };
     var form = { survey: runSurvey(S, S.theme || GT2[S.owner] || 'health'), questions: qs };
