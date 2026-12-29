@@ -214,7 +214,7 @@
         acts.appendChild(ci);
         acts.appendChild(btn('btn btn-primary btn-sm', '✅ ดำเนินการแล้ว', function (ev) { roomDone(e, ci.value, ev.currentTarget); }));
       }
-      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
+      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', g.app === 'svy' && e.topic === 'ct' ? '👁 ดูชื่อและเบอร์ (เห็นเฉพาะคุณ)' : '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
       if (acts.childNodes.length) card.appendChild(acts);
       body.appendChild(card);
     });

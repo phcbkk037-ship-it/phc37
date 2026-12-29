@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.3.0 · 21 ธ.ค. 2569 · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.4.0 · 29 ธ.ค. 2569 · 1.4.0 ตอบทีละหมวด (ชุดยาว) · พักแล้วทำต่อ (เก็บในเครื่อง 7 วัน) · คำถามตัวเลข · ประโยคที่ผู้สร้างแก้เอง · ขอให้ติดต่อกลับก่อนส่ง · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ผู้ใช้ตัดสินใจ 23 พ.ย.: ทีละข้อทีละหน้าจอ · โหมดสดใส/เรียบ · หมอน้อย A/B/D · หน้าอารมณ์ 5 หรือ 3 หน้า + ดาวแบบมีมิติ + ระดับคำ
  *   คะแนนต่ำ = หมอน้อยพยักหน้ารับฟัง + ข้อความ "ขอบคุณที่แสดงความคิดเห็น" (ผู้สร้างตั้งข้อความเองได้) — ไม่ให้ความสนุกบิดคำตอบ
  *   ไม่ใส่เสียง · สั่นเบา ๆ (Android) · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว"
@@ -250,44 +250,80 @@
   };
   function themeKey(k) { return THEMES[k] ? k : 'health'; }
 
+  // ---------- 1.4.0 ประโยคมาตรฐาน (ผู้สร้างแก้หรือซ่อนได้ · {นาที} = เวลาที่ใช้) ----------
+  function defTexts(channel, theme, fun, title) {
+    if (channel === 'staff') return { hi: 'สวัสดีค่ะ ขอเวลาสักครู่นะคะ', say: 'ตอบตามความรู้สึกจริงได้เลย ไม่มีถูกผิด', btn: 'เริ่มตอบ', send: 'ตรวจคำตอบได้ ถ้าพร้อมแล้วกดส่ง', thx: 'ขอบคุณที่สละเวลาตอบ', sub: 'คำตอบของคุณช่วยให้ที่ทำงานของเราน่าอยู่ขึ้น' };
+    var who = THEMES[themeKey(theme)].who;
+    return { hi: fun ? 'สวัสดีค่ะ ' + who + 'ขอเวลาแค่ {นาที} นาทีนะคะ' : (title || 'แบบสอบถาม'), say: 'มาช่วย' + who + 'ปรับปรุงบริการกันนะ', btn: 'เริ่มเลย', send: 'ตรวจคำตอบได้ด้วยปุ่มย้อนกลับ ถ้าพร้อมแล้วกดส่งได้เลย', thx: fun ? 'ขอบคุณมากนะคะ!' : 'ส่งแบบสอบถามแล้ว ขอบคุณค่ะ', sub: 'ความเห็นของคุณช่วยให้ ศบส.37 ดีขึ้นทุกวัน' };
+  }
+  /** เวลาที่ใช้โดยประมาณ (นาที) */
+  function minutes(nAsk, long) { var m = Math.max(1, Math.ceil(nAsk * (long ? 0.17 : 0.25))); return m > 7 ? Math.ceil(m / 5) * 5 : m; }
+  function thDigits(v) { return String(v).replace(/[๐-๙]/g, function (c) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(c); }); }
+  function visLen(t) { return String(t || '').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length; }
+
   // ---------- ตัวแสดงหลัก ----------
   function mount(root, form, opt) {
     opt = opt || {};
-    var S = form.survey || {}, QS = (form.questions || []);
+    var S = form.survey || {}, QS = (form.questions || []).filter(function (q) { return !(q.kind === 'phone' && S.channel === 'staff'); });
     var fun = S.mode !== 'plain', mascot = S.mascot === 'B' || S.mascot === 'D' ? S.mascot : 'A';
     var TK = themeKey(S.theme), TH = THEMES[TK], PER = form.person || null;
     var R = S.reactions || {};
-    var st = { i: 0, ans: {}, age: '', sending: false, timer: null, kioskTimer: null };
+    var LONG = S.view === 'section' && !PER, CT = S.contact && (S.contact.list || []).length ? S.contact : null;   // 1.4.0
+    var st = { i: 0, ans: {}, age: '', sending: false, timer: null, kioskTimer: null, bad: false, back: false, open: '', ct: { on: false, k: '', name: '', tel: '', msg: '', share: false } };
     // ขั้น: แนะนำ → (อายุ) → คำถาม (หัวข้อส่วนติดไปกับข้อถัดไป) → ส่ง → จบ
     var steps = [{ t: 'intro' }];
     if (S.askAge) steps.push({ t: 'age' });
-    var sec = '', bySeq = {}, stepOf = {};
+    var sec = '', srcSec = null, bySeq = {}, stepOf = {};
     QS.forEach(function (q) { if (q.seq) bySeq[q.seq] = q; });
     QS.forEach(function (q) {
-      if (q.kind === 'section') { sec = q.title; return; }
+      if (q.kind === 'section') { sec = q.title; srcSec = q; return; }
       var par = q.cond && q.cond.seq ? bySeq[q.cond.seq] : null;
       if (par && stepOf[par.id]) { stepOf[par.id].kids.push(q); return; }   // 1.3.0 ข้อที่มีเงื่อนไข = อยู่ในหน้าเดียวกับข้อที่อ้าง
-      var stp = { t: 'q', q: q, sec: sec, kids: [] }; stepOf[q.id] = stp; steps.push(stp);
+      var stp = { t: 'q', q: q, sec: sec, kids: [] }; stepOf[q.id] = stp;
+      if (!LONG) { steps.push(stp); return; }
+      var ls = steps[steps.length - 1];   // 1.4.0 ทีละหมวด: 1 หน้า = 1 หัวข้อส่วน
+      if (ls.t !== 'sec' || ls.src !== srcSec) { ls = { t: 'sec', src: srcSec, title: sec || 'ข้อมูลทั่วไป', help: srcSec ? srcSec.help || '' : '', items: [] }; steps.push(ls); }
+      ls.items.push(stp);
     });
     steps.push({ t: 'send' }); steps.push({ t: 'end' });
-    var nAsk = steps.filter(function (x) { return x.t === 'q' || x.t === 'age'; }).length;
-    if (opt.start) steps.forEach(function (x, k) { if (x.t === 'q' && x.q.id === opt.start && !st.i) st.i = k; });   // 1.5.0 ตัวอย่างสดในตัวสร้าง: เริ่มที่ข้อที่กำลังแก้
+    var nAsk = steps.reduce(function (n, x) { return n + (x.t === 'sec' ? x.items.length : (x.t === 'q' || x.t === 'age' ? 1 : 0)); }, 0);
+    var nMin = minutes(nAsk, LONG), secs = steps.filter(function (x) { return x.t === 'sec'; });
+    if (opt.start) steps.forEach(function (x, k) { if (!st.i && ((x.t === 'q' && x.q.id === opt.start) || (x.t === 'sec' && x.items.some(function (it) { return it.q.id === opt.start; })))) st.i = k; });   // 1.5.0 ตัวอย่างสดในตัวสร้าง: เริ่มที่ข้อที่กำลังแก้
+
+    // ประโยคบนหน้าตอบ
+    var DT = defTexts(S.channel, TK, fun, S.title), TXS = S.texts || {}, HD = S.hide || {};
+    function tx(k) { return HD[k] ? '' : String(TXS[k] || DT[k]).replace(/\{นาที\}/g, nMin); }
+    // 1.4.0 พักแล้วทำต่อ: เก็บคำตอบในเครื่องนี้เท่านั้น · ลบเมื่อส่ง หรือครบ 7 วัน (ไม่เก็บช่องขอให้ติดต่อกลับ)
+    var SKEY = opt.saveKey ? 'svy.p.' + opt.saveKey : '', saveT = null;
+    var SIG = QS.reduce(function (h, q) { for (var k = 0; k < q.id.length; k++) h = (h * 31 + q.id.charCodeAt(k)) | 0; return h; }, 7);
+    function saveNow() { clearTimeout(saveT); if (!SKEY || st.sent) return; try { if (Object.keys(st.ans).length) localStorage.setItem(SKEY, JSON.stringify({ at: Date.now(), sig: SIG, i: st.i, ans: st.ans, age: st.age })); else localStorage.removeItem(SKEY); } catch (e) {} }
+    function saveSoon() { if (!SKEY) return; clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
+    function saveDrop() { clearTimeout(saveT); if (SKEY) try { localStorage.removeItem(SKEY); } catch (e) {} }
+    if (SKEY) try {
+      var sv = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (sv && (sv.sig !== SIG || Date.now() - sv.at > 7 * 86400000)) { saveDrop(); sv = null; }
+      if (sv && sv.ans && Object.keys(sv.ans).length) { st.ans = sv.ans; st.age = sv.age || ''; st.i = Math.max(1, Math.min(steps.length - 2, sv.i || 1)); st.back = true; }
+    } catch (e) {}
 
     root.textContent = '';
-    var wrap = el('div', 'sr ' + (fun ? 'sr-fun' : 'sr-plain') + ' sr-th-' + TK);
+    var wrap = el('div', 'sr ' + (fun ? 'sr-fun' : 'sr-plain') + ' sr-th-' + TK + (LONG ? ' sr-long' : ''));
+    root.classList.toggle('sr-lroot', LONG);
     [['--sr-green', TH.p], ['--sr-green2', TH.p2], ['--sr-tint', TH.tint], ['--sr-bg', TH.bg], ['--sr-line', TH.line], ['--sr-pat', TH.pat], ['--sr-ps', TH.ps]]
       .forEach(function (v) { wrap.style.setProperty(v[0], v[1]); });
     var top = el('div', 'sr-top');
     top.appendChild(el('div', 'sr-lg', '37'));
-    var tt = el('div', 'sr-tt'); tt.appendChild(el('b', null, PER ? 'ประเมิน · ' + PER.name : (S.title || 'แบบสอบถาม'))); tt.appendChild(el('span', null, S.room ? '📍 ' + S.room.name : BRAND)); top.appendChild(tt);   // 1.x ห้องจาก QR
+    var tt = el('div', 'sr-tt'); tt.appendChild(el('b', null, PER ? 'ประเมิน · ' + PER.name : (S.title || 'แบบสอบถาม'))); tt.appendChild(el('span', null, S.room ? '📍 ' + S.room.name : (S.qr ? 'ศบส.37 สำหรับเจ้าหน้าที่' : BRAND))); top.appendChild(tt);   // 1.x ห้องจาก QR
     var bk = el('button', 'sr-bk', '←'); bk.type = 'button'; bk.setAttribute('aria-label', 'ย้อนกลับ'); top.appendChild(bk);
-    var prog = el('div'), stage = el('div', 'sr-stage');
-    wrap.appendChild(top); wrap.appendChild(prog); wrap.appendChild(stage);
+    var pz = el('button', 'sr-pz', 'พักไว้ก่อน'); pz.type = 'button'; pz.hidden = true; top.appendChild(pz);
+    pz.addEventListener('click', function () { st.back = true; saveNow(); render(); });
+    var hdr = el('div', 'sr-hd'), prog = el('div'), stage = el('div', 'sr-stage'), foot = el('div', 'sr-ft'); foot.hidden = true;
+    hdr.appendChild(top); hdr.appendChild(prog); wrap.appendChild(hdr); wrap.appendChild(stage); wrap.appendChild(foot);
+    if (SKEY) { wrap.addEventListener('input', saveSoon); wrap.addEventListener('click', saveSoon); window.addEventListener('pagehide', saveNow); }
     root.appendChild(wrap);
     bk.addEventListener('click', function () {
       clearTimeout(st.timer);
       if (st.sending) return;
-      if (st.i > 0 && steps[st.i].t !== 'end') { st.i--; render(); }
+      if (st.i > 0 && steps[st.i].t !== 'end') { st.i--; st.bad = false; render(); }
     });
 
     function mz(mood, text) {
@@ -305,12 +341,13 @@
       if ((max === 5 && v === 3) || (max === 3 && v === 2)) return { mood: 'listen', text: R.mid || 'ขอบคุณที่แสดงความคิดเห็นค่ะ' };
       return { mood: 'listen', text: R.lo || 'ขอบคุณที่แสดงความคิดเห็นค่ะ เราจะนำไปปรับปรุง' };
     }
-    function next() { clearTimeout(st.timer); if (st.i < steps.length - 1) { st.i++; render(); } }
+    function next() { clearTimeout(st.timer); st.bad = false; if (st.i < steps.length - 1) { st.i++; render(); } }
     function later(ms) { clearTimeout(st.timer); st.timer = setTimeout(next, ms); }
     function progress() {
       var step = steps[st.i];
       prog.textContent = '';
-      if (step.t === 'intro') return;
+      if (step.t === 'intro' || st.back) return;
+      if (LONG) return longBar(step);
       var done = 0;
       for (var k = 0; k < st.i; k++) if (steps[k].t === 'q' || steps[k].t === 'age') done++;
       var p = step.t === 'end' ? 1 : (nAsk ? done / nAsk : 1), left = nAsk - done;
@@ -338,6 +375,7 @@
       if (q.kind === 'text') return q.required ? 'พิมพ์คำตอบ' : 'ไม่บังคับ ข้ามได้';
       if (q.kind === 'date') return 'แตะ วันนี้ / เมื่อวาน หรือเลือกจากปฏิทิน';
       if (q.kind === 'phone') return 'ตัวเลข 9–10 หลัก';
+      if (q.kind === 'number') { var nh = q.cfg || {}; return nh.min != null && nh.max != null ? 'กรอกตัวเลข ' + nh.min + ' ถึง ' + nh.max : 'กรอกเป็นตัวเลข'; }
       return '';
     }
     function skipBtn(c, q) {
@@ -346,12 +384,142 @@
       s.addEventListener('click', function () { delete st.ans[q.id]; next(); }); c.appendChild(s);
     }
 
+    // ---------- 1.4.0 ตอบทีละหมวด ----------
+    function segs() { var w = el('div', 'sr-segs'); w.setAttribute('aria-hidden', 'true'); secs.forEach(function (x) { var i = el('i'), u = el('u'), n = x.items.filter(okItem).length; u.style.width = Math.round(n * 100 / x.items.length) + '%'; i.appendChild(u); w.appendChild(i); }); return w; }
+    function hasVal(q) { var v = st.ans[q.id]; return !(v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)); }
+    function okItem(it) { return hasVal(it.q) && !checkStep(it); }
+    function doneN() { return LONG ? secs.reduce(function (n, x) { return n + x.items.filter(okItem).length; }, 0) : steps.filter(function (x) { return (x.t === 'q' && okItem(x)) || (x.t === 'age' && st.age); }).length; }
+    function longBar(step) {
+      if (step.t !== 'sec') return;
+      var b = el('div', 'sr-lb'); b.appendChild(segs());
+      var p = el('p'); p.appendChild(el('span', null, 'หมวด ' + (secs.indexOf(step) + 1) + ' จาก ' + secs.length)); p.appendChild(el('span', null, 'ทั้งชุดตอบแล้ว ' + doneN() + ' จาก ' + secs.reduce(function (n, x) { return n + x.items.length; }, 0) + ' ข้อ')); b.appendChild(p); prog.appendChild(b);
+    }
+    function rSec(step) {
+      stage.textContent = '';
+      var h = el('div', 'sr-sh'); h.appendChild(el('h2', null, step.title)); h.appendChild(el('p', null, (step.help ? step.help + ' · ' : '') + step.items.length + ' ข้อ')); stage.appendChild(h);
+      var c = el('div', 'sr-card sr-sc'); stage.appendChild(c);
+      step.items.forEach(function (it) { c.appendChild(qBlock(it, step)); });
+      foot.textContent = ''; foot.hidden = false;
+      var b1 = el('button', 'sr-go sr-ghost', 'ย้อนกลับ'), b2 = el('button', 'sr-go'); b1.type = b2.type = 'button';
+      b1.addEventListener('click', function () { st.i--; st.bad = false; render(); });
+      b2.addEventListener('click', function () {
+        var m = step.items.filter(function (it) { return checkStep(it); })[0];
+        if (!m) return next();
+        st.bad = true; Array.prototype.forEach.call(c.children, function (x) { x.srMark(); });
+        var t = c.querySelector('[data-q="' + m.q.id + '"]');
+        if (t) { toView(t); var f = t.querySelector('input,textarea,button'); if (f) f.focus({ preventScroll: true }); }
+      });
+      var w = el('div'); w.appendChild(b1); w.appendChild(b2); foot.appendChild(w);
+      st.sync = function () { var left = step.items.filter(function (it) { return checkStep(it); }).length; b2.textContent = left ? 'เหลืออีก ' + left + ' ข้อ' : (steps[st.i + 1].t === 'sec' ? 'หมวดถัดไป' : 'ตรวจและส่ง'); b2.classList.toggle('sr-left', left > 0); progress(); };
+      st.sync();
+    }
+    /** เลื่อนให้เห็นข้อ (ตัวเลื่อน = หน้าต่าง หรือกล่องตัวอย่างในตัวสร้าง) */
+    function toView(t) {
+      var sc = root; while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
+      var top0 = hdr.offsetHeight + 12, r = t.getBoundingClientRect();
+      if (sc && sc !== document.body) sc.scrollTop += r.top - sc.getBoundingClientRect().top - top0; else window.scrollBy({ top: r.top - top0, behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+    function optList(q) { return q.kind === 'yesno' ? [{ label: 'ใช่', v: 1 }, { label: 'ไม่ใช่', v: 0 }] : (q.kind === 'rating' ? LEVEL_L.map(function (l, k) { return { label: l, v: k + 1 }; }) : (q.options || []).map(function (o, k) { return { label: o.label, icon: o.icon, other: o.other, v: k }; })); }
+    function qBlock(it, step) {
+      var q = it.q, b = el('div', 'sr-qi'), body = el('div', 'sr-qb'), err = el('div', 'sr-qe'); b.dataset.q = q.id;
+      var h = el('p', 'sr-qt', q.title); if (!q.required) h.appendChild(el('small', null, ' ไม่บังคับ')); b.appendChild(h);
+      if (q.help) b.appendChild(el('p', 'sr-qh', q.help));
+      b.appendChild(body); var ext = el('div', 'sr-ext'); b.appendChild(ext); b.appendChild(err); err.setAttribute('role', 'alert');
+      b.srMark = function () { var m = checkStep(it), bad = st.bad && !!m; b.classList.toggle('bad', bad); err.textContent = bad ? (hasVal(q) || !q.required ? m : 'ข้อนี้ยังไม่ได้ตอบ') : ''; };
+      function changed(redraw) { if (redraw) draw(true); extras(b, it); b.srMark(); if (st.sync) st.sync(); vibrate(redraw ? 10 : 0); }
+      function draw(focus) {
+        body.textContent = '';
+        var v = st.ans[q.id], set = function (x) { st.ans[q.id] = x; st.open = ''; changed(true); };
+        if (q.kind === 'number') numInput(body, q);
+        else if (q.kind === 'text' || q.kind === 'date' || q.kind === 'phone' || q.kind === 'multi') kidInput(body, q);
+        else if (q.kind === 'rating' && q.style !== 'words') {
+          var star = q.style === 'star', n3 = q.style === 'face3', row = el('div', star ? 'sr-stars' : 'sr-faces' + (n3 ? ' sr-n3' : '') + (v ? ' sr-dim' : ''));
+          (n3 ? [1, 2, 3] : [1, 2, 3, 4, 5]).forEach(function (x) {
+            var on = star ? v >= x : v === x, lab = star ? x + ' ดาว ' + LEVEL_L[x - 1] : (n3 ? FACE_L3 : FACE_L5)[x - 1], o = el('button', (star ? 'sr-st' : 'sr-f') + (on ? ' on' : '')); o.type = 'button';
+            o.setAttribute('aria-label', lab); o.setAttribute('aria-pressed', String(v === x)); o.innerHTML = star ? starSvg() : faceSvg(n3 ? [1, 3, 5][x - 1] : x); if (!star) o.appendChild(el('span', null, lab));
+            o.addEventListener('click', function () { set(x); }); row.appendChild(o);
+          });
+          body.appendChild(row); if (star && v) body.appendChild(el('div', 'sr-st-lab', LEVEL_L[v - 1]));
+        } else {
+          var os = optList(q), short5 = os.length >= 3 && os.length <= 5 && os.every(function (o) { return !o.icon && !o.other && visLen(o.label) <= 27; }) && (os.every(function (o) { return visLen(o.label) <= 14; }) || os.reduce(function (n, o) { return n + visLen(o.label); }, 0) <= 56), fold = !short5 && os.length > 3 && hasVal(q) && st.open !== q.id;
+          var g = el('div', short5 ? 'sr-s5' : 'sr-ol' + (os.length === 2 && os.every(function (o) { return visLen(o.label) <= 14; }) ? ' two' : '')); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', q.title);
+          if (short5) g.style.gridTemplateColumns = 'repeat(' + os.length + ',minmax(0,1fr))';
+          os.forEach(function (o, k) {
+            if (fold && v !== o.v) return;
+            var x = el('button', v === o.v ? 'on' : ''); x.type = 'button'; x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', String(v === o.v));
+            if (short5) x.appendChild(el('b', null, String(k + 1))); else x.appendChild(el('i'));
+            x.appendChild(el('span', null, (o.icon ? o.icon + ' ' : '') + o.label)); if (fold) x.appendChild(el('u', null, 'เปลี่ยน'));
+            x.addEventListener('click', function () { if (fold) { st.open = q.id; draw(true); } else set(o.v); }); g.appendChild(x);
+          });
+          body.appendChild(g);
+        }
+        if (focus) { var f = body.querySelector('[aria-checked=true],[aria-pressed=true]') || body.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+      }
+      draw(false); extras(b, it);
+      b.addEventListener('input', function () { b.srMark(); if (st.sync) st.sync(); });
+      b.addEventListener('click', function (e) { var inBody = body.contains(e.target); setTimeout(function () { if (b.isConnected) { if (q.kind === 'multi' && inBody) extras(b, it); b.srMark(); if (st.sync) st.sync(); } }, 0); });
+      b.srMark();
+      return b;
+    }
+    // ---------- 1.4.0 คำถามตัวเลข ----------
+    function numInput(w, q) {
+      var cf = q.cfg || {}, l = el('label', 'sr-nb'), inp = el('input'); inp.inputMode = cf.dec ? 'decimal' : 'numeric'; inp.maxLength = 10; inp.placeholder = '0'; inp.autocomplete = 'off';
+      inp.setAttribute('aria-label', q.title + (cf.unit ? ' (' + cf.unit + ')' : '')); inp.value = st.ans[q.id] === undefined ? '' : st.ans[q.id];
+      inp.addEventListener('input', function () {
+        var v = thDigits(inp.value).replace(/[^0-9.\-]/g, ''); if (!cf.dec) v = v.replace(/\..*$/, ''); inp.value = v;
+        if (v !== '' && isFinite(Number(v))) st.ans[q.id] = v; else delete st.ans[q.id];
+      });
+      l.appendChild(inp); if (cf.unit) l.appendChild(el('span', null, cf.unit)); w.appendChild(l);
+    }
+    function rNumStep(c, q) { numInput(c, q); simpleGo(c, q); skipBtn(c, q); }
+    // ---------- 1.4.0 ทำค้างไว้ ----------
+    function rBack(c) {
+      c.appendChild(el('p', 'sr-q', 'ทำค้างไว้ ' + doneN() + ' จาก ' + nAsk + ' ข้อ'));
+      c.appendChild(el('p', 'sr-qs', 'คำตอบเก็บไว้ในเครื่องนี้เท่านั้น ยังไม่ได้ส่ง ปิดหน้านี้ได้ แล้วเปิดลิงก์หรือสแกน QR เดิมเพื่อทำต่อ ระบบลบเองเมื่อครบ 7 วัน'));
+      if (LONG) c.appendChild(segs());
+      var g = el('button', 'sr-go', 'ทำต่อ'), x = el('button', 'sr-go sr-ghost', 'ลบคำตอบแล้วเริ่มใหม่'); g.type = x.type = 'button';
+      g.addEventListener('click', function () { st.back = false; render(); });
+      x.addEventListener('click', function () { saveDrop(); st.back = false; st.i = 0; st.ans = {}; st.age = ''; st.bad = false; render(); });
+      c.appendChild(g); c.appendChild(x);
+      c.appendChild(el('div', 'sr-warn', 'ถ้าใช้เครื่องร่วมกับคนอื่น ให้ลบคำตอบก่อนลุกจากเครื่อง'));
+    }
+    // ---------- 1.4.0 ขอให้ติดต่อกลับ (ผู้ตอบเลือกเอง ไม่บังคับ) ----------
+    function contactBox(c) {
+      var w = el('div', 'sr-ct'), t = el('button', 'sr-tg'), sw = el('i'); t.type = 'button'; t.setAttribute('role', 'switch'); sw.appendChild(el('u')); t.appendChild(sw); t.appendChild(el('b', null, 'อยากให้มีคนติดต่อกลับ'));
+      w.appendChild(t); w.appendChild(el('p', 'sr-ch', 'มีเรื่องที่อยากเล่าหรือขอความช่วยเหลือ ไม่บังคับ'));
+      var bx = el('div'); w.appendChild(bx); c.appendChild(w);
+      var F = st.ct; if (!F.k && CT.list.length === 1) F.k = CT.list[0].k;
+      function inp(label, key, max, area) { var l = el('label', 'sr-cl', label), i = el(area ? 'textarea' : 'input', area ? 'sr-ta sr-ta-s' : 'sr-in'); i.maxLength = max; i.value = F[key]; i.autocomplete = key === 'tel' ? 'tel' : (key === 'name' ? 'nickname' : 'off'); i.addEventListener('input', function () { F[key] = i.value; }); l.appendChild(i); bx.appendChild(l); }
+      function draw() {
+        t.setAttribute('aria-checked', String(F.on)); bx.textContent = ''; if (!F.on) return;
+        bx.appendChild(el('p', 'sr-cl', 'อยากคุยกับใคร'));
+        var g = el('div', 'sr-ol'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'อยากคุยกับใคร');
+        CT.list.forEach(function (p) { var o = el('button', F.k === p.k ? 'on' : ''); o.type = 'button'; o.setAttribute('role', 'radio'); o.setAttribute('aria-checked', String(F.k === p.k)); o.appendChild(el('i')); o.appendChild(el('span', null, p.label)); o.addEventListener('click', function () { F.k = p.k; draw(); }); g.appendChild(o); });
+        bx.appendChild(g);
+        inp('ชื่อที่ให้เรียก', 'name', 60); inp('เบอร์โทรหรือไลน์', 'tel', 60); inp('อยากบอกอะไรไว้ก่อน (ไม่บังคับ)', 'msg', 500, true);
+        var l2 = el('label', 'sr-ck'), k2 = el('input'); k2.type = 'checkbox'; k2.checked = F.share; k2.addEventListener('change', function () { F.share = k2.checked; note(); }); l2.appendChild(k2); l2.appendChild(el('span', null, 'ให้เขาเห็นคำตอบของฉันด้วย จะได้ไม่ต้องเล่าซ้ำ')); bx.appendChild(l2);
+        var nt = el('div', 'sr-note'); bx.appendChild(nt);
+        function note() { nt.textContent = 'เห็นเฉพาะคนที่คุณเลือก ' + (F.share ? 'เขาจะเห็นคำตอบทั้งชุดของคุณด้วย' : 'เก็บแยกจากคำตอบ คนรับเรื่องจะไม่เห็นว่าคุณตอบอะไร') + ' ชื่อและเบอร์ถูกลบเมื่อดูแลแล้ว หรือครบ 90 วัน'; }
+        note();
+      }
+      t.addEventListener('click', function () { F.on = !F.on; draw(); });
+      draw();
+    }
+    function contactBad() { var F = st.ct; if (!CT || !F.on) return ''; if (!F.k) return 'เลือกคนที่อยากคุยด้วยก่อนค่ะ'; if (!F.name.trim()) return 'พิมพ์ชื่อที่ให้เรียกก่อนค่ะ'; if (!F.tel.trim()) return 'พิมพ์เบอร์โทรหรือไลน์ที่ติดต่อได้ก่อนค่ะ'; return ''; }
+
     function render() {
       clearTimeout(st.timer); clearTimeout(st.kioskTimer);
       var step = steps[st.i];
-      bk.hidden = step.t === 'intro' || step.t === 'end';
+      st.sync = null; foot.hidden = true;
+      bk.hidden = step.t === 'intro' || step.t === 'end' || step.t === 'sec' || st.back;
+      pz.hidden = !SKEY || st.back || step.t === 'intro' || step.t === 'end' || step.t === 'send'; bk.classList.toggle('gone', LONG && bk.hidden);
       progress();
+      if (step.t === 'sec' && !st.back) {
+        if (!opt.noScroll) try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}
+        return rSec(step);
+      }
       var c = card();
+      if (st.back) return rBack(c);
       if (!opt.noScroll) try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}   // 1.5.0 ตัวอย่างสดไม่เลื่อนหน้าตัวสร้าง
       if (step.t === 'intro') return rIntro(c);
       if (step.t === 'age') return rAge(c);
@@ -366,6 +534,7 @@
       else if (q.kind === 'text') rText(c, q);
       else if (q.kind === 'date') rDateStep(c, q);
       else if (q.kind === 'phone') rPhoneStep(c, q);
+      else if (q.kind === 'number') rNumStep(c, q);
       if (hold(step)) { st.step = step; extras(c, step); holdGo(c, step); }
     }
     // ---------- 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไข (หน้าเดียวกัน) · วันที่ · เบอร์โทร ----------
@@ -411,6 +580,7 @@
         w.appendChild(ta); w.appendChild(el('div', 'sr-warn', 'อย่าใส่ชื่อ เบอร์โทร หรือเลขบัตรประชาชนนะคะ'));
       } else if (k.kind === 'date') dateInput(w, k);
       else if (k.kind === 'phone') phoneInput(w, k);
+      else if (k.kind === 'number') numInput(w, k);
       else if (k.kind === 'yesno' || k.kind === 'single' || k.kind === 'multi' || k.kind === 'rating') {
         var multi = k.kind === 'multi', opts = k.kind === 'yesno' ? [{ label: 'ใช่' }, { label: 'ไม่ใช่' }] : (k.kind === 'rating' ? [5, 4, 3, 2, 1].map(function (v) { return { label: LEVEL_L[v - 1], v: v }; }) : (k.options || []));
         var box = el('div', 'sr-chips sr-one sr-mini');
@@ -463,6 +633,10 @@
     function badVal(q) {
       var v = st.ans[q.id];
       if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return q.required ? 'กรุณาตอบข้อ "' + q.title + '"' : '';
+      if (q.kind === 'number') {
+        var nc = q.cfg || {}, nv = Number(v);
+        if (!isFinite(nv) || (nc.min != null && nv < nc.min) || (nc.max != null && nv > nc.max)) return 'กรอกได้ตั้งแต่ ' + (nc.min == null ? '…' : nc.min) + ' ถึง ' + (nc.max == null ? '…' : nc.max) + (nc.unit ? ' ' + nc.unit : '');
+      }
       if (q.kind === 'phone' && !/^0\d{8,9}$/.test(String(v))) return 'เบอร์โทรต้องเป็นตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0';
       if (q.kind === 'date') { var cf = q.cfg || {}; if (cf.noFuture && v > bkk(0)) return 'เลือกวันในอนาคตไม่ได้'; if (cf.back && v < bkk(-cf.back)) return 'เลือกย้อนหลังได้ไม่เกิน ' + cf.back + ' วัน'; }
       return '';
@@ -484,7 +658,6 @@
       go.addEventListener('click', function () { var m = badVal(q); if (m) { err.textContent = m; return; } next(); });
     }
     function rIntro(c) {
-      var nMin = Math.max(1, Math.ceil(nAsk * 0.25));
       if (PER) {   // ประเมินเจ้าหน้าที่รายบุคคล: ชื่อจริงเต็ม + ตำแหน่ง (ไม่มีรูป · ผู้ใช้ตัดสินใจ 2 ธ.ค. 2569)
         c.appendChild(el('p', 'sr-qs', 'คุณกำลังประเมินการให้บริการของ'));
         var pc = el('div', 'sr-person');
@@ -496,18 +669,21 @@
         var g0 = el('button', 'sr-go', 'เริ่มประเมิน'); g0.type = 'button'; g0.addEventListener('click', next); c.appendChild(g0);
         return;
       }
-      c.appendChild(el('p', 'sr-q', fun ? 'สวัสดีค่ะ ' + TH.who + 'ขอเวลาแค่ ' + nMin + ' นาทีนะคะ' : (S.title || 'แบบสอบถาม')));
-      if (fun) c.appendChild(el('p', 'sr-qs', S.title || ''));
+      var hi = tx('hi') || S.title || 'แบบสอบถาม';
+      c.appendChild(el('p', 'sr-q', hi));
+      if (hi !== S.title && S.title) c.appendChild(el('p', 'sr-qs', S.title));
+      if (LONG) c.appendChild(el('p', 'sr-qs', nAsk + ' ข้อ ใช้เวลาราว ' + nMin + ' นาที' + (SKEY ? ' พักแล้วกลับมาทำต่อได้' : '')));
       if (S.room) c.appendChild(el('div', 'sr-room', '📍 ' + S.room.name));   // แบบสอบถามรายห้อง: ชื่อห้องมากับ QR
       if (S.description) c.appendChild(el('p', 'sr-qs sr-desc', S.description));
-      if (S.channel === 'public') c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ เลขบัตรประชาชน หรือเบอร์โทร เก็บแค่อายุเพื่อดูภาพรวม'));
+      if (S.channel === 'public') c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ เลขบัตรประชาชน หรือเบอร์โทร เก็บแค่อายุเพื่อดูภาพรวม' + (CT ? ' ยกเว้นคุณอยากให้ติดต่อกลับ' : '')));
+      else if (S.qr) c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ และระบบไม่รู้ว่าใครเป็นคนตอบ ผลแสดงเป็นยอดรวม'));
       else if (S.identity === 'named') c.appendChild(el('div', 'sr-note', 'แบบระบุตัวตน — ผู้สร้างแบบสอบถามเห็นว่าใครตอบอะไร'));
       else {
         c.appendChild(el('div', 'sr-note', 'แบบไม่ระบุตัวตน — ระบบจำแค่ว่าคุณตอบแล้ว ไม่ผูกชื่อกับคำตอบ'));
         if (S.breakdown) c.appendChild(el('div', 'sr-warn', 'ผลจะสรุปแยกรายกลุ่มงาน กลุ่มที่มีคนน้อยอาจทำให้รู้ได้ว่าใครตอบ'));
       }
-      c.appendChild(mz('hi', fun ? 'มาช่วย' + TH.who + 'ปรับปรุงบริการกันนะ' : ''));
-      var go = el('button', 'sr-go', 'เริ่มเลย'); go.type = 'button'; go.addEventListener('click', next); c.appendChild(go);
+      c.appendChild(mz('hi', fun || (TXS.say && !HD.say) ? tx('say') : ''));
+      var go = el('button', 'sr-go', tx('btn') || DT.btn); go.type = 'button'; go.addEventListener('click', next); c.appendChild(go);
     }
     function rAge(c) {
       c.appendChild(el('p', 'sr-q', fun ? 'ปีนี้อายุเท่าไหร่คะ?' : 'อายุ (ปี)'));
@@ -670,26 +846,38 @@
         var s = steps[k];
         if (s.t === 'age' && !(st.age >= 1 && st.age <= 120)) return k;
         if (s.t === 'q' && checkStep(s)) return k;
+        if (s.t === 'sec' && s.items.some(function (it) { return checkStep(it); })) return k;
       }
       return -1;
     }
     function rSend(c) {
-      c.appendChild(el('p', 'sr-q', fun ? 'เย้! ตอบครบแล้ว' : 'ตอบครบแล้ว'));
-      c.appendChild(el('p', 'sr-qs', 'ตรวจคำตอบได้ด้วยปุ่มย้อนกลับ ถ้าพร้อมแล้วกดส่งได้เลย'));
-      c.appendChild(mz('happy', fun ? 'ขอบคุณที่ช่วย' + TH.who + 'นะคะ' : ''));
+      c.appendChild(el('p', 'sr-q', S.channel === 'staff' ? 'ตอบครบทุกข้อแล้ว' : (fun ? 'เย้! ตอบครบแล้ว' : 'ตอบครบแล้ว')));
+      if (PER) c.appendChild(el('p', 'sr-qs', 'ตรวจคำตอบได้ด้วยปุ่มย้อนกลับ ถ้าพร้อมแล้วกดส่งได้เลย')); else if (tx('send')) c.appendChild(el('p', 'sr-qs', tx('send')));
+      if (LONG) {
+        var rv = el('div', 'sr-rv'); c.appendChild(rv);
+        steps.forEach(function (x, k) {
+          if (x.t !== 'sec') return;
+          var bd = x.items.some(function (it) { return checkStep(it); }), b = el('button'); b.type = 'button'; b.appendChild(el('i', bd ? 'no' : '', bd ? '!' : '✓')); b.appendChild(el('span', null, x.title)); b.appendChild(el('u', null, bd ? 'ตอบต่อ' : 'ดูคำตอบ'));
+          b.addEventListener('click', function () { st.i = k; st.bad = bd; render(); }); rv.appendChild(b);
+        });
+      } else c.appendChild(mz('happy', fun && S.channel !== 'staff' ? 'ขอบคุณที่ช่วย' + TH.who + 'นะคะ' : ''));
+      if (CT) contactBox(c);
       var err = el('div', 'sr-err'); c.appendChild(err);
       var go = el('button', 'sr-go', PER ? 'ส่งแบบประเมิน' : 'ส่งแบบสอบถาม'); go.type = 'button'; c.appendChild(go);
+      ['input', 'click'].forEach(function (ev) { c.addEventListener(ev, function (e) { if (!go.contains(e.target)) err.textContent = ''; }); });
       go.addEventListener('click', function () {
         var m = missing();
-        if (m >= 0) { st.i = m; render(); return; }
+        if (m >= 0) { st.i = m; st.bad = true; render(); return; }
+        var cb = contactBad(); if (cb) { err.textContent = cb; return; }
         st.sending = true; go.disabled = true; go.textContent = 'กำลังส่ง…'; err.textContent = '';
-        steps.forEach(function (s2) { if (s2.t === 'q') s2.kids.forEach(function (kd) { if (!shown(kd)) { delete st.ans[kd.id]; delete st.ans[kd.id + '_o']; } }); });
+        steps.reduce(function (l, s3) { return l.concat(s3.t === 'sec' ? s3.items : [s3]); }, []).forEach(function (s2) { if (s2.t === 'q') s2.kids.forEach(function (kd) { if (!shown(kd)) { delete st.ans[kd.id]; delete st.ans[kd.id + '_o']; } }); });
         var payload = { answers: st.ans };
         if (S.askAge) payload.age = +st.age;
+        if (CT && st.ct.on) payload.contact = { k: st.ct.k, name: st.ct.name.trim(), tel: st.ct.tel.trim(), msg: st.ct.msg.trim(), share: st.ct.share };
         Promise.resolve(opt.submit ? opt.submit(payload) : { ok: true }).then(function (res) {
           st.sending = false;
-          if (res && res.ok) { st.i = steps.length - 1; render(); return; }
-          if (res && res.code === 'already') { st.i = steps.length - 1; st.already = true; render(); return; }
+          if (res && res.ok) { st.sent = true; saveDrop(); st.i = steps.length - 1; render(); return; }
+          if (res && res.code === 'already') { st.sent = true; saveDrop(); st.i = steps.length - 1; st.already = true; render(); return; }
           go.disabled = false; go.textContent = 'ลองส่งอีกครั้ง';
           err.textContent = (res && res.message) || 'ส่งไม่สำเร็จ กรุณาลองใหม่';
         }, function () {
@@ -700,9 +888,12 @@
     }
     function rEnd(c) {
       c.classList.add('sr-end');
-      c.appendChild(el('p', 'sr-q', st.already ? (PER ? 'เครื่องนี้ประเมินท่านนี้ไปแล้ววันนี้' : 'คุณตอบแบบสอบถามนี้แล้ว') : (fun ? 'ขอบคุณมากนะคะ!' : (PER ? 'ส่งแบบประเมินแล้ว ขอบคุณค่ะ' : 'ส่งแบบสอบถามแล้ว ขอบคุณค่ะ'))));
-      c.appendChild(el('p', 'sr-qs', PER ? 'ความเห็นของคุณจะส่งถึงเจ้าหน้าที่ เพื่อนำไปพัฒนาการบริการ' : 'ความเห็นของคุณช่วยให้ ศบส.37 ดีขึ้นทุกวัน'));
+      c.appendChild(el('p', 'sr-q', st.already ? (PER ? 'เครื่องนี้ประเมินท่านนี้ไปแล้ววันนี้' : 'คุณตอบแบบสอบถามนี้แล้ว') : (PER ? (fun ? 'ขอบคุณมากนะคะ!' : 'ส่งแบบประเมินแล้ว ขอบคุณค่ะ') : (tx('thx') || 'ส่งแล้ว'))));
+      var sb = PER ? 'ความเห็นของคุณจะส่งถึงเจ้าหน้าที่ เพื่อนำไปพัฒนาการบริการ' : tx('sub'); if (sb) c.appendChild(el('p', 'sr-qs', sb));
       if (fun) c.appendChild(mz('happy', '')); else c.appendChild(el('div', 'sr-big-ok', '✓'));
+      if (!st.already && CT && st.ct.on) c.appendChild(el('div', 'sr-note', 'เรื่องของคุณส่งถึง ' + ((CT.list.filter(function (p) { return p.k === st.ct.k; })[0] || {}).label || 'ผู้รับเรื่อง') + ' แล้ว เขาจะติดต่อกลับ'));
+      if (CT && CT.note) c.appendChild(el('div', 'sr-note sr-desc', CT.note));
+      if (SKEY && !opt.onDone) c.appendChild(el('p', 'sr-count', 'คำตอบที่เก็บในเครื่องนี้ถูกลบแล้ว ปิดหน้านี้ได้เลย'));
       if (opt.kiosk) {
         var again = el('button', 'sr-go', 'ให้คนถัดไปตอบ'); again.type = 'button'; c.appendChild(again);
         var cnt = el('div', 'sr-count'); c.appendChild(cnt);
@@ -718,13 +909,14 @@
       if (fun && !st.already) confetti(wrap, TH.conf);
       vibrate([20, 40, 20]);
     }
-    function restart() { clearTimeout(st.kioskTimer); st.i = 0; st.ans = {}; st.age = ''; st.already = false; render(); }
+    function restart() { clearTimeout(st.kioskTimer); st.i = 0; st.ans = {}; st.age = ''; st.already = false; st.sent = false; st.bad = false; st.ct = { on: false, k: '', name: '', tel: '', msg: '', share: false }; render(); }
     render();
-    return { restart: restart, destroy: function () { clearTimeout(st.timer); clearTimeout(st.kioskTimer); root.textContent = ''; } };
+    if (LONG && opt.start && steps[st.i].t === 'sec') { var t0 = stage.querySelector('[data-q="' + opt.start + '"]'); if (t0) setTimeout(function () { if (t0.isConnected) toView(t0); }, 0); }   // ตัวอย่างสด: เลื่อนไปข้อที่กำลังแก้
+    return { restart: restart, destroy: function () { clearTimeout(st.timer); clearTimeout(saveT); window.removeEventListener('pagehide', saveNow); clearTimeout(st.kioskTimer); root.textContent = ''; } };
   }
 
   // มาสคอตตามธีม (ใช้ในหน้าเจ้าหน้าที่: ตัวเลือกธีม · การ์ด QR)
   function themeMascot(k, m) { k = themeKey(k); return k === 'health' ? mascotSvg('A', m || 'hi') : TM[k](m || 'hi'); }
   var THEME_LIST = [['health', 'สุขภาพ'], ['tooth', 'ฟันสดใส'], ['pill', 'ยา'], ['move', 'ขยับกาย'], ['mind', 'ใจสบาย'], ['home', 'บ้านและชุมชน'], ['drop', 'สิ่งแวดล้อม'], ['robot', 'ไอที'], ['office', 'สำนักงาน']];
-  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, VERSION: 'PHC37-SVY-RUN-1.3.0' };
+  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, defTexts: defTexts, minutes: minutes, VERSION: 'PHC37-SVY-RUN-1.4.0' };
 })();

@@ -9,8 +9,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="svy-run.css">
-<!-- PHC37 PWA 2.29.0 — survey.html (PHC37-SURVEY-PUBLIC-1.1.0 · 2 ธ.ค. 2569 · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล survey.html?p=<รหัส>) : หน้าตอบแบบสอบถามของประชาชน · ไม่ต้องเข้าสู่ระบบ
+<link rel="stylesheet" href="svy-run.css?v=2.78.0">
+<!-- PHC37 PWA 2.78.0 — survey.html (PHC37-SURVEY-PUBLIC-1.2.0 · 29 ธ.ค. 2569 · 1.2.0 เจ้าหน้าที่ตอบผ่าน QR/ลิงก์ ไม่ต้องเข้าสู่ระบบ (รหัสของเจ้าหน้าที่คนละตัวกับประชาชน · 1 เครื่อง 1 ครั้ง · พักแล้วทำต่อ) + ขอให้ติดต่อกลับ · 1.1.0 ธีมตามกลุ่มงาน + ประเมินเจ้าหน้าที่รายบุคคล survey.html?p=<รหัส>) : หน้าตอบแบบสอบถามของประชาชน · ไม่ต้องเข้าสู่ระบบ
      ลิงก์/QR: survey.html?s=<รหัส> · ไม่เก็บชื่อ/เลขบัตร/เบอร์ · เก็บแค่อายุ · ใช้เครื่องเดียวตอบต่อกันได้ (ปุ่ม "ให้คนถัดไปตอบ") -->
 <style>
 html,body{margin:0;height:100%;background:#F3FBEF}
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#F3FBEF}
 <div class="p37b-text">กำลังเปิดแบบสอบถาม…</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>
 <div id="app"></div>
 <script src="config.js"></script>
-<script src="svy-run.js"></script>
+<script src="svy-run.js?v=2.78.0"></script>
 <script>
 (function () {
   'use strict';
@@ -73,9 +73,9 @@ html,body{margin:0;height:100%;background:#F3FBEF}
   function load() {
     if (!code && !pcode) return message('🔗', 'ลิงก์ไม่ครบ', 'กรุณาสแกน QR หรือเปิดลิงก์แบบสอบถามอีกครั้ง', false);
     boot.style.display = ''; boot.classList.remove('out');
-    api('svy.pubForm', pcode ? { p: pcode, dev: dev } : (rcode ? { code: code, r: rcode, dev: dev } : { code: code })).then(function (res) {
+    api('svy.pubForm', pcode ? { p: pcode, dev: dev } : (rcode ? { code: code, r: rcode, dev: dev } : { code: code, dev: dev })).then(function (res) {
       if (!res || !res.ok) {
-        if (res && res.code === 'already') return message('🙏', rcode ? 'ขอบคุณที่ประเมินค่ะ' : 'ประเมินแล้ววันนี้', res.message, false);
+        if (res && res.code === 'already') return message('🙏', rcode ? 'ขอบคุณที่ประเมินค่ะ' : (pcode ? 'ประเมินแล้ววันนี้' : 'เครื่องนี้ตอบแล้ว'), res.message, false);
         if (res && res.code === 'closed') return message('🙏', 'ปิดรับคำตอบแล้ว', res.message || 'แบบสอบถามนี้ปิดรับคำตอบแล้ว ขอบคุณที่สนใจค่ะ', false);
         if (res && res.code === 'not_found') return message('🔍', pcode || rcode ? 'ใช้ QR นี้ไม่ได้' : 'ไม่พบแบบสอบถาม', res.message || 'ลิงก์อาจไม่ถูกต้อง', false);
         if (res && /^maintenance/.test(res.code || '')) return message('🔧', 'ปิดปรับปรุงชั่วคราว', res.message && res.message !== 'ระบบปิดปรับปรุงชั่วคราว' ? res.message : 'กรุณากลับมาตอบอีกครั้งภายหลัง', true);   // 28/12/2569
@@ -83,8 +83,9 @@ html,body{margin:0;height:100%;background:#F3FBEF}
       }
       document.title = (res.person ? 'ประเมิน ' + res.person.name : res.survey.title + (res.survey.room ? ' · ' + res.survey.room.name : '')) + ' · ศบส.37';
       hideBoot();
-      SvyRun.mount(app, res, { kiosk: true, submit: function (p) {
-        return api('svy.pubSubmit', pcode ? { p: pcode, dev: dev, age: p.age, answers: p.answers } : (rcode ? { code: code, r: rcode, dev: dev, age: p.age, answers: p.answers } : { code: code, age: p.age, answers: p.answers })); } });
+      var once = res.survey.qr && !res.survey.shared;   // 1.2.0 เจ้าหน้าที่ 1 เครื่อง 1 ครั้ง: ไม่มีปุ่ม "ให้คนถัดไปตอบ" · เก็บคำตอบที่ทำค้างในเครื่อง
+      SvyRun.mount(app, res, { kiosk: !once, saveKey: once ? code : '', submit: function (p) {
+        return api('svy.pubSubmit', pcode ? { p: pcode, dev: dev, age: p.age, answers: p.answers } : (rcode ? { code: code, r: rcode, dev: dev, age: p.age, answers: p.answers } : { code: code, dev: dev, age: p.age, answers: p.answers, contact: p.contact })); } });
     }, function () { message('📶', 'เชื่อมต่อไม่ได้', 'ตรวจสัญญาณอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง', true); });
   }
   load();
