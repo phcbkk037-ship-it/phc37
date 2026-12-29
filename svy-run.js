@@ -1,4 +1,4 @@
-/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.4.1 · 29 ธ.ค. 2569 · 1.4.1 หัวและแถบปุ่มล่างอยู่กับที่ เลื่อนเฉพาะคำถาม · ตัวเลือกทุกข้อเป็นแถวแบบเดียวกัน ไม่ยุบ ไม่ดันข้ออื่น · 1.4.0 ตอบทีละหมวด (ชุดยาว) · พักแล้วทำต่อ (เก็บในเครื่อง 7 วัน) · คำถามตัวเลข · ประโยคที่ผู้สร้างแก้เอง · ขอให้ติดต่อกลับก่อนส่ง · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
+/* PHC37 PWA — svy-run.js (PHC37-SVY-RUN-1.5.0 · 29 ธ.ค. 2569 · 1.5.0 ข้อถามตำแหน่ง: เลือกจากรายการ + แจ้งผู้ตอบตรง ๆ ในหน้าแรกก่อนยินยอม · 1.4.1 หัวและแถบปุ่มล่างอยู่กับที่ เลื่อนเฉพาะคำถาม · ตัวเลือกทุกข้อเป็นแถวแบบเดียวกัน ไม่ยุบ ไม่ดันข้ออื่น · 1.4.0 ตอบทีละหมวด (ชุดยาว) · พักแล้วทำต่อ (เก็บในเครื่อง 7 วัน) · คำถามตัวเลข · ประโยคที่ผู้สร้างแก้เอง · ขอให้ติดต่อกลับก่อนส่ง · 1.3.0 อื่น ๆ (ระบุ) · ข้อที่มีเงื่อนไขแสดงในหน้าเดียวกับข้อที่ติ๊ก · คำถามวันที่ (พ.ศ.) · เบอร์โทรติดต่อกลับ (Edge 2.44.0) · 1.2.0 ตัวอย่างสดในตัวสร้าง (opt.start · opt.noScroll) · 1.1.0 ธีมตามกลุ่มงาน 9 แบบ + หน้าประเมินเจ้าหน้าที่รายบุคคล · 1.0.0 23 พ.ย. 2569) : ตัวแสดงหน้าตอบแบบสอบถาม (ใช้ร่วม survey.html ประชาชน + svy.html เจ้าหน้าที่)
  * ผู้ใช้ตัดสินใจ 23 พ.ย.: ทีละข้อทีละหน้าจอ · โหมดสดใส/เรียบ · หมอน้อย A/B/D · หน้าอารมณ์ 5 หรือ 3 หน้า + ดาวแบบมีมิติ + ระดับคำ
  *   คะแนนต่ำ = หมอน้อยพยักหน้ารับฟัง + ข้อความ "ขอบคุณที่แสดงความคิดเห็น" (ผู้สร้างตั้งข้อความเองได้) — ไม่ให้ความสนุกบิดคำตอบ
  *   ไม่ใส่เสียง · สั่นเบา ๆ (Android) · ปิดการเคลื่อนไหวเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว"
@@ -257,6 +257,7 @@
     return { hi: fun ? 'สวัสดีค่ะ ' + who + 'ขอเวลาแค่ {นาที} นาทีนะคะ' : (title || 'แบบสอบถาม'), say: 'มาช่วย' + who + 'ปรับปรุงบริการกันนะ', btn: 'เริ่มเลย', send: 'ตรวจคำตอบได้ด้วยปุ่มย้อนกลับ ถ้าพร้อมแล้วกดส่งได้เลย', thx: fun ? 'ขอบคุณมากนะคะ!' : 'ส่งแบบสอบถามแล้ว ขอบคุณค่ะ', sub: 'ความเห็นของคุณช่วยให้ ศบส.37 ดีขึ้นทุกวัน' };
   }
   /** เวลาที่ใช้โดยประมาณ (นาที) */
+  var POS_BTN = 'ยินยอมและเริ่มตอบ';   // 1.5.0
   function minutes(nAsk, long) { var m = Math.max(1, Math.ceil(nAsk * (long ? 0.17 : 0.25))); return m > 7 ? Math.ceil(m / 5) * 5 : m; }
   function thDigits(v) { return String(v).replace(/[๐-๙]/g, function (c) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(c); }); }
 
@@ -290,7 +291,7 @@
     if (opt.start) steps.forEach(function (x, k) { if (!st.i && ((x.t === 'q' && x.q.id === opt.start) || (x.t === 'sec' && x.items.some(function (it) { return it.q.id === opt.start; })))) st.i = k; });   // 1.5.0 ตัวอย่างสดในตัวสร้าง: เริ่มที่ข้อที่กำลังแก้
 
     // ประโยคบนหน้าตอบ
-    var DT = defTexts(S.channel, TK, fun, S.title), TXS = S.texts || {}, HD = S.hide || {};
+    var DT = defTexts(S.channel, TK, fun, S.title), TXS = S.texts || {}, HD = S.hide || {}; if (S.pos && S.identity !== 'named') DT.btn = POS_BTN;   // 1.5.0
     function tx(k) { return HD[k] ? '' : String(TXS[k] || DT[k]).replace(/\{นาที\}/g, nMin); }
     // 1.4.0 พักแล้วทำต่อ: เก็บคำตอบในเครื่องนี้เท่านั้น · ลบเมื่อส่ง หรือครบ 7 วัน (ไม่เก็บช่องขอให้ติดต่อกลับ)
     var SKEY = opt.saveKey ? 'svy.p.' + opt.saveKey : '', saveT = null;
@@ -466,7 +467,7 @@
         });
         body.appendChild(row); if (star) body.appendChild(el('div', 'sr-st-lab', v ? LEVEL_L[v - 1] : 'แตะดาวเพื่อให้คะแนน'));
       }
-      if (q.kind === 'rating' && q.style !== 'words') faces(); else if (q.kind === 'number') numInput(body, q); else if (q.kind === 'text' || q.kind === 'date' || q.kind === 'phone') kidInput(body, q); else pickOpts(body, q, changed);
+      if (q.kind === 'rating' && q.style !== 'words') faces(); else if (isPos(q)) posInput(body, q, changed); else if (q.kind === 'number') numInput(body, q); else if (q.kind === 'text' || q.kind === 'date' || q.kind === 'phone') kidInput(body, q); else pickOpts(body, q, changed);
       extras(b, it);
       b.addEventListener('input', function () { b.srMark(); if (st.sync) st.sync(); });
       b.addEventListener('click', function () { setTimeout(function () { if (b.isConnected) { b.srMark(); if (st.sync) st.sync(); } }, 0); });
@@ -482,6 +483,26 @@
         if (v !== '' && isFinite(Number(v))) st.ans[q.id] = v; else delete st.ans[q.id];
       });
       l.appendChild(inp); if (cf.unit) l.appendChild(el('span', null, cf.unit)); w.appendChild(l);
+    }
+    // ---------- 1.5.0 ข้อถามตำแหน่ง: รายการยาว ใช้ตัวเลือกของเครื่อง แยกตามหมวด ----------
+    function isPos(q) { return q.kind === 'single' && !!q.cfg && q.cfg.pos === true; }
+    function posInput(w, q, after) {
+      var l = el('label', 'sr-sel'), s = el('select'), z = el('option', null, 'แตะเพื่อเลือกตำแหน่ง'), g = null, last = null; s.setAttribute('aria-label', q.title); z.value = ''; s.appendChild(z);
+      (q.options || []).forEach(function (o, k) {
+        var ct = o.cat || ''; if (ct && ct !== last) { g = el('optgroup'); g.label = ct; s.appendChild(g); last = ct; }
+        var x = el('option', null, o.label); x.value = String(k); (ct ? g : s).appendChild(x);
+      });
+      s.value = st.ans[q.id] === undefined ? '' : String(st.ans[q.id]); l.classList.toggle('on', s.value !== '');
+      s.addEventListener('change', function () { if (s.value === '') delete st.ans[q.id]; else st.ans[q.id] = +s.value; l.classList.toggle('on', s.value !== ''); if (after) after(); });
+      l.appendChild(s); w.appendChild(l);
+    }
+    function rPosStep(c, q) { posInput(c, q); simpleGo(c, q); skipBtn(c, q); }
+    /** หน้าแรก: บอกตรง ๆ ว่าถามตำแหน่ง ใครเปิดดูได้ และขอความยินยอม */
+    function posNote(c) {
+      var w = el('div', 'sr-pn'), u = el('ul'), who = (S.pos && S.pos.who) || []; w.appendChild(el('b', null, 'ก่อนเริ่ม โปรดอ่าน'));
+      ['แบบสอบถามนี้ไม่ถามชื่อ แต่ถามตำแหน่งของคุณ เพื่อให้ทีมงานติดตามดูแลได้', 'ถ้าตำแหน่งของคุณมีคนเดียวหรือไม่กี่คน ทีมงานอาจรู้ว่าเป็นคุณ',
+        who.length ? 'คนที่เปิดดูคำตอบตามตำแหน่งได้: ' + who.join(', ') : '', who.length ? 'คนอื่นเห็นแค่ยอดรวม' : 'ผลแสดงเป็นยอดรวมเท่านั้น'].filter(Boolean).forEach(function (t) { u.appendChild(el('li', null, t)); });
+      w.appendChild(u); w.appendChild(el('p', null, 'กด "' + (tx('btn') || DT.btn) + '"' + ' เมื่อยินยอมให้เก็บและใช้คำตอบตามนี้ ถ้าไม่สะดวก ปิดหน้านี้ได้')); c.appendChild(w);
     }
     function rNumStep(c, q) { numInput(c, q); simpleGo(c, q); skipBtn(c, q); }
     // ---------- 1.4.0 ทำค้างไว้ ----------
@@ -509,7 +530,7 @@
         inp('ชื่อที่ให้เรียก', 'name', 60); inp('เบอร์โทรหรือไลน์', 'tel', 60); inp('อยากบอกอะไรไว้ก่อน (ไม่บังคับ)', 'msg', 500, true);
         var l2 = el('label', 'sr-ck'), k2 = el('input'); k2.type = 'checkbox'; k2.checked = F.share; k2.addEventListener('change', function () { F.share = k2.checked; note(); }); l2.appendChild(k2); l2.appendChild(el('span', null, 'ให้เขาเห็นคำตอบของฉันด้วย จะได้ไม่ต้องเล่าซ้ำ')); bx.appendChild(l2);
         var nt = el('div', 'sr-note'); bx.appendChild(nt);
-        function note() { nt.textContent = 'เห็นเฉพาะคนที่คุณเลือก ' + (F.share ? 'เขาจะเห็นคำตอบทั้งชุดของคุณด้วย' : 'เก็บแยกจากคำตอบ คนรับเรื่องจะไม่เห็นว่าคุณตอบอะไร') + ' ชื่อและเบอร์ถูกลบเมื่อดูแลแล้ว หรือครบ 90 วัน'; }
+        function note() { nt.textContent = 'เห็นเฉพาะคนที่คุณเลือก ' + (F.share ? 'เขาจะเห็นคำตอบทั้งชุดของคุณด้วย' : (S.pos ? 'เก็บแยกจากคำตอบ' : 'เก็บแยกจากคำตอบ คนรับเรื่องจะไม่เห็นว่าคุณตอบอะไร')) + ' ชื่อและเบอร์ถูกลบเมื่อดูแลแล้ว หรือครบ 90 วัน'; }
         note();
       }
       t.addEventListener('click', function () { F.on = !F.on; draw(); });
@@ -538,6 +559,7 @@
       st.step = step;
       title(c, step);
       if (q.kind === 'rating') { if (q.style === 'star') rStars(c, q); else if (q.style === 'words') rWords(c, q); else rFaces(c, q); }
+      else if (isPos(q)) rPosStep(c, q);
       else if (q.kind === 'single' || q.kind === 'multi') rChoice(c, q);
       else if (q.kind === 'yesno') rYesNo(c, q);
       else if (q.kind === 'text') rText(c, q);
@@ -686,6 +708,7 @@
       if (S.room) c.appendChild(el('div', 'sr-room', '📍 ' + S.room.name));   // แบบสอบถามรายห้อง: ชื่อห้องมากับ QR
       if (S.description) c.appendChild(el('p', 'sr-qs sr-desc', S.description));
       if (S.channel === 'public') c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ เลขบัตรประชาชน หรือเบอร์โทร เก็บแค่อายุเพื่อดูภาพรวม' + (CT ? ' ยกเว้นคุณอยากให้ติดต่อกลับ' : '')));
+      else if (S.pos && S.identity !== 'named') posNote(c);   // 1.5.0
       else if (S.qr) c.appendChild(el('div', 'sr-note', 'ไม่ถามชื่อ และระบบไม่รู้ว่าใครเป็นคนตอบ ผลแสดงเป็นยอดรวม'));
       else if (S.identity === 'named') c.appendChild(el('div', 'sr-note', 'แบบระบุตัวตน — ผู้สร้างแบบสอบถามเห็นว่าใครตอบอะไร'));
       else {
@@ -929,5 +952,5 @@
   // มาสคอตตามธีม (ใช้ในหน้าเจ้าหน้าที่: ตัวเลือกธีม · การ์ด QR)
   function themeMascot(k, m) { k = themeKey(k); return k === 'health' ? mascotSvg('A', m || 'hi') : TM[k](m || 'hi'); }
   var THEME_LIST = [['health', 'สุขภาพ'], ['tooth', 'ฟันสดใส'], ['pill', 'ยา'], ['move', 'ขยับกาย'], ['mind', 'ใจสบาย'], ['home', 'บ้านและชุมชน'], ['drop', 'สิ่งแวดล้อม'], ['robot', 'ไอที'], ['office', 'สำนักงาน']];
-  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, defTexts: defTexts, minutes: minutes, VERSION: 'PHC37-SVY-RUN-1.4.1' };
+  window.SvyRun = { mount: mount, mascotSvg: mascotSvg, faceSvg: faceSvg, starSvg: starSvg, themeMascot: themeMascot, themes: THEMES, themeList: THEME_LIST, defTexts: defTexts, minutes: minutes, POS_BTN: POS_BTN, VERSION: 'PHC37-SVY-RUN-1.5.0' };
 })();

@@ -489,6 +489,8 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
 .ctb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}.ctb b{color:var(--g)}.ctb b.wt{color:var(--warn)}.ctb b.bad{color:var(--red)}.cts h3{margin-bottom:8px}
 .sdet{margin-bottom:10px}.sdet>summary{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:700;font-size:16px}.sdet[open]>summary{margin-bottom:10px;background:var(--gl)}.numv{margin:4px 0;font-size:15px}.numv b{font-size:24px;color:var(--g)}
 .ctc{padding:18px;margin-bottom:14px;max-width:760px}.ctc small{color:var(--mute);font-size:13.5px}.ctc p{margin:0 0 12px}.ctc .big{font-size:22px;font-weight:700}.ctc .msgt{white-space:pre-line;font-size:16.5px;line-height:1.6}.ctc h3{margin:0 0 10px}.ctc details{margin-top:12px}.ctc summary{cursor:pointer;font-weight:700;min-height:40px}.ctl dt{font-size:14px;color:var(--mute);margin-top:10px}.ctl dd{margin:0;font-size:16px;font-weight:600}.ctc .scr{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 40px 118px;padding:5px 0}
+.pnote{max-width:760px;margin-bottom:12px}.prow .psc2{text-align:center;flex:none;min-width:70px}.prow .psc2 b{font-size:22px}.prow small{display:block}.prow .plow{color:#A3271B;font-weight:600}.pdt{max-width:760px;padding:6px 14px;margin-bottom:10px}.pdt summary{cursor:pointer;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 46px 118px}.pqa{display:flex;justify-content:space-between;gap:14px;padding:9px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}.pqa b{flex:none;max-width:46%;text-align:right}.pqa.lo b{color:#A3271B}.phint{margin:0 0 8px}.poslist{margin-top:4px}.poslist .pcat{font-weight:700;margin:12px 0 2px;color:var(--mute)}.qc details>summary{cursor:pointer;padding:8px 0;font-weight:600}
+@media (max-width:860px){.pdt summary.psr{grid-template-columns:minmax(0,1fr) 46px}.pdt summary.psr em{grid-column:1/-1}.pqa{font-size:15.5px}}
 .ctrow{display:flex;align-items:center;gap:12px;width:100%;max-width:760px;min-height:64px;padding:10px 16px;margin-bottom:10px;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}.ctrow .t{flex:1;min-width:0}.ctrow b{display:block;font-size:17px}.ctrow small{color:var(--mute);font-size:13.5px}.ctrow em{font-style:normal;font-weight:700;color:var(--warn)}.ctrow.done{opacity:.65;cursor:default}.ctrow.done em{color:var(--g)}
 .pres .sl .psc{display:block;width:min(1180px,92vw);margin:0 auto}.pres .sl .psc .scr{display:grid;font-size:clamp(17px,1.7vw,26px);grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 80px 210px 100px;min-height:clamp(40px,7.4vh,68px)}.pres .psc .lvb{height:24px}.pres .psc .scr b,.pres .psc .scr strong{font-size:1.1em}.pres .psc .scr em{font-size:.85em}
 .pres .sl .plow{align-items:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:min(1100px,90vw);margin:0 auto}.pres .sl .plow div{display:block;border-radius:26px;padding:40px 20px;text-align:center}.pres .plow b{display:block;font-size:clamp(44px,6vw,86px);line-height:1.15}.pres .plow span{font-size:clamp(18px,1.8vw,26px);font-weight:600}
@@ -543,6 +545,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     <div class="brand"><div class="lg">37</div><div><b>แบบสอบถามกลาง</b><span>PHC37</span></div></div>
     <nav class="nav" id="nav">
       <button type="button" data-v="inbox"><span class="ic" aria-hidden="true">📝</span><span class="lb">รอฉันตอบ</span> <span class="bd" id="bd" hidden></span></button>
+      <button type="button" data-v="pos" id="nav-pos" hidden><span class="ic" aria-hidden="true">🪪</span><span class="lb">ผลรายตำแหน่ง</span></button>
       <button type="button" data-v="ct" id="nav-ct" hidden><span class="ic" aria-hidden="true">💬</span><span class="lb">ขอให้ฉันติดต่อกลับ</span> <span class="bd" id="bd-ct" hidden></span></button>
       <button type="button" data-v="mine"><span class="ic" aria-hidden="true">📋</span><span class="lb">ของกลุ่มงาน</span></button>
       <button type="button" data-v="create"><span class="ic" aria-hidden="true">➕</span><span class="lb">สร้างแบบสอบถาม</span></button>
@@ -577,7 +580,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   var ICONS = ['', '🩺', '💉', '👶', '🤰', '🦷', '💊', '🏥', '🏠', '📋', '🧪', '👴', '🚶', '⏱️', '📞', '💬', '✨', '😊', '⚡', '👍', '❤️', '❓'];
   var KIND_L = { rating: 'คะแนน', single: 'เลือกข้อเดียว', multi: 'เลือกหลายข้อ', text: 'ข้อความ', yesno: 'ใช่ / ไม่ใช่', section: 'หัวข้อส่วน', date: 'วันที่', phone: 'เบอร์โทรติดต่อกลับ', number: 'ตัวเลข' };
   // 1.8.0 คำถามสำหรับตัวแสดงหน้าตอบ: ตัด _p (ข้อที่อ้าง) · ใส่ seq + cond {seq, opts} ตามลำดับในรายการ
-  function qPlain(q) { return JSON.parse(JSON.stringify(q, function (k, v) { return k === '_p' || k === '_route' || k === '_c' ? undefined : v; })); }
+  function qPlain(q) { return JSON.parse(JSON.stringify(q, function (k, v) { return k === '_p' || k === '_route' || k === '_c' || k === '_o' ? undefined : v; })); }
   function qRun(QS, q, i) { var c = qPlain(q); c.seq = i + 1; var pi = q._p ? QS.indexOf(q._p) : -1; c.cond = pi >= 0 && pi < i ? { seq: pi + 1, opts: ((q.cond || {}).opts || []).slice() } : null; return c; }
   var STYLE_L = { face5: 'หน้าอารมณ์ 5 หน้า', face3: 'หน้าอารมณ์ 3 หน้า', star: 'ดาว 1–5', words: 'ระดับคำ' };
   var MASC_L = { A: 'หมอน้อยคลาสสิก', B: 'หมอน้อยผู้หญิง', D: 'หมอหัวใจ' };
@@ -636,10 +639,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   function runSurvey(S, theme) {
     var via = viaOf(S), qrS = S.audience === 'staff' && via !== 'app';
     return { title: S.title || 'แบบสอบถามใหม่', description: S.description, mode: S.mode, mascot: S.mascot, reactions: S.reactions, theme: theme, channel: S.audience === 'staff' ? 'staff' : 'public', identity: S.identity,
-      breakdown: S.breakdown !== false && S.audience !== 'public' && via === 'app', askAge: S.audience !== 'staff', view: S.kind === 'person' ? 'one' : S.view, texts: S.texts, hide: S.hide, qr: qrS,
+      breakdown: S.breakdown !== false && S.audience !== 'public' && via === 'app', pos: S.audience === 'staff' && S.identity !== 'named' && S.pos ? { who: (S.viewers || []).map(function (p) { return p.label; }) } : null, askAge: S.audience !== 'staff', view: S.kind === 'person' ? 'one' : S.view, texts: S.texts, hide: S.hide, qr: qrS,
       contact: S.contact && S.contact.on && S.contact.list.length && !S.roomsOn ? { list: S.contact.list.map(function (p, k) { return { k: 'p' + k, label: p.label }; }), note: S.contact.note } : null };
   }
-  function qrOf(S, n) { return { id: S.id, code: S.code, staffCode: S.staffCode, via: viaOf(S), title: S.title, status: S.status, audience: S.audience, closeOn: S.closeOn, theme: S.themeUsed || S.theme || THEME_GT[S.owner] || 'health', shared: S.shared, view: S.view, n: n || 0 }; }
+  function qrOf(S, n) { return { id: S.id, code: S.code, staffCode: S.staffCode, via: viaOf(S), title: S.title, status: S.status, audience: S.audience, closeOn: S.closeOn, theme: S.themeUsed || S.theme || THEME_GT[S.owner] || 'health', shared: S.shared, view: S.view, pos: !!S.pos, n: n || 0 }; }
   function confirmLeave() { return !ST.dirty || window.confirm('ยังไม่ได้บันทึกการแก้ไข ออกจากหน้านี้เลยไหม?'); }
 
   // ---------- เส้นทาง ----------
@@ -665,6 +668,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     if (base === 'sum') return vSum(id, 'all');
     if (base === 'answer') return vAnswer(id);
     if (base === 'ct') return vContact(id);
+    if (base === 'pos') return vPos(id, v.split('/')[2]);
     if (base === 'person') return vPerson(id, v.split('/')[2]);
     if (base === 'review') return vPerson(id, 'cmt');
     if (base === 'me') return vMe();
@@ -706,6 +710,42 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       r.items.forEach(function (x) {
         var b = el('button', 'card ctrow' + (x.done || x.gone ? ' done' : '')); b.type = 'button'; var t = el('span', 't'); t.appendChild(el('b', null, x.done ? 'ดูแลแล้ว' : (x.gone ? 'ครบ 90 วัน' : x.name))); t.appendChild(el('small', null, x.survey + ' · ' + thDate(x.on))); b.appendChild(t);
         b.appendChild(el('em', null, x.done || x.gone ? '✓' : (x.opened ? 'รอดูแล ›' : 'ใหม่ ›'))); b.disabled = x.done || x.gone; b.addEventListener('click', function () { go('ct/' + x.id); }); main.appendChild(b);
+      });
+    });
+  }
+  // ---------- 2.79.0 ผลรายตำแหน่ง (เห็นเฉพาะผู้ดูที่แจ้งผู้ตอบไว้ในหน้าแรก) ----------
+  function vPos(id, rid) {
+    loading();
+    var mine = (ST.me && ST.me.posMine) || [];
+    if (!id) {
+      if (mine.length === 1) return go('pos/' + mine[0].id);
+      main.textContent = ''; head('ผลรายตำแหน่ง', 'แบบสอบถามที่คุณเป็นผู้ดูรายตำแหน่ง', []);
+      if (!mine.length) { main.appendChild(el('div', 'card empty', 'ยังไม่มีแบบสอบถามที่ตั้งคุณเป็นผู้ดูรายตำแหน่ง')); return; }
+      mine.forEach(function (x) { var b = el('button', 'card ctrow'); b.type = 'button'; var t = el('span', 't'); t.appendChild(el('b', null, x.title)); b.appendChild(t); b.appendChild(el('em', null, 'เปิดดู ›')); b.addEventListener('click', function () { go('pos/' + x.id); }); main.appendChild(b); });
+      return;
+    }
+    api('svy.byPos', rid ? { id: id, rid: rid } : { id: id }).then(function (r) {
+      main.textContent = '';
+      if (!r.ok) { head('ผลรายตำแหน่ง', '', []); main.appendChild(el('div', 'card empty', r.message)); return; }
+      if (rid) {
+        head(r.pos, 'จาก ' + r.survey.title, [btn('‹ ทุกตำแหน่ง', '', function () { go('pos/' + id); })]);
+        main.appendChild(el('div', 'note info pnote', 'เปิดดูทุกครั้งมีบันทึก · แสดงเฉพาะหมวดที่คิดคะแนน ไม่แสดงข้อมูลทั่วไปและตัวเลขสุขภาพ'));
+        r.secs.forEach(function (x) {
+          var dt = el('details', 'card pdt'); dt.open = x.v !== null && x.v < 50; var sm = el('summary', 'scr psr'); sm.appendChild(el('span', null, x.t)); sm.appendChild(lvBar(x.v, x.lv)); sm.appendChild(el('b', null, x.v === null ? '-' : x.v.toFixed(0))); var l = el('em', null, x.label); if (x.lv !== null) l.style.color = LV_T[x.lv]; sm.appendChild(l); dt.appendChild(sm);
+          x.qs.forEach(function (q) { var w = el('div', 'pqa' + (q.p <= Math.ceil(q.n / 2) - 1 ? ' lo' : '')); w.appendChild(el('span', null, q.q)); w.appendChild(el('b', null, q.a.replace(/^\s*\d+\s*[.)]\s*/, ''))); dt.appendChild(w); });
+          main.appendChild(dt);
+        });
+        return;
+      }
+      head('ผลรายตำแหน่ง', r.survey.title, (mine.length > 1 ? [btn('ชุดอื่น', '', function () { go('pos'); })] : []));
+      main.appendChild(el('div', 'note info pnote', '🔒 เห็นเฉพาะคนที่แจ้งผู้ตอบไว้ในหน้าแรก เปิดดูทุกครั้งมีบันทึก กรุณาไม่ส่งต่อ · ตำแหน่งที่มีหลายคน ระบบไม่รู้ว่าเป็นคนไหน'));
+      if (!r.items.length) { main.appendChild(el('div', 'card empty', 'ยังไม่มีผู้ตอบ')); return; }
+      var t = el('p', 'hint phint', 'ตอบแล้ว ' + r.items.length + ' คน · เรียงจากคนที่ได้ต่ำกว่า 50 หลายหมวดก่อน'); main.appendChild(t);
+      r.items.forEach(function (x) {
+        var b = el('button', 'card ctrow prow'); b.type = 'button'; var tt = el('span', 't'); tt.appendChild(el('b', null, x.pos)); tt.appendChild(el('small', null, x.inPos === 1 ? 'ตำแหน่งนี้มีคนเดียว' : (x.inPos ? 'ตำแหน่งนี้มี ' + x.inPos + ' คน' : 'ไม่มีคนในทะเบียน')));
+        var lows = r.secs.filter(function (s, i) { return x.v[i] !== null && x.v[i] < 50; }); if (lows.length) tt.appendChild(el('small', 'plow', 'ต่ำกว่า 50: ' + lows.map(function (s) { return s.split(' / ').pop(); }).join(', '))); b.appendChild(tt);
+        var sc = el('span', 'psc2'); var n = el('b', null, x.total === null ? '-' : x.total.toFixed(0)); if (x.lv !== null) n.style.color = LV_T[x.lv]; sc.appendChild(n); sc.appendChild(el('small', null, 'คะแนนรวม')); b.appendChild(sc); b.appendChild(el('em', null, '›'));
+        b.addEventListener('click', function () { go('pos/' + id + '/' + x.id); }); main.appendChild(b);
       });
     });
   }
@@ -1270,7 +1310,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (!svg) return toast('สร้าง QR ไม่ได้ ใช้ลิงก์แทน', true);
       var w = window.open('', '_blank'); if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์', true);
       var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-      var th = themeOf(x.theme), pts = ['ไม่ต้องเข้าสู่ระบบ', 'ไม่ถามชื่อ']; if (!x.shared) pts.push('พักแล้วทำต่อได้'); if (x.n) pts.push('ใช้เวลาราว ' + SvyRun.minutes(x.n, x.view === 'section') + ' นาที');
+      var th = themeOf(x.theme), pts = ['ไม่ต้องเข้าสู่ระบบ', x.pos ? 'ไม่ถามชื่อ แต่ถามตำแหน่ง' : 'ไม่ถามชื่อ']; if (!x.shared) pts.push('พักแล้วทำต่อได้'); if (x.n) pts.push('ใช้เวลาราว ' + SvyRun.minutes(x.n, x.view === 'section') + ' นาที');
       w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ป้าย ' + esc(x.title) + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap"><style>@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;width:210mm;height:296mm;font-family:Sarabun,sans-serif;color:#1B2A3F;display:flex;flex-direction:column;overflow:hidden}header{background:' + th.p + ';color:#fff;padding:14mm 17mm 13mm}header p{margin:0 0 3mm;font-size:15pt;font-weight:600}h1{margin:0;font-size:38pt;line-height:1.3;font-weight:800;overflow-wrap:anywhere}h1.l{font-size:29pt}main{flex:1;display:grid;grid-template-columns:112mm 1fr;gap:12mm;padding:14mm 17mm 0;align-content:start}.q{border:1mm solid ' + th.p + ';border-radius:8mm;padding:6mm}.q svg{display:block;width:100%;height:auto}.c{text-align:center;font-size:17pt;font-weight:600;margin:4mm 0 0}h2{margin:2mm 0 8mm;font-size:29pt;line-height:1.35;font-weight:800}li{font-size:18pt;font-weight:600;line-height:1.75}ul{margin:0;padding:0;list-style:none}footer{display:flex;align-items:center;gap:8mm;padding:0 17mm 15mm}footer .m{flex:none;width:34mm}footer .m svg{display:block;width:100%;height:auto}footer b{display:block;font-size:20pt;font-weight:800;line-height:1.4}footer span{font-size:14pt}.u{font-size:10pt;color:#46566C;word-break:break-all;margin:3mm 0 0;text-align:center}</style></head><body>' +
         '<header><p>ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา สำหรับเจ้าหน้าที่</p><h1' + (x.title.length > 42 ? ' class="l"' : '') + '>' + esc(x.title) + '</h1></header><main><div><div class="q">' + svg + '</div><p class="c">ใช้กล้องมือถือสแกน</p><p class="u">' + esc(url) + '</p></div><div><h2>สแกนแล้ว<br>ตอบได้เลย</h2><ul>' + pts.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div></main>' +
         '<footer><div class="m">' + SvyRun.themeMascot(x.theme || 'office', 'hi') + '</div><div><b>' + (x.closeOn ? 'ตอบได้ถึงวันที่ ' + thDate(x.closeOn) : 'ขอบคุณที่ช่วยตอบ') + '</b><span>' + (x.shared ? 'ไม่มีมือถือ ใช้เครื่องส่วนกลางได้' : '1 เครื่องตอบได้ 1 ครั้ง') + '</span></div></footer>' +
@@ -1320,6 +1360,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   }
 
   // ---------- เลือกกลุ่มงาน/บุคคล ----------
+  function loadPos() { return api('svy.positions', {}).then(function (r) { if (!r.ok) { toast(r.message, true); return []; } return r.items; }); }
   function loadPeople() { if (ST.people) return Promise.resolve(ST.people); return api('svy.people', {}).then(function (r) { ST.people = r.ok ? r.people : []; return ST.people; }); }
   function picker(list, onChange, disabled) {
     var box = el('div', 'pick');
@@ -1396,6 +1437,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     var RM = PTS.map(function (p) { return p.roomId; });
     if (S.openOn) S.openOn = String(S.openOn).slice(0, 10); if (S.closeOn) S.closeOn = String(S.closeOn).slice(0, 10);   // 1.2.1 ช่องวันที่รับเฉพาะ YYYY-MM-DD
     S.reactions = S.reactions || {}; S.texts = S.texts || {}; S.hide = S.hide || {}; S.contact = S.contact || { on: false, list: [], note: '' }; S.contact.list = S.contact.list || []; S.via = S.via || 'app'; S.view = S.view || 'one'; S.levels = S.levels || 'general';
+    var HAS_P = Array.isArray(ST.me.posMine);   // 2.79.0 Edge รู้จักข้อตำแหน่ง
+    S.viewers = S.viewers || []; syncPos();
+    function isPosQ(q) { return q.kind === 'single' && !!q.cfg && q.cfg.pos === true; }
+    function syncPos() { S.pos = QS.some(isPosQ); }
     var HAS_L = !!ST.me.long, STAFF_N = r.staffTotal || ST.me.staffTotal || 0, wasQr = !!S.locked && viaOf(S) !== 'app' && viaOf(S) !== '', qrDraw = null;   // 2.78.0
     function isPriv() { return S.audience === 'staff' && viaOf(S) !== 'app' && S.kind !== 'person'; }
     var locked = !!S.locked, PERSON = S.kind === 'person', DRAFT = S.status === 'draft';
@@ -1431,7 +1476,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     var foot = el('div', 'edfoot'); main.appendChild(foot);
 
     function issues() {   // ข้อที่ยังไม่ครบ [ขั้น, ข้อความ]
-      var a = [];
+      var a = []; syncPos();
       if (!String(S.title || '').trim()) a.push(['info', 'ยังไม่ได้ตั้งชื่อแบบสอบถาม']);
       if (S.openOn && S.closeOn && S.closeOn < S.openOn) a.push(['info', 'วันปิดรับต้องไม่ก่อนวันเปิดรับ']);
       var n = 0;
@@ -1442,6 +1487,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         else if (q._p && !((q.cond || {}).opts || []).length) a.push(['qs', 'ข้อ ' + n + ': ยังไม่ได้เลือกคำตอบที่จะให้แสดงข้อนี้']);
         else if ((q.kind === 'single' || q.kind === 'multi') && (q.options || []).filter(function (o) { return String(o.label || '').trim(); }).length < 2) a.push(['qs', 'ข้อ ' + n + ' ต้องมีตัวเลือกอย่างน้อย 2 ข้อ']);
       });
+      if (S.pos && S.audience !== 'staff') a.push(['qs', 'ข้อตำแหน่งใช้ได้เฉพาะชุดที่ผู้ตอบเป็นเจ้าหน้าที่อย่างเดียว ลบข้อนี้หรือเปลี่ยนผู้ตอบ']);
       if (n > 300) a.push(['qs', 'คำถามเกิน 300 ข้อ (ตอนนี้ ' + n + ' ข้อ)']);
       QS.forEach(function (q) { var c = q.cfg || {}; if (q.kind === 'number' && c.min != null && c.max != null && c.min > c.max) a.push(['qs', '"' + String(q.title).slice(0, 40) + '": ตัวเลขน้อยสุดมากกว่าตัวเลขมากสุด']); });
       if (!PERSON && S.contact.on && !S.roomsOn && !S.contact.list.length) a.push(['aud', 'ช่องขอให้ติดต่อกลับยังไม่ได้เลือกผู้รับเรื่อง']);
@@ -1631,7 +1677,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
           h.appendChild(hd);
         }
         h.appendChild(el('span', 'num', q.kind === 'section' ? '§' : String(++n)));
-        h.appendChild(el('span', 'kb k-' + q.kind, KIND_IC[q.kind] + ' ' + (q.kind === 'section' ? 'หัวข้อส่วน' : KIND_L[q.kind])));
+        h.appendChild(el('span', 'kb k-' + q.kind, KIND_IC[q.kind] + ' ' + (q.kind === 'section' ? 'หัวข้อส่วน' : (isPosQ(q) ? 'ตำแหน่ง' : KIND_L[q.kind]))));
         if (q.kind === 'section') { var inN = QS.filter(function (x, z) { return x.kind !== 'section' && secOf[z] === q; }).length, fb = el('button', 'fold', (q._c ? '▸ กาง ' : '▾ พับ ') + inN + ' ข้อ'); fb.type = 'button'; fb.setAttribute('aria-expanded', String(!q._c)); fb.addEventListener('click', function () { q._c = !q._c; focusQ = -1; drawPane(); }); h.appendChild(fb); }
         h.appendChild(el('span', 'sp'));
         if (q.kind !== 'section') {
@@ -1670,7 +1716,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
           box.appendChild(toggle('คิดคะแนนหมวดนี้ (0–100)', on, function (v) { if (v) q.cfg = { score: true }; else delete q.cfg; focusQ = i; dirty(); drawPane(); }));
           if (on) box.appendChild(el('div', 'hint', 'คิดจากข้อแบบเลือกข้อเดียวและข้อคะแนน: ตัวเลือกบนสุดได้น้อยสุด ล่างสุดได้มากสุด ข้อไหนเรียงกลับด้านให้กด "บนสุดดีที่สุด" ในข้อนั้น'));
         }
-        if (HAS_L && !PERSON && (q.kind === 'single' || q.kind === 'rating') && secOf[i] && secOf[i].cfg && secOf[i].cfg.score) {
+        if (HAS_L && !PERSON && !isPosQ(q) && (q.kind === 'single' || q.kind === 'rating') && secOf[i] && secOf[i].cfg && secOf[i].cfg.score) {
           var cf0 = q.cfg || {}, ot0 = (q.options || []).some(function (o) { return o.other; }), sc0 = el('div', 'scw');
           var setC = function (k, v) { var c = Object.assign({}, q.cfg || {}); if (v === undefined) delete c[k]; else c[k] = v; if (Object.keys(c).length) q.cfg = c; else delete q.cfg; focusQ = i; dirty(); drawPane(); };
           if (ot0) sc0.appendChild(el('small', null, 'ข้อที่มีช่องพิมพ์ระบุ ไม่นำไปคิดคะแนน')); else {
@@ -1700,7 +1746,19 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
           box.appendChild(sty);
           if (q.style === 'face3') box.appendChild(el('div', 'hint', '3 หน้า = ไม่พอใจ / เฉย ๆ / พอใจ (คะแนน 1–3) · เทียบกับแบบ 5 ระดับตรง ๆ ไม่ได้'));
         }
-        if (q.kind === 'single' || q.kind === 'multi') {
+        if (isPosQ(q)) {   // 2.79.0 รายการตำแหน่งกลาง
+          box.appendChild(el('div', 'note info', '🪪 ผู้ตอบเลือกจาก ' + q.options.length + ' ตำแหน่ง · หน้าแรกจะแจ้งเองว่าถามตำแหน่งและใครเปิดดูได้ · ตั้งผู้ดูในขั้น "ผู้ตอบและการแจก"'));
+          var pd = el('details'), pl = el('div', 'poslist'), lc = null; pd.appendChild(el('summary', null, 'ดูและแก้รายการตำแหน่ง')); pd.open = !!q._o; pd.addEventListener('toggle', function () { q._o = pd.open; });
+          q.options.forEach(function (o, k) {
+            if ((o.cat || '') !== lc) { lc = o.cat || ''; if (lc) pl.appendChild(el('div', 'pcat', lc)); }
+            var rw = el('div', 'opt'), li2 = el('input', 'in'); li2.value = o.label || ''; li2.maxLength = 120; li2.disabled = locked; li2.setAttribute('aria-label', 'ตำแหน่งที่ ' + (k + 1)); li2.addEventListener('input', function () { o.label = li2.value; dirty(); }); rw.appendChild(li2);
+            if (!locked) { var xx = el('button', 'ib2', '✕'); xx.type = 'button'; xx.setAttribute('aria-label', 'เอาตำแหน่งนี้ออก'); xx.addEventListener('click', function () { q.options.splice(k, 1); q._o = true; focusQ = i; dirty(); drawPane(); }); rw.appendChild(xx); }
+            pl.appendChild(rw);
+          });
+          pd.appendChild(pl);
+          if (!locked) { var pa = el('div', 'acts'); pa.style.marginTop = '8px'; pa.appendChild(btn('+ ตำแหน่ง', 'sm', function () { var lo = q.options[q.options.length - 1]; q.options.push({ label: '', icon: '', cat: lo ? lo.cat || '' : '' }); q._o = true; focusQ = i; dirty(); drawPane(); })); pa.appendChild(btn('ดึงรายการตำแหน่งกลางใหม่', 'sm', function () { loadPos().then(function (l) { if (!l.length) return; q.options = l; focusQ = i; dirty(); drawPane(); toast('ใส่ ' + l.length + ' ตำแหน่งแล้ว'); }); })); pd.appendChild(pa); }
+          box.appendChild(pd);
+        } else if (q.kind === 'single' || q.kind === 'multi') {
           q.options = q.options || [];
           var ol = el('div', 'opts'); box.appendChild(ol);
           q.options.forEach(function (o, k) {
@@ -1751,7 +1809,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         if (q.kind === 'phone') box.appendChild(el('div', 'note info', '🔒 เบอร์เข้ารหัสก่อนเก็บ · ไม่แสดงในผลสรุปและไฟล์ส่งออก · เห็นได้เฉพาะผู้รับเรื่องและผู้จัดการแบบสอบถาม · ลบเมื่อกด "ดำเนินการแล้ว" หรือครบ 30 วัน · แนะนำ: ตั้ง "แสดงข้อนี้เมื่อ" ข้อ "ต้องการให้ติดต่อกลับไหม" = ใช่'));
         // 1.8.0 แสดงข้อนี้เมื่อ… (อ้างข้อก่อนหน้าแบบเลือก/ใช่-ไม่ใช่ ที่ไม่มีเงื่อนไขเอง · ข้อนี้ไม่ได้เป็นข้อที่ถูกอ้าง)
         var isParent = QS.some(function (x) { return x._p === q; });
-        var cands = QS.slice(0, i).filter(function (p) { return ['single', 'multi', 'yesno'].indexOf(p.kind) >= 0 && !p._p; });
+        var cands = QS.slice(0, i).filter(function (p) { return ['single', 'multi', 'yesno'].indexOf(p.kind) >= 0 && !p._p && !isPosQ(p); });
         if (cands.length > 40) cands = cands.slice(-40).concat(q._p && cands.indexOf(q._p) < cands.length - 40 && cands.indexOf(q._p) >= 0 ? [q._p] : []);   // ชุดยาว: แสดง 40 ข้อก่อนหน้า
         if (q.kind !== 'section' && (cands.length || q._p) && !isParent) {
           var cw = el('div', 'qcond' + (q._p ? ' on' : '')), csel = el('select', 'sel'); csel.disabled = locked; csel.setAttribute('aria-label', 'แสดงข้อนี้เมื่อ');
@@ -1788,11 +1846,15 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
           });
           add.appendChild(b);
         });
+        if (HAS_P && HAS_L && !PERSON && S.audience === 'staff' && !QS.some(isPosQ)) add.appendChild(btn('+ 🪪 ตำแหน่ง', 'sm k-single', function () {
+          loadPos().then(function (l) { if (!l.length) return; QS.unshift({ kind: 'single', title: 'ตำแหน่งของท่าน', help: '', required: true, options: l, cfg: { pos: true, score: false } }); focusQ = 0; dirty(); drawPane(); toast('เพิ่มข้อตำแหน่งเป็นข้อแรกแล้ว ' + l.length + ' ตำแหน่ง'); try { window.scrollTo(0, 0); } catch (e) {} });
+        }));
         pane.appendChild(add);
       }
     }
 
     function pAud() {
+      syncPos();
       secH('ผู้ตอบและการแจก', 'ใครเป็นผู้ตอบ ตอบแบบไหน และใครดูผลได้บ้าง');
       field(pane, 'ใครเป็นผู้ตอบ', choice([['staff', '🧑‍⚕️', 'เจ้าหน้าที่', HAS_L ? 'เลือกช่องทางด้านล่าง' : 'ตอบในระบบ PHC37'], ['public', '👨‍👩‍👧', 'ประชาชน', 'สแกน QR / เปิดลิงก์'], ['both', '🤝', 'ทั้งสอง', 'เจ้าหน้าที่ + ประชาชน']], S.audience, function (v) { S.audience = v; dirty(); drawPane(); }, locked));
       if (S.audience !== 'staff') pane.appendChild(el('div', 'note info', 'ฝั่งประชาชน: ไม่เก็บข้อมูลส่วนบุคคล เก็บเฉพาะ "อายุ (ปี)" ที่กรอกเป็นตัวเลข · ระบบใส่เป็นข้อบังคับให้อัตโนมัติ'));
@@ -1802,10 +1864,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         field(w, 'แจกให้เจ้าหน้าที่', seg([['all', 'ทุกกลุ่มงาน'], ['custom', 'เจาะจงกลุ่มงาน / บุคคล']], S.scope, function (v) { S.scope = v; dirty(); drawPane(); }));
         if (S.scope === 'custom') w.appendChild(picker(TG, dirty));
         var w2 = el('div', 'grp'); pane.appendChild(w2);
-        field(w2, 'การตอบของเจ้าหน้าที่', choice([['anon', '🙈', 'ไม่ระบุตัวตน', viaOf(S) === 'app' ? 'จำแค่ว่าใครตอบแล้ว ไม่ผูกชื่อกับคำตอบ' : 'ระบบไม่รู้ว่าใครตอบ'], ['named', '🪪', 'ระบุตัวตน', 'เจ้าของแบบสอบถามเห็นว่าใครตอบอะไร' + (HAS_L ? ' ต้องเข้าสู่ระบบ' : '')]], S.identity, function (v) { S.identity = v; dirty(); drawPane(); }, locked));
+        field(w2, 'การตอบของเจ้าหน้าที่', choice([['anon', '🙈', 'ไม่ระบุตัวตน', S.pos ? 'ไม่ถามชื่อ แต่ถามตำแหน่ง' : (viaOf(S) === 'app' ? 'จำแค่ว่าใครตอบแล้ว ไม่ผูกชื่อกับคำตอบ' : 'ระบบไม่รู้ว่าใครตอบ')], ['named', '🪪', 'ระบุตัวตน', 'เจ้าของแบบสอบถามเห็นว่าใครตอบอะไร' + (HAS_L ? ' ต้องเข้าสู่ระบบ' : '')]], S.identity, function (v) { S.identity = v; dirty(); drawPane(); }, locked));
         var sw = el('label', 'sw'), cb = el('input'); cb.type = 'checkbox'; cb.checked = S.breakdown !== false;
         cb.addEventListener('change', function () { S.breakdown = cb.checked; dirty(); drawPane(); }); sw.appendChild(cb); sw.appendChild(el('span', null, 'สรุปผลแยกรายกลุ่มงาน')); if (viaOf(S) === 'app') w2.appendChild(sw);
-        if (viaOf(S) !== 'app') w2.appendChild(el('div', 'note info', '🔒 ไม่แยกกลุ่มงาน ผลขึ้นเมื่อมีผู้ตอบครบ 5 คน และข้อมูลส่วนตัวแสดงเฉพาะยอดรวม เพื่อไม่ให้รู้ว่าใครตอบอะไร'));
+        if (viaOf(S) !== 'app') w2.appendChild(el('div', 'note info', S.pos ? '🔒 หน้าผลรวมไม่แยกกลุ่มงาน และขึ้นเมื่อมีผู้ตอบครบ 5 คน · ผลรายตำแหน่งเห็นเฉพาะผู้ดูที่ตั้งไว้ด้านล่าง' : '🔒 ไม่แยกกลุ่มงาน ผลขึ้นเมื่อมีผู้ตอบครบ 5 คน และข้อมูลส่วนตัวแสดงเฉพาะยอดรวม เพื่อไม่ให้รู้ว่าใครตอบอะไร'));
         else if (S.breakdown !== false && S.identity === 'anon') w2.appendChild(el('div', 'note warn', 'แสดงทุกกลุ่มแม้มีผู้ตอบคนเดียว — หน้าตอบจะแจ้งผู้ตอบว่ากลุ่มที่มีคนน้อยอาจทำให้รู้ได้ว่าใครตอบ'));
       }
       if (S.audience !== 'staff') {
@@ -1815,6 +1877,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         field(w3, 'จุดแบ่งช่วงอายุในสรุปผล (ปี)', ab, 'เช่น 35, 60 = ต่ำกว่า 35 ปี · 35–59 ปี · 60 ปีขึ้นไป');
       }
       if (S.audience !== 'staff' && ROOMS) pRooms();
+      if (S.pos && S.audience === 'staff' && S.identity !== 'named') pViewers();
       if (HAS_L && !S.roomsOn) pContact();
       var w4 = el('div', 'grp'); pane.appendChild(w4);
       field(w4, 'การแชร์ผลสรุป', seg([['none', 'ไม่แชร์'], ['custom', 'แชร์ให้กลุ่มงาน / บุคคล']], S.share, function (v) { S.share = v; dirty(); drawPane(); }),
@@ -1827,7 +1890,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       var w = el('div', 'grp'); pane.appendChild(w);
       if (S.identity === 'named') { w.appendChild(el('div', 'note info', 'แบบระบุตัวตนต้องตอบในระบบ PHC37 เพื่อให้รู้ว่าใครตอบ')); return; }
       field(w, 'เจ้าหน้าที่ตอบทางไหน', choice([['qr', '📱', 'QR หรือลิงก์เดียว', 'ทุกคนใช้เหมือนกัน ไม่ต้องเข้าสู่ระบบ'], ['app', '🖥️', 'ตอบในระบบ PHC37', 'ต้องเข้าสู่ระบบ'], ['both', '🔀', 'ใช้ทั้งสองทาง', 'ในระบบ และ QR']].filter(function (x) { return !(wasQr && x[0] === 'app'); }), S.via, function (v) { S.via = v; dirty(); drawPane(); }));
-      w.appendChild(el('div', 'note ' + (S.via === 'qr' ? 'ok' : 'warn'), { qr: 'ไม่ต้องเข้าสู่ระบบ ระบบไม่รู้ว่าใครตอบ จึงบอกได้แค่จำนวนคนที่ตอบแล้ว', app: 'คนที่ยังไม่ได้เข้าใช้ระบบจะตอบไม่ได้', both: 'คนเดียวกันอาจตอบได้ 2 ครั้ง เพราะ QR ไม่รู้ว่าใครตอบ' }[S.via]));
+      w.appendChild(el('div', 'note ' + (S.via === 'qr' ? 'ok' : 'warn'), { qr: S.pos ? 'ไม่ต้องเข้าสู่ระบบ ระบบรู้แค่ตำแหน่ง ไม่รู้ชื่อ' : 'ไม่ต้องเข้าสู่ระบบ ระบบไม่รู้ว่าใครตอบ จึงบอกได้แค่จำนวนคนที่ตอบแล้ว', app: 'คนที่ยังไม่ได้เข้าใช้ระบบจะตอบไม่ได้', both: 'คนเดียวกันอาจตอบได้ 2 ครั้ง เพราะ QR ไม่รู้ว่าใครตอบ' }[S.via]));
       if (S.via === 'app') return;
       var c = el('div', 'qrc'); w.appendChild(c);
       qrDraw = function () {
@@ -1849,6 +1912,26 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       hl.appendChild(el('span', null, 'เจ้าหน้าที่ทั้งหมด ')); hl.appendChild(hi); hl.appendChild(el('span', null, ' คน')); r2.appendChild(hl);
       r2.appendChild(toggle('ให้เครื่องส่วนกลางตอบต่อกันหลายคน', S.shared, function (v) { S.shared = v; dirty(); drawPane(); }));
       w.appendChild(el('div', 'hint', S.shared ? 'เปิดไว้: เครื่องเดียวตอบได้หลายครั้ง และไม่เก็บคำตอบที่ทำค้างไว้ในเครื่อง' : 'ปิดไว้: 1 เครื่องตอบได้ 1 ครั้ง พักแล้วกลับมาทำต่อได้ ถ้ามีคนไม่มีมือถือ ให้เปิดข้อนี้'));
+    }
+    // 2.79.0 ผู้ดูรายตำแหน่ง: ชื่อที่เลือกขึ้นในหน้าแรกให้ผู้ตอบเห็นก่อนยินยอม · มีผู้ตอบแล้วเพิ่มไม่ได้
+    function pViewers() {
+      var w = el('div', 'grp'); pane.appendChild(w); w.appendChild(el('label', 'lbl', 'ใครเปิดดูคำตอบรายตำแหน่งได้'));
+      w.appendChild(el('div', 'note ' + (S.viewers.length ? 'info' : 'warn'), S.viewers.length ? 'ชื่อนี้ขึ้นในหน้าแรกให้ผู้ตอบเห็นก่อนยินยอม · คนอื่นรวมถึงผู้ดูแลระบบเปิดในระบบไม่ได้ · เปิดดูทุกครั้งมีบันทึก' : 'ยังไม่ได้เลือก จึงไม่มีใครดูรายตำแหน่งได้ เห็นแค่ยอดรวม' + (locked ? '' : ' · ต้องเลือกก่อนมีคนตอบ เพราะผู้ตอบต้องเห็นชื่อก่อนยินยอม')));
+      var bx = el('div', 'ctp'); w.appendChild(bx);
+      loadPeople().then(function (pp) {
+        pp = pp || []; bx.textContent = '';
+        S.viewers.forEach(function (p) {
+          var u = pp.filter(function (x) { return x.id === p.id; })[0], rw = el('div', 'rw'), ip = el('input', 'in'); ip.value = p.label; ip.maxLength = 80; ip.disabled = locked; ip.setAttribute('aria-label', 'ชื่อที่ผู้ตอบเห็น'); ip.addEventListener('input', function () { p.label = ip.value; dirty(); });
+          rw.appendChild(ip); var x = el('button', 'ib2', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'เอาออก'); x.addEventListener('click', function () { if (locked && !window.confirm('เอาออกแล้วเพิ่มกลับไม่ได้ เพราะมีผู้ตอบแล้ว เอาออกเลยไหม?')) return; S.viewers.splice(S.viewers.indexOf(p), 1); dirty(); drawPane(); }); rw.appendChild(x); bx.appendChild(rw);
+          if (!u) bx.appendChild(el('div', 'note warn', 'บัญชีของคนนี้ปิดใช้งานแล้ว ผู้ตอบจะไม่เห็นชื่อนี้'));
+        });
+        if (!locked && S.viewers.length < 5) {
+          var sel = el('select', 'sel'); sel.setAttribute('aria-label', 'เพิ่มผู้ดูรายตำแหน่ง'); var o0 = el('option', null, '+ เพิ่มผู้ดู…'); o0.value = ''; sel.appendChild(o0);
+          pp.forEach(function (u) { if (S.viewers.some(function (p) { return p.id === u.id; })) return; var o = el('option', null, u.name); o.value = u.id; sel.appendChild(o); });
+          sel.addEventListener('change', function () { var u = pp.filter(function (x) { return x.id === sel.value; })[0]; if (!u) return; S.viewers.push({ id: u.id, label: u.name.slice(0, 80) }); dirty(); drawPane(); }); bx.appendChild(sel);
+        }
+      });
+      w.appendChild(el('div', 'hint', 'แนะนำ 1–2 คน ไม่เกิน 5 คน'));
     }
     // 2.78.0 ขอให้ติดต่อกลับ: ผู้ตอบเลือกเองก่อนส่ง
     function pContact() {
@@ -1946,9 +2029,9 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       field(w, 'การแสดงคำถาม', choice([['one', '1️⃣', 'ทีละข้อ', 'เหมาะกับชุดสั้น'], ['section', '📑', 'ทีละหมวด', 'เหมาะกับชุดยาว เลื่อนตอบทั้งหมวดในหน้าเดียว']], S.view, function (v) { S.view = v; dirty(); drawPane(); }));
       if (S.view === 'section' && !QS.some(function (q) { return q.kind === 'section'; })) w.appendChild(el('div', 'note warn', 'ยังไม่มีหัวข้อส่วน คำถามทั้งหมดจะอยู่ในหน้าเดียว เพิ่มหัวข้อส่วนได้ในขั้นคำถาม'));
       var w2 = el('div', 'grp'); pane.appendChild(w2); w2.appendChild(el('label', 'lbl', 'ประโยคบนหน้าตอบ'));
-      var df = SvyRun.defTexts(S.audience === 'staff' ? 'staff' : 'public', used, S.mode === 'fun', S.title);
+      var df = SvyRun.defTexts(S.audience === 'staff' ? 'staff' : 'public', used, S.mode === 'fun', S.title); syncPos(); if (S.pos) { df = JSON.parse(JSON.stringify(df)); df.btn = SvyRun.POS_BTN; }
       var row = el('div', 'acts'); row.appendChild(el('span', 'hint', 'เลือกชุดตั้งต้น แล้วพิมพ์แก้ได้')); w2.appendChild(row);
-      Object.keys(TX_SET).forEach(function (k) { row.appendChild(btn(TX_SET[k][0], 'sm', function () { var t = TX_SET[k][1] || SvyRun.defTexts('public', used, true, S.title), o = {}; TX_K.forEach(function (a) { o[a[0]] = t[a[0]]; }); S.texts = o; S.hide = {}; dirty(); drawPane(); })); });
+      Object.keys(TX_SET).forEach(function (k) { row.appendChild(btn(TX_SET[k][0], 'sm', function () { var t = TX_SET[k][1] || SvyRun.defTexts('public', used, true, S.title), o = {}; TX_K.forEach(function (a) { if (S.pos && a[0] === 'btn') return; o[a[0]] = t[a[0]]; }); S.texts = o; S.hide = {}; dirty(); drawPane(); })); });
       TX_K.forEach(function (a) {
         var k = a[0], hid = !!S.hide[k], rw = el('div', 'txr'), ip = el('input', 'in'); ip.id = 'tx-' + k; ip.maxLength = 160; ip.value = hid ? '' : (S.texts[k] || ''); ip.placeholder = hid ? 'ซ่อนไว้' : df[k]; ip.disabled = hid;
         ip.addEventListener('input', function () { if (ip.value.trim()) S.texts[k] = ip.value; else delete S.texts[k]; dirty(); });
@@ -1972,6 +2055,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (!PERSON) {
         rows.push(['aud', '👥', 'ผู้ตอบ', { staff: 'เจ้าหน้าที่', public: 'ประชาชน', both: 'เจ้าหน้าที่ + ประชาชน' }[S.audience] +
           (S.audience !== 'public' ? ' · ' + (viaOf(S) !== 'app' ? (viaOf(S) === 'both' ? 'ตอบในระบบ และ QR' : 'QR หรือลิงก์ ไม่ต้องเข้าสู่ระบบ') : (S.scope === 'custom' ? 'เจาะจง ' + TG.length + ' รายการ' : 'ทุกกลุ่มงาน')) + ' · ' + (S.identity === 'named' ? 'ระบุตัวตน' : 'ไม่ระบุตัวตน') + (S.breakdown !== false && viaOf(S) === 'app' ? ' · สรุปแยกกลุ่มงาน' : '') : '')]);
+        if (S.pos) rows.push(['aud', '🪪', 'ถามตำแหน่ง', S.viewers.length ? 'ผู้ดูรายตำแหน่ง ' + S.viewers.map(function (p) { return p.label; }).join(' · ') : 'ยังไม่มีผู้ดูรายตำแหน่ง เห็นแค่ยอดรวม' + (locked ? '' : ' เลือกได้ก่อนมีคนตอบเท่านั้น')]);
         if (HAS_L && !S.roomsOn) rows.push(['aud', '💬', 'ขอให้ติดต่อกลับ', S.contact.on ? 'ผู้รับเรื่อง ' + S.contact.list.map(function (p) { return p.label; }).join(' · ') : 'ไม่ถาม']);
         rows.push(['aud', '🤝', 'การแชร์ผล', S.share === 'custom' ? 'แชร์ให้ ' + SH.length + ' รายการ' : 'ไม่แชร์ (เฉพาะกลุ่มงานเจ้าของ)']);
       }
@@ -2195,6 +2279,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (!r.ok) { main.appendChild(el('div', 'empty', r.message)); return; }
       var S = r.survey, st = statusOf(S), K = r.kpi;
       var right = [];
+      if (r.posView) right.push(btn('🪪 ดูรายตำแหน่ง', 'pri', function () { go('pos/' + S.id); }));
       if (r.canManage) right.push(btn('ตั้งค่า / แชร์ผล', 'edit', function () { go('edit/' + S.id); }));
       if (S.status !== 'draft') right.push(btn('QR', '', function () { qr(qrOf(S, r.questions.length)); }));
       if (r.rooms && r.canManage) { var rp = r.rooms.rooms.filter(function (x) { return x.code && !x.off; }).map(function (x) { return { code: x.code, roomId: x.roomId, name: x.name, floor: x.floor }; });
@@ -2218,7 +2303,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (r.alerts && r.alerts.total) sumAlerts(r, id, ch);   // 1.8.0
       if (r.hold) {   // 2.78.0 ยังไม่ครบ 5 คน
         var hc = el('div', 'card empty'); hc.appendChild(mascotEl(S.themeUsed || S.theme || 'health', 'm', 'hi')); hc.appendChild(el('div', 'big', 'มีผู้ตอบแล้ว ' + r.hold.have + (r.recipients ? ' จาก ' + r.recipients : '') + ' คน'));
-        hc.appendChild(el('div', null, 'ผลจะขึ้นเมื่อมีผู้ตอบครบ ' + r.hold.need + ' คน เพื่อไม่ให้รู้ว่าใครตอบอะไร')); main.appendChild(hc); if (r.contacts) sumContacts(r.contacts); return;
+        hc.appendChild(el('div', null, 'ผลรวมจะขึ้นเมื่อมีผู้ตอบครบ ' + r.hold.need + ' คน' + (S.pos ? '' : ' เพื่อไม่ให้รู้ว่าใครตอบอะไร'))); main.appendChild(hc); if (r.contacts) sumContacts(r.contacts); return;
       }
       if (r.scores) sumScores(r); if (r.contacts) sumContacts(r.contacts);
       if (!r.total) { var e = el('div', 'card empty'); e.appendChild(mascotEl(S.themeUsed || S.theme || 'health', 'm', 'hi')); e.lastChild.style.cssText = 'display:block;width:96px;height:104px;margin:0 auto 6px'; e.appendChild(el('div', null, P.from ? 'ยังไม่มีผู้ตอบในช่วงนี้' : 'ยังไม่มีผู้ตอบ')); main.appendChild(e); return; }
@@ -2724,6 +2809,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     $('nav-all').hidden = !r.isSuper;
     $('nav-rv').hidden = !r.isSuper;
     badge(r.inboxCount);
+    $('nav-pos').hidden = !(r.posMine || []).length;
     $('nav-ct').hidden = !(r.contacts && r.contacts.total); ctBadge(r.contacts && r.contacts.open);
     var h = location.hash.slice(1);
     pBoot().then(function (pb) {   // 1.1.0 ประเมินรายบุคคล: แสดงเมนูตามสิทธิ์
