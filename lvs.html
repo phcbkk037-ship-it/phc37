@@ -1744,5 +1744,7 @@ boot();
 window.goGateway = function () { try { sessionStorage.removeItem('lvs1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
 </script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'lvs', page: 'home', land: function () { return can('add') ? 'entry' : 'history'; }, dash: 1, light: function (lt) { setWaiting(lt.waiting); } };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>

@@ -1056,6 +1056,7 @@ html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
 <script src="thtime.js"></script>
+<link rel="stylesheet" href="mkit.css"><link rel="stylesheet" href="ref-w.css"><!-- 28/12/2569 งานส่งต่อแบบใหม่ (REF-W 1.0.0) + หน้าจอมือถือแบบนิ่ง -->
 </head>
 <body>
 <!--p37b:start--><div id="p37b" class="p37b" role="status" aria-live="polite" data-phc-boot><div class="p37b-card"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><div class="p37b-text" id="p37bText">กำลังเปิดระบบผ่าน Gateway</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>
@@ -1076,7 +1077,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
   <div class="brand"><div class="logo phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><h1>ระบบส่งต่อกลาง</h1></div></div>
   <div class="userbox" id="userBox" aria-live="polite"></div>
 </header>
-<div class="layout">
+<div class="layout app" id="app">
   <aside class="sidebar" aria-label="เมนูระบบ">
     <div class="sidebar-head">
       <div class="side-title">เมนูระบบ</div>
@@ -1106,7 +1107,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
       </nav>
     </div>
   </aside>
-  <main class="main">
+  <main class="main"><div class="content" id="content">
     <div id="notice" aria-live="polite" aria-atomic="true"></div>
     <section id="page-dashboard" class="panel hide"></section>
     <section id="page-create" class="panel hide"></section>
@@ -1115,7 +1116,7 @@ window.__p37bHeld=false;var L=window.PHC37Load;if(L&&L.boot){var o=L.boot;L.boot
     <section id="page-workspace" class="panel"></section>
     <section id="page-history" class="panel hide"></section>
     <section id="page-reports" class="panel hide"></section>
-  </main>
+  </div></main>
 </div>
 <div id="modalHost" aria-live="off"></div>
 <div id="actionModalHost" aria-live="off"></div>
@@ -1441,8 +1442,8 @@ function normalizeReferralStatus(status){
   const raw = String(status || '').trim();
   const lower = raw.toLowerCase();
   const map = {
-    'รอรับงาน':'sent', 'ส่งต่อแล้ว':'sent', sent:'sent',
-    'รับงานแล้ว':'accepted', accepted:'accepted',
+    'รอรับงาน':'sent', 'รอรับทราบ':'sent', 'ส่งต่อแล้ว':'sent', sent:'sent',
+    'รับงานแล้ว':'accepted', 'รับทราบ':'accepted', accepted:'accepted',
     'กำลังดำเนินการ':'in_progress', in_progress:'in_progress',
     'เสร็จสิ้น':'completed', completed:'completed',
     'ส่งกลับ':'returned', 'ส่งกลับแก้ไข':'returned', returned:'returned',
@@ -1458,10 +1459,10 @@ function statusText(status){
   if(Object.prototype.hasOwnProperty.call(direct, raw)) return direct[raw];
   const s = normalizeReferralStatus(raw);
   const map = {
-    draft:'ฉบับร่าง', sent:'รอรับงาน', accepted:'รับงานแล้ว', in_progress:'กำลังดำเนินการ',
+    draft:'ฉบับร่าง', sent:'รอรับทราบ', accepted:'รับทราบ', in_progress:'รับทราบ',
     partial_completed:'เสร็จบางส่วน', completed:'เสร็จสิ้น', returned:'ส่งกลับ', cancelled:'ยกเลิก',
     pulled_back:'ดึงผลกลับแล้ว', pending:'รอดำเนินการ', active:'ใช้งานอยู่', inactive:'ไม่ใช้งาน',
-    waiting_accept:'รอรับงาน', waiting_result:'รอบันทึกผล', not_sent:'ยังไม่ส่งต่อ', not_started:'ยังไม่เริ่ม',
+    waiting_accept:'รอรับทราบ', waiting_result:'รอบันทึกผล', not_sent:'ยังไม่ส่งต่อ', not_started:'ยังไม่เริ่ม',
     passed:'เอกสารผ่านแล้ว', failed:'ไม่สำเร็จ', skipped:'ข้ามรายการ', yes:'ใช่', no:'ไม่ใช่',
     true:'ใช่', false:'ไม่ใช่'
   };
@@ -1470,9 +1471,9 @@ function statusText(status){
 function actionText(action){
   const s = String(action || '').trim();
   const map = {
-    create:'สร้างรายการ', create_referral:'สร้างรายการส่งต่อ', sent:'ส่งต่อ', accept:'รับงาน',
-    accept_referral:'รับงาน', accepted:'รับงาน', 'รับงานแล้ว':'รับงาน',
-    start:'เริ่มดำเนินการ', start_work:'เริ่มดำเนินการ', in_progress:'กำลังดำเนินการ',
+    create:'สร้างรายการ', create_referral:'สร้างรายการส่งต่อ', sent:'ส่งต่อ', accept:'รับทราบ',
+    accept_referral:'รับทราบ', accepted:'รับทราบ', 'รับงานแล้ว':'รับทราบ', 'รับทราบ':'รับทราบ',
+    start:'เริ่มดำเนินการ', start_work:'เริ่มดำเนินการ', in_progress:'รับทราบ',
     complete:'บันทึกผลเสร็จสิ้น', complete_referral:'บันทึกผลเสร็จสิ้น', completed:'เสร็จสิ้น',
     return:'ส่งกลับ', return_referral:'ส่งกลับ', returned:'ส่งกลับ',
     cancel:'ยกเลิก', cancel_referral:'ยกเลิก', cancelled:'ยกเลิก',
@@ -1523,7 +1524,7 @@ function setPage(page){
   if(page==='received'){ state.workspaceRole='received'; page='workspace'; }
   if(page==='sent'){ state.workspaceRole='sent'; page='workspace'; }
   state.currentPage = page;refcSaveResumeView_();
-  document.querySelectorAll('.main > section').forEach(el => el.classList.add('hide'));
+  document.querySelectorAll('#content > section').forEach(el => el.classList.add('hide'));
   const target=$('page-' + page); if(target) target.classList.remove('hide');
   document.querySelectorAll('#sideMenu button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if(page==='dashboard') loadDashboard();
@@ -1553,6 +1554,7 @@ async function init(){
 
     const launchToken=String(BOOT.launchToken||'').trim();
     const initialView=refcPickResumeView_(hashState.view||{});
+    if(['workspace','diaper'].includes(initialView.page)&&window.REFW_READY)initialView.page='create'; /* REF-W: หน้างานส่งต่อโหลดเองเฉพาะใบที่ยังไม่จบ */
     let res=null;
 
     // P4 composite resume: security validation + first useful page data in one round-trip.
@@ -1609,9 +1611,8 @@ async function loadDashboard(force){
   $('page-dashboard').querySelector('.panel-body').innerHTML=`
     <div class="kpis">
       ${kpi('ทั้งหมด',s.total,'รายการส่งต่อ','list','all','')}
-      ${kpi('รอรับงาน',s.sent,'รอปลายทางรับ','inbox','received','sent')}
-      ${kpi('รับงานแล้ว',s.accepted,'พร้อมเริ่มดำเนินการ','check','received','accepted')}
-      ${kpi('กำลังดำเนินการ',s.in_progress,'รอบันทึกผล','activity','received','in_progress')}
+      ${kpi('รอรับทราบ',s.sent,'รอปลายทางรับ','inbox','received','sent')}
+      ${kpi('รับทราบ',Number(s.accepted||0)+Number(s.in_progress||0),'รอบันทึกผล','check','received','accepted')}
       ${kpi('เสร็จสิ้น',s.completed,'ปิดงานแล้ว','done','all','completed')}
       ${kpi('เร่งด่วน',s.urgent,'เร่งด่วนและด่วนมาก','alert','all','')}
     </div>
@@ -1783,7 +1784,7 @@ function workspaceRoleTabs(selected){
   return rows.map(x=>`<button class="role-tab ${selected===x[0]?'active':''}" onclick="applyWorkspaceRole('${x[0]}')"><b>${ico(x[3])}${esc(x[1])}</b></button>`).join('');
 }
 function workspaceStatusTabs(selected){
-  const rows=[['','ทั้งหมด','all'],['sent','รอรับงาน','sent'],['accepted','รับงานแล้ว','accepted'],['in_progress','กำลังดำเนินการ','in_progress'],['completed','เสร็จสิ้น','completed'],['returned','ส่งกลับ','returned'],['cancelled','ยกเลิก','cancelled']];
+  const rows=[['','ทั้งหมด','all'],['sent','รอรับทราบ','sent'],['accepted','รับทราบ','accepted'],['completed','เสร็จสิ้น','completed'],['returned','ส่งกลับ','returned'],['cancelled','ยกเลิก','cancelled']];
   return rows.map(x=>`<button class="status-tab ${x[2]} ${selected===x[0]?'active':''}" onclick="applyWorkspaceStatus('${x[0]}')">${esc(x[1])}</button>`).join('');
 }
 function applyWorkspaceRole(role){ state.workspaceRole=role||'received'; const box=$('workspaceRoleTabs'); if(box)box.innerHTML=workspaceRoleTabs(state.workspaceRole); searchReferralWorkspace(); }
@@ -1816,9 +1817,9 @@ function batchStatusBadge(b){ const raw = b.Status || ''; const s = normalizeRef
 function batchStatusOptions(selected){
   const rows = [
     {value:'', label:'ทุกสถานะ'},
-    {value:'sent', label:'รอรับงาน'},
-    {value:'accepted', label:'รับงานแล้ว'},
-    {value:'in_progress', label:'กำลังดำเนินการ'},
+    {value:'sent', label:'รอรับทราบ'},
+    {value:'accepted', label:'รับทราบ (ยังไม่เริ่มบันทึกผล)'},
+    {value:'in_progress', label:'รับทราบ (บันทึกผลบางส่วน)'},
     {value:'partial_completed', label:'เสร็จบางส่วน'},
     {value:'completed', label:'เสร็จสิ้น'},
     {value:'returned', label:'ส่งกลับ'},
@@ -1855,7 +1856,7 @@ function dpCard(b){
   const D=dpState(), id=b.BatchID, t=Number(b.TotalItems)||0, c=(Number(b.CompletedCount)||0), out=(Number(b.ReturnedCount)||0)+(Number(b.CancelledCount)||0), sent=Number(b.SentCount)||0, isOpen=D.open===id, p=t?Math.round((c+out)*100/t):0, was=(D.was||{})[id];
   D.was=D.was||{}; D.was[id]=p;
   return `<article class="dp-card ${D.hot===id?'dp-hot':''}" id="dp_${esc(id)}"><div class="dp-h"><div><h3>${esc(dpName(b))}</h3><p class="muted">${esc(b.BatchSN||'')} · ส่งเมื่อ ${esc(fmtDateBE(b.CreatedAt||''))} · ${t} คน</p></div>
-    ${sent===t?`<button class="btn btn-primary" onclick="dpAccept('${esc(id)}',this)">รับงานและพิมพ์ใบรายชื่อ</button>`:`<p class="dp-n">บันทึกแล้ว <b>${c}</b> / ${t-out} คน</p>`}</div>
+    ${sent===t?`<button class="btn btn-primary" onclick="dpAccept('${esc(id)}',this)">รับทราบและพิมพ์ใบรายชื่อ</button>`:`<p class="dp-n">บันทึกแล้ว <b>${c}</b> / ${t-out} คน</p>`}</div>
     ${sent===t?'':`<div class="dp-bar"><i style="--a:${was===undefined?p:was}%;--z:${p}%"></i></div><div class="actions"><button class="btn ${isOpen||dpDone(b)?'':'btn-primary'}" onclick="dpOpen('${esc(id)}')">${isOpen?'ปิดรายชื่อ':dpDone(b)?'ดูผล':'กรอกผล'}</button><button class="btn" onclick="dpPrint('${esc(id)}')">🖨️ พิมพ์ใบรายชื่อ</button></div>`}
     ${isOpen?`<div class="dp-body">${dpRows(b)}</div>`:''}</article>`;
 }
@@ -1868,8 +1869,8 @@ async function dpDetail(id,force){
 async function dpOpen(id){ const D=dpState(); D.open=D.open===id?'':id; dpDraw(); if(D.open===id&&!D.det[id]){ await dpDetail(id); if(D.open===id&&state.currentPage==='diaper') dpDraw(); } }
 async function dpAccept(id,btn){
   btn.disabled=true; const res=await run('refcUiAcceptBatch',[state.sessionToken,id]);
-  if(!ok(res)){ btn.disabled=false; alertBox(res.message||'รับงานไม่สำเร็จ','err'); return; }
-  refcInvalidateAfterMutation_(); dpTake(res); const D=dpState(); D.open=id; dpDraw(); alertBox('รับงานแล้ว '+res.accepted+' คน'+((res.failed||[]).length?' · ไม่สำเร็จ '+res.failed.length+' คน':''),(res.failed||[]).length?'err':'ok'); dpPrint(id);
+  if(!ok(res)){ btn.disabled=false; alertBox(res.message||'รับทราบไม่สำเร็จ','err'); return; }
+  refcInvalidateAfterMutation_(); dpTake(res); const D=dpState(); D.open=id; dpDraw(); alertBox('รับทราบแล้ว '+res.accepted+' คน'+((res.failed||[]).length?' · ไม่สำเร็จ '+res.failed.length+' คน':''),(res.failed||[]).length?'err':'ok'); dpPrint(id);
 }
 function dpTake(res){ const D=dpState(), id=res.batch.BatchID; D.det[id]=res.referrals||[]; D.hot=id; const i=(D.list||[]).findIndex(b=>b.BatchID===id), n=Object.assign({},res.batch), k={sent:0,completed:0,returned:0,cancelled:0}; D.det[id].forEach(r=>{ const s=normalizeReferralStatus(r.ReferralStatus); if(k[s]!==undefined) k[s]++; }); n.TotalItems=D.det[id].length; n.SentCount=k.sent; n.CompletedCount=k.completed; n.ReturnedCount=k.returned; n.CancelledCount=k.cancelled; if(i>=0) D.list[i]=Object.assign({},D.list[i],n); }
 const DP_R=[['passed','ผ่าน','y'],['not_passed','ไม่ผ่าน','r'],['unable','ประเมินไม่ได้','m']];
@@ -1975,8 +1976,8 @@ function renderBatchList(rows, total){
       ${batchMini('เสร็จสิ้น', completed, 'เคส')}
       ${batchMini('ค้างดำเนินการ', pending, 'เคส')}
       ${batchMini('ดึงผลกลับ', pulled, 'เคส')}
-      ${batchMini('รอรับงาน', rows.reduce((s,b)=>s+(Number(b.SentCount)||0),0), 'เคส')}
-      ${batchMini('กำลังทำ', rows.reduce((s,b)=>s+(Number(b.InProgressCount)||0),0), 'เคส')}
+      ${batchMini('รอรับทราบ', rows.reduce((s,b)=>s+(Number(b.SentCount)||0),0), 'เคส')}
+      ${batchMini('รับทราบ', rows.reduce((s,b)=>s+(Number(b.AcceptedCount)||0)+(Number(b.InProgressCount)||0),0), 'เคส')}
       ${batchMini('ส่งกลับ', rows.reduce((s,b)=>s+(Number(b.ReturnedCount)||0),0), 'เคส')}
     </div>
     <div class="table-wrap"><table><thead><tr><th>ชุดส่งต่อ</th><th>ปี/กลุ่ม/รอบ</th><th>ปลายทาง</th><th>ความคืบหน้า</th><th>ชุมชน</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>
@@ -2039,7 +2040,7 @@ function renderBatchDetailModal(res){
           <div class="batch-progress-row"><div><b>ความคืบหน้าชุดงาน</b><small>${esc(done)} จาก ${esc(total)} รายการจบกระบวนการ</small></div><strong>${esc(progress)}%</strong></div>
           <div class="batch-progress-track"><span style="width:${progress}%"></span></div>
           <div class="batch-summary modern">
-            ${batchMini('ทั้งหมด', b.TotalItems, 'เคส')}${batchMini('รอรับ', b.SentCount, 'เคส')}${batchMini('รับแล้ว', b.AcceptedCount, 'เคส')}${batchMini('กำลังทำ', b.InProgressCount, 'เคส')}${batchMini('เสร็จ', b.CompletedCount, 'เคส')}${batchMini('ส่งกลับ', b.ReturnedCount, 'เคส')}${batchMini('ยกเลิก', b.CancelledCount, 'เคส')}${batchMini('ดึงกลับ', b.PulledBackCount, 'เคส')}
+            ${batchMini('ทั้งหมด', b.TotalItems, 'เคส')}${batchMini('รอรับทราบ', b.SentCount, 'เคส')}${batchMini('รับทราบ', (Number(b.AcceptedCount)||0)+(Number(b.InProgressCount)||0), 'เคส')}${batchMini('เสร็จ', b.CompletedCount, 'เคส')}${batchMini('ส่งกลับ', b.ReturnedCount, 'เคส')}${batchMini('ยกเลิก', b.CancelledCount, 'เคส')}${batchMini('ดึงกลับ', b.PulledBackCount, 'เคส')}
           </div>
           <div class="actions batch-hero-actions"><button class="btn btn-danger" onclick="exportBatchPdf('${esc(b.BatchID)}')">${ico('pdf')}ส่งออก PDF ชุดงาน</button><button class="btn" onclick="actUpdateBatchSummary('${esc(b.BatchID)}', true)">${ico('refresh')}อัปเดตสรุป</button><button class="btn btn-ok" onclick="actPullBatchResults('${esc(b.BatchID)}', true)">${ico('done')}ดึงผลกลับ</button></div>
         </div>
@@ -2294,7 +2295,7 @@ function rowActions(r, scope){
   const canCancel = isSuper || (isSender && ['draft','sent','returned'].includes(s));
   let html = `<div class="row-actions"><button class="small-btn" onclick="openHistory('${id}')">${ico('history')}ประวัติ</button><button class="small-btn pdf" onclick="exportReferralPdf('${id}')">${ico('pdf')}PDF</button>`;
   if(s==='completed' || r.ResultStatus || r.ResultPayloadJSON || r.ResultNote) html += `<button class="small-btn" onclick="openResultView('${id}')">${ico('done')}ดูผล</button>`;
-  if(canOperate && s==='sent') html += `<button class="small-btn solid" onclick="actAccept('${id}')">${ico('check')}รับงาน</button><button class="small-btn warn" onclick="actReturn('${id}')">${ico('undo')}ส่งกลับ</button>`;
+  if(canOperate && s==='sent') html += `<button class="small-btn solid" onclick="actAccept('${id}')">${ico('check')}รับทราบ</button><button class="small-btn warn" onclick="actReturn('${id}')">${ico('undo')}ส่งกลับ</button>`;
   if(canOperate && s==='accepted') html += `<button class="small-btn" onclick="actStart('${id}')">${ico('play')}เริ่มดำเนินการ</button><button class="small-btn solid" onclick="actComplete('${id}')">${ico('done')}บันทึกผล</button><button class="small-btn warn" onclick="actReturn('${id}')">${ico('undo')}ส่งกลับ</button>`;
   if(canOperate && s==='in_progress') html += `<button class="small-btn solid" onclick="actComplete('${id}')">${ico('done')}บันทึกผล</button><button class="small-btn warn" onclick="actReturn('${id}')">${ico('undo')}ส่งกลับ</button>`;
   html += refcEditButtonsHtml_(r); // REFC_EDIT_DELETE_V1
@@ -2608,9 +2609,8 @@ function buildBatchPrintHtml(data){
       ${summarySection}
       ${printMetricCards_([
         {label:'ทั้งหมด',value:b.TotalItems||rows.length||0},
-        {label:'รอรับงาน',value:b.SentCount||0},
-        {label:'รับงานแล้ว',value:b.AcceptedCount||0,className:'warning'},
-        {label:'กำลังดำเนินการ',value:b.InProgressCount||0,className:'warning'},
+        {label:'รอรับทราบ',value:b.SentCount||0},
+        {label:'รับทราบ',value:(Number(b.AcceptedCount)||0)+(Number(b.InProgressCount)||0),className:'warning'},
         {label:'เสร็จสิ้น',value:b.CompletedCount||0,className:'success'},
         {label:'ส่งกลับ',value:b.ReturnedCount||0,className:'purple'},
         {label:'ยกเลิก',value:b.CancelledCount||0,className:'danger'},
@@ -2950,12 +2950,12 @@ document.addEventListener('keydown', function(event){
   if((event.ctrlKey || event.metaKey) && event.key==='Enter'){ event.preventDefault(); submitActionDialog(); }
 });
 async function actAccept(id){
-  const note = await openActionDialog({title:'รับงานส่งต่อ',message:'สถานะจะเปลี่ยนเป็น “รับงานแล้ว”',label:'หมายเหตุ',value:'รับงานส่งต่อแล้ว',placeholder:'ระบุหมายเหตุเพิ่มเติม',tone:'accept',submitText:'ยืนยันรับงาน'});
+  const note = await openActionDialog({title:'รับทราบงานส่งต่อ',message:'ต้นทางจะเห็นทันทีว่ารับทราบแล้ว',label:'หมายเหตุ',value:'รับทราบ',placeholder:'ระบุหมายเหตุเพิ่มเติม',tone:'accept',submitText:'รับทราบ'});
   if(note===null) return;
   await doAction('refcUiAcceptReferral',[state.sessionToken,id,note]);
 }
 async function actStart(id){
-  const note = await openActionDialog({title:'เริ่มดำเนินการ',message:'สถานะจะเปลี่ยนเป็น “กำลังดำเนินการ”',label:'หมายเหตุ',value:'เริ่มดำเนินการ',placeholder:'ระบุหมายเหตุเพิ่มเติม',tone:'start',submitText:'เริ่มดำเนินการ'});
+  const note = await openActionDialog({title:'เริ่มดำเนินการ',message:'บันทึกเวลาเริ่มไว้ในประวัติ',label:'หมายเหตุ',value:'เริ่มดำเนินการ',placeholder:'ระบุหมายเหตุเพิ่มเติม',tone:'start',submitText:'เริ่มดำเนินการ'});
   if(note===null) return;
   await doAction('refcUiStartReferral',[state.sessionToken,id,note]);
 }
@@ -3377,7 +3377,7 @@ function renderReportFilters(){
   if(!host) return;
   const f = state.reportFilter || {};
   const defaultWorkGroups=['OPD','เยี่ยมบ้าน','ทันตกรรม','สังคมสงเคราะห์','กายภาพ','สุขภาพจิต','เภสัชกรรม','ธุรการ','อนามัยโรงเรียน','บุคคล','สิ่งแวดล้อม','เขตสุขภาพ 7','สารสนเทศ','ระบบกลาง'];
-  const defaultStatuses=[{value:'draft',label:'ร่าง'},{value:'sent',label:'รอรับงาน'},{value:'accepted',label:'รับงานแล้ว'},{value:'in_progress',label:'กำลังดำเนินการ'},{value:'completed',label:'เสร็จสิ้น'},{value:'returned',label:'ส่งกลับ'},{value:'cancelled',label:'ยกเลิก'},{value:'pulled_back',label:'ดึงผลกลับแล้ว'}];
+  const defaultStatuses=[{value:'draft',label:'ร่าง'},{value:'sent',label:'รอรับทราบ'},{value:'accepted',label:'รับทราบ'},{value:'completed',label:'เสร็จสิ้น'},{value:'returned',label:'ส่งกลับ'},{value:'cancelled',label:'ยกเลิก'},{value:'pulled_back',label:'ดึงผลกลับแล้ว'}];
   const defaultPriorities=[{value:'low',label:'ไม่เร่งด่วน'},{value:'normal',label:'ปกติ'},{value:'high',label:'เร่งด่วน'},{value:'urgent',label:'ด่วนมาก'}];
   const workGroups=reportMergeOptions(defaultWorkGroups,state.lists.workGroups||[]).filter(item=>{ const v=String(item.value||'').trim().toLowerCase(); return v&&v!=='all'&&v!=='ทุกกลุ่มงาน'; });
   const statuses=reportMergeOptions(defaultStatuses,state.lists.statuses||[]);
@@ -3577,9 +3577,8 @@ function renderReportOverview(data){
   const s=data.summary||{},c=data.charts||{};
   $('reportContent').innerHTML = reportKpis([
     {label:'ส่งต่อทั้งหมด',value:Number(s.total||0).toLocaleString('th-TH')},
-    {label:'รอรับงาน',value:s.sent||0,cls:'warn'},
-    {label:'รับงานแล้ว',value:s.accepted||0},
-    {label:'กำลังดำเนินการ',value:s.inProgress||0,cls:'warn'},
+    {label:'รอรับทราบ',value:s.sent||0,cls:'warn'},
+    {label:'รับทราบ',value:(Number(s.accepted)||0)+(Number(s.inProgress)||0)},
     {label:'เสร็จสิ้น',value:s.completed||0,cls:'ok',sub:`อัตราสำเร็จ ${s.completionRate||0}%`},
     {label:'เกินกำหนด',value:s.overdue||0,cls:'danger',sub:`${s.overdueRate||0}% ของรายการ`},
     {label:'งานด่วนค้าง',value:s.urgentPending||0,cls:'danger'},
@@ -3597,8 +3596,8 @@ function renderReportReferralList(data){
   $('reportContent').innerHTML = reportKpis([
     {label:'ทั้งหมด',value:s.total||0},
     {label:'งานค้าง',value:s.pending||0,cls:'warn'},
-    {label:'รอรับงาน',value:s.sent||0},
-    {label:'กำลังดำเนินการ',value:s.inProgress||0,cls:'warn'},
+    {label:'รอรับทราบ',value:s.sent||0},
+    {label:'รับทราบ',value:(Number(s.accepted)||0)+(Number(s.inProgress)||0),cls:'warn'},
     {label:'เสร็จสิ้น',value:s.completed||0,cls:'ok'},
     {label:'เกินกำหนด',value:s.overdue||0,cls:'danger'},
     {label:'งานด่วนค้าง',value:s.urgentPending||0,cls:'danger'},
@@ -3621,7 +3620,7 @@ function renderReportWorkload(data){
     {label:'งานด่วนค้าง',value:s.urgentPending||0,cls:'danger'}
   ]) + `<div class="report-grid">${reportChart('งานค้างแยกกลุ่มงาน',c.pendingByWorkGroup,14)}${reportChart('งานเกินกำหนดแยกกลุ่มงาน',c.overdueByWorkGroup,14)}</div>
   <div class="report-section-title"><span>${ico('users')}สรุปภาระงานรายกลุ่มงาน</span></div>
-  ${rows.length?`<div class="report-table-wrap"><table><thead><tr><th>กลุ่มงาน</th><th>ทั้งหมด</th><th>ค้าง</th><th>รอรับ</th><th>กำลังทำ</th><th>เสร็จ</th><th>เกินกำหนด</th><th>ด่วนค้าง</th><th>อัตราสำเร็จ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.WorkGroup)}</b></td><td>${r.Total}</td><td>${r.Pending}</td><td>${r.Sent}</td><td>${r.InProgress}</td><td>${r.Completed}</td><td>${r.Overdue?`<span class="report-overdue">${r.Overdue}</span>`:0}</td><td>${r.UrgentPending||0}</td><td><b>${r.CompletionRate||0}%</b><div class="report-progress"><span style="width:${Math.min(100,r.CompletionRate||0)}%"></span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="report-empty">ไม่มีข้อมูลภาระงาน</div>'}`;
+  ${rows.length?`<div class="report-table-wrap"><table><thead><tr><th>กลุ่มงาน</th><th>ทั้งหมด</th><th>ค้าง</th><th>รอรับทราบ</th><th>รับทราบ</th><th>เสร็จ</th><th>เกินกำหนด</th><th>ด่วนค้าง</th><th>อัตราสำเร็จ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.WorkGroup)}</b></td><td>${r.Total}</td><td>${r.Pending}</td><td>${r.Sent}</td><td>${(Number(r.Accepted)||0)+(Number(r.InProgress)||0)}</td><td>${r.Completed}</td><td>${r.Overdue?`<span class="report-overdue">${r.Overdue}</span>`:0}</td><td>${r.UrgentPending||0}</td><td><b>${r.CompletionRate||0}%</b><div class="report-progress"><span style="width:${Math.min(100,r.CompletionRate||0)}%"></span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="report-empty">ไม่มีข้อมูลภาระงาน</div>'}`;
   hydrateIcons($('reportContent'));
 }
 
@@ -3780,14 +3779,14 @@ async function printCurrentReport(){
 
 function reportPrintSummaryLabel(key){
   const map={
-    total:'ทั้งหมด',sent:'รอรับงาน',accepted:'รับงานแล้ว',inProgress:'กำลังดำเนินการ',completed:'เสร็จสิ้น',
+    total:'ทั้งหมด',sent:'รอรับทราบ',accepted:'รับทราบ',inProgress:'รับทราบ',completed:'เสร็จสิ้น',
     returned:'ส่งกลับ',cancelled:'ยกเลิก',overdue:'เกินกำหนด',urgentPending:'งานด่วนค้าง',
     completedNotPulled:'เสร็จรอดึงผล',unassigned:'ไม่มีผู้รับผิดชอบ',pending:'งานค้าง',
     batches:'กลุ่มทั้งหมด',totalItems:'รายการทั้งหมด',pendingItems:'รายการค้าง',completedItems:'รายการเสร็จ',
     pulledBackItems:'ดึงผลแล้ว',overdueItems:'รายการเกินกำหนด',failedPulls:'ดึงผลล้มเหลว',
     workGroups:'กลุ่มงาน',totalResults:'ผลทั้งหมด',completedResults:'ผลสมบูรณ์',incompleteResults:'ผลไม่ครบ',
     referralsWithoutResult:'เสร็จแต่ไม่มีผล',totalIssues:'ประเด็นที่พบ',issueTypes:'ประเภทปัญหา',
-    avgAcceptHours:'เฉลี่ยก่อนรับงาน (ชม.)',avgStartHours:'เฉลี่ยก่อนเริ่ม (ชม.)',avgCompleteHours:'เฉลี่ยดำเนินการ (ชม.)',
+    avgAcceptHours:'เฉลี่ยก่อนรับทราบ (ชม.)',avgStartHours:'เฉลี่ยก่อนเริ่ม (ชม.)',avgCompleteHours:'เฉลี่ยดำเนินการ (ชม.)',
     missingDueDate:'ไม่มี DueDate',fiscalYears:'จำนวนปีงบประมาณ',completionRate:'อัตราสำเร็จ (%)'
   };
   return map[key]||key;
@@ -3836,8 +3835,9 @@ function reportPrintTable(section,rows){
   return `<table class="data-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${cells(r,i).map(v=>`<td>${esc(v==null?'':v).replace(/\\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
+function refcAckSummary_(s){ s=Object.assign({},s||{}); if(s.inProgress!==undefined&&s.accepted!==undefined){ s.accepted=(Number(s.accepted)||0)+(Number(s.inProgress)||0); delete s.inProgress; } return s; } /* REFC_ACK_V1: รับงานแล้ว + กำลังดำเนินการ = รับทราบ */
 function buildReportPrintHtml(data){
-  const summary=data.summary||{};
+  const summary=refcAckSummary_(data.summary);
   const preferred=['total','pending','sent','accepted','inProgress','completed','returned','cancelled','overdue','urgentPending','completedNotPulled','batches','totalItems','pendingItems','completedItems','pulledBackItems','workGroups','totalResults','totalIssues','fiscalYears','completionRate'];
   const summaryRows=preferred.filter(k=>Object.prototype.hasOwnProperty.call(summary,k)&&['number','string'].includes(typeof summary[k])).slice(0,10);
   const rows=data.rows||[];
@@ -4025,8 +4025,6 @@ function refcP6HandleTablistKey_(event){
   refcP6EnhanceAll_(document);
 }());
 
-
-init();
 </script>
 
 <script id="referralCenterRefreshResumeP1">
@@ -4085,26 +4083,7 @@ init();
 }());
 </script>
 
-<script>
-(function(){
-  /* REFC_UX_V1: ส่วนเพิ่มของหน้าเว็บ — ไม่ตอบใน 20 วิ ขอใหม่ 1 ครั้ง · ใช้ผลที่มาถึงก่อนครั้งเดียว */
-  var applied=false, tries=0;
-  function apply(res){
-    if(applied)return;
-    try{
-      if(!res || !res.source){ console.warn('REFC addon: empty'); return; }
-      applied=true;
-      var el=document.createElement('script'); el.text=String(res.source); document.body.appendChild(el);
-    }catch(e){ console.warn('REFC addon', e); }
-  }
-  function ask(){
-    tries++;
-    try{ google.script.run.withSuccessHandler(apply).withFailureHandler(function(e){ console.warn('REFC addon', e); if(!applied&&tries<2)setTimeout(ask,1500); }).refcUiGetClientAddon(); }catch(e){ console.warn('REFC addon', e); }
-    setTimeout(function(){ if(!applied&&tries<2)ask(); },20000);
-  }
-  ask();
-})();
-</script>
+<script src="ref-addon.js"></script><!-- 28/12/2569 ส่วนเพิ่มของหน้าเว็บเป็นไฟล์ (เดิมขอจากเซิร์ฟเวอร์ 130 KB ทุกครั้งที่เปิด) · สร้างจาก RefcClientAddon.gs -->
 <!-- PHC37_PatientKit.html — ฟอร์มผู้ป่วยมาตรฐาน PHC37 (PHC37-PATIENTKIT-1.0.0 · 23/10/2569)
      ไฟล์นี้ต้องเหมือนกันทุกระบบ · ใช้คู่กับ PHC37PatientKit.gs และ PHC37_UIKit.html
      กติกาเดียวกับเวชระเบียนกลาง (Gateway GW6): ชื่อ นามสกุล (HN หรือเลขบัตร) เพศ วันเกิด · เลขบัตรตรวจหลักสุดท้าย · ที่อยู่แยกช่อง (บ้านเลขที่ = Address)
@@ -4363,5 +4342,10 @@ window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } 
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script src="mkit.js"></script>
+<script src="ref-w.js"></script>
+<script>window.PHC37_OV = { app: 'ref', page: 'dashboard', land: 'workspace', fn: 'setPage' };</script>
+<script src="ovoff.js"></script>
+<script>init();</script>
 </body>
 </html>

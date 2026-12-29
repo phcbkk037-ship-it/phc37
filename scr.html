@@ -914,7 +914,7 @@ window.addEventListener('error',function(e){ try{ if(window.__swBooted) return; 
       <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="clients"><span class="ico">👤</span>ผู้ใช้บริการ</button>
       <button type="button" data-page="history"><span class="ico">🗂️</span>ประวัติงาน</button>
-      <button type="button" data-page="inbox"><span class="ico">📥</span>รับจากระบบส่งต่อ<span class="count hidden" id="cntInbox"></span></button>
+      <button type="button" data-page="inbox"><span class="ico">📥</span>รับจากระบบส่งต่อ<span class="count hidden" id="cntInbox"></span><span class="count hidden" id="cntRefFail" title="ส่งผลกลับไม่สำเร็จ" style="background:#B42318;margin-left:4px"></span></button>
       <button type="button" data-page="report"><span class="ico">📈</span>รายงาน</button>
       <button type="button" data-page="settings" id="navSettings" class="hidden"><span class="ico">⚙️</span>ตั้งค่า</button>
     </nav>
@@ -1080,7 +1080,7 @@ async function renderHome(){
 function drawHome(){
   const h=S.home, k=h.kpi||{}, alerts=[];
   if(h.referPending) alerts.push(['d','📤 ส่งผลกลับระบบส่งต่อไม่สำเร็จ '+h.referPending+' งาน','กดส่งอีกครั้งได้ที่หน้า "รับจากระบบส่งต่อ"',"go('inbox')",'ไปส่งผลกลับ']);
-  if(S.inboxNew) alerts.push(['i','📥 มีใบส่งต่อถึงงานสังคมสงเคราะห์ '+S.inboxNew+' รายการ','รับงานและบันทึกผลได้ทันที',"go('inbox')",'ดูรายการ']);
+  if(S.inboxNew) alerts.push(['i','📥 มีใบส่งต่อถึงงานสังคมสงเคราะห์ '+S.inboxNew+' รายการ','กดรับทราบและบันทึกผลได้ทันที',"go('inbox')",'ดูรายการ']);
   if(S.dw&&S.dw.allowPrev) alerts.push(['w','📅 ยังบันทึกย้อนหลังเข้าปีงบ '+(S.dw.fy-1)+' ได้ถึง '+thDate(S.dw.prevUntil,true),'เลือก "วันที่รับเรื่อง" ในฟอร์มบันทึกงาน','','']);
   $('content').innerHTML='<div class="page-head"><div><h2>ภาพรวม</h2><p>ปีงบประมาณ '+h.fy+' · วันนี้ '+esc(thDate(h.today,true))+'</p></div><div class="actions">'+(canAdd()?'<button class="phc-btn" type="button" onclick="go(\'clients\')">📝 บันทึกงาน</button>':'')+'</div></div>'
     +'<div class="grid g4">'
@@ -1534,13 +1534,13 @@ function printHistory(){
 async function refreshInboxBadge(){
   try{ const r=await api('swApiInbox'); S.inbox=r; setInboxBadge(); }catch(e){ S.inboxNew=null; }
 }
-function setInboxBadge(){ const rows=(S.inbox&&S.inbox.rows)||[]; S.inboxNew=rows.filter(x=>!x.linked).length; const el=$('cntInbox'); el.textContent=S.inboxNew||''; el.classList.toggle('hidden',!S.inboxNew); const h=$('homeInbox'); if(h) h.textContent=num(S.inboxNew); }
+function setInboxBadge(){ const rows=(S.inbox&&S.inbox.rows)||[]; S.inboxNew=rows.filter(x=>!x.linked).length; const el=$('cntInbox'); el.textContent=S.inboxNew||''; el.classList.toggle('hidden',!S.inboxNew); const nf=rows.filter(x=>x.linked).length, ef=$('cntRefFail'); ef.textContent=nf?'ค้างส่ง '+nf:''; ef.classList.toggle('hidden',!nf); const h=$('homeInbox'); if(h) h.textContent=num(S.inboxNew); }
 async function renderInbox(){
-  $('content').innerHTML='<div class="page-head"><div><h2>รับจากระบบส่งต่อ</h2><p>ใบส่งต่อถึงงานสังคมสงเคราะห์ · รับงาน → บันทึกงาน → ระบบส่งผลกลับให้อัตโนมัติ</p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="S.inbox=null;renderInbox()">🔄 โหลดใหม่</button></div></div><div id="ibList"><div class="card">'+phcSk(4)+'</div></div>';
+  $('content').innerHTML='<div class="page-head"><div><h2>รับจากระบบส่งต่อ</h2><p>ใบส่งต่อถึงงานสังคมสงเคราะห์ · รับทราบ → บันทึกงาน → ระบบส่งผลกลับให้อัตโนมัติ</p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="S.inbox=null;renderInbox()">🔄 โหลดใหม่</button></div></div><div id="ibList"><div class="card">'+phcSk(4)+'</div></div>';
   try{ if(!S.inbox) S.inbox=await api('swApiInbox'); setInboxBadge(); if(S.page==='inbox') drawInbox(); }
   catch(e){ const b=$('ibList'); if(b) b.innerHTML='<div class="card empty"><p class="bad-t">'+esc(e.message)+'</p><button class="phc-btn phc-btn--secondary" type="button" onclick="S.inbox=null;renderInbox()">ลองใหม่</button></div>'; }
 }
-const REF_ST={sent:['ส่งมาใหม่','info'],accepted:['รับงานแล้ว','warning'],in_progress:['กำลังดำเนินการ','warning']};
+const REF_ST={sent:['ส่งมาใหม่','info'],accepted:['รับทราบ','warning'],in_progress:['รับทราบ','warning']};
 function drawInbox(){
   const rows=S.inbox.rows||[], b=$('ibList'); if(!b) return;
   if(!rows.length){ b.innerHTML='<div class="card empty">✅ ไม่มีใบส่งต่อค้าง<br><span class="xs">ข้อมูล ณ '+esc(S.inbox.at)+'</span></div>'; return; }
@@ -1549,7 +1549,7 @@ function drawInbox(){
     const src=(x.SourceData||[]).filter(s=>s&&(s.label||s.Label)).map(s=>'<div class="small"><b>'+esc(s.label||s.Label)+':</b> '+esc(s.value||s.Value||'')+'</div>').join('');
     let act='';
     if(L) act='<span class="small">บันทึกแล้ว '+esc(L.VisitSN)+' · รอส่งผลกลับ</span> <button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="openVisit(\''+esc(L.VisitID)+'\')">ดูงาน</button>'+(canAdd()?'<button class="phc-btn phc-btn--sm" type="button" onclick="retryRefer(\''+esc(L.VisitID)+'\',this)">📤 ส่งผลกลับอีกครั้ง</button>':'');
-    else if(String(x.ReferralStatus).toLowerCase()==='sent') act=canAdd()?'<button class="phc-btn phc-btn--sm" type="button" onclick="acceptRef('+i+',this)">✅ รับงาน</button>':'';
+    else if(String(x.ReferralStatus).toLowerCase()==='sent') act=canAdd()?'<button class="phc-btn phc-btn--sm" type="button" onclick="acceptRef('+i+',this)">✅ รับทราบ</button>':'';
     else act=canAdd()?'<button class="phc-btn phc-btn--sm" type="button" onclick="recordRef('+i+')">📝 บันทึกงาน</button>':'';
     return '<div class="ref-card '+(L?'fail':'')+'"><div class="card-head" style="margin-bottom:4px"><h3>'+esc(x.PatientName||'-')+'</h3><div>'+chip(st[0],st[1])+(x.Priority?chip(x.Priority, has(x.Priority,'ด่วน')?'danger':'neutral'):'')+'</div></div>'
       +'<div class="meta">ใบส่งต่อ '+esc(x.ReferralSN)+' · '+esc(x.ReferralDate||'')+' · จาก '+esc(x.FromWorkGroup||'-')+(x.FromUserName?' ('+esc(x.FromUserName)+')':'')+(x.DueDate?' · ครบกำหนด '+esc(x.DueDate):'')+'</div>'
@@ -1559,8 +1559,8 @@ function drawInbox(){
   }).join('');
 }
 async function acceptRef(i, btn){
-  const x=S.inbox.rows[i]; setBusy(btn,true,'<span class="spinner sm"></span> กำลังรับงาน…');
-  try{ const r=await api('swApiAccept',{ReferralID:x.ReferralID}); S.inbox=r.inbox; setInboxBadge(); toast(r.already?'ใบส่งต่อนี้รับงานไว้แล้ว':'รับงานแล้ว — กด "บันทึกงาน" เมื่อพร้อม'); drawInbox(); }
+  const x=S.inbox.rows[i]; setBusy(btn,true,'<span class="spinner sm"></span> กำลังบันทึก…');
+  try{ const r=await api('swApiAccept',{ReferralID:x.ReferralID}); S.inbox=r.inbox; setInboxBadge(); toast(r.already?'ใบส่งต่อนี้รับทราบไว้แล้ว':'รับทราบแล้ว — กด "บันทึกงาน" เมื่อพร้อม'); drawInbox(); }
   catch(e){ toast(e.message,true); setBusy(btn,false); }
 }
 function recordRef(i){
@@ -1686,5 +1686,7 @@ window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } 
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'scr', page: 'home', land: 'clients' };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>

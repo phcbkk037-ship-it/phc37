@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="gw7.css">
   <link rel="stylesheet" href="psn.css">
   <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="board.css">
   <script src="config.js"></script>
 </head>
 <body>
@@ -54,6 +55,7 @@
       <div class="gw7-sec">ทั่วไป</div>
       <button type="button" class="gw7-nav" data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span class="gw7-nav-text">หน้าหลัก</span></button>
       <button type="button" class="gw7-nav" data-go="tasks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM6 6h12v15H6z"></path><path d="M9 12l2 2 4-4"></path></svg><span class="gw7-nav-text">งานของฉัน</span><span id="nav-task-badge" class="gw7-badge" hidden></span></button>
+      <button type="button" id="nav-board" class="gw7-nav" data-go="board" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l4.2 2.4v4.9L12 12.5l-4.2-2.4V5.2zM7.2 11.7l4.2 2.4V19l-4.2 2.4L3 19v-4.9zM16.8 11.7L21 14.1V19l-4.2 2.4L12.6 19v-4.9z"/></svg><span class="gw7-nav-text">กระดานภาพรวม</span></button>
       <button type="button" id="nav-svy" class="gw7-nav" data-go="survey"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM6 6h12v15H6z"></path><path d="M9 12l2 2 4-4M9 17h6"></path></svg><span class="gw7-nav-text">แบบสอบถาม</span><span id="nav-svy-badge" class="gw7-badge" style="margin-left:auto" hidden></span></button>
       <button type="button" id="gw7-apps-toggle" class="gw7-nav" aria-expanded="false" aria-controls="gw7-apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg><span class="gw7-nav-text">ระบบงานของฉัน</span><span id="gw7-apps-chev" class="gw7-chev" aria-hidden="true">+</span></button>
       <div id="gw7-apps" class="gw7-apps" hidden></div>
@@ -118,6 +120,9 @@
             <p id="menu-empty" class="empty" hidden>ไม่พบระบบงานที่ค้นหา</p>
           </div>
         </section>
+
+        <!-- กระดานภาพรวม (board.js สร้างเนื้อหา · 2.76.0) -->
+        <section id="view-board" class="view mr-view" hidden></section>
 
         <!-- ระบบเบิก–จ่ายวัสดุ (หน้าเดิมทั้งหน้า mr.html · material.js) -->
         <section id="view-material" class="view mr-view" hidden>
@@ -1001,6 +1006,7 @@
   <script src="patients.js"></script>
   <script src="personnel.js"></script>
   <script src="area.js"></script>
+  <script src="board.js"></script>
   <script src="svy.js"></script>
   <script src="material.js"></script>
   <script src="itasset.js"></script>

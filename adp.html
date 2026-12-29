@@ -1294,7 +1294,7 @@ function updateBadges(){
   set('cntFollow', d.owedPersons||0);
   set('cntAssess', 0);
   set('cntRounds', (d.needClose||[]).length);
-  if(d.slots){ S.ov=d.slots; set('cntReserve', d.slots.reserve||0); }
+  if(d.slots){ S.ov=d.slots; set('cntReserve', d.slots.reserve||0); } else if(d.reserveN!=null) set('cntReserve', d.reserveN);
   mob();
 }
 function go(page){
@@ -2017,12 +2017,12 @@ function mob(){
   MK.page({key:pn?'registry':(rd?'rounds:'+S.round.round.RoundID:S.page), title:pn?'แฟ้มผู้รับผ้าอ้อม':(rd?'บันทึกรอบแจก':(S.page==='dashboard'?'ผ้าอ้อมผู้ใหญ่':TITLES[S.page])),
     back:pn?'closePanelMobile()':(rd?"go('rounds')":(S.page==='status'?'goGateway()':(MOB_MORE.some(x=>x[0]===S.page)?'mobMore()':"go('status')"))), backLabel:S.page==='status'?'กลับหน้าหลัก':'กลับ', act:rd&&S.canRec?rdAct():null});
   const more=MOB_MORE.some(x=>x[0]===S.page);
-  MK.nav([{k:'status',t:'สถานะ',ic:'check',go:"go('status')"},{k:'rounds',t:'รอบแจก',ic:'box',n:(d.needClose||[]).length,go:"go('rounds')"},{k:'registry',t:'ทะเบียน',ic:'doc',go:"go('registry')"},{k:'reserve',t:'สำรอง',ic:'clip',n:(d.slots||{}).reserve,go:"go('reserve')"},{k:'more',t:'เพิ่มเติม',ic:'more',n:d.owedPersons,go:'mobMore()'}],more?'more':S.page,!more&&!rd&&!pn);
+  MK.nav([{k:'status',t:'สถานะ',ic:'check',go:"go('status')"},{k:'rounds',t:'รอบแจก',ic:'box',n:(d.needClose||[]).length,go:"go('rounds')"},{k:'registry',t:'ทะเบียน',ic:'doc',go:"go('registry')"},{k:'reserve',t:'สำรอง',ic:'clip',n:d.slots?d.slots.reserve:d.reserveN,go:"go('reserve')"},{k:'more',t:'เพิ่มเติม',ic:'more',n:d.owedPersons,go:'mobMore()'}],more?'more':S.page,!more&&!rd&&!pn);
 }
 /* บันทึกค้างอยู่: ผลวันแจก / ลำดับรายชื่อสำรอง → ถามก่อนออก */
 if(window.MK){ MK.onChange=mob;
   MK.guard=()=>S.page==='rounds'&&S.round&&Object.keys(S.edits||{}).length?MK.ask('ผลการรับที่เลือกไว้ '+Object.keys(S.edits).length+' คน '):(S.page==='reserve'&&S.resOrder?MK.ask('ลำดับที่จัดใหม่').then(ok=>{ if(ok) S.resOrder=null; return ok; }):null); }
-function mobMore(){ openModal('เพิ่มเติม',MOB_MORE.filter(x=>x[0]!=='settings'||can('edit')).map(x=>`<button type="button" class="m-it" style="min-height:58px" onclick="go('${x[0]}')"><b class="m-g1">${x[1]}</b>${x[0]==='follow'&&(S.dash||{}).owedPersons?`<span class="m-tag m-c-r">${S.dash.owedPersons} คน</span>`:''}${MK.icon('next',20)}</button>`).join('')+`<button type="button" class="m-it" style="min-height:58px" onclick="goGateway()"><b class="m-g1">กลับเมนูหลัก PHC37</b>${MK.icon('home',20)}</button>`,'','sm'); }
+function mobMore(){ openModal('เพิ่มเติม',MOB_MORE.filter(x=>(x[0]!=='settings'||can('edit'))&&!(x[0]==='dashboard'&&window.PHC37_OFF&&PHC37_OFF())).map(x=>`<button type="button" class="m-it" style="min-height:58px" onclick="go('${x[0]}')"><b class="m-g1">${x[1]}</b>${x[0]==='follow'&&(S.dash||{}).owedPersons?`<span class="m-tag m-c-r">${S.dash.owedPersons} คน</span>`:''}${MK.icon('next',20)}</button>`).join('')+`<button type="button" class="m-it" style="min-height:58px" onclick="goGateway()"><b class="m-g1">กลับเมนูหลัก PHC37</b>${MK.icon('home',20)}</button>`,'','sm'); }
 
 /* =====================================================================
  * รอบแจก
@@ -2244,5 +2244,7 @@ window.goGateway = function () { try { if ('adp3.session') sessionStorage.remove
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'adp', page: 'dashboard', land: 'registry', dash: 1 };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>

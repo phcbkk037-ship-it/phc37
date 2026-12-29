@@ -1228,10 +1228,10 @@ window.addEventListener('error',function(e){ try{ if(window.__cdcBooted) return;
     <nav class="nav" id="nav">
       <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
-      <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม<span class="count hidden" id="cntDue"></span></button>
+      <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="map"><span class="ico">🗺️</span>แผนที่</button>
       <button type="button" data-page="cases"><span class="ico">🧾</span>ทะเบียนผู้ป่วย</button>
-      <button type="button" data-page="foci"><span class="ico">📍</span>จุดระบาด</button>
+      <button type="button" data-page="foci"><span class="ico">📍</span>จุดระบาด<span class="count hidden" id="cntDue" title="ครบกำหนด รอประเมินปิด"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
       <button type="button" data-page="settings" class="role-set"><span class="ico">⚙️</span>ตั้งค่า</button>
     </nav>
@@ -1714,10 +1714,13 @@ function focusCard(f, from){ const pct=f.FollowDays&&f.state==='ACTIVE'?Math.max
   return `<div class="fcard s-${esc(f.state)}" onclick="openFocus('${esc(f.FocusID)}','${from}')"><div><b>${esc(f.FocusCode)}</b> ${dzChip(f.DiseaseCode,f.DiseaseName,f.Color)}<small>${esc(f.CommunityName||'-')}${f.PlaceName?' · '+esc(f.PlaceName):''} · ผู้ป่วย ${esc(f.CaseCount)} ราย${f.Restarts?' · นับใหม่ '+esc(f.Restarts)+' ครั้ง':''} · กิจกรรม ${esc(f.activities)}${f.lastActivity?' (ล่าสุด '+esc(shortDate(f.lastActivity))+')':''}</small>
     <small>เปิด ${esc(shortDate(f.OpenDate))} · ${f.state==='CLOSED'?'ปิด '+esc(shortDate(f.CloseDate)):(f.state==='MERGED'?'รวมเข้า '+esc(f.MergedIntoCode):'ติดตามถึง '+esc(shortDate(f.EndDate)))}</small>${f.state==='ACTIVE'||f.state==='DUE'?`<div class="prog"><i style="width:${pct}%;background:${f.state==='DUE'?'#E0A526':''}"></i></div>`:''}</div>
     <div class="days">${stChip(f.state)}<b>${esc(daysLeftText(f))}</b></div></div>`; }
-function drawFoci(){ const f=S.ff, rows=S.foci.rows;
+/* 28/12/2569 ย้ายมาจากหน้าภาพรวม: รอปิด / ใกล้ครบกำหนด / ยังไม่มีกิจกรรม */
+const FOCI_PICK=[['','ทั้งหมด',()=>true],['due','รอปิด',x=>x.state==='DUE'],['soon','ใกล้ครบกำหนด',x=>x.state==='ACTIVE'&&x.daysLeft!==''&&x.daysLeft<=(S.foci.soonDays==null?3:S.foci.soonDays)],['idle','ยังไม่มีกิจกรรม',x=>!x.activities]];
+function drawFoci(){ const f=S.ff, open=f.status==='open', all=S.foci.rows, pk=open&&FOCI_PICK.find(p=>p[0]===(f.pick||''))||FOCI_PICK[0], rows=all.filter(pk[2]);
   $('content').innerHTML=`<div class="page-head"><div><h2>จุดระบาด</h2><p>${esc(rows.length)} จุด</p></div></div>
   <div class="toolbar">${segHtml('fSt',[['open','ยังไม่ปิด'],['closed','ปิดแล้ว'],['all','ทั้งหมด']],f.status,"S.ff.status=segVal('fSt');renderFoci()")}
     <select class="phc-select" aria-label="โรค" onchange="S.ff.disease=this.value;renderFoci()">${opt('','ทุกโรค',!f.disease)}${S.refs.diseases.map(d=>opt(d.DiseaseCode,d.DiseaseName,d.DiseaseCode===f.disease)).join('')}</select></div>
+  ${open&&all.length?`<div class="tabs">${FOCI_PICK.map(p=>{ const n=all.filter(p[2]).length; return !p[0]||n?`<button type="button" class="tab ${pk[0]===p[0]?'on':''}" onclick="S.ff.pick='${p[0]}';drawFoci()">${p[1]} <span class="n">(${n})</span></button>`:''; }).join('')}</div>`:''}
   ${rows.length?rows.map(x=>focusCard(x,'foci')).join(''):'<div class="card empty"><p class="muted">ไม่มีจุดระบาด</p></div>'}`; }
 
 /* ---------- focus file ---------- */
@@ -1877,5 +1880,7 @@ window.goGateway = function () { try { sessionStorage.removeItem('cdc1.session')
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'cdc', page: 'home', land: 'cases', dash: 1 };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-/* PHC37 PWA — app.js (PHC37-PWA-2.74.0 · 2.74.0 มือถือแบบนิ่ง · อนิเมชันหน้าเข้าเว็บ · ปิดแจ้งเตือนรายระบบ · 2.73.0 ระบบดูแลสุขภาพที่บ้าน (HHC) · 2.72.0 ผ้าอ้อม: สถานะทั้งกลุ่ม · หน้าประชาชน dpr.html · บันทึกการรับ 2 ปุ่ม · ระบบส่งต่อ งานประเมินผ้าอ้อมทั้งชุด (Edge 2.52.0) · 2.71.0 สแกนใบเวชระเบียน · 2.70.0 NCDs HT 140/90 อยู่ในเกณฑ์ · HbA1c 6.5 / 7 · 2.69.0 NCDs กลุ่มสงสัยป่วย: ย้ายทะเบียนเมื่อยืนยันป่วย · 2.68.0 NCDs ผู้ป่วยที่ต้องติดตาม: 1 หัวข้อ = 1 เรื่อง แบ่ง 2 ระดับ · 2.67.0 NCDs คำแปลผลชุดเดียว + สถานะจาก 2 ครั้งล่าสุด · 2.66.0 เบิกพัสดุ + แจ้งซ่อม หน้าจอมือถือแบบใหม่ (A+C) · ผู้รับพัสดุเลือกตามกลุ่มงาน · สแกน QR ในระบบ · 2.65.0 อสส. ด้านที่ 1 ใส่คะแนนรวม (oss.html) · WBC วัคซีนย้อนหลังทั้งชุดตามช่วงอายุ (wbc.html 1.6.0) · ผู้สูงอายุต้องติดตามนับเป็นคน (eld.html) (Edge 2.46.0) · หน้าโหลดเส้นชีพจร ARV IC NCD เวชระเบียนออนไลน์ วัคซีน · ช่องเวลา 24 ชั่วโมง (thtime.js) · ผลประเมินของฉันบนมือถือ (svy.html 1.8.1) · 2.64.0 ระบบบันทึกเวลาสำรอง (att.html · attapp.js · att-sw.js · Edge 2.45.0) · 2.63.0 ระบบแบบสอบถามกลาง 1.8.0: อื่น ๆ (ระบุ) · แสดงข้อเมื่อ… · วันที่ · เบอร์โทรติดต่อกลับ · แจ้งเตือนตามจุดบริการ (svy.html · svy-run.js/css · notice.js) · 2.62.0 กล่องแจ้งเตือนโหลดรายการเต็มเมื่อเปิดกระดิ่ง (notice.js 1.8.0) · 2.61.0 แบบสอบถามรายห้อง (svy.html 1.7.0 · survey.html ?r= · notice.js 1.7.0) + ห้อง/หัวหน้ากลุ่มงาน (area.js 1.1.0) · 2.60.0 WBC1-1.5.0 (wbc.html): DSPM ลบช่วง/ข้อ · ช่วงทับกันได้ · วันครบกำหนดประเมินซ้ำกำหนดเอง · แก้ผลประเมินซ้ำ · 2.59.0 หน้าพื้นที่และผู้รับผิดชอบ (area.js) · ส่วนชุมชนในฟอร์มบุคลากรเป็นแบบดูอย่างเดียว · 2.58.0 ระบบควบคุมโรค cdc.html 1.2.0: ไม่ทราบวันเกิด → กรอกอายุแทน · ป้าย (ประมาณ) ต่อท้ายอายุ (Edge 2.37.0) · 2.57.0 ระบบผู้สูงอายุ eld.html 1.2.5: หลังบันทึกรายคนแก้แถวในรายชื่อเดิม ไม่โหลดรายชื่อทั้งหมดใหม่ · ปุ่มรีเฟรช (Edge 2.36.0) · 2.56.0 ลด egress: ระบบผู้สูงอายุ eld.html 1.2.4 ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของคนนั้น) · 2.55.0 คำนำหน้ากลาง prefix.js ทุกระบบ (21 คำ · อื่น ๆ พิมพ์เอง · ตั้งเพศให้) · omr.html 2.5.0 · omrs.html 2.4.0 · eld.html 1.2.3 แก้ช่องติ๊กวันเกิดโดยประมาณทับข้อความ (Edge 2.34.0) · 2.54.0 ระบบผู้สูงอายุ eld.html 1.2.2: วันเกิดโดยประมาณจากอายุ + ป้าย/ตัวกรองให้ยืนยัน (Edge 2.33.0) · 2.53.0 ระบบผู้สูงอายุ eld.html 1.2.1: ไฟล์วันเกิดจาก HOSxP (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) (Edge 2.32.0) · 2.52.0 ระบบผู้สูงอายุ eld.html 1.2.0: นำเข้าผลคัดกรองจาก Excel · ป้ายนำเข้า · ประเมินเต็มแทนผลนำเข้า (Edge 2.31.0 · ELD1-1.2.0) · 2.51.0 สถิติบริการออนไลน์ (ostat.js ใหม่ · omrs.html 2.3.0 · vac.html 1.4.0) · นับผู้เข้าชมเครื่อง/วัน (omr.html 2.4.0) · 2.50.0 omr.html 2.3.1 ลบข้อความหน้าคัดกรองไข้หวัดใหญ่ (ข้อมูลวัคซีน/หมายเหตุ/คำเตือน) · ข้อความใต้ QR LINE · คำแนะนำเลือกคลินิก · 2.49.0 จองไข้หวัดใหญ่: แบบคัดกรองก่อนจอง 7 ข้อ (omr.html) · ลิงก์ LINE OA + ป้ายคัดกรอง (vac.html 1.3.0) · 2.48.0 เวชระเบียนออนไลน์ (omr.html 2.3.0 · omrs.html 2.2.0): ทำเวชระเบียนล่วงหน้า · เลือกได้หลายคลินิก + ย่อยส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา · แตะคนที่ยังไม่กรอกแล้วกรอกได้เลย · แตะช่องที่ขาดไปช่องนั้นแล้วบันทึกกลับรายการ (Edge 2.29.0 · SQL 46) · 2.47.0 เอฟเฟกต์กลางทุกระบบ (fx.js): ปุ่มมีคลื่น · การ์ดลอย · ตัวเลขนับขึ้น · รายการไหลเข้า · ติ๊กถูกเมื่อบันทึกสำเร็จ · ปิดเองเมื่อเครื่องตั้งลดการเคลื่อนไหว · 2.46.0 ลดการใช้ข้อมูล: รายชื่อผู้ป่วย NCD โหลดครั้งเดียวแล้วค้นในเครื่อง (10 นาที · บันทึกแล้วโหลดใหม่ · ปุ่ม ↻) (ncd.html) · ทะเบียน WBC ค้นในเครื่อง + ลงทะเบียนเด็กใหม่ส่งกลับเฉพาะรหัส (wbc.html) · 2.45.0 ตัวเลือกที่อยู่กลาง จังหวัด → เขต/อำเภอ → แขวง/ตำบล + เติมรหัสไปรษณีย์ + ค้นจากรหัสไปรษณีย์ (geoaddr.js · geo/zip.json) ในเวชระเบียนกลาง + Patient Kit 11 ระบบ + SCR + LTC ฟอร์มบ้าน · CNR ใช้ตัวเลือกกลางแทนรายการแขวงเดิม · 2.44.1 ตัวสร้างแบบสอบถาม: เรียงขั้นใหม่ ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ (svy.html) · 2.44.0 แบบสอบถาม UI รอบ 4: รอฉันตอบ · ประเมินรายบุคคล (ดาวเด่น · เทียบช่วงก่อน · ตารางคะแนน · โหมดนำเสนอ) · ผลประเมินของฉัน (svy.html) · 2.43.0 แบบสอบถาม UI รอบ 3: ตัวสร้าง 5 ขั้น + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสด (svy.html · svy-run.js) · 2.42.0 ระบบสำรวจลูกน้ำ: ชุมชนไม่จัดตั้งผูกรายชื่อ อสส. ได้ · เจริญพัฒนาถาวร (แก้ชื่อ) · ประเภทชุมชนใส่อัตโนมัติ (lvs.html · vol.html) · หน้า อสส. แตะเลือกบ้านเลขที่เดิม (vol.html) · 2.41.0 แบบสอบถาม UI รอบ 2: หน้าสรุปผลใหม่ (ช่วงเวลา · เทียบช่วงก่อน · อันดับรายข้อ · ความคิดเห็น · แนวโน้มรายเดือน) + โหมดนำเสนอเต็มจอ (svy.html) · 2.40.0 แบบสอบถาม UI แนว ข รอบ 1: หน้ารายการการ์ด + กล่องสรุป + คะแนนบนการ์ด · มือถือเมนูล่าง (svy.html) · 2.39.0 วันที่ พ.ศ. ที่ตกหล่น: ช่องเปิดรับ/ปิดรับแบบสอบถาม (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคล · วันที่สร้างตามเวลาไทย (svy.html) · ไฟล์ส่งออก CDC R1/R3 (cdc.html) · 2.38.0 แบบสอบถาม: QR สำหรับเจ้าหน้าที่ (?open=svy&s=…) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 2.37.1 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 2.37.0 แบบสอบถาม: ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 2.36.0 LTC บันทึกการเยี่ยมแบบใหม่ (ltc_visit2.js) · 2.35.0 วันที่รอบ 4: ระบบลูกที่เหลือทั้งหมด · thdate 1.2.0 (LTC/SCR ตัดวินาทีตอนแสดงผล) · 2.34.0 วันที่รอบ 3: NCD · LTC · WBC · ระบบส่งต่อกลาง · thdate 1.1.0 · 2.33.0 วันที่รอบ 2: ช่องวันหยุดศูนย์แจ้งเตือนใช้ปฏิทินไทย · ชิปกำหนดในกระดิ่ง · 2.32.0 วันที่ dd/mm/yyyy พ.ศ. รอบ 1: ตัวจัดรูปแบบกลาง (fmtTime · ปฏิทิน th-date) + เวชระเบียนออนไลน์ + ระบบวัคซีน · thdate.js ใหม่ · 2.31.0 วันปิดรับจองวัคซีน + ปุ่มวันหยุด 2570 + ยกเลิกจองโดยเจ้าหน้าที่ (vac.html) · ติดตามสถานะรวมด้วยเลขบัตร (omr.html) · 2.30.2 omr.html: หน้าแรกเหลือคำถาม + ติดตามสถานะ · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุป · 2.30.1 หน้าประชาชน: ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ปุ่มกลับหน้าหลักในเวชระเบียนออนไลน์/ระบบวัคซีน · 2.30.0 เวชระเบียนออนไลน์ v3 (หน้าประชาชน + กระดานเจ้าหน้าที่ใหม่) + ระบบวัคซีน คลัง+จอง (เมนู vaccine · vac.html) · 2.29.0 แบบสอบถามกลาง: ธีมตามกลุ่มงาน 9 แบบ + ประเมินเจ้าหน้าที่รายบุคคล (QR รายคน) · 2.28.2 หน้าประชาชน: ข้อความเวชระเบียนออนไลน์ + เลขติดตามตัวเลข 6 หลัก · 2.28.1 หน้าเจ้าหน้าที่เวชระเบียนออนไลน์ตาม UI Kit (เมนูข้าง เต็มจอ วันที่ พ.ศ.) · 2.28.0 เวชระเบียนออนไลน์: หน้าประชาชน omr.html + หน้าเจ้าหน้าที่ (เมนู online_mr) · 2.27.4 ศูนย์แจ้งเตือนรอบ 4: อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม · 2.27.3 ศูนย์แจ้งเตือนรอบ 3: NCD / ผ้าอ้อม / IMC · 2.27.2 ศูนย์แจ้งเตือนรอบ 2: LTC / IC / WBC / ARV เข้าศูนย์กลาง · LTC ใช้กระดิ่งกลาง (ซ่อนกระดิ่งในระบบ) · เปิดเคสตรงจากแจ้งเตือน · 2.27.1 หน้าหลักเหลือแถบ "งานรอดำเนินการ" บรรทัดเดียว · กระดิ่งแบ่งแท็บ · เปิดแจ้งเตือนครั้งเดียวต่อคนต่อเครื่อง · 2.27.0 ศูนย์แจ้งเตือนกลาง: แผงสิ่งที่รอคุณบนหน้าหลัก · แจ้งเตือนเด้งในเครื่อง · เปิดจากแจ้งเตือน (?open=notice) · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
-var PHC37_APP_VERSION = '2.74.0';
+/* PHC37 PWA — app.js (PHC37-PWA-2.76.0 · 2.76.0 กระดานภาพรวม (ภาพรวมทุกระบบในหน้าเดียว) · ปิดหน้าภาพรวมเดิมได้เป็นรายระบบ · 2.75.0 งานส่งต่อแบบใหม่ · 2.74.0 มือถือแบบนิ่ง · อนิเมชันหน้าเข้าเว็บ · ปิดแจ้งเตือนรายระบบ · 2.73.0 ระบบดูแลสุขภาพที่บ้าน (HHC) · 2.72.0 ผ้าอ้อม: สถานะทั้งกลุ่ม · หน้าประชาชน dpr.html · บันทึกการรับ 2 ปุ่ม · ระบบส่งต่อ งานประเมินผ้าอ้อมทั้งชุด (Edge 2.52.0) · 2.71.0 สแกนใบเวชระเบียน · 2.70.0 NCDs HT 140/90 อยู่ในเกณฑ์ · HbA1c 6.5 / 7 · 2.69.0 NCDs กลุ่มสงสัยป่วย: ย้ายทะเบียนเมื่อยืนยันป่วย · 2.68.0 NCDs ผู้ป่วยที่ต้องติดตาม: 1 หัวข้อ = 1 เรื่อง แบ่ง 2 ระดับ · 2.67.0 NCDs คำแปลผลชุดเดียว + สถานะจาก 2 ครั้งล่าสุด · 2.66.0 เบิกพัสดุ + แจ้งซ่อม หน้าจอมือถือแบบใหม่ (A+C) · ผู้รับพัสดุเลือกตามกลุ่มงาน · สแกน QR ในระบบ · 2.65.0 อสส. ด้านที่ 1 ใส่คะแนนรวม (oss.html) · WBC วัคซีนย้อนหลังทั้งชุดตามช่วงอายุ (wbc.html 1.6.0) · ผู้สูงอายุต้องติดตามนับเป็นคน (eld.html) (Edge 2.46.0) · หน้าโหลดเส้นชีพจร ARV IC NCD เวชระเบียนออนไลน์ วัคซีน · ช่องเวลา 24 ชั่วโมง (thtime.js) · ผลประเมินของฉันบนมือถือ (svy.html 1.8.1) · 2.64.0 ระบบบันทึกเวลาสำรอง (att.html · attapp.js · att-sw.js · Edge 2.45.0) · 2.63.0 ระบบแบบสอบถามกลาง 1.8.0: อื่น ๆ (ระบุ) · แสดงข้อเมื่อ… · วันที่ · เบอร์โทรติดต่อกลับ · แจ้งเตือนตามจุดบริการ (svy.html · svy-run.js/css · notice.js) · 2.62.0 กล่องแจ้งเตือนโหลดรายการเต็มเมื่อเปิดกระดิ่ง (notice.js 1.8.0) · 2.61.0 แบบสอบถามรายห้อง (svy.html 1.7.0 · survey.html ?r= · notice.js 1.7.0) + ห้อง/หัวหน้ากลุ่มงาน (area.js 1.1.0) · 2.60.0 WBC1-1.5.0 (wbc.html): DSPM ลบช่วง/ข้อ · ช่วงทับกันได้ · วันครบกำหนดประเมินซ้ำกำหนดเอง · แก้ผลประเมินซ้ำ · 2.59.0 หน้าพื้นที่และผู้รับผิดชอบ (area.js) · ส่วนชุมชนในฟอร์มบุคลากรเป็นแบบดูอย่างเดียว · 2.58.0 ระบบควบคุมโรค cdc.html 1.2.0: ไม่ทราบวันเกิด → กรอกอายุแทน · ป้าย (ประมาณ) ต่อท้ายอายุ (Edge 2.37.0) · 2.57.0 ระบบผู้สูงอายุ eld.html 1.2.5: หลังบันทึกรายคนแก้แถวในรายชื่อเดิม ไม่โหลดรายชื่อทั้งหมดใหม่ · ปุ่มรีเฟรช (Edge 2.36.0) · 2.56.0 ลด egress: ระบบผู้สูงอายุ eld.html 1.2.4 ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของคนนั้น) · 2.55.0 คำนำหน้ากลาง prefix.js ทุกระบบ (21 คำ · อื่น ๆ พิมพ์เอง · ตั้งเพศให้) · omr.html 2.5.0 · omrs.html 2.4.0 · eld.html 1.2.3 แก้ช่องติ๊กวันเกิดโดยประมาณทับข้อความ (Edge 2.34.0) · 2.54.0 ระบบผู้สูงอายุ eld.html 1.2.2: วันเกิดโดยประมาณจากอายุ + ป้าย/ตัวกรองให้ยืนยัน (Edge 2.33.0) · 2.53.0 ระบบผู้สูงอายุ eld.html 1.2.1: ไฟล์วันเกิดจาก HOSxP (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) (Edge 2.32.0) · 2.52.0 ระบบผู้สูงอายุ eld.html 1.2.0: นำเข้าผลคัดกรองจาก Excel · ป้ายนำเข้า · ประเมินเต็มแทนผลนำเข้า (Edge 2.31.0 · ELD1-1.2.0) · 2.51.0 สถิติบริการออนไลน์ (ostat.js ใหม่ · omrs.html 2.3.0 · vac.html 1.4.0) · นับผู้เข้าชมเครื่อง/วัน (omr.html 2.4.0) · 2.50.0 omr.html 2.3.1 ลบข้อความหน้าคัดกรองไข้หวัดใหญ่ (ข้อมูลวัคซีน/หมายเหตุ/คำเตือน) · ข้อความใต้ QR LINE · คำแนะนำเลือกคลินิก · 2.49.0 จองไข้หวัดใหญ่: แบบคัดกรองก่อนจอง 7 ข้อ (omr.html) · ลิงก์ LINE OA + ป้ายคัดกรอง (vac.html 1.3.0) · 2.48.0 เวชระเบียนออนไลน์ (omr.html 2.3.0 · omrs.html 2.2.0): ทำเวชระเบียนล่วงหน้า · เลือกได้หลายคลินิก + ย่อยส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา · แตะคนที่ยังไม่กรอกแล้วกรอกได้เลย · แตะช่องที่ขาดไปช่องนั้นแล้วบันทึกกลับรายการ (Edge 2.29.0 · SQL 46) · 2.47.0 เอฟเฟกต์กลางทุกระบบ (fx.js): ปุ่มมีคลื่น · การ์ดลอย · ตัวเลขนับขึ้น · รายการไหลเข้า · ติ๊กถูกเมื่อบันทึกสำเร็จ · ปิดเองเมื่อเครื่องตั้งลดการเคลื่อนไหว · 2.46.0 ลดการใช้ข้อมูล: รายชื่อผู้ป่วย NCD โหลดครั้งเดียวแล้วค้นในเครื่อง (10 นาที · บันทึกแล้วโหลดใหม่ · ปุ่ม ↻) (ncd.html) · ทะเบียน WBC ค้นในเครื่อง + ลงทะเบียนเด็กใหม่ส่งกลับเฉพาะรหัส (wbc.html) · 2.45.0 ตัวเลือกที่อยู่กลาง จังหวัด → เขต/อำเภอ → แขวง/ตำบล + เติมรหัสไปรษณีย์ + ค้นจากรหัสไปรษณีย์ (geoaddr.js · geo/zip.json) ในเวชระเบียนกลาง + Patient Kit 11 ระบบ + SCR + LTC ฟอร์มบ้าน · CNR ใช้ตัวเลือกกลางแทนรายการแขวงเดิม · 2.44.1 ตัวสร้างแบบสอบถาม: เรียงขั้นใหม่ ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ (svy.html) · 2.44.0 แบบสอบถาม UI รอบ 4: รอฉันตอบ · ประเมินรายบุคคล (ดาวเด่น · เทียบช่วงก่อน · ตารางคะแนน · โหมดนำเสนอ) · ผลประเมินของฉัน (svy.html) · 2.43.0 แบบสอบถาม UI รอบ 3: ตัวสร้าง 5 ขั้น + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสด (svy.html · svy-run.js) · 2.42.0 ระบบสำรวจลูกน้ำ: ชุมชนไม่จัดตั้งผูกรายชื่อ อสส. ได้ · เจริญพัฒนาถาวร (แก้ชื่อ) · ประเภทชุมชนใส่อัตโนมัติ (lvs.html · vol.html) · หน้า อสส. แตะเลือกบ้านเลขที่เดิม (vol.html) · 2.41.0 แบบสอบถาม UI รอบ 2: หน้าสรุปผลใหม่ (ช่วงเวลา · เทียบช่วงก่อน · อันดับรายข้อ · ความคิดเห็น · แนวโน้มรายเดือน) + โหมดนำเสนอเต็มจอ (svy.html) · 2.40.0 แบบสอบถาม UI แนว ข รอบ 1: หน้ารายการการ์ด + กล่องสรุป + คะแนนบนการ์ด · มือถือเมนูล่าง (svy.html) · 2.39.0 วันที่ พ.ศ. ที่ตกหล่น: ช่องเปิดรับ/ปิดรับแบบสอบถาม (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคล · วันที่สร้างตามเวลาไทย (svy.html) · ไฟล์ส่งออก CDC R1/R3 (cdc.html) · 2.38.0 แบบสอบถาม: QR สำหรับเจ้าหน้าที่ (?open=svy&s=…) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 2.37.1 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 2.37.0 แบบสอบถาม: ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 2.36.0 LTC บันทึกการเยี่ยมแบบใหม่ (ltc_visit2.js) · 2.35.0 วันที่รอบ 4: ระบบลูกที่เหลือทั้งหมด · thdate 1.2.0 (LTC/SCR ตัดวินาทีตอนแสดงผล) · 2.34.0 วันที่รอบ 3: NCD · LTC · WBC · ระบบส่งต่อกลาง · thdate 1.1.0 · 2.33.0 วันที่รอบ 2: ช่องวันหยุดศูนย์แจ้งเตือนใช้ปฏิทินไทย · ชิปกำหนดในกระดิ่ง · 2.32.0 วันที่ dd/mm/yyyy พ.ศ. รอบ 1: ตัวจัดรูปแบบกลาง (fmtTime · ปฏิทิน th-date) + เวชระเบียนออนไลน์ + ระบบวัคซีน · thdate.js ใหม่ · 2.31.0 วันปิดรับจองวัคซีน + ปุ่มวันหยุด 2570 + ยกเลิกจองโดยเจ้าหน้าที่ (vac.html) · ติดตามสถานะรวมด้วยเลขบัตร (omr.html) · 2.30.2 omr.html: หน้าแรกเหลือคำถาม + ติดตามสถานะ · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุป · 2.30.1 หน้าประชาชน: ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ปุ่มกลับหน้าหลักในเวชระเบียนออนไลน์/ระบบวัคซีน · 2.30.0 เวชระเบียนออนไลน์ v3 (หน้าประชาชน + กระดานเจ้าหน้าที่ใหม่) + ระบบวัคซีน คลัง+จอง (เมนู vaccine · vac.html) · 2.29.0 แบบสอบถามกลาง: ธีมตามกลุ่มงาน 9 แบบ + ประเมินเจ้าหน้าที่รายบุคคล (QR รายคน) · 2.28.2 หน้าประชาชน: ข้อความเวชระเบียนออนไลน์ + เลขติดตามตัวเลข 6 หลัก · 2.28.1 หน้าเจ้าหน้าที่เวชระเบียนออนไลน์ตาม UI Kit (เมนูข้าง เต็มจอ วันที่ พ.ศ.) · 2.28.0 เวชระเบียนออนไลน์: หน้าประชาชน omr.html + หน้าเจ้าหน้าที่ (เมนู online_mr) · 2.27.4 ศูนย์แจ้งเตือนรอบ 4: อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม · 2.27.3 ศูนย์แจ้งเตือนรอบ 3: NCD / ผ้าอ้อม / IMC · 2.27.2 ศูนย์แจ้งเตือนรอบ 2: LTC / IC / WBC / ARV เข้าศูนย์กลาง · LTC ใช้กระดิ่งกลาง (ซ่อนกระดิ่งในระบบ) · เปิดเคสตรงจากแจ้งเตือน · 2.27.1 หน้าหลักเหลือแถบ "งานรอดำเนินการ" บรรทัดเดียว · กระดิ่งแบ่งแท็บ · เปิดแจ้งเตือนครั้งเดียวต่อคนต่อเครื่อง · 2.27.0 ศูนย์แจ้งเตือนกลาง: แผงสิ่งที่รอคุณบนหน้าหลัก · แจ้งเตือนเด้งในเครื่อง · เปิดจากแจ้งเตือน (?open=notice) · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
+var PHC37_APP_VERSION = '2.76.0';
 (function () {
   'use strict';
 
@@ -127,6 +127,7 @@ var PHC37_APP_VERSION = '2.74.0';
   function dashIs(action, data) {
     if (action === 'patient.overview' || action === 'personnel.overview') return true;
     if (data && data.fn === 'ncdUiDashboard') return false;   // 2.25.0 NCD มีปุ่ม "อัปเดตข้อมูล" ของตัวเองอยู่แล้ว (ไม่โหลดจนกว่าจะกด) → กดครั้งเดียวโหลดเลย
+    if (action === 'ic.call' || action === 'arv.call') return false;   // 2.76.0 IC Watch "ติดตามวันนี้" / ARV "งานวันนี้" = หน้าทำงาน ไม่ใช่ภาพรวม → แสดงทันที
     return /\.call$/.test(action) && data && typeof data.fn === 'string' && /Dashboard$/.test(data.fn);
   }
   function dashApp(action) { return action.split('.')[0]; }
@@ -262,9 +263,37 @@ var PHC37_APP_VERSION = '2.74.0';
           clearSession();
           showLogin(res.message);
         }
-        if (res && typeof res === 'object') maintSeen(action, res);
+        if (res && typeof res === 'object') { maintSeen(action, res); overviewSeen(action, res, data); }
         return res || { ok: false, code: 'empty', message: 'ไม่ได้รับคำตอบจากระบบ' };
       });
+  }
+
+  // ---------- 2.76.0 กระดานภาพรวม: ระบบที่ปิดหน้าภาพรวมเดิมแล้ว ----------
+  // Edge บอกมากับ <ระบบ>.access (closed) → หน้าของระบบถาม PHC37.closed('eld') ตอนเปิดและทุกครั้งที่เปลี่ยนหน้า
+  // edge.light = 1 (เปิดระบบ/บันทึกแล้ว) → ขอตัวเลขบนเมนูชุดใหม่ ส่งให้หน้าของระบบผ่าน window.PHC37Light(lt)
+  //   ระบบที่ฐานข้อมูลนับเอง = ขอทันที · WBC / กลุ่มเสี่ยง / IMC (ต้องคิดด้วยโค้ดของระบบ) = ไม่ถี่กว่า 2 นาทีต่อเครื่อง
+  var CLOSED = {}, LIGHT = {};
+  function frameOf(app) { return $((app === 'mr2' ? 'mr' : app) + '-frame'); }
+  function setClosed(app, v) {
+    if (!!CLOSED[app] === v) return; CLOSED[app] = v;
+    try { var f = frameOf(app); if (f && f.contentWindow.PHC37OvSync) f.contentWindow.PHC37OvSync(); } catch (e) {}
+  }
+  function overviewSeen(action, res, data) {
+    var m = /^([a-z0-9]+)\.(access|call)$/.exec(action); if (!m) return; if (m[1] === 'mr') m[1] = 'mr2';
+    if (m[2] === 'access') { if (res.ok && 'closed' in res) setClosed(m[1], !!res.closed); return; }
+    if (!res.edge) return;
+    if (res.edge.closed) setClosed(m[1], true);
+    if (res.edge.light) lightKick(m[1]);
+  }
+  function lightKick(app) {
+    var L = LIGHT[app] || (LIGHT[app] = { at: 0, t: 0 }); if (L.t) return;
+    var slow = ['wbc', 'cnr', 'imc'].indexOf(app) >= 0, wait = slow && L.at ? Math.max(700, L.at + 120000 - Date.now()) : 700;
+    L.t = setTimeout(function () {
+      L.t = 0; L.at = Date.now();
+      api('board.light', { token: sget(KEY_TOKEN), app: app }, { quiet: true }).then(function (r) {
+        try { var f = frameOf(app); if (r && r.ok && r.lt && f.contentWindow.PHC37Light) f.contentWindow.PHC37Light(r.lt); } catch (e) {}
+      });
+    }, wait);
   }
 
   /** คำตอบที่ไม่ใช่รูปแบบของระบบเรา (เช่น Supabase ตอบ "Requested function was not found") = ตั้ง API_URL ผิด */
@@ -284,11 +313,11 @@ var PHC37_APP_VERSION = '2.74.0';
   }
 
   // ---------- UI helpers ----------
-  var CHILD_VIEWS = ['view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att'];   // หน้าเว็บลูก: ไม่แสดงเมนู Gateway
-  var IN_APP = ['view-home', 'view-admin', 'view-area', 'view-tasks', 'view-patients', 'view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att'];
+  var CHILD_VIEWS = ['view-board', 'view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att'];   // หน้าเว็บลูก: ไม่แสดงเมนู Gateway
+  var IN_APP = ['view-home', 'view-board', 'view-admin', 'view-area', 'view-tasks', 'view-patients', 'view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att'];
   function show(view) {
     bootHide();
-    ['view-login', 'view-setpw', 'view-legacy', 'view-home', 'view-admin', 'view-area', 'view-tasks', 'view-patients', 'view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att', 'view-register', 'view-forgot'].forEach(function (v) { $(v).hidden = v !== view; });
+    ['view-login', 'view-setpw', 'view-legacy', 'view-home', 'view-board', 'view-admin', 'view-area', 'view-tasks', 'view-patients', 'view-svy', 'view-personnel', 'view-material', 'view-itasset', 'view-cnr', 'view-ltc', 'view-oss', 'view-cdc', 'view-lvs', 'view-eld', 'view-ref', 'view-imc', 'view-adp', 'view-scr', 'view-ncd', 'view-wbc', 'view-ic', 'view-arv', 'view-omr', 'view-vac', 'view-att', 'view-register', 'view-forgot'].forEach(function (v) { $(v).hidden = v !== view; });
     var inApp = IN_APP.indexOf(view) >= 0;
     $('shell').hidden = !inApp; $('app').hidden = inApp;
     // เว็บลูกมีเมนูของตัวเอง + ปุ่มกลับเมนูหลัก → ซ่อนเมนู Gateway (ผู้ใช้กำหนด 18 พ.ย.)
@@ -304,7 +333,7 @@ var PHC37_APP_VERSION = '2.74.0';
   }
   /** หัวหน้า + แถบเมนูซ้าย: ชื่อหน้า และเมนูที่กำลังเปิด (แบบ Gateway เดิม) */
   function setPage(navKey, title) {
-    if (title) { $('gw7-title').textContent = title; document.title = title + ' · PHC37'; }
+    if (title) { barTitle = title; $('gw7-title').textContent = title; document.title = title + ' · PHC37'; }
     barDraw();
     Array.prototype.forEach.call(document.querySelectorAll('#gw7-side .gw7-nav[data-go]'), function (b) {
       b.classList.toggle('gw7-active', b.dataset.go === navKey);
@@ -312,12 +341,13 @@ var PHC37_APP_VERSION = '2.74.0';
     });
   }
   /* 2.74.0 มือถือแบบนิ่ง: เว็บลูกที่ใช้ mkit 1.1 ส่งชื่อหน้า ปุ่มกลับ ปุ่มขวา มาวาดบนแถบนี้แถบเดียว (หน้าเว็บทั้งหน้าไม่เลื่อน เลื่อนเฉพาะเนื้อหาในเว็บลูก) */
-  var BARS = {}, barKey = '';
+  var BARS = {}, barKey = '', barTitle = '', barOn = false;
   function barDraw() {
     var id = CHILD_VIEWS.filter(function (v) { return BARS[v] && $(v) && !$(v).hidden; })[0], b = id && BARS[id], bk = $('gw7-back'), ac = $('gw7-acts');
     document.documentElement.classList.toggle('gw7-still', !!b);
     bk.hidden = !(b && b.back); ac.hidden = !(b && b.right.length);
-    if (!b) { barKey = ''; ac.textContent = ''; return; }
+    if (!b) { if (barOn && barTitle) $('gw7-title').textContent = barTitle; barOn = false; barKey = ''; ac.textContent = ''; return; }   // 2.75.0 หมุนไอแพดกลับเป็นแบบคอม → ชื่อระบบกลับมา
+    barOn = true;
     if ($('gw7-title').textContent !== b.title) $('gw7-title').textContent = b.title;
     bk.setAttribute('aria-label', b.backLabel); bk.onclick = b.back;
     var k = id + JSON.stringify(b.right.map(function (x) { return [x.svg, x.label, x.on]; }));
@@ -336,6 +366,8 @@ var PHC37_APP_VERSION = '2.74.0';
     if (spec && !spec.dash && !v.hidden && DASH.last) dashHide();   // ไปหน้าอื่นในระบบแล้ว การ์ด "ภาพรวมยังไม่ได้โหลด" ต้องไม่ค้างบังหน้า
     return { sab: Math.round($('gw7-sab').getBoundingClientRect().height) };
   }
+  /** 2.76.0 หน้าในแอปเอง (ไม่ใช่เว็บลูก) ใช้แถบบนแบบนิ่งบนมือถือ */
+  function viewBar(id, spec) { if (spec) BARS[id] = spec; else delete BARS[id]; barDraw(); }
   function openSide() { $('shell').classList.add('gw7-side-open'); }
   function closeSide() { $('shell').classList.remove('gw7-side-open'); }
   function setAlert(id, msg, info) {
@@ -960,6 +992,7 @@ var PHC37_APP_VERSION = '2.74.0';
   function isLtcMenu(m) { return String(m.key || '').toLowerCase() === 'ltc_hhc_palliativecare'; }
   function isOmrMenu(m) { return String(m.key || '').toLowerCase() === 'online_mr'; }   // 2.28.0 เวชระเบียนออนไลน์
   function isAttMenu(m) { return String(m.key || '').toLowerCase() === 'attendance_backup'; }   // 2.64.0 บันทึกเวลาสำรอง
+  function isBoardMenu(m) { return String(m.key || '').toLowerCase() === 'report'; }   // 2.76.0 กระดานภาพรวม
   function isVacMenu(m) { return String(m.key || '').toLowerCase() === 'vaccine'; }   // 2.30.0 ระบบวัคซีน (คลัง + จอง)
   function isRealUrl(url) { return /^https?:\/\//i.test(String(url || '').trim()); }
   function canManage() {
@@ -1066,6 +1099,8 @@ var PHC37_APP_VERSION = '2.74.0';
       el = makeTile(iconOf(m, '💉'), m.name, groupNote(m), '', function () {
         if (window.PHC37Vac) window.PHC37Vac.open(m); else toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err');
       });
+    } else if (isBoardMenu(m)) {
+      el = makeTile(iconOf(m, '📊'), m.name, groupNote(m), '', function () { go('board'); });
     } else if (isLtcMenu(m)) {
       el = makeTile(iconOf(m, '🏠'), m.name, groupNote(m), '', function () {
         if (window.PHC37Ltc) window.PHC37Ltc.open(m); else toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err');
@@ -1196,6 +1231,7 @@ var PHC37_APP_VERSION = '2.74.0';
   function renderNav() {
     var u = (state.profile && state.profile.user) || {};
     $('nav-patients').hidden = !hasPatientMenu();
+    $('nav-board').hidden = !allMenus().some(isBoardMenu);
     $('nav-svy').hidden = !(surveyMenu() || u.role === 'superadmin');   // ปิดใช้งานเมนู survey_center = ซ่อน (superadmin เห็นเสมอ)
     $('nav-admin').hidden = !canManage();
     $('nav-perm').hidden = u.role !== 'superadmin';
@@ -1226,6 +1262,7 @@ var PHC37_APP_VERSION = '2.74.0';
     closeSide();
     if (key === 'home') { window.PHC37.goHome(); return; }
     if (key === 'tasks' || key === 'assign') { if (window.PHC37Tasks) window.PHC37Tasks.open(key === 'assign' ? 'assigned' : 'todo', key === 'assign'); return; }
+    if (key === 'board') { if (window.PHC37Board) window.PHC37Board.open(); else toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err'); return; }
     if (key === 'patients') { if (window.PHC37Patients) window.PHC37Patients.open(); return; }
     if (key === 'area') { if (!canManage()) { toast('หน้านี้ใช้ได้เฉพาะ superadmin / admin', 'err'); return; } if (window.PHC37Area) window.PHC37Area.open(); else toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err'); return; }
     if (key === 'survey') {
@@ -1484,13 +1521,17 @@ var PHC37_APP_VERSION = '2.74.0';
   // ให้ admin.js ใช้ร่วม
   window.PHC37 = {
     api: api, toast: toast, busy: busy, busyLine: busyLine, setAlert: setAlert, loading: loading, skeleton: skeleton, show: show, emailOk: emailOk,
-    setPage: setPage, childBar: childBar, hasPatientMenu: hasPatientMenu, tableMsg: tableMsg, openMenu: openMenu,
+    setPage: setPage, childBar: childBar, viewBar: viewBar,
+    closed: function (app) { return !!CLOSED[app]; },            // ปิดหน้าภาพรวมเดิมของระบบนี้แล้ว (กระดานภาพรวมแทน)
+    backTo: function (v) { state.backTo = v || null; },          // เปิดระบบจากหน้าไหน → กลับหน้านั้น
+    hasPatientMenu: hasPatientMenu, tableMsg: tableMsg, openMenu: openMenu,
     token: function () { return sget(KEY_TOKEN); },
     showLogin: showLogin, bindRules: bindRules, rulesOk: rulesOk,
     comboFill: comboFill, comboValue: comboValue, comboSet: comboSet, isMainAffiliation: isMainAffiliation,
     profile: function () { return state.profile; },
     goHome: function () {
-      state.groupKey = null; renderMenus(); show('view-home'); window.scrollTo(0, 0);
+      if (state.backTo === 'board' && window.PHC37Board && $('view-board').hidden) { state.backTo = null; window.PHC37Board.open(true); return; }   // 2.76.0 มาจากกระดาน = กลับไปที่กระดาน
+      state.backTo = null; state.groupKey = null; renderMenus(); show('view-home'); window.scrollTo(0, 0);
       if (window.PHC37Tasks) window.PHC37Tasks.refresh(false);
       if (window.PHC37Survey) window.PHC37Survey.refresh(false);
       if (window.PHC37Notice) window.PHC37Notice.refresh(false);

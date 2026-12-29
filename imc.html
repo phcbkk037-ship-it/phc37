@@ -1,4 +1,4 @@
-<!doctype html>=
+<!doctype html>
 <!-- Index.html - IMC1 intermediate care rehab PHC37 (IMC1-1.0.0 2026-10-20) -->
 <html lang="th">
 <head>
@@ -1481,8 +1481,8 @@ async function searchPatients(){
 }
 function activeHit(i){
   const r=S.adm.rows[i], act=r.active, ref=S.adm.ref;
-  if(ref&&!act.hasReferral){ confirmBox('เชื่อมใบส่งต่อกับรอบที่เปิดอยู่', `<b>${esc(r.patient.FullName)}</b> มีรอบการดูแล <b>${esc(act.EpisodeNo)}</b> ที่ยังเปิดอยู่<br>ต้องการรับงานใบส่งต่อ <b>${esc(ref.ReferralSN)}</b> และเชื่อมกับรอบนี้หรือไม่ (ถ้าประเมินแรกรับไปแล้ว ระบบจะส่งผลกลับให้ทันที)`, 'รับงานและเชื่อม').then(async ok=>{ if(!ok) return;
-    try{ const d=await api('apiReceiveReferral',{ReferralID:ref.ReferralID,EpisodeID:act.EpisodeID}); closeModal(); toast('รับงานและเชื่อมกับ '+act.EpisodeNo+' แล้ว'); if(d.pushResult) toast(d.pushResult.message,!d.pushResult.ok); S.inbox=null; refreshInboxCount(); showFile(d.file,'inbox'); }catch(e){ toast(e.message,true); } }); return; }
+  if(ref&&!act.hasReferral){ confirmBox('เชื่อมใบส่งต่อกับรอบที่เปิดอยู่', `<b>${esc(r.patient.FullName)}</b> มีรอบการดูแล <b>${esc(act.EpisodeNo)}</b> ที่ยังเปิดอยู่<br>ต้องการรับทราบใบส่งต่อ <b>${esc(ref.ReferralSN)}</b> และเชื่อมกับรอบนี้หรือไม่ (ถ้าประเมินแรกรับไปแล้ว ระบบจะส่งผลกลับให้ทันที)`, 'รับทราบและเชื่อม').then(async ok=>{ if(!ok) return;
+    try{ const d=await api('apiReceiveReferral',{ReferralID:ref.ReferralID,EpisodeID:act.EpisodeID}); closeModal(); toast('รับทราบและเชื่อมกับ '+act.EpisodeNo+' แล้ว'); if(d.pushResult) toast(d.pushResult.message,!d.pushResult.ok); S.inbox=null; refreshInboxCount(); showFile(d.file,'inbox'); }catch(e){ toast(e.message,true); } }); return; }
   confirmBox('มีรอบการดูแลที่เปิดอยู่', `<b>${esc(r.patient.FullName)}</b> มีรอบการดูแล <b>${esc(act.EpisodeNo)}</b> ที่ยังเปิดอยู่ (เปิดซ้อนกันไม่ได้)`, 'เปิดแฟ้ม').then(ok=>{ if(ok){ closeModal(); openFile(act.EpisodeID,'registry'); } });
 }
 function pickPatient(i){ const r=S.adm.rows[i]; S.adm.pick=r.patient; S.adm.isNew=false; admitPerson(r.patient,false); }
@@ -1537,7 +1537,7 @@ async function admitPerson(pt, isNew){
   const epPre=ref?{ Diagnosis:(ref.InternalForm||{}).disease||'', SourceNote:'ใบส่งต่อ '+ref.ReferralSN+' จาก '+ref.FromWorkGroup }:{};
   openModal(title, `${refBox(ref)}<div id="pkDup"></div><div id="admPerson">${admPersonHtml(x,isNew)}</div>
     <div class="sub">ข้อมูลการเจ็บป่วย / รอบการดูแล</div>${episodeFields(epPre,ref)}<div id="admErr"></div>`,
-    `<div class="left"><button class="phc-btn phc-btn--ghost" onclick="admitForm(S.adm.ref)">‹ ค้นใหม่</button></div><button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="admBtn" onclick="saveAdmit()">💾 ${ref?'รับงานและบันทึก':'บันทึกรับเข้า'}</button>`, 'lg');
+    `<div class="left"><button class="phc-btn phc-btn--ghost" onclick="admitForm(S.adm.ref)">‹ ค้นใหม่</button></div><button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="admBtn" onclick="saveAdmit()">💾 ${ref?'รับทราบและบันทึก':'บันทึกรับเข้า'}</button>`, 'lg');
   PK.mount('pk',x); bindDue();
 }
 async function dupPick(i){ const m=(S.dupRows||[])[i]; if(!m) return; S.adm.pick=m.patient; S.adm.isNew=false; let x=m.patient; try{ x=await api('apiCentralPerson',m.patient.PatientID); }catch(e){} $('admPerson').innerHTML=admPersonHtml(x,false); PK.mount('pk',x); $('pkDup').innerHTML=''; toast('ใช้ผู้ป่วยเดิมจากเวชระเบียนกลาง ตรวจข้อมูลแล้วกดบันทึก'); }
@@ -1552,7 +1552,7 @@ async function saveAdmit(confirmLate, force){
   setBusy(b,true);
   try{
     const d=await api(ref?'apiReceiveReferral':'apiAdmit',p);
-    closeModal(); toast(ref?'รับงานและรับเข้าโปรแกรมแล้ว '+d.file.episode.EpisodeNo:'รับเข้าโปรแกรมแล้ว '+d.file.episode.EpisodeNo); if(d.warn) toast(d.warn,true); S.list=null;
+    closeModal(); toast(ref?'รับทราบและรับเข้าโปรแกรมแล้ว '+d.file.episode.EpisodeNo:'รับเข้าโปรแกรมแล้ว '+d.file.episode.EpisodeNo); if(d.warn) toast(d.warn,true); S.list=null;
     if(ref){ S.inbox=null; refreshInboxCount(); }
     showFile(d.file,ref?'inbox':'registry');
   }catch(e){
@@ -1577,9 +1577,9 @@ function drawInbox(){
       ${(r.InternalForm||{}).disease?`<dt>โรค</dt><dd>${esc(r.InternalForm.disease)}</dd>`:''}<dt>ปัญหา / ความต้องการ</dt><dd>${esc(r.ReferralReason||'-')}</dd>${r.PatientPhone?`<dt>โทรศัพท์</dt><dd>${esc(r.PatientPhone)}</dd>`:''}${r.Community?`<dt>ชุมชน</dt><dd>${esc(r.Community)}</dd>`:''}</dl>
       <div class="actions" style="margin-top:10px">${r.linked?`<span class="chip tone-success">รับเข้าระบบแล้ว ${esc(r.linked.EpisodeNo)}</span><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="openFile('${esc(r.linked.EpisodeID)}','inbox')">เปิดแฟ้ม</button><span class="muted small">ส่งผลกลับเมื่อบันทึกประเมินแรกรับ</span>`
         :(can('add')?`<button class="phc-btn phc-btn--sm" onclick="receiveRef('${esc(r.ReferralID)}')">📥 รับเข้าระบบ IMC</button>`:'')}${!r.linked&&r.active?`<span class="chip tone-warning">มีรอบเปิดอยู่ ${esc(r.active.EpisodeNo)}</span>`:''}</div></div></div>`;
-  $('content').innerHTML=`<div class="page-head"><div><h2>รับจากระบบส่งต่อ</h2><p>ใบส่งต่อที่ส่งถึงกลุ่มงาน${esc(S.inbox.toWorkGroup||'กายภาพ')} สถานะ รอรับงาน / รับงานแล้ว / กำลังดำเนินการ · ตรวจล่าสุด ${esc(thDateTime(S.inbox.at))}</p></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>รับจากระบบส่งต่อ</h2><p>ใบส่งต่อที่ส่งถึงกลุ่มงาน${esc(S.inbox.toWorkGroup||'กายภาพ')} สถานะ รอรับทราบ / รับทราบ · ตรวจล่าสุด ${esc(thDateTime(S.inbox.at))}</p></div>
     <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="renderInbox()">🔄 โหลดใหม่</button></div></div>
-    <div class="alert-row i" style="margin-bottom:12px">กด "รับเข้าระบบ IMC" = รับงานในระบบส่งต่อกลาง + เปิดรอบการดูแล · เมื่อบันทึก <b>ประเมินแรกรับ</b> ระบบส่งผลกลับให้กลุ่มงานผู้ส่งอัตโนมัติ</div>
+    <div class="alert-row i" style="margin-bottom:12px">กด "รับเข้าระบบ IMC" = กดรับทราบในระบบส่งต่อกลาง + เปิดรอบการดูแล · เมื่อบันทึก <b>ประเมินแรกรับ</b> ระบบส่งผลกลับให้กลุ่มงานผู้ส่งอัตโนมัติ</div>
     <h3 class="sub">รอรับเข้าระบบ (${esc(wait.length)})</h3>${wait.length?wait.map(card).join(''):'<div class="card empty">ไม่มีรายการรอรับ</div>'}
     ${done.length?`<h3 class="sub">รับเข้าระบบแล้ว รอบันทึกประเมินแรกรับ (${esc(done.length)})</h3>${done.map(card).join('')}`:''}`;
 }
@@ -1872,15 +1872,16 @@ async function sendRefer(){
 }
 
 /* ---------- follow ---------- */
-const FOLLOW_TABS = [['all','ทั้งหมดที่ต้องติดตาม'],['APPT_OVERDUE','เลยวันนัด'],['APPT_TODAY','นัดวันนี้'],['NO_ADMIT','ยังไม่ประเมินแรกรับ'],['END','ใกล้ครบ / เกินกำหนด'],['BI_DROP','BI ลดลง'],['NO_APPT','ยังไม่นัด'],['REFER_RESULT','ส่งผลกลับไม่สำเร็จ']];
+const FOLLOW_TABS = [['all','ทั้งหมดที่ต้องติดตาม'],['APPT_OVERDUE','เลยวันนัด'],['APPT_TODAY','นัดวันนี้'],['WEEK','นัดใน 7 วัน'],['NO_ADMIT','ยังไม่ประเมินแรกรับ'],['END','ใกล้ครบ / เกินกำหนด'],['BI_DROP','BI ลดลง'],['NO_APPT','ยังไม่นัด'],['REFER_RESULT','ส่งผลกลับไม่สำเร็จ']];
 async function renderFollow(){
   if(!S.follow) loading('กำลังโหลด…');
   try{ S.follow=await api('apiFollowList'); }catch(e){ if(!S.follow){ errBox(e); return; } toast(e.message,true); }
   if(S.page!=='follow') return;
   drawFollow();
 }
-function fMatch(r,t){ if(t==='all') return r.flags.length>0; if(t==='END') return r.flags.some(f=>f.code==='NEAR_END'||f.code==='PAST_END'); return r.flags.some(f=>f.code===t); }
-function followRows(){ const q=norm(S.ff.q); return S.follow.rows.filter(r=>fMatch(r,S.followTab)&&(!q||norm(r.FullName+r.HN+r.EpisodeNo+r.CommunityName).indexOf(q)>=0)); }
+function fMatch(r,t){ if(t==='all') return r.flags.length>0; if(t==='WEEK'){ const n=r.NextAppt?daysBetween(S.follow.today,r.NextAppt):-1; return n>=0&&n<=7; }   /* 28/12/2569 ย้ายมาจากหน้าภาพรวม */
+  if(t==='END') return r.flags.some(f=>f.code==='NEAR_END'||f.code==='PAST_END'); return r.flags.some(f=>f.code===t); }
+function followRows(){ const q=norm(S.ff.q), a=S.follow.rows.filter(r=>fMatch(r,S.followTab)&&(!q||norm(r.FullName+r.HN+r.EpisodeNo+r.CommunityName).indexOf(q)>=0)); return S.followTab==='WEEK'?a.sort((x,y)=>x.NextAppt.localeCompare(y.NextAppt)):a; }
 function drawFollow(){
   const all=S.follow.rows, rows=followRows();
   $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>ผู้ป่วยที่อยู่ในการดูแล ${esc(all.length)} ราย · ข้อมูล ณ ${esc(thDate(S.follow.today,true))}</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨️ พิมพ์รายชื่อ</button></div></div>
@@ -2005,5 +2006,7 @@ window.goGateway = function () { try { if ('imc1.session') sessionStorage.remove
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'imc', page: 'dashboard', land: 'registry', dash: 1 };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>

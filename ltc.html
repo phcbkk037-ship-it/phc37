@@ -2032,7 +2032,7 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
               <div class="field"><label for="referInMode">แสดง</label><select class="select" id="referInMode" onchange="renderReferInbox()"><option value="todo">ยังไม่รับเข้า LTC</option><option value="linked">รับเข้าแล้ว</option><option value="all">ทั้งหมด</option></select></div>
               <button class="btn primary" onclick="loadReferInbox()">↻ โหลดใบส่งต่อ</button><span class="ops-generated" id="referInGeneratedAt"></span>
             </div>
-            <p class="refer-note">ใบส่งต่อที่ส่งถึงกลุ่มงานเยี่ยมบ้าน (จาก NCDs, IMC, ระบบส่งต่อกลาง ฯลฯ) · กด "รับเข้า" เพื่อเปิดเคสใหม่หรือเชื่อมกับเคสเดิม ระบบจะรับงานในระบบส่งต่อกลางให้</p>
+            <p class="refer-note">ใบส่งต่อที่ส่งถึงกลุ่มงานเยี่ยมบ้าน (จาก NCDs, IMC, ระบบส่งต่อกลาง ฯลฯ) · กด "รับเข้า" เพื่อเปิดเคสใหม่หรือเชื่อมกับเคสเดิม ระบบจะกดรับทราบในระบบส่งต่อกลางให้</p>
             <div class="referral-work-list" id="referInList"><div class="empty">กด “โหลดใบส่งต่อ”</div></div>
           </section>
         </div>
@@ -2042,7 +2042,7 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
           <div class="referral-work-toolbar">
             <div class="field"><label>ค้นหา</label><input class="input" id="referralKeyword" placeholder="ชื่อ HN เลขส่งต่อ ปลายทาง หรือเหตุผล" onkeydown="if(event.key==='Enter')loadOperationalReferrals()"></div>
             <div class="field"><label>ชุมชน</label><select class="select" id="referralCommunity"></select></div>
-            <div class="field"><label>สถานะ</label><select class="select" id="referralStatus"><option value="all">ทั้งหมด</option><option value="sent">ส่งแล้ว</option><option value="accepted">รับงานแล้ว</option><option value="in_progress">กำลังดำเนินการ</option><option value="completed">เสร็จแล้ว</option><option value="returned">ส่งกลับแล้ว</option><option value="pulled_back">รับผลกลับแล้ว</option><option value="cancelled">ยกเลิก</option></select></div>
+            <div class="field"><label>สถานะ</label><select class="select" id="referralStatus"><option value="all">ทั้งหมด</option><option value="sent">รอรับทราบ</option><option value="accepted">รับทราบ</option><option value="completed">เสร็จแล้ว</option><option value="returned">ส่งกลับแล้ว</option><option value="pulled_back">รับผลกลับแล้ว</option><option value="cancelled">ยกเลิก</option></select></div>
             <div class="field"><label>ตั้งแต่วันที่</label><div class="date-input-wrap"><input class="input" id="referralStartDate" readonly><button class="btn calendar-btn" type="button" onclick="openBuddhistDatePicker('referralStartDate')">📅</button></div></div>
             <div class="field"><label>ถึงวันที่</label><div class="date-input-wrap"><input class="input" id="referralEndDate" readonly><button class="btn calendar-btn" type="button" onclick="openBuddhistDatePicker('referralEndDate')">📅</button></div></div>
             <button class="btn primary" onclick="loadOperationalReferrals()">แสดงรายการ</button>
@@ -2896,7 +2896,7 @@ function renderDashboard(r){
   renderHHCCompliance(r.homeHealthCare||{});
   $('dashboardVisitSummary').innerHTML=[opsSummaryChip('นัดทั้งหมด',a.total),opsSummaryChip('วันนี้',a.dueToday),opsSummaryChip('ใกล้กำหนด',a.upcoming),opsSummaryChip('เกินกำหนด',a.overdue),opsSummaryChip('กำลังเยี่ยม',a.inProgress),opsSummaryChip('บันทึกผล',a.completed)].join('');
   $('dashboardPlanSummary').innerHTML=[opsSummaryChip('แผนทั้งหมด',ps.total),opsSummaryChip('รอยืนยัน',ps.draft),opsSummaryChip('ยืนยันแล้ว',ps.confirmed),opsSummaryChip('กำลังดำเนินการ',ps.inProgress),opsSummaryChip('เสร็จทั้งหมด',ps.completed),opsSummaryChip('เสร็จบางส่วน',ps.partialCompleted)].join('');
-  $('dashboardReferralSummary').innerHTML=[opsSummaryChip('ส่งในช่วง',rf.total),opsSummaryChip('ส่งแล้ว',rf.sent),opsSummaryChip('รับงานแล้ว',rf.accepted),opsSummaryChip('กำลังดำเนินการ',rf.inProgress),opsSummaryChip('รับผลกลับ',rf.pulledBack),opsSummaryChip('รอผล',rf.waitingResult)].join('');
+  $('dashboardReferralSummary').innerHTML=[opsSummaryChip('ส่งในช่วง',rf.total),opsSummaryChip('ส่งแล้ว',rf.sent),opsSummaryChip('รับทราบ',(Number(rf.accepted)||0)+(Number(rf.inProgress)||0)),opsSummaryChip('รับผลกลับ',rf.pulledBack),opsSummaryChip('รอผล',rf.waitingResult)].join('');
   renderDashboardActions(r.actions||[]);renderDashboardDaily(r.daily||[]);renderDashboardCommunities(r.communities||[]);renderDashboardStaff(r.staff||[]);fillDashboardStaffOptions(r.staffOptions||[])
 }
 function hhcStatusBadge(row){const status=row.TargetStatus||row.Status||'no_group',label=row.TargetStatusTH||row.StatusTH||'-';return '<span class="hhc-status '+esc(status)+'">'+esc(label)+'</span>'}
@@ -3289,7 +3289,7 @@ function renderVisits(rows){
 }
 function referralStatusLabel(value){
   const key=String(value||'').toLowerCase();
-  const map={not_sent:'ไม่มีการส่งต่อ',pending_send:'รอส่งต่อ',send_failed:'ส่งไม่สำเร็จ',sent:'ส่งต่อแล้ว / รอรับงาน',accepted:'รับงานแล้ว',in_progress:'กำลังดำเนินการ',completed:'เสร็จสิ้น',returned:'ส่งกลับ',cancelled:'ยกเลิก',pulled_back:'ดึงผลกลับแล้ว'};
+  const map={not_sent:'ไม่มีการส่งต่อ',pending_send:'รอส่งต่อ',send_failed:'ส่งไม่สำเร็จ',sent:'ส่งต่อแล้ว / รอรับทราบ',accepted:'รับทราบ',in_progress:'รับทราบ',completed:'เสร็จสิ้น',returned:'ส่งกลับ',cancelled:'ยกเลิก',pulled_back:'ดึงผลกลับแล้ว'};
   return map[key]||value||'-';
 }
 function referralStatusBadge(referral){
@@ -3459,12 +3459,12 @@ function renderReferInbox(){
 }
 async function linkIncomingToCase(i){
   const x=(state.referInbox||[])[i];if(!x||!x.match)return;
-  const ok=await showConfirmDialog({title:'รับใบส่งต่อเข้า LTC',message:'รับใบ '+(x.ReferralSN||'')+' เข้าเคส '+(x.match.CaseSN||'')+' ('+(x.match.PatientName||'')+')\nระบบจะกด "รับงาน" ในระบบส่งต่อกลางให้',icon:'📥',tone:'warn',confirmText:'รับเข้า'});
+  const ok=await showConfirmDialog({title:'รับใบส่งต่อเข้า LTC',message:'รับใบ '+(x.ReferralSN||'')+' เข้าเคส '+(x.match.CaseSN||'')+' ('+(x.match.PatientName||'')+')\nระบบจะกด "รับทราบ" ในระบบส่งต่อกลางให้',icon:'📥',tone:'warn',confirmText:'รับเข้า'});
   if(!ok)return;
   await referLinkCall(x,x.match.CaseID,true)
 }
 async function referLinkCall(x,caseID,open){
-  setLoading(true,'กำลังรับงานในระบบส่งต่อกลาง...');
+  setLoading(true,'กำลังกดรับทราบในระบบส่งต่อกลาง...');
   try{const r=await run('ltcUiLinkIncomingReferral',[state.sessionToken,{ReferralID:x.ReferralID,ReferralSN:x.ReferralSN,CaseID:caseID,FromWorkGroup:x.FromWorkGroup,FromUserName:x.FromUserName,ReferralReason:x.ReferralReason,ReferralTitle:x.ReferralTitle,Priority:x.Priority,SourceApp:x.SourceApp}]);
     if(!isOk(r))throw new Error(r&&r.message||'รับเข้าไม่สำเร็จ');toast(r.message||'รับเข้าแล้ว');state.referInbox=null;if(open)await openCase(caseID,{skipDirtyGuard:true});return true}
   catch(e){toast(e.message||String(e),'err');return false}finally{setLoading(false)}
@@ -3480,7 +3480,7 @@ function renderIncomingBanner(){
   let el=$('incomingReferralBanner');const x=state.incomingReferral;
   if(!x){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='incomingReferralBanner';el.className='incoming-banner';const page=$('page-newcase');const head=page&&page.querySelector('.page-head');if(head)head.insertAdjacentElement('afterend',el);else if(page)page.prepend(el)}
-  el.innerHTML='📥 <b>รับจากใบส่งต่อ '+esc(x.ReferralSN||'')+'</b> · จาก '+esc(x.FromWorkGroup||'-')+(x.IsAdvanced?' · ขั้นสูง (LTC) ระบบเติมข้อมูลให้':'')+'<br><span>'+esc(x.ReferralReason||'')+'</span><br><small>เปิดเคสสำเร็จแล้ว ระบบจะกดรับงานในระบบส่งต่อกลางให้อัตโนมัติ</small> <button class="btn small" onclick="cancelIncomingReferral()">ยกเลิกการรับ</button>'
+  el.innerHTML='📥 <b>รับจากใบส่งต่อ '+esc(x.ReferralSN||'')+'</b> · จาก '+esc(x.FromWorkGroup||'-')+(x.IsAdvanced?' · ขั้นสูง (LTC) ระบบเติมข้อมูลให้':'')+'<br><span>'+esc(x.ReferralReason||'')+'</span><br><small>เปิดเคสสำเร็จแล้ว ระบบจะกดรับทราบในระบบส่งต่อกลางให้อัตโนมัติ</small> <button class="btn small" onclick="cancelIncomingReferral()">ยกเลิกการรับ</button>'
 }
 function cancelIncomingReferral(){state.incomingReferral=null;renderIncomingBanner()}
 function applyIncomingPrefill(){
@@ -4637,7 +4637,7 @@ async function loadOperationalReferrals(){
     }
   }finally{ltcListBusy_('referralWorkList',false)}
 }
-function renderOperationalReferrals(r){const s=r.summary||{};$('referralKpis').innerHTML=[['ทั้งหมด',s.total],['รอติดตาม',s.waiting],['กำลังดำเนินการ',s.inProgress],['เสร็จแล้ว',s.completed],['รับผลกลับ',s.pulledBack],['เกินระยะติดตาม',s.overdue]].map(x=>'<div class="referral-kpi"><span>'+esc(x[0])+'</span><b>'+Number(x[1]||0).toLocaleString('th-TH')+'</b></div>').join('');const rows=r.rows||[],box=$('referralWorkList');if(!rows.length){box.innerHTML='<div class="empty">ไม่พบงานส่งต่อตามตัวกรอง</div>';return}box.innerHTML=rows.map((x,i)=>'<article class="referral-work-card'+(x.ResultReady?' result-ready':'')+'"><div class="referral-work-head"><div><div class="referral-work-title">'+esc(x.PatientName||'-')+' · '+esc(x.ReferralCenterSN||'ยังไม่มีเลขส่งต่อ')+(x.ResultReady?' <span class="badge completed">ผลพร้อมรับกลับ</span>':'')+'</div><div class="referral-work-meta">'+esc(x.CaseSN||'')+' · HN '+esc(x.HN||'-')+' · '+esc(x.CommunityName||'-')+'<br>ส่งไป '+esc(x.ToWorkGroup||'-')+' · '+esc(x.ReferralReason||'-')+'<br>ส่งเมื่อ '+esc(x.SentAtBE||'-')+(x.WaitingDays?' · รอ '+Number(x.WaitingDays)+' วัน':'')+'</div></div>'+referralStatusBadge(x)+'</div><div class="referral-work-actions"><button class="btn small" onclick="openCase(\''+esc(x.CaseID)+'\')">เปิดเคส</button><button class="btn small" onclick="syncOperationalReferral('+i+')">ตรวจสถานะ</button>'+(x.ResultSummary?'<button class="btn small success" onclick="viewOperationalReferralResult('+i+')">ดูผล</button>':'')+'</div></article>').join('')}
+function renderOperationalReferrals(r){const s=r.summary||{};$('referralKpis').innerHTML=[['ทั้งหมด',s.total],['รอติดตาม',s.waiting],['รับทราบ',s.inProgress],['เสร็จแล้ว',s.completed],['รับผลกลับ',s.pulledBack],['เกินระยะติดตาม',s.overdue]].map(x=>'<div class="referral-kpi"><span>'+esc(x[0])+'</span><b>'+Number(x[1]||0).toLocaleString('th-TH')+'</b></div>').join('');const rows=r.rows||[],box=$('referralWorkList');if(!rows.length){box.innerHTML='<div class="empty">ไม่พบงานส่งต่อตามตัวกรอง</div>';return}box.innerHTML=rows.map((x,i)=>'<article class="referral-work-card'+(x.ResultReady?' result-ready':'')+'"><div class="referral-work-head"><div><div class="referral-work-title">'+esc(x.PatientName||'-')+' · '+esc(x.ReferralCenterSN||'ยังไม่มีเลขส่งต่อ')+(x.ResultReady?' <span class="badge completed">ผลพร้อมรับกลับ</span>':'')+'</div><div class="referral-work-meta">'+esc(x.CaseSN||'')+' · HN '+esc(x.HN||'-')+' · '+esc(x.CommunityName||'-')+'<br>ส่งไป '+esc(x.ToWorkGroup||'-')+' · '+esc(x.ReferralReason||'-')+'<br>ส่งเมื่อ '+esc(x.SentAtBE||'-')+(x.WaitingDays?' · รอ '+Number(x.WaitingDays)+' วัน':'')+'</div></div>'+referralStatusBadge(x)+'</div><div class="referral-work-actions"><button class="btn small" onclick="openCase(\''+esc(x.CaseID)+'\')">เปิดเคส</button><button class="btn small" onclick="syncOperationalReferral('+i+')">ตรวจสถานะ</button>'+(x.ResultSummary?'<button class="btn small success" onclick="viewOperationalReferralResult('+i+')">ดูผล</button>':'')+'</div></article>').join('')}
 async function syncOperationalReferrals(){setLoading(true,'กำลังตรวจรายการส่งต่อที่ยังดำเนินการ...');try{const r=await run('ltcUiSyncOpenReferrals',[state.sessionToken,50]);requireOkResponse(r,'ตรวจสถานะไม่สำเร็จ');toast((r.message||'ตรวจสถานะแล้ว')+(Number(r.changed||0)?' · อัปเดต '+Number(r.changed)+' รายการ':''),'ok');await loadOperationalReferrals()}catch(e){toast(errorText(e,'ตรวจสถานะไม่สำเร็จ'),'err')}finally{setLoading(false)}}
 async function syncOperationalReferral(index){const x=(state.operationalReferrals||[])[index];if(!x)return;setLoading(true,'กำลังตรวจสถานะรายการส่งต่อ...');try{const r=await run('ltcUiSyncReferral',[state.sessionToken,x.LTCReferralID]);requireOkResponse(r,'ตรวจสถานะไม่สำเร็จ');toast(r.message||'ตรวจสถานะแล้ว','ok');await loadOperationalReferrals()}catch(e){toast(errorText(e,'ตรวจสถานะไม่สำเร็จ'),'err')}finally{setLoading(false)}}
 async function viewOperationalReferralResult(index){

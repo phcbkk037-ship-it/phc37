@@ -1244,7 +1244,7 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
     <nav class="nav" id="nav">
       <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
-      <button type="button" data-page="dashboard"><span class="ico">🏠</span>ภาพรวม<span class="count hidden" id="cntDash"></span></button>
+      <button type="button" data-page="dashboard"><span class="ico">🏠</span>งานวันนี้<span class="count hidden" id="cntDash"></span></button>
       <button type="button" data-page="patients"><span class="ico">👥</span>ทะเบียนผู้ป่วย</button>
       <button type="button" data-page="labs"><span class="ico">🧪</span>ผลตรวจเลือด</button>
       <button type="button" data-page="meds"><span class="ico">💊</span>การรักษาและรับยา</button>
@@ -1258,7 +1258,7 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
   </aside>
   <div class="backdrop" id="backdrop" onclick="toggleSide(false)"></div>
   <main class="main">
-    <header class="topbar"><button class="hamb" type="button" onclick="toggleSide(true)" aria-label="เมนู">☰</button><h1 id="pageTitle">ภาพรวม</h1></header>
+    <header class="topbar"><button class="hamb" type="button" onclick="toggleSide(true)" aria-label="เมนู">☰</button><h1 id="pageTitle">งานวันนี้</h1></header>
     <div class="content" id="content"></div>
   </main>
 </div>
@@ -1271,7 +1271,7 @@ const S = { token:'pwa', user:null, lookups:{}, regimens:[], tests:[], text:{}, 
   plist:null, pf:{q:'',status:'',mine:false}, af:{from:'',to:'',status:'OPEN',type:'',q:''}, lf:{status:''}, mf:{q:''}, setTab:'lookups', settings:null, comms:null, pkLists:null, add:null };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const TITLES = {dashboard:'ภาพรวม',patients:'ทะเบียนผู้ป่วย',labs:'ผลตรวจเลือด',meds:'การรักษาและรับยา',appts:'นัดหมายและติดตาม',referrals:'ส่งต่อ',reports:'รายงาน',settings:'ตั้งค่า',file:'แฟ้มผู้ป่วย'};
+const TITLES = {dashboard:'งานวันนี้',patients:'ทะเบียนผู้ป่วย',labs:'ผลตรวจเลือด',meds:'การรักษาและรับยา',appts:'นัดหมายและติดตาม',referrals:'ส่งต่อ',reports:'รายงาน',settings:'ตั้งค่า',file:'แฟ้มผู้ป่วย'};
 const SEX_TH = {MALE:'ชาย',FEMALE:'หญิง'};
 const AP_TONE = {SCHEDULED:'info',CONFIRMED:'success',RESCHEDULED:'neutral',COMPLETED:'success',MISSED:'danger',FOLLOW_UP:'warning',CANCELLED:'neutral',CLOSED:'neutral'};
 const LAB_TONE = {WAITING:'neutral',PARTIAL:'info',COMPLETE:'success',FOLLOW_UP:'danger',CANCELLED:'neutral'};
@@ -1444,7 +1444,7 @@ function apTable(list, empty){ return `<div class="table-wrap"><table class="t">
 function drawDash(){
   const d=S.dash;
   const st=(t,n,i,link,tone)=>`<div class="stat ${link?'link':''} ${tone||''}" ${link?`onclick="${link}"`:''}><span>${esc(t)}</span><b>${esc(n)}</b><i>${esc(i||'')}</i></div>`;
-  $('content').innerHTML=`<div class="page-head"><div><h2>ภาพรวมผู้ป่วย</h2><p>${esc(S.user.isAdmin?'ผู้ป่วยทุกราย':'ผู้ป่วยที่คุณรับผิดชอบ')} · ${esc(thDate(todayKey(),true))}</p></div><div class="actions">${canEdit()?'<button class="phc-btn phc-btn--secondary" id="detBtn" onclick="detectMissed()">🔎 ตรวจขาดนัด</button>':''}${canAdd()?'<button class="phc-btn" onclick="apptForm()">➕ สร้างนัด</button>':''}</div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>งานวันนี้</h2><p>${esc(S.user.isAdmin?'ผู้ป่วยทุกราย':'ผู้ป่วยที่คุณรับผิดชอบ')} · ${esc(thDate(todayKey(),true))}</p></div><div class="actions">${canEdit()?'<button class="phc-btn phc-btn--secondary" id="detBtn" onclick="detectMissed()">🔎 ตรวจขาดนัด</button>':''}${canAdd()?'<button class="phc-btn" onclick="apptForm()">➕ สร้างนัด</button>':''}</div></div>
   ${lineBanner()}
   <div class="grid g4">${st('ผู้ป่วยในทะเบียน',d.patients,'เชื่อม LINE '+d.linked+' ราย',"go('patients')")}${st('นัดวันนี้',d.today.length,'ยังไม่ปิดรายการ',"S.af={from:todayKey(),to:todayKey(),status:'OPEN',type:'',q:''};go('appts')")}${st('นัด 7 วันข้างหน้า',d.week.length,'รอยืนยัน '+d.pending.length+' นัด',"S.af={from:todayKey(),to:addDaysKey(todayKey(),7),status:'OPEN',type:'',q:''};go('appts')")}${st('ขาดนัด / ต้องติดตาม',d.missed.length+d.overdue.length,d.overdue.length?'เลยวันยังไม่ตรวจ '+d.overdue.length:'',"S.af={from:'',to:'',status:'MISSED',type:'',q:''};go('appts')",(d.missed.length+d.overdue.length)?'bad':'good')}
   ${st('ผู้ป่วยขอเลื่อน/ยกเลิก',d.requests.length,'ผ่าน LINE',"S.af={from:'',to:'',status:'REQUEST',type:'',q:''};go('appts')",d.requests.length?'bad':'')}${st('Lab ต้องติดตาม',d.labsFollow.length,'ค่าผิดปกติ',"S.lf={status:'FOLLOW_UP'};go('labs')",d.labsFollow.length?'bad':'good')}${st('Lab รอผล',d.labsWaiting.length,'รอผล / ได้ผลบางส่วน',"S.lf={status:''};go('labs')")}${st('LINE ของฉัน',S.line.linked?'เชื่อมแล้ว':'ยังไม่เชื่อม',S.line.lineName||'',"lineModal()",S.line.linked?'good':'')}</div>

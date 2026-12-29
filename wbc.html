@@ -939,6 +939,7 @@ table.t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .form-grid .full{grid-column:1/-1}
 .toast-box{position:fixed;right:16px;bottom:16px;z-index:400;display:grid;gap:8px}
 .toast-box .phc-toast.err{background:var(--phc-danger)}
+.appt-ahead{display:grid;gap:10px;margin-bottom:14px}.appt-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.appt-next>b{margin-right:4px}.appt-next button{display:flex;gap:10px;align-items:center;border:1px solid var(--phc-border);border-radius:10px;padding:8px 14px;background:#fff;cursor:pointer;min-height:44px;font:inherit}.appt-next button:hover{border-color:var(--phc-primary)}.appt-next span{font-size:14px;color:var(--phc-ink-2)}.appt-next .full{color:var(--phc-danger);font-weight:700}@media(max-width:560px){.appt-next>b{flex-basis:100%}.appt-next button{flex:1 1 100%;justify-content:space-between}}
 .pick{display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;border:1px solid var(--phc-border);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;width:100%}
 .pick:hover{border-color:var(--phc-primary);background:var(--phc-surface-2)}
 .pick b{display:block}
@@ -2208,11 +2209,19 @@ async function renderAppts(){
   if(S.page==='appts') drawAppts();
 }
 function weekMove(n){ S.weekOf=n===0?todayKey():addDays(S.week.from,n*7); renderAppts(); }
+/** 28/12/2569 ย้ายมาจากหน้าภาพรวม: วันที่ต้องตรวจนัด (เกินที่รับ / วันหยุด / ไม่ใช่วันคลินิก) + วันคลินิกถัดไป */
+function apptAheadHtml(W){
+  const badAll=W.badDays||[], bad=S.badAll?badAll:badAll.slice(0,3), next=W.nextDays||[]; if(!badAll.length&&!next.length) return '';
+  const jump=k=>`S.weekOf='${k}';renderAppts()`;
+  return `<div class="appt-ahead">${bad.length?`<div class="grid" style="gap:8px">${bad.map(b=>`<div class="alert-row d"><b>⚠️ ${esc(dayLabel(b.key))} นัด ${b.count} ราย</b><span>${esc(b.reason)}</span><button class="phc-btn phc-btn--secondary phc-btn--sm go" onclick="${jump(b.key)}">ดูวันนั้น</button></div>`).join('')}${badAll.length>3?`<button class="phc-btn phc-btn--ghost phc-btn--sm" style="justify-self:start" onclick="S.badAll=!S.badAll;drawAppts()">${S.badAll?'แสดง 3 วันแรก':'ดูวันที่ต้องตรวจนัดทั้งหมด '+badAll.length+' วัน'}</button>`:''}</div>`:''}
+    ${next.length?`<div class="appt-next"><b>วันคลินิกถัดไป</b>${next.map(x=>`<button type="button" onclick="${jump(x.key)}"><b>${esc(dayLabel(x.key))}</b><span class="${x.holiday||x.count>=x.capacity?'full':''}">${x.holiday?'วันหยุด: '+esc(x.holiday):'นัดแล้ว '+x.count+' / '+x.capacity}</span></button>`).join('')}</div>`:''}</div>`;
+}
 function drawAppts(){
   const W=S.week; if(!W) return;
   const show=W.days.filter(d=>d.clinicDay||d.rows.length);
   const total=W.days.reduce((s,d)=>s+d.rows.length,0);
   $('content').innerHTML=`<div class="page-head"><div><h2>นัดหมาย</h2><p>${esc(thDate(W.from))} – ${esc(thDate(W.to))} · ${total} นัด · วันละไม่เกิน ${W.capacity} ราย (ยกเว้นวันที่กำหนดเฉพาะ)</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="weekMove(-1)">‹ สัปดาห์ก่อน</button><button class="phc-btn phc-btn--ghost" onclick="weekMove(0)">สัปดาห์นี้</button><button class="phc-btn phc-btn--secondary" onclick="weekMove(1)">สัปดาห์ถัดไป ›</button><div class="date-box">${dateField('wkPick',S.weekOf)}</div></div></div>
+  ${apptAheadHtml(W)}
   ${show.map(d=>{ const vk=Object.keys(d.vaccines), past=d.key<W.today, came=d.rows.filter(r=>r.State==='ATTENDED').length;
     return `<div class="day-card ${d.holiday?'hol':''}"><div class="day-head"><h3>${esc(dayLabel(d.key))}${d.key===W.today?' · วันนี้':''}</h3>${d.holiday?chip('วันหยุด: '+d.holiday,'danger'):''}${!d.clinicDay?chip('ไม่ใช่วันคลินิก','warning'):''}${d.capNote?chip('รับ '+d.capacity+' ราย: '+d.capNote,'warning'):''}<div class="cap">${prog(d.count,d.capacity)}<span>${d.count}/${d.capacity}</span></div>${past||d.key===W.today?`<span class="small muted">มาแล้ว ${came}</span>`:''}<div class="acts">${d.rows.length?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="printDay('${d.key}')">🖨️ พิมพ์รายชื่อ</button>`:''}${d.rows.length&&d.key>=W.today&&can('add')&&S.line&&S.line.linkReady?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="lineInviteDay('${d.key}')">📱 ใบ QR LINE</button>`:''}</div></div>
       ${vk.length?`<div class="prep"><span class="small b">เตรียมวัคซีน:</span>${vk.map(k=>`<span class="chip">${esc(k)} × ${d.vaccines[k]}</span>`).join('')}</div>`:''}
@@ -2844,5 +2853,7 @@ window.goGateway = function () { try { if ('wbc1.session') sessionStorage.remove
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script>window.PHC37_OV = { app: 'wbc', page: 'dashboard', land: 'registry', dash: 1 };</script>
+<script src="ovoff.js"></script>
 </body>
 </html>
