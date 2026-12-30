@@ -1165,7 +1165,7 @@ window.addEventListener('error',function(e){ try{ if(window.__eldBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"ELD1-1.2.4","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
+const BOOT = {"version":"ELD1-1.2.6","appName":"ระบบบันทึกข้อมูลผู้สูงอายุ","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, endReasons:[], fyOptions:[], list:null, listAt:0, comms:null,
   board:null, boardFy:0, boardTab:'all', follow:null, followTab:'open', report:null, reportFy:0, file:null, fileFy:0, fileTab:'summary', back:'registry',
   filters:{q:'',c:'',s:'ACTIVE',a:'',l:'',g:'',src:''}, bf:{q:'',c:''}, ff:{q:'',c:'',g:null} };
@@ -1368,7 +1368,13 @@ async function renderDashboard(fromCache){
  * registry
  * ===================================================================== */
 /** 1.2.5 แก้แถวของคนที่เพิ่งบันทึกในรายชื่อเดิม (Edge ส่ง row กลับ) แทนการโหลดรายชื่อทั้งหมดใหม่ · ไม่มี row (Edge รุ่นเก่า) = โหลดใหม่ตามเดิม */
-function patchListRow(row){ if(!S.list) return; const i=row&&row.ElderID?S.list.findIndex(x=>x.ElderID===row.ElderID):-1; if(i>=0) S.list[i]=row; else S.list=null; }
+function patchListRow(row){
+  if(!S.list) return; if(!row||!row.ElderID){ S.list=null; return; }
+  const i=S.list.findIndex(x=>x.ElderID===row.ElderID); if(i>=0) S.list[i]=row; else S.list.push(row);   // 30/12/2569 คนที่เพิ่งลงทะเบียน = เพิ่มแถว
+  S.list.sort((a,b)=>(a.Status===b.Status?0:(a.Status==='ACTIVE'?-1:1))||(a.CommunityName||'').localeCompare(b.CommunityName||'','th')||a.FullName.localeCompare(b.FullName,'th'));
+}
+/** 30/12/2569 หลังลงทะเบียน/แก้ไข: Edge 2.61.0 ส่งแถวเดียว (row) · รุ่นเก่าส่งรายชื่อทั้งหมด (list) */
+function useList(d){ if(d.list){ S.list=d.list; S.listAt=Date.now(); } else patchListRow(d.row); }
 async function loadList(force){
   if(!S.list||force||Date.now()-S.listAt>600000){ try{ S.list=await api('apiElders'); S.listAt=Date.now(); }catch(e){ if(!S.list){ errBox(e); return false; } toast(e.message,true); } }
   return true;
@@ -1445,13 +1451,14 @@ async function saveElder(id, isNew, force){
   const b=$('vSave'); setBusy(b,true);
   try{
     let d;
+    p.slim=1;
     if(id){ p.ElderID=id; p.Version=S.file&&S.file.elder.ElderID===id?S.file.elder.Version:''; d=await api('apiUpdateElder',p); toast(d.warn||'บันทึกข้อมูลแล้ว',!!d.warn); }
     else {
       d=await api('apiRegisterElder',p);
       if(d.duplicate){ S.dupRows=d.duplicate.matches||[]; $('pkDup').innerHTML=PK.dupHtml(d.duplicate,'dupPick',d.duplicate.canForceCreate?'dupConfirm':''); $('pkDup').scrollIntoView({block:'start'}); setBusy(b,false); return; }
       toast('ลงทะเบียน '+d.file.elder.FullName+' แล้ว ('+d.file.elder.ElderNo+')'); if(d.warn) toast(d.warn,true); api('apiDashboard').then(afterDash).catch(()=>{});
     }
-    S.list=d.list; S.listAt=Date.now(); closeModal(); S.board=null;
+    useList(d); closeModal(); S.board=null;
     showFile(d.file, 0, id?S.back:(S.page==='file'?S.back:S.page));
   }catch(e){ toast(e.message,true); setBusy(b,false); }
 }

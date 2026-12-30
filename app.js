@@ -1,5 +1,108 @@
-/* PHC37 PWA — app.js (PHC37-PWA-2.79.1 · 2.79.1 แบบสอบถาม: ไม่แสดงชื่อผู้ดูรายตำแหน่งให้ผู้ตอบ · 2.79.0 แบบสอบถาม: ข้อถามตำแหน่ง แจ้งผู้ตอบตรง ๆ ผลรายตำแหน่ง · 2.78.1 หน้าตอบแบบสอบถาม: หัวและแถบปุ่มล่างอยู่กับที่ · ตัวเลือกแบบเดียวกันทุกข้อ · 2.78.0 แบบสอบถามกลาง: ชุดยาว · เจ้าหน้าที่ตอบผ่าน QR ไม่ต้องเข้าสู่ระบบ · คะแนนรายหมวด · แก้ประโยคเอง · ขอให้ติดต่อกลับ · 2.77.0 งานส่งต่อแบบใหม่ (คอม 3 ช่อง · มือถือทีละราย) · ตัวเลขเพิ่มบนกระดานภาพรวม · 2.76.0 กระดานภาพรวม (ภาพรวมทุกระบบในหน้าเดียว) · ปิดหน้าภาพรวมเดิมได้เป็นรายระบบ · 2.75.0 งานส่งต่อแบบใหม่ · 2.74.0 มือถือแบบนิ่ง · อนิเมชันหน้าเข้าเว็บ · ปิดแจ้งเตือนรายระบบ · 2.73.0 ระบบดูแลสุขภาพที่บ้าน (HHC) · 2.72.0 ผ้าอ้อม: สถานะทั้งกลุ่ม · หน้าประชาชน dpr.html · บันทึกการรับ 2 ปุ่ม · ระบบส่งต่อ งานประเมินผ้าอ้อมทั้งชุด (Edge 2.52.0) · 2.71.0 สแกนใบเวชระเบียน · 2.70.0 NCDs HT 140/90 อยู่ในเกณฑ์ · HbA1c 6.5 / 7 · 2.69.0 NCDs กลุ่มสงสัยป่วย: ย้ายทะเบียนเมื่อยืนยันป่วย · 2.68.0 NCDs ผู้ป่วยที่ต้องติดตาม: 1 หัวข้อ = 1 เรื่อง แบ่ง 2 ระดับ · 2.67.0 NCDs คำแปลผลชุดเดียว + สถานะจาก 2 ครั้งล่าสุด · 2.66.0 เบิกพัสดุ + แจ้งซ่อม หน้าจอมือถือแบบใหม่ (A+C) · ผู้รับพัสดุเลือกตามกลุ่มงาน · สแกน QR ในระบบ · 2.65.0 อสส. ด้านที่ 1 ใส่คะแนนรวม (oss.html) · WBC วัคซีนย้อนหลังทั้งชุดตามช่วงอายุ (wbc.html 1.6.0) · ผู้สูงอายุต้องติดตามนับเป็นคน (eld.html) (Edge 2.46.0) · หน้าโหลดเส้นชีพจร ARV IC NCD เวชระเบียนออนไลน์ วัคซีน · ช่องเวลา 24 ชั่วโมง (thtime.js) · ผลประเมินของฉันบนมือถือ (svy.html 1.8.1) · 2.64.0 ระบบบันทึกเวลาสำรอง (att.html · attapp.js · att-sw.js · Edge 2.45.0) · 2.63.0 ระบบแบบสอบถามกลาง 1.8.0: อื่น ๆ (ระบุ) · แสดงข้อเมื่อ… · วันที่ · เบอร์โทรติดต่อกลับ · แจ้งเตือนตามจุดบริการ (svy.html · svy-run.js/css · notice.js) · 2.62.0 กล่องแจ้งเตือนโหลดรายการเต็มเมื่อเปิดกระดิ่ง (notice.js 1.8.0) · 2.61.0 แบบสอบถามรายห้อง (svy.html 1.7.0 · survey.html ?r= · notice.js 1.7.0) + ห้อง/หัวหน้ากลุ่มงาน (area.js 1.1.0) · 2.60.0 WBC1-1.5.0 (wbc.html): DSPM ลบช่วง/ข้อ · ช่วงทับกันได้ · วันครบกำหนดประเมินซ้ำกำหนดเอง · แก้ผลประเมินซ้ำ · 2.59.0 หน้าพื้นที่และผู้รับผิดชอบ (area.js) · ส่วนชุมชนในฟอร์มบุคลากรเป็นแบบดูอย่างเดียว · 2.58.0 ระบบควบคุมโรค cdc.html 1.2.0: ไม่ทราบวันเกิด → กรอกอายุแทน · ป้าย (ประมาณ) ต่อท้ายอายุ (Edge 2.37.0) · 2.57.0 ระบบผู้สูงอายุ eld.html 1.2.5: หลังบันทึกรายคนแก้แถวในรายชื่อเดิม ไม่โหลดรายชื่อทั้งหมดใหม่ · ปุ่มรีเฟรช (Edge 2.36.0) · 2.56.0 ลด egress: ระบบผู้สูงอายุ eld.html 1.2.4 ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของคนนั้น) · 2.55.0 คำนำหน้ากลาง prefix.js ทุกระบบ (21 คำ · อื่น ๆ พิมพ์เอง · ตั้งเพศให้) · omr.html 2.5.0 · omrs.html 2.4.0 · eld.html 1.2.3 แก้ช่องติ๊กวันเกิดโดยประมาณทับข้อความ (Edge 2.34.0) · 2.54.0 ระบบผู้สูงอายุ eld.html 1.2.2: วันเกิดโดยประมาณจากอายุ + ป้าย/ตัวกรองให้ยืนยัน (Edge 2.33.0) · 2.53.0 ระบบผู้สูงอายุ eld.html 1.2.1: ไฟล์วันเกิดจาก HOSxP (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) (Edge 2.32.0) · 2.52.0 ระบบผู้สูงอายุ eld.html 1.2.0: นำเข้าผลคัดกรองจาก Excel · ป้ายนำเข้า · ประเมินเต็มแทนผลนำเข้า (Edge 2.31.0 · ELD1-1.2.0) · 2.51.0 สถิติบริการออนไลน์ (ostat.js ใหม่ · omrs.html 2.3.0 · vac.html 1.4.0) · นับผู้เข้าชมเครื่อง/วัน (omr.html 2.4.0) · 2.50.0 omr.html 2.3.1 ลบข้อความหน้าคัดกรองไข้หวัดใหญ่ (ข้อมูลวัคซีน/หมายเหตุ/คำเตือน) · ข้อความใต้ QR LINE · คำแนะนำเลือกคลินิก · 2.49.0 จองไข้หวัดใหญ่: แบบคัดกรองก่อนจอง 7 ข้อ (omr.html) · ลิงก์ LINE OA + ป้ายคัดกรอง (vac.html 1.3.0) · 2.48.0 เวชระเบียนออนไลน์ (omr.html 2.3.0 · omrs.html 2.2.0): ทำเวชระเบียนล่วงหน้า · เลือกได้หลายคลินิก + ย่อยส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา · แตะคนที่ยังไม่กรอกแล้วกรอกได้เลย · แตะช่องที่ขาดไปช่องนั้นแล้วบันทึกกลับรายการ (Edge 2.29.0 · SQL 46) · 2.47.0 เอฟเฟกต์กลางทุกระบบ (fx.js): ปุ่มมีคลื่น · การ์ดลอย · ตัวเลขนับขึ้น · รายการไหลเข้า · ติ๊กถูกเมื่อบันทึกสำเร็จ · ปิดเองเมื่อเครื่องตั้งลดการเคลื่อนไหว · 2.46.0 ลดการใช้ข้อมูล: รายชื่อผู้ป่วย NCD โหลดครั้งเดียวแล้วค้นในเครื่อง (10 นาที · บันทึกแล้วโหลดใหม่ · ปุ่ม ↻) (ncd.html) · ทะเบียน WBC ค้นในเครื่อง + ลงทะเบียนเด็กใหม่ส่งกลับเฉพาะรหัส (wbc.html) · 2.45.0 ตัวเลือกที่อยู่กลาง จังหวัด → เขต/อำเภอ → แขวง/ตำบล + เติมรหัสไปรษณีย์ + ค้นจากรหัสไปรษณีย์ (geoaddr.js · geo/zip.json) ในเวชระเบียนกลาง + Patient Kit 11 ระบบ + SCR + LTC ฟอร์มบ้าน · CNR ใช้ตัวเลือกกลางแทนรายการแขวงเดิม · 2.44.1 ตัวสร้างแบบสอบถาม: เรียงขั้นใหม่ ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ (svy.html) · 2.44.0 แบบสอบถาม UI รอบ 4: รอฉันตอบ · ประเมินรายบุคคล (ดาวเด่น · เทียบช่วงก่อน · ตารางคะแนน · โหมดนำเสนอ) · ผลประเมินของฉัน (svy.html) · 2.43.0 แบบสอบถาม UI รอบ 3: ตัวสร้าง 5 ขั้น + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสด (svy.html · svy-run.js) · 2.42.0 ระบบสำรวจลูกน้ำ: ชุมชนไม่จัดตั้งผูกรายชื่อ อสส. ได้ · เจริญพัฒนาถาวร (แก้ชื่อ) · ประเภทชุมชนใส่อัตโนมัติ (lvs.html · vol.html) · หน้า อสส. แตะเลือกบ้านเลขที่เดิม (vol.html) · 2.41.0 แบบสอบถาม UI รอบ 2: หน้าสรุปผลใหม่ (ช่วงเวลา · เทียบช่วงก่อน · อันดับรายข้อ · ความคิดเห็น · แนวโน้มรายเดือน) + โหมดนำเสนอเต็มจอ (svy.html) · 2.40.0 แบบสอบถาม UI แนว ข รอบ 1: หน้ารายการการ์ด + กล่องสรุป + คะแนนบนการ์ด · มือถือเมนูล่าง (svy.html) · 2.39.0 วันที่ พ.ศ. ที่ตกหล่น: ช่องเปิดรับ/ปิดรับแบบสอบถาม (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคล · วันที่สร้างตามเวลาไทย (svy.html) · ไฟล์ส่งออก CDC R1/R3 (cdc.html) · 2.38.0 แบบสอบถาม: QR สำหรับเจ้าหน้าที่ (?open=svy&s=…) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 2.37.1 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 2.37.0 แบบสอบถาม: ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 2.36.0 LTC บันทึกการเยี่ยมแบบใหม่ (ltc_visit2.js) · 2.35.0 วันที่รอบ 4: ระบบลูกที่เหลือทั้งหมด · thdate 1.2.0 (LTC/SCR ตัดวินาทีตอนแสดงผล) · 2.34.0 วันที่รอบ 3: NCD · LTC · WBC · ระบบส่งต่อกลาง · thdate 1.1.0 · 2.33.0 วันที่รอบ 2: ช่องวันหยุดศูนย์แจ้งเตือนใช้ปฏิทินไทย · ชิปกำหนดในกระดิ่ง · 2.32.0 วันที่ dd/mm/yyyy พ.ศ. รอบ 1: ตัวจัดรูปแบบกลาง (fmtTime · ปฏิทิน th-date) + เวชระเบียนออนไลน์ + ระบบวัคซีน · thdate.js ใหม่ · 2.31.0 วันปิดรับจองวัคซีน + ปุ่มวันหยุด 2570 + ยกเลิกจองโดยเจ้าหน้าที่ (vac.html) · ติดตามสถานะรวมด้วยเลขบัตร (omr.html) · 2.30.2 omr.html: หน้าแรกเหลือคำถาม + ติดตามสถานะ · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุป · 2.30.1 หน้าประชาชน: ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ปุ่มกลับหน้าหลักในเวชระเบียนออนไลน์/ระบบวัคซีน · 2.30.0 เวชระเบียนออนไลน์ v3 (หน้าประชาชน + กระดานเจ้าหน้าที่ใหม่) + ระบบวัคซีน คลัง+จอง (เมนู vaccine · vac.html) · 2.29.0 แบบสอบถามกลาง: ธีมตามกลุ่มงาน 9 แบบ + ประเมินเจ้าหน้าที่รายบุคคล (QR รายคน) · 2.28.2 หน้าประชาชน: ข้อความเวชระเบียนออนไลน์ + เลขติดตามตัวเลข 6 หลัก · 2.28.1 หน้าเจ้าหน้าที่เวชระเบียนออนไลน์ตาม UI Kit (เมนูข้าง เต็มจอ วันที่ พ.ศ.) · 2.28.0 เวชระเบียนออนไลน์: หน้าประชาชน omr.html + หน้าเจ้าหน้าที่ (เมนู online_mr) · 2.27.4 ศูนย์แจ้งเตือนรอบ 4: อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม · 2.27.3 ศูนย์แจ้งเตือนรอบ 3: NCD / ผ้าอ้อม / IMC · 2.27.2 ศูนย์แจ้งเตือนรอบ 2: LTC / IC / WBC / ARV เข้าศูนย์กลาง · LTC ใช้กระดิ่งกลาง (ซ่อนกระดิ่งในระบบ) · เปิดเคสตรงจากแจ้งเตือน · 2.27.1 หน้าหลักเหลือแถบ "งานรอดำเนินการ" บรรทัดเดียว · กระดิ่งแบ่งแท็บ · เปิดแจ้งเตือนครั้งเดียวต่อคนต่อเครื่อง · 2.27.0 ศูนย์แจ้งเตือนกลาง: แผงสิ่งที่รอคุณบนหน้าหลัก · แจ้งเตือนเด้งในเครื่อง · เปิดจากแจ้งเตือน (?open=notice) · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
-var PHC37_APP_VERSION = '2.79.1';
+/* PHC37 PWA — app.js (PHC37-PWA-2.81.0 · 2.81.0 ฐานกลางการอ่านข้อมูล: ทุกระบบขอเฉพาะแถวที่เปลี่ยน (จำในหน้า ไม่เก็บลงเครื่อง) · 2.80.0 ลด egress: ผู้สูงอายุ อสส. ผ้าอ้อม แก้แถวเดียวในรายชื่อหลังบันทึก · 2.79.1 แบบสอบถาม: ไม่แสดงชื่อผู้ดูรายตำแหน่งให้ผู้ตอบ · 2.79.0 แบบสอบถาม: ข้อถามตำแหน่ง แจ้งผู้ตอบตรง ๆ ผลรายตำแหน่ง · 2.78.1 หน้าตอบแบบสอบถาม: หัวและแถบปุ่มล่างอยู่กับที่ · ตัวเลือกแบบเดียวกันทุกข้อ · 2.78.0 แบบสอบถามกลาง: ชุดยาว · เจ้าหน้าที่ตอบผ่าน QR ไม่ต้องเข้าสู่ระบบ · คะแนนรายหมวด · แก้ประโยคเอง · ขอให้ติดต่อกลับ · 2.77.0 งานส่งต่อแบบใหม่ (คอม 3 ช่อง · มือถือทีละราย) · ตัวเลขเพิ่มบนกระดานภาพรวม · 2.76.0 กระดานภาพรวม (ภาพรวมทุกระบบในหน้าเดียว) · ปิดหน้าภาพรวมเดิมได้เป็นรายระบบ · 2.75.0 งานส่งต่อแบบใหม่ · 2.74.0 มือถือแบบนิ่ง · อนิเมชันหน้าเข้าเว็บ · ปิดแจ้งเตือนรายระบบ · 2.73.0 ระบบดูแลสุขภาพที่บ้าน (HHC) · 2.72.0 ผ้าอ้อม: สถานะทั้งกลุ่ม · หน้าประชาชน dpr.html · บันทึกการรับ 2 ปุ่ม · ระบบส่งต่อ งานประเมินผ้าอ้อมทั้งชุด (Edge 2.52.0) · 2.71.0 สแกนใบเวชระเบียน · 2.70.0 NCDs HT 140/90 อยู่ในเกณฑ์ · HbA1c 6.5 / 7 · 2.69.0 NCDs กลุ่มสงสัยป่วย: ย้ายทะเบียนเมื่อยืนยันป่วย · 2.68.0 NCDs ผู้ป่วยที่ต้องติดตาม: 1 หัวข้อ = 1 เรื่อง แบ่ง 2 ระดับ · 2.67.0 NCDs คำแปลผลชุดเดียว + สถานะจาก 2 ครั้งล่าสุด · 2.66.0 เบิกพัสดุ + แจ้งซ่อม หน้าจอมือถือแบบใหม่ (A+C) · ผู้รับพัสดุเลือกตามกลุ่มงาน · สแกน QR ในระบบ · 2.65.0 อสส. ด้านที่ 1 ใส่คะแนนรวม (oss.html) · WBC วัคซีนย้อนหลังทั้งชุดตามช่วงอายุ (wbc.html 1.6.0) · ผู้สูงอายุต้องติดตามนับเป็นคน (eld.html) (Edge 2.46.0) · หน้าโหลดเส้นชีพจร ARV IC NCD เวชระเบียนออนไลน์ วัคซีน · ช่องเวลา 24 ชั่วโมง (thtime.js) · ผลประเมินของฉันบนมือถือ (svy.html 1.8.1) · 2.64.0 ระบบบันทึกเวลาสำรอง (att.html · attapp.js · att-sw.js · Edge 2.45.0) · 2.63.0 ระบบแบบสอบถามกลาง 1.8.0: อื่น ๆ (ระบุ) · แสดงข้อเมื่อ… · วันที่ · เบอร์โทรติดต่อกลับ · แจ้งเตือนตามจุดบริการ (svy.html · svy-run.js/css · notice.js) · 2.62.0 กล่องแจ้งเตือนโหลดรายการเต็มเมื่อเปิดกระดิ่ง (notice.js 1.8.0) · 2.61.0 แบบสอบถามรายห้อง (svy.html 1.7.0 · survey.html ?r= · notice.js 1.7.0) + ห้อง/หัวหน้ากลุ่มงาน (area.js 1.1.0) · 2.60.0 WBC1-1.5.0 (wbc.html): DSPM ลบช่วง/ข้อ · ช่วงทับกันได้ · วันครบกำหนดประเมินซ้ำกำหนดเอง · แก้ผลประเมินซ้ำ · 2.59.0 หน้าพื้นที่และผู้รับผิดชอบ (area.js) · ส่วนชุมชนในฟอร์มบุคลากรเป็นแบบดูอย่างเดียว · 2.58.0 ระบบควบคุมโรค cdc.html 1.2.0: ไม่ทราบวันเกิด → กรอกอายุแทน · ป้าย (ประมาณ) ต่อท้ายอายุ (Edge 2.37.0) · 2.57.0 ระบบผู้สูงอายุ eld.html 1.2.5: หลังบันทึกรายคนแก้แถวในรายชื่อเดิม ไม่โหลดรายชื่อทั้งหมดใหม่ · ปุ่มรีเฟรช (Edge 2.36.0) · 2.56.0 ลด egress: ระบบผู้สูงอายุ eld.html 1.2.4 ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของคนนั้น) · 2.55.0 คำนำหน้ากลาง prefix.js ทุกระบบ (21 คำ · อื่น ๆ พิมพ์เอง · ตั้งเพศให้) · omr.html 2.5.0 · omrs.html 2.4.0 · eld.html 1.2.3 แก้ช่องติ๊กวันเกิดโดยประมาณทับข้อความ (Edge 2.34.0) · 2.54.0 ระบบผู้สูงอายุ eld.html 1.2.2: วันเกิดโดยประมาณจากอายุ + ป้าย/ตัวกรองให้ยืนยัน (Edge 2.33.0) · 2.53.0 ระบบผู้สูงอายุ eld.html 1.2.1: ไฟล์วันเกิดจาก HOSxP (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) (Edge 2.32.0) · 2.52.0 ระบบผู้สูงอายุ eld.html 1.2.0: นำเข้าผลคัดกรองจาก Excel · ป้ายนำเข้า · ประเมินเต็มแทนผลนำเข้า (Edge 2.31.0 · ELD1-1.2.0) · 2.51.0 สถิติบริการออนไลน์ (ostat.js ใหม่ · omrs.html 2.3.0 · vac.html 1.4.0) · นับผู้เข้าชมเครื่อง/วัน (omr.html 2.4.0) · 2.50.0 omr.html 2.3.1 ลบข้อความหน้าคัดกรองไข้หวัดใหญ่ (ข้อมูลวัคซีน/หมายเหตุ/คำเตือน) · ข้อความใต้ QR LINE · คำแนะนำเลือกคลินิก · 2.49.0 จองไข้หวัดใหญ่: แบบคัดกรองก่อนจอง 7 ข้อ (omr.html) · ลิงก์ LINE OA + ป้ายคัดกรอง (vac.html 1.3.0) · 2.48.0 เวชระเบียนออนไลน์ (omr.html 2.3.0 · omrs.html 2.2.0): ทำเวชระเบียนล่วงหน้า · เลือกได้หลายคลินิก + ย่อยส่งเสริมสุขภาพ · กรุ๊ปเลือด · ศาสนา · แตะคนที่ยังไม่กรอกแล้วกรอกได้เลย · แตะช่องที่ขาดไปช่องนั้นแล้วบันทึกกลับรายการ (Edge 2.29.0 · SQL 46) · 2.47.0 เอฟเฟกต์กลางทุกระบบ (fx.js): ปุ่มมีคลื่น · การ์ดลอย · ตัวเลขนับขึ้น · รายการไหลเข้า · ติ๊กถูกเมื่อบันทึกสำเร็จ · ปิดเองเมื่อเครื่องตั้งลดการเคลื่อนไหว · 2.46.0 ลดการใช้ข้อมูล: รายชื่อผู้ป่วย NCD โหลดครั้งเดียวแล้วค้นในเครื่อง (10 นาที · บันทึกแล้วโหลดใหม่ · ปุ่ม ↻) (ncd.html) · ทะเบียน WBC ค้นในเครื่อง + ลงทะเบียนเด็กใหม่ส่งกลับเฉพาะรหัส (wbc.html) · 2.45.0 ตัวเลือกที่อยู่กลาง จังหวัด → เขต/อำเภอ → แขวง/ตำบล + เติมรหัสไปรษณีย์ + ค้นจากรหัสไปรษณีย์ (geoaddr.js · geo/zip.json) ในเวชระเบียนกลาง + Patient Kit 11 ระบบ + SCR + LTC ฟอร์มบ้าน · CNR ใช้ตัวเลือกกลางแทนรายการแขวงเดิม · 2.44.1 ตัวสร้างแบบสอบถาม: เรียงขั้นใหม่ ข้อมูลทั่วไป → ผู้ตอบและการแจก → ธีมตอบคำถาม → คำถาม → ตรวจแบบร่างและเปิดรับคำตอบ (svy.html) · 2.44.0 แบบสอบถาม UI รอบ 4: รอฉันตอบ · ประเมินรายบุคคล (ดาวเด่น · เทียบช่วงก่อน · ตารางคะแนน · โหมดนำเสนอ) · ผลประเมินของฉัน (svy.html) · 2.43.0 แบบสอบถาม UI รอบ 3: ตัวสร้าง 5 ขั้น + ร่างบันทึกอัตโนมัติ + ลากสลับข้อ + ตัวอย่างมือถือสด (svy.html · svy-run.js) · 2.42.0 ระบบสำรวจลูกน้ำ: ชุมชนไม่จัดตั้งผูกรายชื่อ อสส. ได้ · เจริญพัฒนาถาวร (แก้ชื่อ) · ประเภทชุมชนใส่อัตโนมัติ (lvs.html · vol.html) · หน้า อสส. แตะเลือกบ้านเลขที่เดิม (vol.html) · 2.41.0 แบบสอบถาม UI รอบ 2: หน้าสรุปผลใหม่ (ช่วงเวลา · เทียบช่วงก่อน · อันดับรายข้อ · ความคิดเห็น · แนวโน้มรายเดือน) + โหมดนำเสนอเต็มจอ (svy.html) · 2.40.0 แบบสอบถาม UI แนว ข รอบ 1: หน้ารายการการ์ด + กล่องสรุป + คะแนนบนการ์ด · มือถือเมนูล่าง (svy.html) · 2.39.0 วันที่ พ.ศ. ที่ตกหล่น: ช่องเปิดรับ/ปิดรับแบบสอบถาม (thdate.js) · ชื่อไฟล์ส่งออกประเมินรายบุคคล · วันที่สร้างตามเวลาไทย (svy.html) · ไฟล์ส่งออก CDC R1/R3 (cdc.html) · 2.38.0 แบบสอบถาม: QR สำหรับเจ้าหน้าที่ (?open=svy&s=…) · ดาวน์โหลด QR เป็น PNG · ตรา ศบส.37 ในหน้าพิมพ์ QR · 2.37.1 ป้ายตั้งโต๊ะ: ตรา ศบส.37 · หัวข้อ แบบประเมินการให้บริการ · ตัดคำอธิบายใต้ QR · 2.37.0 แบบสอบถาม: ป้ายตั้งโต๊ะ A5 แนวตั้ง QR ล่าง · บัตรห้อยคอรูปไม่ทับชื่อศูนย์ · 2.36.0 LTC บันทึกการเยี่ยมแบบใหม่ (ltc_visit2.js) · 2.35.0 วันที่รอบ 4: ระบบลูกที่เหลือทั้งหมด · thdate 1.2.0 (LTC/SCR ตัดวินาทีตอนแสดงผล) · 2.34.0 วันที่รอบ 3: NCD · LTC · WBC · ระบบส่งต่อกลาง · thdate 1.1.0 · 2.33.0 วันที่รอบ 2: ช่องวันหยุดศูนย์แจ้งเตือนใช้ปฏิทินไทย · ชิปกำหนดในกระดิ่ง · 2.32.0 วันที่ dd/mm/yyyy พ.ศ. รอบ 1: ตัวจัดรูปแบบกลาง (fmtTime · ปฏิทิน th-date) + เวชระเบียนออนไลน์ + ระบบวัคซีน · thdate.js ใหม่ · 2.31.0 วันปิดรับจองวัคซีน + ปุ่มวันหยุด 2570 + ยกเลิกจองโดยเจ้าหน้าที่ (vac.html) · ติดตามสถานะรวมด้วยเลขบัตร (omr.html) · 2.30.2 omr.html: หน้าแรกเหลือคำถาม + ติดตามสถานะ · คลินิกเป็นข้อสุดท้าย · แก้ช่องที่ขาดแล้วกลับหน้าสรุป · 2.30.1 หน้าประชาชน: ไม่แน่ใจ/ไม่เคย → กรอกเวชระเบียนทันที → จองวัคซีนต่อ (เติมข้อมูลให้) · ตัวอักษรใหญ่ขึ้น · บอกช่องที่ขาด · ปุ่มกลับหน้าหลักในเวชระเบียนออนไลน์/ระบบวัคซีน · 2.30.0 เวชระเบียนออนไลน์ v3 (หน้าประชาชน + กระดานเจ้าหน้าที่ใหม่) + ระบบวัคซีน คลัง+จอง (เมนู vaccine · vac.html) · 2.29.0 แบบสอบถามกลาง: ธีมตามกลุ่มงาน 9 แบบ + ประเมินเจ้าหน้าที่รายบุคคล (QR รายคน) · 2.28.2 หน้าประชาชน: ข้อความเวชระเบียนออนไลน์ + เลขติดตามตัวเลข 6 หลัก · 2.28.1 หน้าเจ้าหน้าที่เวชระเบียนออนไลน์ตาม UI Kit (เมนูข้าง เต็มจอ วันที่ พ.ศ.) · 2.28.0 เวชระเบียนออนไลน์: หน้าประชาชน omr.html + หน้าเจ้าหน้าที่ (เมนู online_mr) · 2.27.4 ศูนย์แจ้งเตือนรอบ 4: อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม · 2.27.3 ศูนย์แจ้งเตือนรอบ 3: NCD / ผ้าอ้อม / IMC · 2.27.2 ศูนย์แจ้งเตือนรอบ 2: LTC / IC / WBC / ARV เข้าศูนย์กลาง · LTC ใช้กระดิ่งกลาง (ซ่อนกระดิ่งในระบบ) · เปิดเคสตรงจากแจ้งเตือน · 2.27.1 หน้าหลักเหลือแถบ "งานรอดำเนินการ" บรรทัดเดียว · กระดิ่งแบ่งแท็บ · เปิดแจ้งเตือนครั้งเดียวต่อคนต่อเครื่อง · 2.27.0 ศูนย์แจ้งเตือนกลาง: แผงสิ่งที่รอคุณบนหน้าหลัก · แจ้งเตือนเด้งในเครื่อง · เปิดจากแจ้งเตือน (?open=notice) · 2.26.0 ปิดปรับปรุง: แถบแจ้งล่วงหน้า + นับถอยหลัง · ปิดแล้วขึ้นหน้าจอปิดปรับปรุง (ไม่ออกจากระบบ) · เปิดแล้วใช้ต่อได้ · 2.25.0 เปิดระบบมาที่ทะเบียน/รายการงาน (ภาพรวมกดเข้าเอง) · ภาพรวมที่ยังไม่โหลดแสดงการ์ดกลางจอพร้อมปุ่มใหญ่ · 2.24.0 ภาพรวมทุกระบบโหลดเมื่อกดปุ่ม (แสดงชุดล่าสุด + ปุ่มอัปเดตข้อมูลล่าสุด) · 2.23.0 ปุ่มสร้างดัชนีค้นหาเวชระเบียนกลาง · 2.22.0 หน้าการใช้ทรัพยากร: คำสั่งที่ใช้ข้อมูลมากสุด · 2.21.0 หน้าการใช้ทรัพยากร: นาฬิกาตัวส่ง LINE · 2.20.0 หน้าการใช้ทรัพยากร (superadmin) · 2.19.0 งานจากระบบ (แบบสอบถาม / เบิก–จ่ายวัสดุ) ในกล่องงานของฉัน + กระดิ่ง · 2.18.1 เมนู ระบบแบบสอบถามกลาง ในหน้าสิทธิ์และเมนู · 2.18.0 ระบบแบบสอบถามกลาง (เมนูแบบสอบถาม · ป้ายรอตอบ) · 2.17.0 หน้าโหลดตอนเข้าทุกระบบเป็นเส้นชีพจรแบบ Gateway (ยกเว้น NCD) · 2.16.0 ระบบส่งต่อหน้าตาตาม UI kit · 2.15.0 LTC หน้าตาตาม UI kit · 2.14.0 หน้าประวัติการใช้งานแบบ Gateway เดิม เฉพาะ superadmin · 2.13.1 ฟอร์มผู้ใช้มีระบบกลาง (เลือกรายคน/อัตโนมัติ) · 2.13.0 เวชระเบียนกลางเป็นตัวจริงที่ระบบใหม่ (แจ้งในหน้าเวชระเบียนกลาง · เวลาบันทึก) · 2.12.2 ข้อความเมื่อ Supabase ตัดคำสั่งเพราะทรัพยากรไม่พอ (546) · 2.12.1 ARV: admin ลบ/กู้คืนทะเบียนผู้ป่วย · 2.12.0 ระบบติดตามการรักษาและรับยา ARV (สร้างใหม่) + หน้า LINE ARV · 2.11.0 ระบบ IC Watch + หน้าเชื่อม LINE IC + ปุ่มเปิดเคสจาก LINE (?open=ic&case=…) · 2.10.0 เข้าครั้งแรกด้วยรหัสเดิมของ Gateway เดิม + ยืนยันอีเมล · 2.9.1 หน้าเชื่อม LINE คลินิกเด็กดี: เชื่อมแล้วไม่ต้องกรอกซ้ำ + แสดงนัด · 2.9.0 คลินิกสุขภาพเด็กดี (WBC) + หน้าเชื่อม LINE ในแอป · 2.8.0 ระบบ NCD ในแอป · 2.7.0 ระบบส่งต่อกลาง + IMC + ผ้าอ้อมผู้ใหญ่ + แบบบันทึกผู้ใช้บริการสังคมฯ ในแอป · 2.6.0 ระบบสำรวจลูกน้ำยุงลาย + ระบบบันทึกข้อมูลผู้สูงอายุในแอป · 2.5.0 ระบบประเมินสุขภาพ อสส. + ระบบควบคุมโรคติดต่อในแอป · 2.4.0 ระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC) ในแอป · 2.3.0 ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชนในแอป · 2.2.0 ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อมในแอป · 2.0.0 ทะเบียนบุคลากรกลางในแอป · 2.1.0 ระบบเบิก–จ่ายวัสดุในแอป · 2.1.1 หน้าเว็บลูกซ่อนเมนู Gateway) */
+var PHC37_APP_VERSION = '2.81.0';
+/*DELTA>*/
+var GwDelta = (function () {
+  'use strict';
+  var COL = {};
+  function coll(l) { return COL[l] || (COL[l] = new Intl.Collator(l)); }
+  function txt(v) { return v === null || v === undefined ? '' : v instanceof Date ? (isNaN(v.getTime()) ? '' : v.toISOString()) : String(v); }
+  function num(v, d) { var n = Number(v); return v === null || v === undefined || v === '' || isNaN(n) || (d !== undefined && !n) ? (d === undefined ? 0 : d) : n; }
+  /** การเรียงแบบเขียนเป็นข้อมูล: [['first','Status','ACTIVE'], ['th','FullName'], ['str','HN'], ['num','n',99999], ['map','Priority',{..}], ['by','Status',{ACTIVE:[..]},[..]]] · ชนิดที่ขึ้นต้นด้วย - = มากไปน้อย */
+  function cmp(spec, a, b) {
+    for (var i = 0; i < spec.length; i++) {
+      var s = spec[i], t = s[0], neg = t.charAt(0) === '-', dot = s[1].indexOf('.') > 0, x = dot ? get(a, s[1]) : a[s[1]], y = dot ? get(b, s[1]) : b[s[1]], c = 0; if (neg) t = t.slice(1);
+      if (t === 'first') c = (txt(x) === s[2] ? 0 : 1) - (txt(y) === s[2] ? 0 : 1);
+      else if (t === 'map') c = rank(s, a, x) - rank(s, b, y);
+      else if (t === 'th') c = coll('th').compare(txt(x) || txt(s[2]), txt(y) || txt(s[2]));
+      else if (t === 'str') c = coll('en').compare(txt(x) || txt(s[2]), txt(y) || txt(s[2]));
+      else if (t === 'raw') { x = txt(x); y = txt(y); c = x < y ? -1 : x > y ? 1 : 0; }
+      else if (t === 'dmy') { x = dmy(x || a[s[2]]); y = dmy(y || b[s[2]]); c = x < y ? -1 : x > y ? 1 : 0; }
+      else if (t === 'num') c = num(x, s[2]) - num(y, s[2]);
+      else if (t === 'len') c = (x || []).length - (y || []).length;
+      else if (t === 'cnt') c = hits(x, s[2], s[3]) - hits(y, s[2], s[3]);
+      else if (t === 'by') { x = txt(x); if (x === txt(y)) c = cmp(Object.prototype.hasOwnProperty.call(s[2], x) ? s[2][x] : (s[3] || []), a, b); }
+      if (c) return neg ? -c : c;
+    }
+    return 0;
+  }
+  /** วันที่แบบ วว/ดด/ปปปป เวลา หรือ ปปปป-ดด-วว เวลา (พ.ศ./ค.ศ.) → ข้อความที่เรียงได้ */
+  function dmy(v) { var s = txt(v), p = function (x) { return ('0' + (x || '0')).slice(-2); }, y = function (n) { n = Number(n); return n > 2400 ? n - 543 : n; }, m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/); if (m) return y(m[3]) + p(m[2]) + p(m[1]) + p(m[4]) + p(m[5]) + p(m[6]); m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/); return m ? y(m[1]) + m[2] + m[3] + p(m[4]) + p(m[5]) + p(m[6]) : s; }
+  /** ['map', ช่อง, {ค่า: ลำดับ}, ลำดับเมื่อไม่พบ, ช่องสำรอง] */
+  function rank(s, r, x) { var m = s[2], k = txt(x); if (s[4] && !Object.prototype.hasOwnProperty.call(m, k)) k = txt(r[s[4]]); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : (s[3] || 0); }
+  function hits(l, k, v) { return (l || []).filter(function (o) { return txt(o[k]) === v; }).length; }
+  /** แถวตรงเงื่อนไข: { f: { ช่อง: ค่า | [ค่า,…] | '!ค่า' } } · in = ช่องที่เป็นชุด (มีอย่างน้อย 1 รายการที่ตรงทุกช่อง) · any = ข้อใดข้อหนึ่ง · not = กลับด้าน */
+  function hit(r, w) {
+    if (w.any) return w.any.some(function (x) { return hit(r, x); });
+    var ok = function (o) { return Object.keys(w.f).every(function (k) { var v = w.f[k], x = txt(o[k]); return Array.isArray(v) ? v.indexOf(x) >= 0 : v.charAt(0) === '!' ? x !== v.slice(1) : x === v; }); }, z = w.in ? (r[w.in] || []).some(ok) : ok(r); return w.not ? !z : z;
+  }
+  function sort(rows, spec, id) { var full = spec.concat([].concat(id).map(function (k) { return ['raw', k]; })); return rows.sort(function (a, b) { return cmp(full, a, b); }); }
+  function get(o, p) { return p ? p.split('.').reduce(function (x, k) { return x ? x[k] : undefined; }, o) : o; }
+  function put(o, p, v) { if (!p) return v; var ks = p.split('.'), at = o; ks.slice(0, -1).forEach(function (k) { at = at[k]; }); at[ks[ks.length - 1]] = v; return o; }
+  /** รายชื่อเดิม − คนที่เปลี่ยน + แถวใหม่ของคนเหล่านั้น */
+  function mergeRows(old, add, ids, L) { var gone = {}; ids.forEach(function (k) { gone[k] = 1; }); return sort(old.filter(function (r) { return gone[txt(L.key.indexOf('.') > 0 ? get(r, L.key) : r[L.key])] !== 1; }).concat(add), L.sort, L.id || L.key); }
+  /** ข้อมูลของคำสั่งรายชื่อหลังรวมแถวที่เปลี่ยน (rest = ส่วนอื่นนอกจากแถว · count = ช่องที่เป็นจำนวนแถว · union = รายการปีที่มีข้อมูล (รวมของเดิม) · more = รายชื่อชุดอื่นในผลเดียวกัน) · null = รวมไม่ได้ ต้องขอทั้งชุด */
+  function mergeList(oldData, d) {
+    var one = function (L) {
+      var old = get(oldData, L.path), add = L.rows, cut = L.limit && Array.isArray(old) && old.length >= L.limit; if (!Array.isArray(old) || (cut && !L.top)) return null;
+      if (cut) { var full = L.sort.concat([].concat(L.id || L.key).map(function (k) { return ['raw', k]; })), last = old[old.length - 1]; add = add.filter(function (r) { return cmp(full, r, last) <= 0; }); }   // รายชื่อเต็มจำนวน (N แถวแรก): แถวที่อยู่หลังแถวสุดท้ายเดิมยังไม่รู้ลำดับจริง
+      var r = mergeRows(old, add, d.ids, L); return cut && r.length < L.limit ? null : L.limit ? r.slice(0, L.limit) : r;
+    };
+    var rows = one(d); if (!rows) return null; if (!d.path) return rows;
+    var out = put(d.rest || {}, d.path, rows); (d.count || []).forEach(function (k) { out[k] = rows.length; });
+    (d.union || []).forEach(function (k) { out[k] = (oldData[k] || []).concat(out[k] || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).sort(function (a, b) { return b - a; }); });
+    for (var i = 0; i < (d.more || []).length; i++) { var m = one(d.more[i]); if (!m) return null; put(out, d.more[i].path, m); }
+    Object.keys(d.lens || {}).forEach(function (k) { put(out, k, get(out, d.lens[k]).length); });   // ช่องที่เป็นจำนวนแถวของรายชื่อย่อย
+    Object.keys(d.aggs || {}).forEach(function (k) {
+      if (d.aggs[k].by) { var g = {}; rows.forEach(function (r) { var v = txt(r[d.aggs[k].by]); g[v] = (g[v] || 0) + 1; }); put(out, k, g); return; }   // นับแยกตามค่าของช่อง
+      put(out, k, rows.filter(function (r) { return hit(r, d.aggs[k]); }).length);
+    });   // ช่องสรุปที่นับจากแถว
+    return out;
+  }
+  function hash(s) { var a = 0xdeadbeef, b = 0x41c6ce57; for (var i = 0, c; i < s.length; i++) { c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return ('000000' + ((4294967296 * (2097151 & b) + (a >>> 0)) % 78364164096).toString(36)).slice(-7); }
+  /** ชุดแถวใหญ่ในคำตอบ (ตั้งแต่ 8 แถว · ลึกไม่เกิน 4 ชั้น · ไม่เกิน 12 ชุด) → { ตำแหน่ง: ลายนิ้วมือต่อกัน } */
+  function prints(o) {
+    var out = {}, n = 0;
+    (function walk(v, p, d) {
+      if (!v || typeof v !== 'object' || d > 4 || n >= 12) return;
+      if (Array.isArray(v)) { if (v.length >= 8 && p && JSON.stringify(v).length > 1500) { n++; out[p] = v.map(function (r) { return hash(JSON.stringify(r)); }).join(''); } return; }
+      Object.keys(v).forEach(function (k) { if (k.indexOf('.') < 0) walk(v[k], p ? p + '.' + k : k, d + 1); });
+    })(o, '', 0);
+    return out;
+  }
+  /** ฝั่งส่ง: คำตอบเต็ม + ลายนิ้วมือที่ผู้รับมี → คำตอบที่ส่งเฉพาะแถวใหม่ (null = ส่งเต็มคุ้มกว่า) */
+  function make(text, have) {
+    var o = JSON.parse(text), ps = [];
+    Object.keys(have || {}).slice(0, 12).forEach(function (p) {
+      var arr = get(o, p), h = String(have[p] || ''); if (!p || !Array.isArray(arr) || arr.length < 8 || h.length % 7) return;
+      var at = {}, i, ops = [], hit = 0; for (i = 0; i < h.length; i += 7) { var k = h.substr(i, 7); (at[k] = at[k] || []).push(i / 7); }
+      arr.forEach(function (r) {
+        var q = at['' + hash(JSON.stringify(r))], j = q && q.length ? (q.length > 1 ? q.shift() : q[0]) : -1, l = ops[ops.length - 1];
+        if (j >= 0) { hit++; if (l && typeof l[0] === 'number' && l[0] + l[1] === j) l[1]++; else ops.push([j, 1]); }
+        else if (l && typeof l[0] !== 'number') l[1].push(r); else ops.push(['+', [r]]);
+      });
+      if (hit) { put(o, p, ops); ps.push(p); }
+    });
+    if (!ps.length) return null;
+    o.__d = { t: 'rows', p: ps, c: hash(text) };
+    var t2 = JSON.stringify(o); return t2.length < text.length * 0.8 ? t2 : null;
+  }
+  /** ฝั่งรับ: ประกอบกลับ · null = ประกอบไม่ตรง (ต้องขอใหม่ทั้งชุด) */
+  function open(o, prev) {
+    var d = o.__d; delete o.__d;
+    try { d.p.forEach(function (p) { var old = get(prev, p), out = []; get(o, p).forEach(function (x) { if (x[0] === '+') out.push.apply(out, x[1]); else for (var i = 0; i < x[1]; i++) out.push(old[x[0] + i]); }); put(o, p, out); }); } catch (e) { return null; }
+    return hash(JSON.stringify(o)) === d.c ? o : null;
+  }
+  /** ผลที่ใส่ข้อมูลซ้ำ 2 ที่ (ชั้นนอก = data) → ส่งชุดเดียว แล้วคืนชั้นนอกตอนรับ */
+  function thin(o) {
+    var d = o && o.data; if (!d || typeof d !== 'object' || Array.isArray(d) || o.__m) return o; var ks = Object.keys(d); if (!ks.length || !ks.every(function (k) { return k !== 'data' && k !== 'edge' && Object.prototype.hasOwnProperty.call(o, k) && (o[k] === d[k] || (Array.isArray(d[k]) && !d[k].length && Array.isArray(o[k]) && !o[k].length)); })) return o;
+    var out = {}; Object.keys(o).forEach(function (k) { if (ks.indexOf(k) < 0) out[k] = o[k]; }); out.__m = 1; return out;
+  }
+  /** ผลที่วางข้อมูลไว้ชั้นนอกอย่างเดียว (ไม่มี data) → ย้ายเข้า data ระหว่างรับส่ง */
+  function nest(o) { if (!o || o.data !== undefined || o.__m) return o; var out = { data: {}, __m: 2 }; Object.keys(o).forEach(function (k) { (/^(ok|success|message|edge|_maint|__d)$/.test(k) ? out : out.data)[k] = o[k]; }); return out; }
+  function wide(o) { if (!o || !o.__m) return o; var d = o.data || {}, two = o.__m === 2; delete o.__m; if (two) delete o.data; Object.keys(d).forEach(function (k) { o[k] = d[k]; }); return o; }
+  return { nest: nest, thin: thin, wide: wide, cmp: cmp, sort: sort, get: get, put: put, mergeRows: mergeRows, mergeList: mergeList, hash: hash, prints: prints, make: make, open: open };
+})();
+/*<DELTA*/
 (function () {
   'use strict';
 
@@ -59,12 +162,12 @@ var PHC37_APP_VERSION = '2.79.1';
   }
 
   function clearSession() {
-    cacheClear(); DASH.byView = {}; DASH.last = null; dashHide();
+    KEEP.clear(); cacheClear(); DASH.byView = {}; DASH.last = null; dashHide();
     sdel(KEY_TOKEN); sdel(KEY_EXP); sdel(KEY_PROFILE); state.profile = null;
     if (window.PHC37Tasks) window.PHC37Tasks.reset();
     if (window.PHC37Notice) window.PHC37Notice.reset();
   }
-  function saveToken(token, exp) { sset(KEY_TOKEN, token); sset(KEY_EXP, exp || ''); }
+  function saveToken(token, exp) { KEEP.clear(); sset(KEY_TOKEN, token); sset(KEY_EXP, exp || ''); }
   function tokenValid() {
     var t = sget(KEY_TOKEN), e = sget(KEY_EXP);
     return !!t && (!e || new Date(e).getTime() > Date.now());
@@ -234,13 +337,77 @@ var PHC37_APP_VERSION = '2.79.1';
     return L.p;
   }
 
+/*KEEP>*/
+  // ---------- 2.81.0 รับเฉพาะแถวที่เปลี่ยน (คู่กับ Edge 2.70.0) ----------
+  // เก็บคำตอบล่าสุดของคำสั่งอ่านไว้ในหน่วยความจำของหน้านี้เท่านั้น (ไม่เขียนลงเครื่อง · ออกจากระบบ/เปลี่ยนผู้ใช้/ปิดหน้า = หาย)
+  // ครั้งถัดไปบอกเซิร์ฟเวอร์ว่ามีชุดไหนอยู่ → ได้เฉพาะคน/แถวที่เปลี่ยน แล้วประกอบเป็นคำตอบเต็มให้หน้าของระบบเหมือนเดิมทุกอย่าง · ประกอบไม่ได้ = ขอใหม่ทั้งชุด
+  function makeKeep(D) {
+    var M = {}, S = {}, SIZE = 0, MAX = 14e6, n = 0;   // S = ก้อนข้อมูลที่ระบบส่งซ้ำกับทุกคำสั่ง (เช่น ทะเบียนครุภัณฑ์ทั้งชุดหลังบันทึก) { ระบบ: { ตำแหน่ง: ข้อความ JSON } }
+    function trim(a) { a = (a || []).slice(1); while (a.length && (a[a.length - 1] === undefined || a[a.length - 1] === null)) a.pop(); return a; }
+    function keyOf(action, data) {
+      data = data || {}; if (/\.call$/.test(action) && data.fn) return action + '|' + data.fn + '|' + JSON.stringify(trim(data.args));
+      var o = {}; Object.keys(data).forEach(function (k) { if (k !== 'token') o[k] = data[k]; }); return action + '|' + JSON.stringify(o);
+    }
+    function drop(k) { if (M[k]) { SIZE -= M[k].text.length; delete M[k]; } }
+    function store(k, res) {
+      var list = res.edge && res.edge.list && res.edge.list.k ? { k: res.edge.list.k, rev: res.edge.list.rev } : null; drop(k);
+      if (!list && !(res._r || (res.edge && res.edge.r))) return;
+      var text = JSON.stringify(res); if (text.length < (list ? 200 : 4000) || text.length > 4e6 || k.length > 1500) return;
+      M[k] = { text: text, list: list, at: ++n, t: Date.now() }; SIZE += text.length;
+      while (SIZE > MAX) { var old = null; Object.keys(M).forEach(function (x) { if (x !== k && (!old || M[x].at < M[old].at)) old = x; }); if (!old) break; drop(old); }
+    }
+    /** ก่อนส่ง: เติม have (รายชื่อ/ผลที่เก็บไว้) หรือ h (ลายนิ้วมือแถว) */
+    function prep(action, data, fresh) {
+      var out = { action: action, data: data || {} }; if (/\.call$/.test(action)) out.data = Object.assign({}, data, { v: 2 });
+      if (S[action] && !fresh) { var hs = {}; Object.keys(S[action]).forEach(function (p) { var x = S[action][p]; if (x.h === undefined) x.h = D.prints({ v: JSON.parse(x.text) }); if (Object.keys(x.h).length) hs[p] = x.h; }); if (Object.keys(hs).length && JSON.stringify(hs).length < 60000) out.hs = hs; }
+      var k = keyOf(action, data), m = M[k]; if (!m || fresh || Date.now() - m.t > 6 * 3600000) return out;
+      m.at = ++n;
+      if (m.list) out.data.have = m.list;
+      // ลายนิ้วมือแถว: ใช้เมื่อเซิร์ฟเวอร์ต้องคำนวณใหม่ทั้งชุด (วันใหม่ / สิทธิ์เปลี่ยน / ค่าตั้งเปลี่ยน) จะได้เฉพาะแถวที่ต่าง
+      if (m.h === undefined) { m.h = D.prints(JSON.parse(m.text)); if (!Object.keys(m.h).length || JSON.stringify(m.h).length > 60000) m.h = null; }
+      if (m.h) out.h = m.h;
+      return out;
+    }
+    /** หลังได้คำตอบ → { res } ใช้ได้เลย · { again: 1 } ขอใหม่ทั้งชุด · { need: { action, data } } ต้องมีรายชื่อก่อน (ผลของคำสั่งบันทึก) แล้วเรียก done ซ้ำ */
+    function done(action, data, res) {
+      if (!res || typeof res !== 'object') return { res: res };
+      var k = keyOf(action, data), m = M[k], d = res.__d, need = null, sub = res.edge && res.edge.sub, bad = false;
+      if (sub && !d) sub.forEach(function (p) {   // ก้อนที่ส่งมาเฉพาะแถวที่ต่าง → ประกอบจากก้อนเดิม
+        var v = D.get(res, p); if (!v || !v.__s) return; var o = null; try { o = D.open(v.__s, { v: JSON.parse(S[action][p].text) }); } catch (e) {} if (o) D.put(res, p, o.v); else bad = true;
+      });
+      if (bad) { delete S[action]; return res.edge.r ? { again: 1 } : { res: { ok: false, success: false, message: 'บันทึกแล้ว แต่แสดงข้อมูลล่าสุดไม่สำเร็จ กรุณาโหลดหน้านี้ใหม่' } }; }
+      if (d) {
+        if (!m) return { again: 1 };
+        var prev = JSON.parse(m.text);
+        if (d.t === 'same') { prev.edge = res.edge; if (res._maint) prev._maint = res._maint; m.list = res.edge.list || m.list; m.t = Date.now(); return { res: D.wide(prev) }; }
+        if (d.t === 'list') { var nd = null; try { nd = D.mergeList(prev.data, d); } catch (e) {} if (!nd) { drop(k); return { again: 1 }; } delete res.__d; res = Object.assign({}, prev, res, { data: nd }); }
+        else { var o = null; try { o = D.open(res, prev); } catch (e2) {} if (!o) { drop(k); return { again: 1 }; } res = o; }
+      }
+      if (res.ok !== false) store(k, res);
+      if (res.__l) Object.keys(res.__l).forEach(function (p) {
+        if (need) return; var x = res.__l[p], ld = { token: data.token, fn: x.fn, args: ['pwa'].concat(x.args || []) }, lk = keyOf(action, ld), lm = M[lk], nv = null;
+        if (lm) { var lo = JSON.parse(lm.text); try { nv = D.mergeList(lo.data, JSON.parse(JSON.stringify(x.d))); } catch (e) {} if (nv) { lo.data = nv; SIZE -= lm.text.length; lm.text = JSON.stringify(lo); lm.h = undefined; SIZE += lm.text.length; D.put(res.data, p, JSON.parse(JSON.stringify(nv))); delete res.__l[p]; return; } drop(lk); }
+        need = { action: action, data: ld };
+      });
+      if (res.__l && !Object.keys(res.__l).length) delete res.__l;
+      if (need) return { need: need, res: res };
+      res = D.wide(res);
+      if (sub && res.ok !== false) sub.forEach(function (p) { var v = D.get(res, p); if (!v || typeof v !== 'object') return; var t = JSON.stringify(v); if (t.length > 1500 && t.length < 3e6) { S[action] = S[action] || {}; S[action][p] = { text: t }; } });
+      return { res: res };
+    }
+    return { prep: prep, done: done, clear: function () { M = {}; S = {}; SIZE = 0; }, stat: function () { return { n: Object.keys(M).length, size: SIZE }; } };
+  }
+/*<KEEP*/
+  var KEEP = makeKeep(GwDelta);
+
   /** opts.quiet = งานเบื้องหลัง ไม่แสดงเส้นวิ่ง · opts.live = ข้ามการรอปุ่มของภาพรวม */
   function api(action, data, opts) {
     if (dashIs(action, data) && !(opts && opts.live)) return dashApi(action, data, opts);
     return apiRaw(action, data, opts);
   }
-  function apiRaw(action, data, opts) {
+  function apiRaw(action, data, opts, fresh) {
     if (!API_URL) return Promise.resolve({ ok: false, code: 'config', message: 'ยังไม่ได้ตั้งค่า API_URL ในไฟล์ config.js' });
+    var ask = KEEP.prep(action, data, fresh);
     var quiet = (opts && opts.quiet) || bootOn();
     if (!quiet) lineStart();
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -248,7 +415,7 @@ var PHC37_APP_VERSION = '2.79.1';
     return fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: action, data: data || {} }),
+      body: JSON.stringify(ask),
       redirect: 'follow',
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) { return r.json(); })
@@ -257,15 +424,29 @@ var PHC37_APP_VERSION = '2.79.1';
       })
       .then(function (res) {
         clearTimeout(timer);
-        res = apiExplain(res);
-        if (!quiet) lineEnd(!res || res.code === 'network');
+        var kp = KEEP.done(action, data, apiExplain(res));
+        if (!quiet) lineEnd(kp.res && kp.res.code === 'network');
+        if (kp.again) return fresh ? { ok: false, code: 'sync', message: 'ข้อมูลในเครื่องไม่ตรงกับระบบ กรุณาเปิดหน้านี้ใหม่' } : apiRaw(action, data, opts, true);   // ประกอบไม่ได้ → ขอทั้งชุด (เฉพาะคำสั่งอ่าน)
+        if (kp.need) return keepLists(action, data, kp, opts);
+        res = kp.res;
+        if (data && data.token && data.token !== sget(KEY_TOKEN)) KEEP.clear();   // ออกจากระบบไประหว่างรอคำตอบ → ไม่เก็บ
+        return apiSeen(action, data, res);
+      });
+  }
+  /** ผลของคำสั่งบันทึกที่มีรายชื่อทั้งทะเบียน แต่เครื่องนี้ยังไม่มีรายชื่อ → โหลดรายชื่อก่อน แล้วใส่ให้ครบ */
+  function keepLists(action, data, kp, opts) {
+    return apiRaw(kp.need.action, kp.need.data, { quiet: true }, true).then(function (r) {
+      if (!r || !r.ok) { Object.keys(kp.res.__l || {}).forEach(function (p) { GwDelta.put(kp.res.data, p, undefined); }); delete kp.res.__l; return apiSeen(action, data, kp.res); }
+      var k2 = KEEP.done(action, data, kp.res); return k2.need ? keepLists(action, data, k2, opts) : apiSeen(action, data, k2.res);
+    });
+  }
+  function apiSeen(action, data, res) {
         if (res && res.code === 'unauthorized' && action !== 'auth.setNewPassword') {
           clearSession();
           showLogin(res.message);
         }
         if (res && typeof res === 'object') { maintSeen(action, res); overviewSeen(action, res, data); }
         return res || { ok: false, code: 'empty', message: 'ไม่ได้รับคำตอบจากระบบ' };
-      });
   }
 
   // ---------- 2.76.0 กระดานภาพรวม: ระบบที่ปิดหน้าภาพรวมเดิมแล้ว ----------

@@ -1170,7 +1170,7 @@ window.addEventListener('error',function(e){ try{ if(window.__adpBooted) return;
 
 <script src="mkit.js"></script>
 <script>
-const BOOT = {"version":"ADP3-1.2.0","appName":"ระบบสนับสนุนผ้าอ้อมผู้ใหญ่","launchToken":"","returnUrl":""};
+const BOOT = {"version":"ADP3-1.3.1","appName":"ระบบสนับสนุนผ้าอ้อมผู้ใหญ่","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, list:null, listAt:0, sel:'', detail:null, comms:null, board:null, assessTab:'queue', roundsFy:0, round:null, follow:null, followTab:'all', report:null, fyOptions:[], closeReasons:[], filters:{q:'',g:'',c:'',s:''} };
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -1205,7 +1205,7 @@ function call(fn, ...args){
 function phcSk(n){ let h='<div class="phc-sk-lines" aria-busy="true"><span class="sr-only" role="status">กำลังโหลด…</span>'; const W=[92,78,85,70,88,64]; for(let k=0;k<(n||4);k++) h+='<span class="phc-sk" style="height:16px;width:'+W[k%W.length]+'%"></span>'; return h+'</div>'; }
 /* 1.2.0 คำสั่งอ่าน (ไม่ล้างแคชแฟ้มผู้รับ) · คำสั่งอื่นถือว่าเป็นการบันทึก = ล้างแคชแฟ้มและกระดานลำดับ */
 const READ_API={apiDashboard:1,apiRecipients:1,apiRecipient:1,apiCommunities:1,apiPatientAddress:1,apiSearchPatients:1,apiPatientKitLists:1,apiCentralPerson:1,apiSlotOverview:1,apiSlotBoard:1,apiReserveList:1,apiAssessBoard:1,apiRounds:1,apiRoundView:1,apiFollowList:1,apiReport:1,apiPrintRecipients:1};
-function api(fn, ...args){ return call(fn, S.token, ...args).then(v=>{ if(!READ_API[fn]){ S.dcache={}; S.boards={}; } return v; }); }
+function api(fn, ...args){ return call(fn, S.token, ...args).then(v=>{ if(!READ_API[fn]){ S.dcache={}; S.boards={}; if(fn!=='apiRegister'&&fn!=='apiSyncAssess') S.listAt=0; } return v; }); }   // 30/12/2569 บันทึกอย่างอื่นแล้ว = ทะเบียนเดิมเก่า โหลดใหม่เมื่อเปิด
 function sameData(a,b){ try{ return JSON.stringify(a)===JSON.stringify(b); }catch(e){ return false; } }
 function sessionLost(){ try{ sessionStorage.removeItem('adp3.session'); }catch(e){} }
 
@@ -1349,6 +1349,17 @@ async function renderDashboard(fromCache){
 
 /* ---------- 1.1.0: ลำดับในกลุ่ม · รายชื่อสำรอง · ฟอร์มเวชระเบียนกลาง · เบอร์หลายเบอร์ ---------- */
 function setList(x){ if(!x) return; if(Array.isArray(x)) S.list=x; else { S.list=x.rows||[]; if(x.overview) S.ov=x.overview; } let n=0; S.list.forEach(r=>{ r._ro=r.Status==='RESERVE'?(++n):0; }); S.listAt=Date.now(); }
+/** 30/12/2569 แก้/เพิ่มแถวเดียวในทะเบียนเดิม (Edge 2.61.0 ส่ง row กลับ) แทนการโหลดทะเบียนทั้งหมดใหม่ · เรียงแบบเดียวกับ Edge */
+function mergeRow(row, ov){
+  if(ov) S.ov=ov; if(!S.list) return; if(!row||!row.RecipientID){ S.list=null; return; }
+  const at=S.listAt, L=S.list.filter(x=>x.RecipientID!==row.RecipientID); L.push(row);
+  const rk={ACTIVE:0,RESERVE:1,CLOSED:2}, t=x=>String(x==null?'':x), k=s=>rk[s]===undefined?0:rk[s];
+  L.sort((a,b)=>{ const d=k(a.Status)-k(b.Status); if(d) return d;
+    if(a.Status==='ACTIVE') return t(a.GroupCode).localeCompare(t(b.GroupCode))||(a.GroupSlot||99999)-(b.GroupSlot||99999)||t(a.RecipientNo).localeCompare(t(b.RecipientNo));
+    if(a.Status==='RESERVE') return (a.ReserveNo||99999)-(b.ReserveNo||99999)||t(a.RecipientNo).localeCompare(t(b.RecipientNo));
+    return t(b.RecipientNo).localeCompare(t(a.RecipientNo)); });
+  setList(L); S.listAt=at;
+}
 function digits(s){ return String(s==null?'':s).split('').filter(ch=>ch>='0'&&ch<='9').join(''); }
 function cidOk(c){ c=digits(c); if(c.length!==13) return false; let t=0; for(let i=0;i<12;i++) t+=Number(c[i])*(13-i); return (11-t%11)%10===Number(c[12]); }
 function slotLbl(g,n){ const s=String(n||''); if(!n) return ''; return g+'-'+(s.length<3?('000'+s).slice(-3):s); }
@@ -1442,7 +1453,7 @@ function tpText(t){ if(!t) return ''; if(t.Kind==='RESERVE') return 'ราย�
  * ทะเบียนผู้รับ
  * ===================================================================== */
 async function loadRegistry(force){
-  if(!S.list||force||Date.now()-S.listAt>60000){ try{ setList(await api('apiRecipients')); }catch(e){ if(!S.list){ errBox(e); return false; } toast(e.message,true); } }
+  if(!S.list||force||Date.now()-S.listAt>600000){ try{ setList(await api('apiRecipients')); }catch(e){ if(!S.list){ errBox(e); return false; } toast(e.message,true); } }
   return true;
 }
 function quotaCards(ov, inReg){
@@ -1458,8 +1469,8 @@ async function renderRegistry(){
   const comms=[...new Set(S.list.map(r=>r.CommunityName||'ไม่ระบุชุมชน'))].sort((a,b)=>a.localeCompare(b,'th'));
   const f=S.filters;
   $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนผู้รับ</h2><p>เรียงตามกลุ่มและลำดับ · ทุกคนในกลุ่ม A และ B รับได้</p></div>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนผู้รับใหม่</button>':''}</div></div>
-    ${quotaCards(S.ov)}
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="loading();loadRegistry(true).then(()=>renderRegistry())" title="โหลดทะเบียนล่าสุด (รวมที่ผู้อื่นเพิ่งบันทึก)">↻ รีเฟรช</button><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนผู้รับใหม่</button>':''}</div></div>
+    <div id="regQuota">${quotaCards(S.ov)}</div>
     <div class="toolbar" style="margin-top:12px"><input class="phc-input grow" id="fQ" placeholder="🔍 ค้นหา ชื่อ / HN / เลขทะเบียน / ลำดับ / เบอร์โทร" value="${esc(f.q)}" oninput="S.filters.q=this.value;drawRegistry()">
       <select class="phc-select" id="fG" onchange="S.filters.g=this.value;drawRegistry()">${opt('','ทุกกลุ่ม')}${opt('A','กลุ่ม A',f.g==='A')}${opt('B','กลุ่ม B',f.g==='B')}${opt('R','รายชื่อสำรอง',f.g==='R')}</select>
       <select class="phc-select" id="fC" onchange="S.filters.c=this.value;drawRegistry()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select>
@@ -1482,6 +1493,7 @@ function regRows(){ const f=S.filters, q=f.q.trim().toLowerCase().split(' ').joi
   return S.list.filter(r=>(!f.g||(f.g==='R'?r.Status==='RESERVE':(r.GroupCode===f.g&&r.Status!=='RESERVE')))&&(!f.c||(r.CommunityName||'ไม่ระบุชุมชน')===f.c)&&stMatch(r,f.s)&&(!q||[r.PatientName,r.HN,r.RecipientNo,r.Phone,r.SlotLabel].join(' ').toLowerCase().split(' ').join('').includes(q))); }
 function drawRegistry(){
   if(!$('regList')) return;
+  if($('regQuota')){ const q=quotaCards(S.ov); if($('regQuota').dataset.k!==q){ $('regQuota').innerHTML=q; $('regQuota').dataset.k=q; } }   // 30/12/2569 การ์ดโควตาเปลี่ยนตามหลังลงทะเบียน
   if(S.filters.s==='vacant'){ drawVacant(); return; }
   const rows=regRows();
   $('regList').innerHTML=`<div class="table-wrap"><table class="t"><thead><tr><th>ลำดับ</th><th>ผู้รับ</th><th class="hide-sm">ชุมชน</th><th>สถานะ</th><th class="hide-sm">ปีงบนี้</th></tr></thead><tbody>${rows.map(r=>`<tr class="click ${r.RecipientID===S.sel?'sel':''}" onclick="openRecipient('${r.RecipientID}')"><td class="slot-cell">${slotChip(r)}</td><td><b>${esc(r.PatientName)}</b><small>เลขทะเบียน ${esc(r.RecipientNo)} · HN ${esc(r.HN||'-')}${r.SubRight||r.MainRight?' · '+esc(r.SubRight||r.MainRight):''}</small></td><td class="hide-sm">${esc(r.CommunityName||'ไม่ระบุชุมชน')}</td><td>${stChip(r.st)}</td><td class="hide-sm">${r.Status==='RESERVE'?'<span class="muted small">-</span>':prog(r.st.count,r.st.max)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">ไม่พบรายชื่อ</td></tr>'}</tbody></table></div><p class="muted small">แสดง ${rows.length} คน</p>`;
@@ -1515,9 +1527,9 @@ async function openRecipient(id, keep){
 async function bgSync(id){
   if(S.syncing===id) return; S.syncing=id; syncLineNow(id);
   let d=null;
-  try{ d=await callRaw_('apiSyncRecipient',S.token,id); }catch(e){ d={sync:{ok:false,message:'ตรวจข้อมูลกับเวชระเบียนกลางไม่สำเร็จ: '+e.message}}; }
+  try{ d=await callRaw_('apiSyncRecipient',S.token,id,{slim:1}); }catch(e){ d={sync:{ok:false,message:'ตรวจข้อมูลกับเวชระเบียนกลางไม่สำเร็จ: '+e.message}}; }
   S.syncing=null;
-  if(d&&d.detail){ putDetail(d.detail); if(d.list){ setList(d.list); if(S.page==='registry') drawRegistry(); } }
+  if(d&&d.detail){ putDetail(d.detail); if(d.list||d.row){ if(d.list) setList(d.list); else mergeRow(d.row); if(S.page==='registry') drawRegistry(); } }
   else if(d&&d.sync){ const c=(S.dcache||{})[id]; if(c) c.sync=d.sync; }
   if(S.sel===id&&S.page==='registry'&&S.detail&&S.detail.recipient.RecipientID===id){ const c=(S.dcache||{})[id]; if(c&&d&&d.detail){ S.detail=c; drawPanel(); } else { if(c) S.detail=c; else if(d&&d.sync) S.detail.sync=d.sync; syncLineNow(id); } }
 }
@@ -1598,7 +1610,7 @@ async function saveMoveSlot(){
     afterRecipient(d);
   }catch(e){ setBusy(b,false); $('msErr').innerHTML=`<div class="sec-err">${esc(e.message)}</div>`; }
 }
-function afterRecipient(d){ if(d.detail){ S.detail=d.detail; putDetail(d.detail); } if(d.filled) putDetail(d.filled); if(d.list) setList(d.list); if(d.dashboard){ S.dash=d.dashboard; updateBadges(); } if(d.follow) S.follow=d.follow; if(d.reserve) S.reserve=d.reserve; if(S.page==='registry'){ drawRegistry(); if(S.detail) drawPanel(); } }
+function afterRecipient(d){ if(d.detail){ S.detail=d.detail; putDetail(d.detail); } if(d.filled) putDetail(d.filled); if(d.list) setList(d.list); else if(d.row) mergeRow(d.row,d.overview); if(d.dashboard){ S.dash=d.dashboard; updateBadges(); } if(d.follow) S.follow=d.follow; if(d.reserve) S.reserve=d.reserve; if(S.page==='registry'){ drawRegistry(); if(S.detail) drawPanel(); } }
 
 /* ----- ลงทะเบียน ----- */
 async function loadComms(){ if(!S.comms){ try{ S.comms=await api('apiCommunities'); }catch(e){ S.comms=[]; } } return S.comms; }
@@ -1649,7 +1661,7 @@ async function saveRegister(i, force){
 }
 async function doRegister(p){
   const b=$('rgSave'); setBusy(b,true);
-  try{ const d=await api('apiRegister',p);
+  try{ p.slim=1; const d=await api('apiRegister',p);
     if(d.duplicate){ setBusy(b,false); const ch=await dupBox(d); if(!ch) return;
       if(ch.act==='open'){ closeModal(); openRecipient(ch.rid); return; }
       if(ch.act==='use'){ const q=Object.assign({},p,{newPatient:false,patient:d.matches[ch.i].patient}); delete q.person; delete q.forceCreate; delete q.AddressText; doRegister(q); return; }
@@ -2138,7 +2150,7 @@ function drawFollow(){
     <div class="table-wrap"><table class="t"><thead><tr><th>ผู้รับ</th><th>เหตุ</th><th>ติดตามล่าสุด</th><th></th></tr></thead><tbody>${rows.map((f,i)=>`<tr><td class="click" onclick="openRecipient('${f.RecipientID}')"><b>${esc(f.PatientName)}</b><small>📞 ${esc(f.Phone||'-')} · ${esc(GROUP_TH[f.GroupCode]||'')} · ${esc(f.CommunityName||'ไม่ระบุชุมชน')}</small></td><td>${chip(T.topic[f.topic==='HELD'?'ABSENT':f.topic]||f.topic,f.topic==='ABSENT'||f.topic==='HELD'||f.topic==='EXPIRED'?'danger':'warning')}<small>${esc(f.text)}</small></td><td>${f.last?esc(f.last.OutcomeTH)+(f.last.AppointDate?' '+esc(shortDate(f.last.AppointDate)):'')+'<small>'+esc(thDateTime(f.last.CreatedAt))+(f.last.Note?' · '+esc(f.last.Note):'')+'</small>':'<span class="muted">ยังไม่ได้ติดตาม</span>'}</td><td class="nowrap">${can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm(S.followRows[${i}])">📞 บันทึก</button>`:''}${can('add')&&(f.topic==='ABSENT')?` <button class="phc-btn phc-btn--sm" onclick="offFromFollow('${f.RecipientID}')">📦 แจกนอกรอบ</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">✅ ไม่มีรายการ</td></tr>'}</tbody></table></div>`;
   S.followRows=rows;
 }
-async function offFromFollow(rid){ try{ S.detail=await api('apiRecipient',rid); if(S.detail.st.code!=='VALID'){ toast('ยังแจกไม่ได้: '+S.detail.st.label,true); return; } offRoundForm(); }catch(e){ toast(e.message,true); } }
+async function offFromFollow(rid){ try{ S.detail=await api('apiRecipient',rid,{slim:1}); if(S.detail.st.code!=='VALID'){ toast('ยังแจกไม่ได้: '+S.detail.st.label,true); return; } offRoundForm(); }catch(e){ toast(e.message,true); } }
 
 /* =====================================================================
  * รายงาน

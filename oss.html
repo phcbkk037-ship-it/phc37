@@ -951,7 +951,7 @@ window.addEventListener('error',function(e){ try{ if(window.__ossBooted) return;
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
 <script>
-const BOOT = {"version":"OSS2-1.0.4","appName":"ระบบประเมินสุขภาพ อสส.","launchToken":"","returnUrl":""};
+const BOOT = {"version":"OSS2-1.0.5","appName":"ระบบประเมินสุขภาพ อสส.","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, endReasons:[], fyOptions:[], list:null, listAt:0, comms:null,
   board:null, boardFy:0, boardTab:'all', follow:null, followTab:'open', report:null, reportFy:0, file:null, fileFy:0, fileTab:'summary', back:'registry',
   filters:{q:'',c:'',s:'ACTIVE',a:''}, bf:{q:'',c:''}, ff:{q:'',c:''} };
@@ -1136,8 +1136,15 @@ async function renderDashboard(fromCache){
 /* =====================================================================
  * registry
  * ===================================================================== */
+/** 30/12/2569 แก้แถวของคนที่เพิ่งบันทึกในรายชื่อเดิม (Edge 2.61.0 ส่ง row กลับ) แทนการโหลดรายชื่อทั้งหมดใหม่ · ไม่มี row (Edge รุ่นเก่า) = โหลดใหม่ตามเดิม */
+function patchListRow(row){
+  if(!S.list) return; if(!row||!row.VolunteerID){ S.list=null; return; }
+  const i=S.list.findIndex(x=>x.VolunteerID===row.VolunteerID); if(i>=0) S.list[i]=row; else S.list.push(row);
+  S.list.sort((a,b)=>(a.Status===b.Status?0:(a.Status==='ACTIVE'?-1:1))||(a.CommunityName||'').localeCompare(b.CommunityName||'','th')||a.FullName.localeCompare(b.FullName,'th'));
+}
+function useList(d){ if(d.list){ S.list=d.list; S.listAt=Date.now(); } else patchListRow(d.row); }
 async function loadList(force){
-  if(!S.list||force||Date.now()-S.listAt>60000){ try{ S.list=await api('apiVolunteers'); S.listAt=Date.now(); }catch(e){ if(!S.list){ errBox(e); return false; } toast(e.message,true); } }
+  if(!S.list||force||Date.now()-S.listAt>600000){ try{ S.list=await api('apiVolunteers'); S.listAt=Date.now(); }catch(e){ if(!S.list){ errBox(e); return false; } toast(e.message,true); } }
   return true;
 }
 async function renderRegistry(){
@@ -1146,7 +1153,7 @@ async function renderRegistry(){
   if(S.page!=='registry') return;
   const f=S.filters, comms=commNames(S.list);
   $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียน อสส.</h2><p>ทะเบียนของระบบนี้ (ไม่ผูกเวชระเบียนกลาง) · คลิกรายชื่อเพื่อเปิดแฟ้ม</p></div>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="volForm()">➕ ขึ้นทะเบียน อสส.</button>':''}</div></div>
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="loading();loadList(true).then(()=>renderRegistry())" title="โหลดรายชื่อล่าสุด">↻ รีเฟรช</button><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="volForm()">➕ ขึ้นทะเบียน อสส.</button>':''}</div></div>
     <div class="toolbar"><input class="phc-input grow" placeholder="🔍 ค้นหา ชื่อ / เลขทะเบียน / เลข อสส. / เบอร์โทร" value="${esc(f.q)}" oninput="S.filters.q=this.value;drawRegistry()">
       <select class="phc-select" onchange="S.filters.c=this.value;drawRegistry()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select>
       <select class="phc-select" onchange="S.filters.s=this.value;drawRegistry()">${opt('ACTIVE','เป็น อสส. อยู่',f.s==='ACTIVE')}${opt('INACTIVE','พ้นสภาพ',f.s==='INACTIVE')}${opt('','ทุกสถานะ',f.s==='')}</select>
@@ -1195,9 +1202,10 @@ async function saveVol(id){
   const b=$('vSave'); setBusy(b,true);
   try{
     let d;
+    p.slim=1;
     if(id){ p.VolunteerID=id; p.Version=S.file&&S.file.volunteer.VolunteerID===id?S.file.volunteer.Version:''; d=await api('apiUpdateVolunteer',p); toast('บันทึกข้อมูล อสส. แล้ว'); }
     else { d=await api('apiRegisterVolunteer',p); toast('ขึ้นทะเบียน '+d.file.volunteer.FullName+' แล้ว ('+d.file.volunteer.VolunteerNo+')'); }
-    S.list=d.list; S.listAt=Date.now(); closeModal(); S.board=null;
+    useList(d); closeModal(); S.board=null;
     showFile(d.file, 0, id?S.back:(S.page==='file'?S.back:S.page));
   }catch(e){ toast(e.message,true); setBusy(b,false); }
 }
@@ -1374,7 +1382,7 @@ async function saveTab(tab, btn){
   setBusy(btn,true);
   try{
     const res=await api('apiSaveSections',{ AssessID:a.AssessID, Version:a.Version, items, reason });
-    const r=res.result; S.board=null; S.list=null; S.follow=null;
+    const r=res.result; S.board=null; patchListRow(res.row); S.follow=null;
     r.saved.forEach(x=>{ delete d[x.section]; delete S.secErr[x.section]; });
     r.errors.forEach(e=>{ S.secErr[e.section]={ msg:e.message+' — หัวข้อนี้ยังไม่ถูกบันทึก', miss:keyFromMsg(e.section,e.message) }; });
     const na=res.file.assessments.find(x=>x.AssessID===a.AssessID);
@@ -1399,7 +1407,7 @@ function startForm(vid, from){
 async function startAssess(vid, from){
   const k=dateVal('stDate'); if(!k){ toast('กรุณาเลือกวันที่ประเมิน',true); return; }
   const b=$('stBtn'); setBusy(b,true,'กำลังเริ่ม…');
-  try{ const d=await api('apiStartAssessment',{VolunteerID:vid, AssessDate:k}); closeModal(); S.board=null; S.list=null; S.fileTab='main'; showFile(d.file, fyOf(k), from==='file'?S.back:from, true); toast('เริ่มการประเมินปีงบ '+fyOf(k)+' แล้ว · เริ่มจากสุขภาพพื้นฐาน'); api('apiDashboard').then(afterDash).catch(()=>{}); }
+  try{ const d=await api('apiStartAssessment',{VolunteerID:vid, AssessDate:k}); closeModal(); S.board=null; patchListRow(d.row); S.fileTab='main'; showFile(d.file, fyOf(k), from==='file'?S.back:from, true); toast('เริ่มการประเมินปีงบ '+fyOf(k)+' แล้ว · เริ่มจากสุขภาพพื้นฐาน'); api('apiDashboard').then(afterDash).catch(()=>{}); }
   catch(e){ toast(e.message,true); setBusy(b,false); }
 }
 function dateForm(){
@@ -1418,7 +1426,7 @@ async function delAssess(){
   const a=curA(), v=S.file.volunteer;
   const r=await reasonBox('ลบการประเมิน','ลบการประเมินปีงบ <b>'+a.FiscalYearBE+'</b> ของ <b>'+esc(v.FullName)+'</b> ทั้งหมด (ทุกหัวข้อและรายการติดตาม) · ระบบเก็บสำเนาไว้ ผู้ดูแลกู้คืนได้','เหตุผลการลบ','เช่น บันทึกผิดคน','ลบการประเมิน',5);
   if(!r) return;
-  try{ const d=await api('apiDeleteAssessment',{AssessID:a.AssessID, reason:r}); S.board=null; S.list=null; S.follow=null; S.fileTab='summary'; S.fileFy=0; showFile(d.file, 0, S.back); toast('ลบการประเมินแล้ว'); api('apiDashboard').then(afterDash).catch(()=>{}); }
+  try{ const d=await api('apiDeleteAssessment',{AssessID:a.AssessID, reason:r}); S.board=null; patchListRow(d.row); S.follow=null; S.fileTab='summary'; S.fileFy=0; showFile(d.file, 0, S.back); toast('ลบการประเมินแล้ว'); api('apiDashboard').then(afterDash).catch(()=>{}); }
   catch(e){ toast(e.message,true); }
 }
 async function delVol(){

@@ -3,7 +3,7 @@
  * - ฟอนต์ Google: ใช้ของที่เก็บไว้ก่อน
  * - API (script.google.com) และข้อมูลอื่น: ไม่เก็บเลย
  */
-var CACHE = 'phc37-shell-v2.79.1';
+var CACHE = 'phc37-shell-v2.81.0';
 var FONT_CACHE = 'phc37-fonts-v1';
 var SCAN_CACHE = 'phc37-scan-v1';   // ตัวอ่านใบ (โฟลเดอร์ scan/) โหลดเมื่อใช้ครั้งแรก เก็บข้ามรุ่น
 var SHELL = [
