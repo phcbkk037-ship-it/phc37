@@ -489,6 +489,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
 .ctb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}.ctb b{color:var(--g)}.ctb b.wt{color:var(--warn)}.ctb b.bad{color:var(--red)}.cts h3{margin-bottom:8px}
 .sdet{margin-bottom:10px}.sdet>summary{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:700;font-size:16px}.sdet[open]>summary{margin-bottom:10px;background:var(--gl)}.numv{margin:4px 0;font-size:15px}.numv b{font-size:24px;color:var(--g)}
 .ctc{padding:18px;margin-bottom:14px;max-width:760px}.ctc small{color:var(--mute);font-size:13.5px}.ctc p{margin:0 0 12px}.ctc .big{font-size:22px;font-weight:700}.ctc .msgt{white-space:pre-line;font-size:16.5px;line-height:1.6}.ctc h3{margin:0 0 10px}.ctc details{margin-top:12px}.ctc summary{cursor:pointer;font-weight:700;min-height:40px}.ctl dt{font-size:14px;color:var(--mute);margin-top:10px}.ctl dd{margin:0;font-size:16px;font-weight:600}.ctc .scr{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 40px 118px;padding:5px 0}
+.vwr{display:flex;align-items:center;gap:8px;min-height:44px}.vwr b{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#F8FBF8;font-weight:600}
 .pnote{max-width:760px;margin-bottom:12px}.prow .psc2{text-align:center;flex:none;min-width:70px}.prow .psc2 b{font-size:22px}.prow small{display:block}.prow .plow{color:#A3271B;font-weight:600}.pdt{max-width:760px;padding:6px 14px;margin-bottom:10px}.pdt summary{cursor:pointer;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 46px 118px}.pqa{display:flex;justify-content:space-between;gap:14px;padding:9px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}.pqa b{flex:none;max-width:46%;text-align:right}.pqa.lo b{color:#A3271B}.phint{margin:0 0 8px}.poslist{margin-top:4px}.poslist .pcat{font-weight:700;margin:12px 0 2px;color:var(--mute)}.qc details>summary{cursor:pointer;padding:8px 0;font-weight:600}
 @media (max-width:860px){.pdt summary.psr{grid-template-columns:minmax(0,1fr) 46px}.pdt summary.psr em{grid-column:1/-1}.pqa{font-size:15.5px}}
 .ctrow{display:flex;align-items:center;gap:12px;width:100%;max-width:760px;min-height:64px;padding:10px 16px;margin-bottom:10px;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer}.ctrow .t{flex:1;min-width:0}.ctrow b{display:block;font-size:17px}.ctrow small{color:var(--mute);font-size:13.5px}.ctrow em{font-style:normal;font-weight:700;color:var(--warn)}.ctrow.done{opacity:.65;cursor:default}.ctrow.done em{color:var(--g)}
@@ -639,7 +640,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   function runSurvey(S, theme) {
     var via = viaOf(S), qrS = S.audience === 'staff' && via !== 'app';
     return { title: S.title || 'แบบสอบถามใหม่', description: S.description, mode: S.mode, mascot: S.mascot, reactions: S.reactions, theme: theme, channel: S.audience === 'staff' ? 'staff' : 'public', identity: S.identity,
-      breakdown: S.breakdown !== false && S.audience !== 'public' && via === 'app', pos: S.audience === 'staff' && S.identity !== 'named' && S.pos ? { who: (S.viewers || []).map(function (p) { return p.label; }) } : null, askAge: S.audience !== 'staff', view: S.kind === 'person' ? 'one' : S.view, texts: S.texts, hide: S.hide, qr: qrS,
+      breakdown: S.breakdown !== false && S.audience !== 'public' && via === 'app', pos: S.audience === 'staff' && S.identity !== 'named' && S.pos ? { who: (S.viewers || []).length ? ['ทีมงาน'] : [] } : null, askAge: S.audience !== 'staff', view: S.kind === 'person' ? 'one' : S.view, texts: S.texts, hide: S.hide, qr: qrS,
       contact: S.contact && S.contact.on && S.contact.list.length && !S.roomsOn ? { list: S.contact.list.map(function (p, k) { return { k: 'p' + k, label: p.label }; }), note: S.contact.note } : null };
   }
   function qrOf(S, n) { return { id: S.id, code: S.code, staffCode: S.staffCode, via: viaOf(S), title: S.title, status: S.status, audience: S.audience, closeOn: S.closeOn, theme: S.themeUsed || S.theme || THEME_GT[S.owner] || 'health', shared: S.shared, view: S.view, pos: !!S.pos, n: n || 0 }; }
@@ -713,7 +714,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       });
     });
   }
-  // ---------- 2.79.0 ผลรายตำแหน่ง (เห็นเฉพาะผู้ดูที่แจ้งผู้ตอบไว้ในหน้าแรก) ----------
+  // ---------- 2.79.0 ผลรายตำแหน่ง (เห็นเฉพาะผู้ดูที่ตั้งไว้) ----------
   function vPos(id, rid) {
     loading();
     var mine = (ST.me && ST.me.posMine) || [];
@@ -738,7 +739,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         return;
       }
       head('ผลรายตำแหน่ง', r.survey.title, (mine.length > 1 ? [btn('ชุดอื่น', '', function () { go('pos'); })] : []));
-      main.appendChild(el('div', 'note info pnote', '🔒 เห็นเฉพาะคนที่แจ้งผู้ตอบไว้ในหน้าแรก เปิดดูทุกครั้งมีบันทึก กรุณาไม่ส่งต่อ · ตำแหน่งที่มีหลายคน ระบบไม่รู้ว่าเป็นคนไหน'));
+      main.appendChild(el('div', 'note info pnote', '🔒 เห็นเฉพาะทีมงานที่ตั้งไว้ เปิดดูทุกครั้งมีบันทึก กรุณาไม่ส่งต่อ · ตำแหน่งที่มีหลายคน ระบบไม่รู้ว่าเป็นคนไหน'));
       if (!r.items.length) { main.appendChild(el('div', 'card empty', 'ยังไม่มีผู้ตอบ')); return; }
       var t = el('p', 'hint phint', 'ตอบแล้ว ' + r.items.length + ' คน · เรียงจากคนที่ได้ต่ำกว่า 50 หลายหมวดก่อน'); main.appendChild(t);
       r.items.forEach(function (x) {
@@ -1438,7 +1439,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     if (S.openOn) S.openOn = String(S.openOn).slice(0, 10); if (S.closeOn) S.closeOn = String(S.closeOn).slice(0, 10);   // 1.2.1 ช่องวันที่รับเฉพาะ YYYY-MM-DD
     S.reactions = S.reactions || {}; S.texts = S.texts || {}; S.hide = S.hide || {}; S.contact = S.contact || { on: false, list: [], note: '' }; S.contact.list = S.contact.list || []; S.via = S.via || 'app'; S.view = S.view || 'one'; S.levels = S.levels || 'general';
     var HAS_P = Array.isArray(ST.me.posMine);   // 2.79.0 Edge รู้จักข้อตำแหน่ง
-    S.viewers = S.viewers || []; syncPos();
+    S.viewers = S.viewers || []; syncPos(); var VW0 = S.viewers.length;   // จำนวนผู้ดูที่บันทึกไว้
     function isPosQ(q) { return q.kind === 'single' && !!q.cfg && q.cfg.pos === true; }
     function syncPos() { S.pos = QS.some(isPosQ); }
     var HAS_L = !!ST.me.long, STAFF_N = r.staffTotal || ST.me.staffTotal || 0, wasQr = !!S.locked && viaOf(S) !== 'app' && viaOf(S) !== '', qrDraw = null;   // 2.78.0
@@ -1913,19 +1914,20 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       r2.appendChild(toggle('ให้เครื่องส่วนกลางตอบต่อกันหลายคน', S.shared, function (v) { S.shared = v; dirty(); drawPane(); }));
       w.appendChild(el('div', 'hint', S.shared ? 'เปิดไว้: เครื่องเดียวตอบได้หลายครั้ง และไม่เก็บคำตอบที่ทำค้างไว้ในเครื่อง' : 'ปิดไว้: 1 เครื่องตอบได้ 1 ครั้ง พักแล้วกลับมาทำต่อได้ ถ้ามีคนไม่มีมือถือ ให้เปิดข้อนี้'));
     }
-    // 2.79.0 ผู้ดูรายตำแหน่ง: ชื่อที่เลือกขึ้นในหน้าแรกให้ผู้ตอบเห็นก่อนยินยอม · มีผู้ตอบแล้วเพิ่มไม่ได้
+    // 2.79.0 ผู้ดูรายตำแหน่ง · 2.79.1 ผู้ตอบเห็นแค่คำว่า "ทีมงานที่ได้รับมอบหมาย" ไม่เห็นชื่อ · มีผู้ตอบแล้วเปลี่ยนคนได้ ถ้าตั้งไว้ก่อนเปิดรับ
     function pViewers() {
-      var w = el('div', 'grp'); pane.appendChild(w); w.appendChild(el('label', 'lbl', 'ใครเปิดดูคำตอบรายตำแหน่งได้'));
-      w.appendChild(el('div', 'note ' + (S.viewers.length ? 'info' : 'warn'), S.viewers.length ? 'ชื่อนี้ขึ้นในหน้าแรกให้ผู้ตอบเห็นก่อนยินยอม · คนอื่นรวมถึงผู้ดูแลระบบเปิดในระบบไม่ได้ · เปิดดูทุกครั้งมีบันทึก' : 'ยังไม่ได้เลือก จึงไม่มีใครดูรายตำแหน่งได้ เห็นแค่ยอดรวม' + (locked ? '' : ' · ต้องเลือกก่อนมีคนตอบ เพราะผู้ตอบต้องเห็นชื่อก่อนยินยอม')));
+      var w = el('div', 'grp'), can = !locked || VW0 > 0; pane.appendChild(w); w.appendChild(el('label', 'lbl', 'ใครเปิดดูคำตอบรายตำแหน่งได้'));
+      w.appendChild(el('div', 'note ' + (S.viewers.length ? 'info' : 'warn'), S.viewers.length ? 'หน้าแรกบอกผู้ตอบแค่ว่า "ทีมงานที่ได้รับมอบหมาย" เปิดดูได้ ไม่แสดงชื่อ · คนอื่นรวมถึงผู้ดูแลระบบเปิดในระบบไม่ได้ · เปิดดูทุกครั้งมีบันทึก'
+        : (can ? 'ยังไม่ได้เลือก จึงไม่มีใครดูรายตำแหน่งได้ เห็นแค่ยอดรวม · ต้องเลือกก่อนมีคนตอบ' : 'ชุดนี้มีผู้ตอบแล้วโดยไม่ได้ตั้งผู้ดูไว้ หน้าแรกบอกผู้ตอบว่าแสดงเป็นยอดรวมเท่านั้น จึงเพิ่มผู้ดูไม่ได้')));
       var bx = el('div', 'ctp'); w.appendChild(bx);
       loadPeople().then(function (pp) {
         pp = pp || []; bx.textContent = '';
         S.viewers.forEach(function (p) {
-          var u = pp.filter(function (x) { return x.id === p.id; })[0], rw = el('div', 'rw'), ip = el('input', 'in'); ip.value = p.label; ip.maxLength = 80; ip.disabled = locked; ip.setAttribute('aria-label', 'ชื่อที่ผู้ตอบเห็น'); ip.addEventListener('input', function () { p.label = ip.value; dirty(); });
-          rw.appendChild(ip); var x = el('button', 'ib2', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'เอาออก'); x.addEventListener('click', function () { if (locked && !window.confirm('เอาออกแล้วเพิ่มกลับไม่ได้ เพราะมีผู้ตอบแล้ว เอาออกเลยไหม?')) return; S.viewers.splice(S.viewers.indexOf(p), 1); dirty(); drawPane(); }); rw.appendChild(x); bx.appendChild(rw);
-          if (!u) bx.appendChild(el('div', 'note warn', 'บัญชีของคนนี้ปิดใช้งานแล้ว ผู้ตอบจะไม่เห็นชื่อนี้'));
+          var u = pp.filter(function (x) { return x.id === p.id; })[0], rw = el('div', 'rw vwr'); rw.appendChild(el('b', null, u ? u.name : p.label));
+          var x = el('button', 'ib2', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'เอาผู้ดูออก'); x.addEventListener('click', function () { if (locked && S.viewers.length === 1 && !window.confirm('เอาคนสุดท้ายออกแล้วบันทึก จะตั้งผู้ดูใหม่ไม่ได้อีก เอาออกเลยไหม?')) return; S.viewers.splice(S.viewers.indexOf(p), 1); dirty(); drawPane(); }); rw.appendChild(x); bx.appendChild(rw);
+          if (!u) bx.appendChild(el('div', 'note warn', 'บัญชีของคนนี้ปิดใช้งานแล้ว เปิดดูไม่ได้'));
         });
-        if (!locked && S.viewers.length < 5) {
+        if (can && S.viewers.length < 5) {
           var sel = el('select', 'sel'); sel.setAttribute('aria-label', 'เพิ่มผู้ดูรายตำแหน่ง'); var o0 = el('option', null, '+ เพิ่มผู้ดู…'); o0.value = ''; sel.appendChild(o0);
           pp.forEach(function (u) { if (S.viewers.some(function (p) { return p.id === u.id; })) return; var o = el('option', null, u.name); o.value = u.id; sel.appendChild(o); });
           sel.addEventListener('change', function () { var u = pp.filter(function (x) { return x.id === sel.value; })[0]; if (!u) return; S.viewers.push({ id: u.id, label: u.name.slice(0, 80) }); dirty(); drawPane(); }); bx.appendChild(sel);
@@ -2055,7 +2057,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (!PERSON) {
         rows.push(['aud', '👥', 'ผู้ตอบ', { staff: 'เจ้าหน้าที่', public: 'ประชาชน', both: 'เจ้าหน้าที่ + ประชาชน' }[S.audience] +
           (S.audience !== 'public' ? ' · ' + (viaOf(S) !== 'app' ? (viaOf(S) === 'both' ? 'ตอบในระบบ และ QR' : 'QR หรือลิงก์ ไม่ต้องเข้าสู่ระบบ') : (S.scope === 'custom' ? 'เจาะจง ' + TG.length + ' รายการ' : 'ทุกกลุ่มงาน')) + ' · ' + (S.identity === 'named' ? 'ระบุตัวตน' : 'ไม่ระบุตัวตน') + (S.breakdown !== false && viaOf(S) === 'app' ? ' · สรุปแยกกลุ่มงาน' : '') : '')]);
-        if (S.pos) rows.push(['aud', '🪪', 'ถามตำแหน่ง', S.viewers.length ? 'ผู้ดูรายตำแหน่ง ' + S.viewers.map(function (p) { return p.label; }).join(' · ') : 'ยังไม่มีผู้ดูรายตำแหน่ง เห็นแค่ยอดรวม' + (locked ? '' : ' เลือกได้ก่อนมีคนตอบเท่านั้น')]);
+        if (S.pos) rows.push(['aud', '🪪', 'ถามตำแหน่ง', S.viewers.length ? 'ผู้ดูรายตำแหน่ง ' + S.viewers.map(function (p) { return p.label; }).join(' · ') : 'ยังไม่มีผู้ดูรายตำแหน่ง เห็นแค่ยอดรวม' + (locked ? '' : ' · ต้องเลือกก่อนเปิดรับ')]);
         if (HAS_L && !S.roomsOn) rows.push(['aud', '💬', 'ขอให้ติดต่อกลับ', S.contact.on ? 'ผู้รับเรื่อง ' + S.contact.list.map(function (p) { return p.label; }).join(' · ') : 'ไม่ถาม']);
         rows.push(['aud', '🤝', 'การแชร์ผล', S.share === 'custom' ? 'แชร์ให้ ' + SH.length + ' รายการ' : 'ไม่แชร์ (เฉพาะกลุ่มงานเจ้าของ)']);
       }
@@ -2079,6 +2081,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
         var ready = !is.length && nAsk() > 0;
         var bo = btn('🚀 เปิดรับคำตอบ', 'pri big', function () {
           if (!nAsk()) return toast('ต้องมีคำถามอย่างน้อย 1 ข้อ', true);
+          if (S.pos && !S.viewers.length && !window.confirm('ยังไม่ได้ตั้งผู้ดูรายตำแหน่ง ถ้าเปิดรับเลยแล้วมีคนตอบ จะเพิ่มผู้ดูไม่ได้ เห็นแค่ยอดรวม\n\nเปิดรับเลยไหม?')) return;   // 2.79.1
           save(function (res) {
             api('svy.open', { id: res.survey.id }).then(function (o) {
               if (!o.ok) { toast(o.message, true); main.textContent = ''; buildEditor(res, cur); return; }
