@@ -1228,6 +1228,7 @@ td.up{background:var(--phc-success-bg);font-weight:700}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1237,12 +1238,12 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>ระบบติดตามการรักษา ARV</b><span>คลินิก ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="dashboard"><span class="ico">🏠</span>งานวันนี้<span class="count hidden" id="cntDash"></span></button>
       <button type="button" data-page="patients"><span class="ico">👥</span>ทะเบียนผู้ป่วย</button>
@@ -1251,7 +1252,7 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
       <button type="button" data-page="appts"><span class="ico">📅</span>นัดหมายและติดตาม</button>
       <button type="button" data-page="referrals"><span class="ico">🔁</span>ส่งต่อ</button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" class="role-set hidden"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-set hidden"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <button type="button" class="line-side hidden" id="lineSide" onclick="lineModal()"><span class="ico">💬</span><span id="lineSideText">เชื่อม LINE</span></button>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
@@ -1264,6 +1265,7 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"ARV2-1.0.1","appName":"ระบบติดตามการรักษาและรับยากลุ่มผู้ป่วย ARV","launchToken":"","returnUrl":""};
 /* ===== ARV2 หน้าเว็บ (เมนูเดิม 7 หน้า + ตั้งค่า) · ARV2-1.0.0 ===== */
@@ -1451,7 +1453,7 @@ function drawDash(){
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>📅 นัดวันนี้</h3>${apTable(d.today,'ไม่มีนัดวันนี้')}</div>
     <div class="card"><h3>📨 คำขอจากผู้ป่วย (LINE)</h3>${apTable(d.requests,'ไม่มีคำขอ')}</div>
-    <div class="card"><h3>⚠️ ขาดนัด / เลยวันยังไม่ปิด</h3>${apTable(d.missed.concat(d.overdue),'ไม่มีรายการ')}</div>
+    <div class="card"><h3>⚠ ขาดนัด / เลยวันยังไม่ปิด</h3>${apTable(d.missed.concat(d.overdue),'ไม่มีรายการ')}</div>
     <div class="card"><h3>🧪 Lab ต้องติดตาม</h3><div class="table-wrap"><table class="t"><thead><tr><th>วันที่เจาะ</th><th>ผู้ป่วย</th><th>สถานะ</th></tr></thead><tbody>${d.labsFollow.length?d.labsFollow.map(v=>`<tr class="click" onclick="labDetail('${esc(v.LabVisitID)}')"><td>${esc(shortDate(v.CollectionDate))}</td><td><b>${esc(v.FullName)}</b><small>HN ${esc(v.HN||'-')}</small></td><td>${labChip(v)}<small>ผิดปกติ ${esc(v.flaggedCount)} รายการ</small></td></tr>`).join(''):emptyRow(3,'ไม่มีรายการ')}</tbody></table></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>🕒 เหตุการณ์ล่าสุด (14 วัน)</h3>${d.recent.length?`<ul class="tl">${d.recent.map(x=>`<li><span class="d">${esc(dtTh(x.at))}</span><b>${esc(x.label)}</b> · <a href="#" onclick="openFile('${esc(x.ARVPatientID)}','dashboard');return false">${esc(x.FullName)}</a> <span class="by">${esc(x.by)}</span></li>`).join('')}</ul>`:'<p class="muted">ยังไม่มี</p>'}</div>`;
@@ -1546,7 +1548,7 @@ async function regSave(force){
 async function regEdit(){
   const p=S.file.patient;
   openModal('แก้ไขข้อมูลผู้ป่วย ARV', `<p class="muted small" style="margin-top:0">${esc(p.FullName)} · HN ${esc(p.HN||'-')} · NAP ${esc(p.NAPMasked||'-')}</p>${await regFields(p)}<div id="editErr"></div>`,
-    `<div class="left"><button class="phc-btn phc-btn--ghost" onclick="personEdit()">✏️ แก้ข้อมูลส่วนตัว (เวชระเบียนกลาง)</button></div><button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="edBtn" onclick="regUpdate()">💾 บันทึกการแก้ไข</button>`, 'lg');
+    `<div class="left"><button class="phc-btn phc-btn--ghost" onclick="personEdit()">✏ แก้ข้อมูลส่วนตัว (เวชระเบียนกลาง)</button></div><button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="edBtn" onclick="regUpdate()">💾 บันทึกการแก้ไข</button>`, 'lg');
 }
 async function regUpdate(person){
   const p=S.file.patient, d=Object.assign(regVal(),{ ARVPatientID:p.ARVPatientID, RowVersion:p.RowVersion });
@@ -1586,7 +1588,7 @@ function drawFile(){
   const head=`<a class="backlink" href="#" onclick="go(S.back);return false">‹ กลับ${esc(TITLES[S.back]||'')}</a>
   <div class="card"><div class="vhead"><div><h2 style="margin:0">${esc(p.FullName)}</h2><div class="vmeta">HN <b>${esc(p.HN||'-')}</b> · NAP <b>${esc(p.NAPMasked||'-')}</b> · ${esc([p.Age!==''?p.Age+' ปี':'',p.SexTh].filter(Boolean).join(' · '))} · ผู้รับผิดชอบ <b>${esc(p.AssignedToName||'-')}</b></div>
     <div style="margin-top:6px">${chip(p.PatientStatusLabel||'-','info')} ${lineChip(f.line)}</div></div>
-    <div class="actions">${canEdit()?'<button class="phc-btn phc-btn--secondary" onclick="regEdit()">✏️ แก้ไขทะเบียน</button>':''}${canAdd()?`<button class="phc-btn phc-btn--secondary" onclick="labForm('${esc(p.ARVPatientID)}')">🧪 บันทึกเจาะเลือด</button><button class="phc-btn phc-btn--secondary" onclick="medForm('${esc(p.ARVPatientID)}')">💊 บันทึกรับยา</button><button class="phc-btn" onclick="apptForm('${esc(p.ARVPatientID)}')">📅 สร้างนัด</button>`:''}${isAdmin()?'<button class="phc-btn phc-btn--danger-soft" onclick="regDelete()">🗑 ลบทะเบียน</button>':''}</div></div></div>`;
+    <div class="actions">${canEdit()?'<button class="phc-btn phc-btn--secondary" onclick="regEdit()">✏ แก้ไขทะเบียน</button>':''}${canAdd()?`<button class="phc-btn phc-btn--secondary" onclick="labForm('${esc(p.ARVPatientID)}')">🧪 บันทึกเจาะเลือด</button><button class="phc-btn phc-btn--secondary" onclick="medForm('${esc(p.ARVPatientID)}')">💊 บันทึกรับยา</button><button class="phc-btn" onclick="apptForm('${esc(p.ARVPatientID)}')">📅 สร้างนัด</button>`:''}${isAdmin()?'<button class="phc-btn phc-btn--danger-soft" onclick="regDelete()">🗑 ลบทะเบียน</button>':''}</div></div></div>`;
   let body='';
   if(S.fileTab==='overview') body=fileOverview();
   else if(S.fileTab==='labs') body=`<div class="card">${labTable(f.labs,false)}</div>`;
@@ -1887,8 +1889,9 @@ async function regRestore(id){ if(!await confirmBox('กู้คืนทะเ
   try{ await api('apiRestoreRegistry',{ ARVPatientID:id }); toast('กู้คืนแล้ว'); S.plist=null; S.dash=null; drawSettings(); }catch(e){ toast(e.message,true); } }
 async function staffUnlink(u){ if(!await confirmBox('ยกเลิกการเชื่อม LINE',esc(u)+' จะไม่ได้รับแจ้งเตือนทาง LINE','ยกเลิกการเชื่อม',true)) return; try{ await api('apiLineUnlink','STAFF',u); toast('ยกเลิกแล้ว'); drawSettings(); }catch(e){ toast(e.message,true); } }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="arv"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 if (typeof window.returnToGateway === 'function' || 'arv' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };

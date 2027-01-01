@@ -1222,6 +1222,7 @@ td.up{background:var(--phc-success-bg);font-weight:700}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1231,18 +1232,18 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>เฝ้าระวังการติดเชื้อหลังทำหัตถการ</b><span>IC Watch · ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="home"><span class="ico">🔔</span>ติดตามวันนี้<span class="count hidden" id="cntDue"></span></button>
       <button type="button" data-page="patients"><span class="ico">📁</span>แฟ้มผู้ป่วย</button>
       <button type="button" data-page="cases"><span class="ico">📋</span>ทะเบียนหัตถการ</button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <button type="button" class="line-side hidden" id="lineSide" onclick="lineModal()"><span class="ico">💬</span><span id="lineSideText">เชื่อม LINE</span></button>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
@@ -1255,6 +1256,7 @@ window.addEventListener('error',function(e){ try{ if(window.__icBooted) return; 
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = (function(){ var b = {"version":"IC1-1.3.2","appName":"ระบบเฝ้าระวังการติดเชื้อหลังทำหัตถการ (IC Watch)","launchToken":"","returnUrl":""}; try { var c = sessionStorage.getItem('phc37.icOpenCase') || ''; sessionStorage.removeItem('phc37.icOpenCase'); if (/^[A-Za-z0-9_-]{1,80}$/.test(c)) b.openCase = c; } catch (e) {} return b; })();
 const S = { token:'', user:null, dash:null, page:'home', settings:{}, text:{}, lists:{}, fyOptions:[], track:'', patients:null, cases:null, casesFy:0, file:null, back:'patients',
@@ -1463,7 +1465,7 @@ function drawHome(){
   <div class="stack" style="margin-top:14px">
     ${sec('⏰ เลยกำหนด',d.overdue,'o','ไม่มีรายการเลยกำหนด')}
     ${sec('🔔 ครบกำหนดวันนี้',d.dueToday,'t','ไม่มีรายการครบกำหนดวันนี้')}
-    ${sec('⚠️ สงสัยติดเชื้อ (รอนัดติดตามซ้ำ)',susRest,'s',d.suspect.length?'เคสสงสัยติดเชื้ออยู่ในรายการเลยกำหนด / ครบวันนี้ด้านบน':'ไม่มีเคสสงสัยติดเชื้อที่ยังเปิดอยู่')}
+    ${sec('⚠ สงสัยติดเชื้อ (รอนัดติดตามซ้ำ)',susRest,'s',d.suspect.length?'เคสสงสัยติดเชื้ออยู่ในรายการเลยกำหนด / ครบวันนี้ด้านบน':'ไม่มีเคสสงสัยติดเชื้อที่ยังเปิดอยู่')}
     ${sec('📅 ใกล้ครบกำหนด',upRest,'u','ไม่มีรายการใน '+d.upcomingDays+' วันข้างหน้า')}
   </div>`;
 }
@@ -1504,7 +1506,7 @@ function drawFile(){
   <div class="card"><div class="vhead"><div><h2>${esc(p.FullName)}</h2>
     <div class="vmeta"><span>HN <b>${esc(p.HN||'-')}</b></span><span>${esc(p.CIDMasked||'ไม่มีเลขบัตร')}</span><span>${esc(ageSex(p)||'-')}</span>${p.Phone?`<span>☎ <b>${esc(p.Phone)}</b></span>`:''}<span>${esc(p.CommunityName||'')}</span></div>
     <div class="vmeta">${p.AddressText?`<span>🏠 ${esc(p.AddressText)}</span>`:''}<span>ปัจจัยเสี่ยง: <b>${esc(risk||'ไม่มี/ไม่ระบุ')}</b></span></div></div>
-    <div class="actions">${can('add')?`<button class="phc-btn" onclick="caseForm(null)">➕ บันทึกหัตถการ</button>`:''}${S.user.canEdit?`<button class="phc-btn phc-btn--secondary" onclick="editPatient()">✏️ แก้ข้อมูลผู้ป่วย</button>`:''}</div></div></div>
+    <div class="actions">${can('add')?`<button class="phc-btn" onclick="caseForm(null)">➕ บันทึกหัตถการ</button>`:''}${S.user.canEdit?`<button class="phc-btn phc-btn--secondary" onclick="editPatient()">✏ แก้ข้อมูลผู้ป่วย</button>`:''}</div></div></div>
   <div class="page-head" style="margin-top:16px"><div><h2 style="font-size:19px">หัตถการและการติดตาม</h2><p>${esc(f.cases.length)} ครั้ง${f.otherTracks?' · มีหัตถการในกลุ่มติดตามอื่นอีก '+esc(f.otherTracks)+' ครั้ง (ไม่แสดง)':''}</p></div></div>
   ${f.cases.length?f.cases.map(caseCard).join(''):'<div class="card empty">ยังไม่มีหัตถการ</div>'}`;
   if(S.focusCase){ const el=document.getElementById('case-'+S.focusCase); if(el) el.scrollIntoView({block:'start'}); S.focusCase=''; }
@@ -1514,8 +1516,8 @@ function caseCard(c){
   const mineLast=last&&(S.user.canEdit||last.CreatedBy===S.user.username);
   const acts=[];
   if(open&&can('add')) acts.push(`<button class="phc-btn phc-btn--sm" onclick="followForm('${esc(c.CaseID)}')">📝 บันทึกติดตาม</button>`);
-  if(c.Status!=='CANCELLED'&&(S.user.canEdit||(c.CreatedBy===S.user.username&&!c.FollowCount&&can('add')))) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="caseForm('${esc(c.CaseID)}')">✏️ แก้หัตถการ</button>`);
-  if(last&&c.Status!=='CANCELLED'&&!(c.Status==='CLOSED'&&c.CloseType==='MANUAL')&&mineLast&&can('add')) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm('${esc(c.CaseID)}',null,'${esc(last.FollowID)}')">✏️ แก้การติดตามครั้งล่าสุด</button>`);
+  if(c.Status!=='CANCELLED'&&(S.user.canEdit||(c.CreatedBy===S.user.username&&!c.FollowCount&&can('add')))) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="caseForm('${esc(c.CaseID)}')">✏ แก้หัตถการ</button>`);
+  if(last&&c.Status!=='CANCELLED'&&!(c.Status==='CLOSED'&&c.CloseType==='MANUAL')&&mineLast&&can('add')) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="followForm('${esc(c.CaseID)}',null,'${esc(last.FollowID)}')">✏ แก้การติดตามครั้งล่าสุด</button>`);
   if(open&&canManage(c.Track)) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="closeForm('${esc(c.CaseID)}')">🔒 ปิดเคส</button>`);
   if(c.Status==='CLOSED'&&c.CloseType==='MANUAL'&&canManage(c.Track)) acts.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reopenCase('${esc(c.CaseID)}')">↺ ยกเลิกการปิด</button>`);
   if(S.user.isAdmin&&last&&!(c.Status==='CLOSED'&&c.CloseType==='MANUAL')&&c.Status!=='CANCELLED') acts.push(`<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delFollow('${esc(last.FollowID)}')">🗑 ลบการติดตามครั้งล่าสุด</button>`);
@@ -1739,7 +1741,7 @@ async function renderCases(){
   if(S.page!=='cases') return;
   const f=S.cf, procs=[]; viewTracks().forEach(t=>procList(t,true).forEach(x=>procs.push([x.ListID,(viewTracks().length>1?trk(t).name+' · ':'')+x.Label])));
   $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนหัตถการ</h2><p>หัตถการในปีงบประมาณที่เลือก + เคสที่ยังไม่ปิดทุกปี</p></div>
-    <div class="actions"><select class="phc-select" onchange="S.casesFy=Number(this.value);S.cases=null;renderCases()">${S.fyOptions.map(y=>opt(y,'ปีงบประมาณ '+y,y===S.casesFy)).join('')}</select><button class="phc-btn phc-btn--secondary" onclick="printCases()">🖨️ พิมพ์</button></div></div>
+    <div class="actions"><select class="phc-select" onchange="S.casesFy=Number(this.value);S.cases=null;renderCases()">${S.fyOptions.map(y=>opt(y,'ปีงบประมาณ '+y,y===S.casesFy)).join('')}</select><button class="phc-btn phc-btn--secondary" onclick="printCases()">🖨 พิมพ์</button></div></div>
   <div class="toolbar"><input class="phc-input grow" placeholder="ค้นชื่อ / HN / เลขเคส" value="${esc(f.q)}" oninput="S.cf.q=this.value;drawCases()">
     <select class="phc-select" onchange="S.cf.s=this.value;drawCases()">${opt('','ทุกสถานะ',!f.s)}${opt('OPEN','ยังไม่ปิดเคส',f.s==='OPEN')}${opt('OVERDUE','เลยกำหนด',f.s==='OVERDUE')}${['WAITING','SUSPECT','CLOSED','CANCELLED'].map(k=>opt(k,tx('status',k),f.s===k)).join('')}${opt('EVER','เคยสงสัยติดเชื้อ',f.s==='EVER')}</select>
     <select class="phc-select" onchange="S.cf.p=this.value;drawCases()">${opt('','ทุกหัตถการ',!f.p)}${procs.map(x=>opt(x[0],x[1],f.p===x[0])).join('')}</select></div><div id="csBody"></div>`;
@@ -1779,7 +1781,7 @@ function drawReport(){
   $('content').innerHTML=`<div class="page-head"><div><h2>รายงานเฝ้าระวังการติดเชื้อหลังทำหัตถการ</h2><p>ปีงบประมาณ ${esc(R.fy)} (${esc(shortDate(R.range.from))} – ${esc(shortDate(R.range.to))})${R.month?' · เดือน '+esc(R.months.filter(m=>m.key===R.month)[0].label):''} · นับตามวันทำหัตถการ · ไม่นับที่ยกเลิก</p></div>
     <div class="actions"><select class="phc-select" onchange="S.repFy=Number(this.value);S.repMonth='';renderReports()">${S.fyOptions.map(y=>opt(y,'ปีงบประมาณ '+y,y===R.fy)).join('')}</select>
     <select class="phc-select" onchange="S.repMonth=this.value;renderReports()">${opt('','ทั้งปีงบ',!R.month)}${R.months.map(m=>opt(m.key,m.label,m.key===R.month)).join('')}</select>
-    <button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์</button></div></div>
+    <button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์</button></div></div>
   <div class="grid g4">
     <div class="stat"><span>หัตถการ</span><b>${esc(a.total)}</b><i>ครั้ง</i></div>
     <div class="stat good"><span>ติดตามแล้ว</span><b>${esc(a.followed)}</b><i>${esc(pctTxt(a.pctFollowed))} · ตรงเวลา ${esc(a.onTime)} (${esc(pctTxt(a.pctOnTime))})</i></div>
@@ -1813,7 +1815,7 @@ function drawLists(){
   const el=$('setBody'); if(!el) return;
   const box=(t,type,title)=>{ const items=((S.lists[t]||{})[type])||[];
     return `<div class="card"><h3>${esc(title)}</h3>${items.map((x,i)=>`<div class="lst-row ${x.Active?'':'off'}"><div><b>${esc(x.Label)}</b> ${x.IsFever?chip('ไข้ (ใช้คู่อุณหภูมิ)','info'):''} ${x.Active?'':chip('ปิดใช้งาน','neutral')}</div>
-      <div class="btns">${S.user.canEdit?`<button type="button" aria-label="เลื่อนขึ้น" ${i===0?'disabled':''} onclick="moveItem('${esc(x.ListID)}',-1)">↑</button><button type="button" aria-label="เลื่อนลง" ${i===items.length-1?'disabled':''} onclick="moveItem('${esc(x.ListID)}',1)">↓</button><button type="button" onclick="itemForm('${esc(t)}','${type}','${esc(x.ListID)}')">✏️</button>`:''}</div></div>`).join('')}
+      <div class="btns">${S.user.canEdit?`<button type="button" aria-label="เลื่อนขึ้น" ${i===0?'disabled':''} onclick="moveItem('${esc(x.ListID)}',-1)">↑</button><button type="button" aria-label="เลื่อนลง" ${i===items.length-1?'disabled':''} onclick="moveItem('${esc(x.ListID)}',1)">↓</button><button type="button" onclick="itemForm('${esc(t)}','${type}','${esc(x.ListID)}')">✏</button>`:''}</div></div>`).join('')}
       ${S.user.canEdit?`<button class="phc-btn phc-btn--secondary phc-btn--sm" style="margin-top:10px" onclick="itemForm('${esc(t)}','${type}','')">➕ เพิ่ม${type==='PROC'?'ประเภทหัตถการ':'อาการ'}</button>`:''}${type==='SYMPTOM'?'<p class="muted xs" style="margin:8px 0 0">"ไม่มีอาการ" มีในฟอร์มอยู่แล้ว · อาการที่ติดป้าย "ไข้" ระบบติ๊กให้เองเมื่ออุณหภูมิ ≥ '+esc(S.text.feverC)+' °C</p>':''}</div>`; };
   el.innerHTML=(S.user.canEdit?'':'<div class="alert-row i" style="margin-bottom:12px">ดูได้อย่างเดียว · แก้รายการต้องมีสิทธิ์ "แก้ไข" จาก Gateway</div>')+viewTracks().map(t=>`<div class="sub" style="font-size:18px">${trkChip(t)} ${esc(trk(t).full)} · ติดตาม ${esc(trk(t).dueText)}</div><div class="grid g2">${box(t,'PROC','ประเภทหัตถการ')}${box(t,'SYMPTOM','อาการผิดปกติ')}</div>`).join('<div style="height:14px"></div>');
 }
@@ -1837,7 +1839,7 @@ function drawStaff(){
   const btns=r=>{ const b=[];
     if(!r.LineLinked&&L.linkReady) b.push(`<button type="button" class="phc-btn phc-btn--sm" onclick="lineIssue('${esc(r.Username)}')">📱 ออก QR เชื่อม LINE</button>`);
     if(r.LineLinked) b.push(`<button type="button" class="phc-btn phc-btn--ghost phc-btn--sm" onclick="unlinkLine('${esc(r.Username)}')">ยกเลิกเชื่อม LINE</button>`);
-    b.push(`<button type="button" class="phc-btn phc-btn--edit phc-btn--sm" onclick="staffEdit('${esc(r.Username)}')">✏️ แก้ไข</button>`);
+    b.push(`<button type="button" class="phc-btn phc-btn--edit phc-btn--sm" onclick="staffEdit('${esc(r.Username)}')">✏ แก้ไข</button>`);
     if(r.NeverOpened) b.push(`<button type="button" class="phc-btn phc-btn--ghost phc-btn--sm" onclick="removeStaff('${esc(r.Username)}')">ลบรายชื่อ</button>`);
     return b.length?`<div class="staff-acts">${b.join('')}</div>`:''; };
   el.innerHTML=`<div class="grid g4" style="margin-bottom:12px">${sum}</div>
@@ -1936,8 +1938,9 @@ function drawLineAdmin(){
   <div class="card" style="margin-top:12px"><h3>แจ้งเตือนล่าสุด</h3>${(A.logs||[]).length?`<div class="table-wrap"><table class="t rt"><thead><tr><th>เวลา</th><th>เรื่อง</th><th>ผู้ป่วย</th><th>ผู้รับ</th><th>ผล</th></tr></thead><tbody>${A.logs.map(x=>`<tr><td>${esc(dtTh(x.SentAt||x.CreatedAt))}</td><td>${esc(kindTh[x.Kind]||x.Kind)}${x.Kind==='OVERDUE'?' '+esc(x.days)+' วัน':''}</td><td>${esc(x.FullName)}<small>${esc(x.CaseNo)}</small></td><td>${esc(x.Username)}</td><td>${x.Status==='SENT'?chip('ส่งแล้ว','success'):chip('ล้มเหลว ('+x.Attempts+')','danger')}${x.Error?'<small>'+esc(x.Error)+'</small>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ยังไม่มีการแจ้งเตือน</p>'}</div>`;
 }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="ic"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 if (typeof window.returnToGateway === 'function' || 'ic' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };

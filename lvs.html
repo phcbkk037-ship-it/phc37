@@ -1100,6 +1100,7 @@ table.t.mtx td.num{text-align:center}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1109,19 +1110,19 @@ window.addEventListener('error',function(e){ try{ if(window.__lvsBooted) return;
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>สำรวจลูกน้ำยุงลาย</b><span>HI · CI · BI · ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="entry" class="role-add"><span class="ico">📝</span>บันทึกผลสำรวจ</button>
       <button type="button" data-page="history"><span class="ico">📚</span>ประวัติแบบสำรวจ</button>
       <button type="button" data-page="review" class="role-set"><span class="ico">✅</span>รอรับรอง<span class="nbadge" id="navWait"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -1133,6 +1134,7 @@ window.addEventListener('error',function(e){ try{ if(window.__lvsBooted) return;
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"LVS1-2.2.0","appName":"ระบบสำรวจลูกน้ำยุงลาย","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, refs:null, text:{}, dash:null, month:'', page:'home', hist:null, hf:{month:'',type:'',place:'',status:''}, view:null, back:'history',
@@ -1324,7 +1326,7 @@ async function renderHome(){
 }
 function setMonth(mk){ S.month=mk; S.dash=null; renderHome(); }
 const LV_EMO={SAFE:'🟢',LOW:'🟡',HIGH:'🟠',VHIGH:'🔴',NONE:'⚪'};
-const HM_EMO=[['อ่างบัว','BOWL'],['ไม้น้ำ','BOWL'],['บัว','BOWL'],['แจกัน','💐'],['จานรอง','🪴'],['กระถาง','🪴'],['ยาง','🛞'],['กาบ','🌿'],['พืช','🌿'],['ไม่ใช้','🗑️'],['เศษ','🗑️'],['น้ำดื่ม','🫙'],['น้ำใช้','🫙'],['โอ่ง','🫙'],['ตุ่ม','🫙'],['ห้องน้ำ','🚿'],['สัตว์','🐾'],['อื่น','📦']];
+const HM_EMO=[['อ่างบัว','BOWL'],['ไม้น้ำ','BOWL'],['บัว','BOWL'],['แจกัน','💐'],['จานรอง','🪴'],['กระถาง','🪴'],['ยาง','🛞'],['กาบ','🌿'],['พืช','🌿'],['ไม่ใช้','🗑'],['เศษ','🗑'],['น้ำดื่ม','🫙'],['น้ำใช้','🫙'],['โอ่ง','🫙'],['ตุ่ม','🫙'],['ห้องน้ำ','🚿'],['สัตว์','🐾'],['อื่น','📦']];
 const HM_BOWL='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" style="display:block"><path d="M3 15h26c0 7-5.5 12-13 12S3 22 3 15z" fill="#B5652F"/><path d="M5.5 18c1.6 4.6 5.4 7.4 10.5 7.4" fill="none" stroke="#D88A50" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="16" cy="15" rx="13" ry="3.6" fill="#8B4A22"/><ellipse cx="16" cy="15.2" rx="11.2" ry="2.7" fill="#7CC8EC"/><ellipse cx="9.4" cy="15.5" rx="3" ry="1.15" fill="#43A047"/><ellipse cx="22.4" cy="15.7" rx="2.8" ry="1.1" fill="#43A047"/><path d="M16 12.6v2.6" stroke="#2E7D32" stroke-width="1"/><path d="M16 5.6c1.7 2.1 1.9 4.7 0 7.3-1.9-2.6-1.7-5.2 0-7.3z" fill="#E8508F"/><path d="M11.2 8.8c2.5.3 4.2 1.9 4.8 4.2-2.5.2-4.2-1.5-4.8-4.2z" fill="#F48FB8"/><path d="M20.8 8.8c-2.5.3-4.2 1.9-4.8 4.2 2.5.2 4.2-1.5 4.8-4.2z" fill="#F48FB8"/></svg>';
 function hmEmo(label){ const t=String(label||''); for(const p of HM_EMO){ if(t.indexOf(p[0])>=0) return p[1]==='BOWL'?HM_BOWL:p[1]; } return '🪣'; }
 function hmGo(type,key){ S.hf={month:S.month,type:type,place:key,status:''}; go('history'); }
@@ -1344,7 +1346,7 @@ function drawHome(){
   const done=comm.filter(c=>c.surveys>0), idle=comm.filter(c=>!c.surveys), cov=total?Math.round(done.length*100/total):0;
   const num=v=>Number(v)||0;
   const hero=`<div class="hm-hero hm-l-${esc(hk)}"><div class="hm-mos" aria-hidden="true">🦟</div>
-    <div class="hm-main"><small>🗓️ เดือน${esc(d.monthLabel)} · ภาพรวมทุกชุมชน · นับเฉพาะที่รับรองแล้ว</small>
+    <div class="hm-main"><small>🗓 เดือน${esc(d.monthLabel)} · ภาพรวมทุกชุมชน · นับเฉพาะที่รับรองแล้ว</small>
       <h3>${hasData?`เดือนนี้ ${esc(m)} อยู่ในระดับ ${LV_EMO[hk]} ${esc(LV_TH[hk])}`:'ยังไม่มีผลสำรวจชุมชนที่รับรองในเดือนนี้'}</h3>
       <div class="hm-nums"><span>🏠 HI <b>${esc(pct(ca.HI))}</b> ${hasData?LV_EMO[ca.levelHI]||'':''}</span><span>🪣 CI <b>${esc(pct(ca.CI))}</b> ${hasData?LV_EMO[ca.levelCI]||'':''}</span><span>📋 BI <b>${esc(pct(ca.BI))}</b></span><span class="muted small" style="align-self:center">บ้าน สำรวจ/พบ ${esc(ca.Units)} / ${esc(ca.UnitsPos)} หลัง · ภาชนะ ทั้งหมด/พบ ${esc(ca.Containers)} / ${esc(ca.ContainersPos)}</span></div>
       ${x?`<div class="hm-gauge" aria-hidden="true"><div class="hm-bar"><i style="flex:1 1 0;background:#3E9B5C"></i><i style="flex:2 1 0;background:#E2C21A"></i><i style="flex:4 1 0;background:#EE8A2E"></i><i style="flex:2 1 0;background:#D6453D"></i></div>
@@ -1352,7 +1354,7 @@ function drawHome(){
         <div class="hm-scale"><span style="flex:1 1 0">0</span><span style="flex:2 1 0">&lt; ${esc(x.high)}</span><span style="flex:4 1 0">${opTxt(x.highOp)} ${esc(x.high)}</span><span style="flex:2 1 0">${opTxt(x.vhighOp)} ${esc(x.vhigh)}</span></div></div>`:''}
     </div>
     <div class="hm-side">
-      <button type="button" class="hm-cov" onclick="hmGo('COMMUNITY','')"><span class="hm-ring" style="background:conic-gradient(#3E9B5C 0 ${cov}%,#E3E8E5 ${cov}% 100%)"><b>${cov}%</b></span><span class="tx"><span>🏘️ ชุมชนที่สำรวจแล้ว</span><strong>${esc(done.length)} / ${esc(total)} ชุมชน</strong><span>แบบสำรวจ ${esc(d.sheets)} แผ่น</span></span></button>
+      <button type="button" class="hm-cov" onclick="hmGo('COMMUNITY','')"><span class="hm-ring" style="background:conic-gradient(#3E9B5C 0 ${cov}%,#E3E8E5 ${cov}% 100%)"><b>${cov}%</b></span><span class="tx"><span>🏘 ชุมชนที่สำรวจแล้ว</span><strong>${esc(done.length)} / ${esc(total)} ชุมชน</strong><span>แบบสำรวจ ${esc(d.sheets)} แผ่น</span></span></button>
       <div class="hm-mini">${canSet()?`<button type="button" class="w" onclick="go('review')"><span>⏳ รอรับรอง</span><b>${esc(d.waiting||0)} แผ่น</b></button>`:`<div class="w"><span>⏳ รอรับรอง</span><b>${esc(d.waiting||0)} แผ่น</b></div>`}<div><span>📭 ยังไม่สำรวจ</span><b>${esc(idle.length)} ชุมชน</b></div></div>
     </div></div>`;
 
@@ -1362,7 +1364,7 @@ function drawHome(){
     return `<div class="hm-col hm-l-${k}"><header><span>${LV_EMO[k]} ${esc(LV_TH[k])}</span><em>${list.length}</em></header><small>${esc(hmRule(m,k))}</small>${list.map(item).join('')}</div>`; });
   const IDLE_N=6, idleShow=S.homeAllIdle?idle:idle.slice(0,IDLE_N);
   cols.push(`<div class="hm-col hm-l-NONE"><header><span>${LV_EMO.NONE} ยังไม่สำรวจ</span><em>${idle.length}</em></header><small>${esc(hmRule(m,'NONE'))}</small>${idleShow.map(item).join('')}${idle.length>IDLE_N?`<button type="button" class="hm-more" onclick="S.homeAllIdle=!S.homeAllIdle;drawHome()">${S.homeAllIdle?'ย่อรายการ':'+ ดูอีก '+(idle.length-IDLE_N)+' ชุมชน'}</button>`:''}</div>`);
-  const board=`<div class="card" style="margin-top:14px"><div class="hm-head"><h3>🗂️ ชุมชนแยกตามระดับความเสี่ยง (${esc(total)})</h3>
+  const board=`<div class="card" style="margin-top:14px"><div class="hm-head"><h3>🗂 ชุมชนแยกตามระดับความเสี่ยง (${esc(total)})</h3>
     <div class="hm-seg" role="group" aria-label="ใช้ดัชนีใดจัดระดับ"><button type="button" class="${m==='HI'?'on':''}" aria-pressed="${m==='HI'}" onclick="setHomeM('HI')">🏠 ดูตาม HI</button><button type="button" class="${m==='CI'?'on':''}" aria-pressed="${m==='CI'}" onclick="setHomeM('CI')">🪣 ดูตาม CI</button></div></div>
     ${total?`<div class="hm-board">${cols.join('')}</div>`:'<p class="muted">ไม่พบรายชื่อชุมชนจาก Gateway</p>'}</div>`;
 
@@ -1523,7 +1525,7 @@ function histTable(rows, from){ return `<div class="table-wrap"><table class="t"
   ${rows.map(s=>`<tr class="click" onclick="openSurvey('${esc(s.SurveyID)}','${from}')"><td><b>${esc(s.PlaceName)}</b><small>${esc(s.SurveyNo)} · ${esc(ptype(s.PlaceType).name)}${s.FocusID?' · 📍 '+esc(s.FocusLabel||'จุดระบาด'):''}</small></td><td class="nowrap">${esc(shortDate(s.SurveyDate))}</td><td class="num">${esc(s.RoundNo)}</td><td>${esc(tx('surveyorMap',s.SurveyorType))}${s.Source==='VOL'?'<span class="vol-src">📱 กรอกเอง</span>':''}<small>${esc(s.SurveyorName||'')}</small></td><td class="num">${esc(s.Units)} / ${esc(s.UnitsPos)}</td><td class="num">${esc(s.Containers)} / ${esc(s.ContainersPos)}</td><td class="num"><b>${esc(pct(s.HI))}</b></td><td class="num">${esc(pct(s.CI))}</td><td class="num">${esc(pct(s.BI))}</td><td>${s.Status&&s.Status!=='ACTIVE'?stChip(s.Status):lvPair(s)}</td></tr>`).join('')}</tbody></table></div>`; }
 function drawHistory(){
   const H=S.hist, f=S.hf, places=f.type?placeOptions(f.type):allPlaces();
-  $('content').innerHTML=`<div class="page-head"><div><h2>ประวัติแบบสำรวจ</h2><p>${esc(H.rows.length)} แผ่น${f.month?' · เดือน'+esc(monthLabel(f.month,true)):' · ทุกเดือน'}</p></div><div class="actions">${can('add')?`<button class="phc-btn" onclick="go('entry')">📝 บันทึกผลสำรวจ</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="printHistory()">🖨️ พิมพ์รายการ</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ประวัติแบบสำรวจ</h2><p>${esc(H.rows.length)} แผ่น${f.month?' · เดือน'+esc(monthLabel(f.month,true)):' · ทุกเดือน'}</p></div><div class="actions">${can('add')?`<button class="phc-btn" onclick="go('entry')">📝 บันทึกผลสำรวจ</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="printHistory()">🖨 พิมพ์รายการ</button></div></div>
   <div class="toolbar"><select class="phc-select" aria-label="เดือน" onchange="S.hf.month=this.value;renderHistory()">${opt('','ทุกเดือน',!f.month)}${monthOpts(f.month,36)}</select>
     <select class="phc-select" aria-label="ประเภทสถานที่" onchange="S.hf.type=this.value;S.hf.place='';renderHistory()">${opt('','ทุกประเภท',!f.type)}${S.text.placeTypes.map(t=>opt(t.key,t.name,t.key===f.type)).join('')}</select>
     <select class="phc-select" aria-label="สถานที่" onchange="S.hf.place=this.value;renderHistory()">${opt('','ทุกสถานที่',!f.place)}${places.map(p=>opt(p.key,p.name,p.key===f.place)).join('')}</select>
@@ -1564,9 +1566,9 @@ function reviewHtml(s){
   const dups=s.dupHouses||[], rd=s.roundDup||[], rej=s.Status==='REJECTED';
   return `<div class="review-box ${rej?'ret':''}"><b>${rej?'⛔ ไม่รับรอง':'📱 รอรับรอง'}</b> — ส่งจากมือถือโดย ${esc(s.SurveyorName||s.CreatedByName)}${s.VolID?'':' (พิมพ์ชื่อเอง)'} · ${esc(thDateTime(s.SubmittedAt||s.CreatedAt))} · ยังไม่นับในภาพรวม/รายงาน
     ${rej?`<div style="margin-top:6px">เหตุผล: <b>${esc(s.ReturnReason||'-')}</b> <span class="muted small">(${esc(s.ReviewedByName||'')} · ${esc(thDateTime(s.ReviewedAt))})</span></div>`:''}
-    ${dups.length?`<div style="margin-top:8px"><b>⚠️ ${esc(ptype(s.PlaceType).unit)}ที่อาจสำรวจซ้ำในเดือนนี้</b><ul class="dup-list">${dups.map(d=>`<li><b>${esc(d.HouseNo)}</b> — ${esc(d.SurveyNo)} ครั้งที่ ${esc(d.RoundNo)} (${esc(shortDate(d.SurveyDate))})</li>`).join('')}</ul></div>`:''}
-    ${rd.length?`<div style="margin-top:6px">⚠️ ครั้งที่ ${esc(s.RoundNo)} ซ้ำกับ ${esc(rd.join(', '))}</div>`:''}
-    ${s.canReview?`<div class="acts"><button class="phc-btn" id="apBtn" onclick="reviewSurvey('APPROVE')">✅ รับรอง (นับผล)</button>${rej?'':`${s.canChange?`<button class="phc-btn phc-btn--edit" onclick="editSurvey()">✏️ แก้ตัวเลขเองก่อนรับรอง</button>`:''}<button class="phc-btn phc-btn--danger-soft" onclick="reviewSurvey('REJECT')">⛔ ไม่รับรอง</button>`}</div>`:'<div class="muted small" style="margin-top:6px">รับรองได้เฉพาะผู้มีสิทธิ์ "แก้ไข" หรือผู้ดูแลระบบ</div>'}</div>`; }
+    ${dups.length?`<div style="margin-top:8px"><b>⚠ ${esc(ptype(s.PlaceType).unit)}ที่อาจสำรวจซ้ำในเดือนนี้</b><ul class="dup-list">${dups.map(d=>`<li><b>${esc(d.HouseNo)}</b> — ${esc(d.SurveyNo)} ครั้งที่ ${esc(d.RoundNo)} (${esc(shortDate(d.SurveyDate))})</li>`).join('')}</ul></div>`:''}
+    ${rd.length?`<div style="margin-top:6px">⚠ ครั้งที่ ${esc(s.RoundNo)} ซ้ำกับ ${esc(rd.join(', '))}</div>`:''}
+    ${s.canReview?`<div class="acts"><button class="phc-btn" id="apBtn" onclick="reviewSurvey('APPROVE')">✅ รับรอง (นับผล)</button>${rej?'':`${s.canChange?`<button class="phc-btn phc-btn--edit" onclick="editSurvey()">✏ แก้ตัวเลขเองก่อนรับรอง</button>`:''}<button class="phc-btn phc-btn--danger-soft" onclick="reviewSurvey('REJECT')">⛔ ไม่รับรอง</button>`}</div>`:'<div class="muted small" style="margin-top:6px">รับรองได้เฉพาะผู้มีสิทธิ์ "แก้ไข" หรือผู้ดูแลระบบ</div>'}</div>`; }
 async function reviewSurvey(action){ const s=S.view; let reason='';
   if(action==='REJECT'){ reason=await reasonBox('ไม่รับรองแบบสำรวจ',`<b>${esc(s.SurveyNo)} ${esc(s.PlaceName)}</b> · ไม่นับผล · มือถือที่ส่งจะเห็นเหตุผลนี้ · ถ้าแค่ตัวเลขผิดเล็กน้อย ให้ใช้ "แก้ตัวเลขเองก่อนรับรอง" แทน`,'เหตุผลที่ไม่รับรอง','เช่น ส่งซ้ำกับแผ่น LV2569-0012 / ไม่ใช่พื้นที่ของชุมชนนี้','ไม่รับรอง'); if(!reason) return; }
   else if(!await confirmBox('รับรองแบบสำรวจ',`รับรอง <b>${esc(s.SurveyNo)} ${esc(s.PlaceName)} ครั้งที่ ${esc(s.RoundNo)}</b> · ${esc(s.Houses)} ${s.PlaceType==='COMMUNITY'?'หลัง':'จุด'} · HI ${esc(pct(s.HI))} · CI ${esc(pct(s.CI))}<br>รับรองแล้วนับในภาพรวมและรายงาน และผู้ส่งแก้เองไม่ได้`,'รับรอง')) return;
@@ -1574,7 +1576,7 @@ async function reviewSurvey(action){ const s=S.view; let reason='';
   try{ const x=await api('apiReviewSurvey',{SurveyID:s.SurveyID,Version:s.Version,action,reason}); S.dash=null; S.hist=null; S.report=null; setWaiting(x.waiting); toast(action==='APPROVE'?'รับรองแล้ว':'บันทึกไม่รับรองแล้ว'); showSurvey(x.survey,S.back); }catch(e){ setBusy(b,false); toast(e.message,true); } }
 function drawSurvey(){ const s=S.view, canc=s.Status==='CANCELLED';
   $('content').innerHTML=`<div class="page-head"><div><a href="#" class="backlink" onclick="go(S.back,true);return false">← กลับ</a><h2>${esc(s.PlaceName)} · ครั้งที่ ${esc(s.RoundNo)} ${canc?chip('ยกเลิกแล้ว','neutral'):(s.Status&&s.Status!=='ACTIVE'?stChip(s.Status):lvPair(s))}</h2><p>${esc(s.SurveyNo)} · ${esc(ptype(s.PlaceType).name)} · สำรวจ ${esc(thDate(s.SurveyDate,true))} (ครั้งที่ ${esc(s.RoundNo)} ของเดือน${esc(monthLabel(s.MonthKey,true))})</p></div>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printSurvey()">🖨️ พิมพ์แบบสำรวจ</button>${s.canChange?`<button class="phc-btn phc-btn--edit" onclick="editSurvey()">✏️ แก้ไข</button><button class="phc-btn phc-btn--danger-soft" onclick="cancelSurvey()">ยกเลิกแบบสำรวจ</button>`:''}</div></div>
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printSurvey()">🖨 พิมพ์แบบสำรวจ</button>${s.canChange?`<button class="phc-btn phc-btn--edit" onclick="editSurvey()">✏ แก้ไข</button><button class="phc-btn phc-btn--danger-soft" onclick="cancelSurvey()">ยกเลิกแบบสำรวจ</button>`:''}</div></div>
   ${canc?`<div class="card" style="border-color:var(--phc-danger);margin-bottom:12px"><b>ยกเลิกแล้ว</b> — ${esc(s.CancelReason)} <span class="muted small">(${esc(s.UpdatedByName)})</span></div>`:''}${reviewHtml(s)}
   <div class="grid g2"><div class="card"><h3>หัวแบบ</h3><dl class="kv"><dt>${s.PlaceType==='COMMUNITY'?'ชุมชน':'สถานที่'}</dt><dd>${esc(s.PlaceName)}${s.CommunityType?' · ชุมชน'+esc(tx('communityTypeMap',s.CommunityType)):''}</dd><dt>แขวง / เขต</dt><dd>${esc(s.SubDistrict||'-')} / ${esc(s.District||'-')}</dd><dt>ศูนย์บริการฯ</dt><dd>${esc(s.CenterName||'-')}</dd><dt>ผู้สำรวจ</dt><dd>${esc(tx('surveyorMap',s.SurveyorType))}${s.SurveyorName?' · '+esc(s.SurveyorName):''}</dd>${s.FocusID?`<dt>จุดระบาด</dt><dd>📍 ${esc(s.FocusLabel||s.FocusID)}</dd>`:''}${s.Note?`<dt>หมายเหตุ</dt><dd>${esc(s.Note)}</dd>`:''}<dt>บันทึกโดย</dt><dd>${s.Source==='VOL'?'📱 กรอกเองจากมือถือ · ':''}${esc(s.CreatedByName)} · ${esc(thDateTime(s.CreatedAt))}${s.ReviewedByName&&s.Status==='ACTIVE'?`<small class="muted"> · รับรองโดย ${esc(s.ReviewedByName)} ${esc(thDateTime(s.ReviewedAt))}</small>`:''}${s.Version>1?`<small class="muted"> · แก้ล่าสุด ${esc(s.UpdatedByName)} ${esc(thDateTime(s.UpdatedAt))}</small>`:''}</dd></dl></div>
   <div class="card"><h3>ผลการคำนวณ</h3><div class="calc" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>หน่วยที่สำรวจ</span><b>${esc(s.Units)}</b></div><div><span>หน่วยที่พบลูกน้ำ</span><b>${esc(s.UnitsPos)}</b></div><div><span>ภาชนะ ทั้งหมด / พบ</span><b>${esc(s.Containers)} / ${esc(s.ContainersPos)}</b></div><div><span>HI</span><b>${esc(pct(s.HI))}</b></div><div><span>CI</span><b>${esc(pct(s.CI))}</b></div><div><span>BI</span><b>${esc(pct(s.BI))}</b></div></div>
@@ -1631,7 +1633,7 @@ function drawReport(){
   if(rf.tab==='repeat') body=`<div class="card"><h3>${esc(rf.scope==='COMMUNITY'?'บ้าน':'จุด')}ที่พบลูกน้ำตั้งแต่ 2 เดือนขึ้นไป ในปีงบ ${esc(R.fy)}</h3>${R.repeat.length?`<div class="table-wrap"><table class="t"><thead><tr><th>สถานที่</th><th>${esc(rf.scope==='COMMUNITY'?'บ้านเลขที่':'จุด/อาคาร')}</th><th class="num">จำนวนเดือน</th><th class="num">ครั้งที่พบ</th><th>เดือนที่พบ</th></tr></thead><tbody>${R.repeat.map(h=>`<tr><td>${esc(h.PlaceName)}</td><td><b>${esc(h.HouseNo)}</b></td><td class="num">${esc(h.nMonths)}</td><td class="num">${esc(h.times)}</td><td>${esc(h.months.join(', '))}</td></tr>`).join('')}</tbody></table></div><p class="muted xs">จับคู่จากบ้านเลขที่ที่พิมพ์ (ไม่สนช่องว่าง/ตัวพิมพ์) · ใช้วางแผนเยี่ยมซ้ำ</p>`:'<p class="muted">ไม่พบ</p>'}</div>`;
   if(rf.tab==='focus') body=`<div class="card"><h3>แบบสำรวจรอบจุดระบาด</h3>${R.focus.length?histTable(R.focus,'reports'):'<p class="muted">ยังไม่มีแบบสำรวจที่ผูกกับจุดระบาดในปีงบนี้</p>'}</div>`;
   $('content').innerHTML=`<div class="page-head"><div><h2>รายงานการสำรวจลูกน้ำยุงลาย</h2><p>ปีงบประมาณ ${esc(R.fy)} (ต.ค. ${esc(R.fy-1)} – ก.ย. ${esc(R.fy)}) · นับเฉพาะแบบสำรวจที่รับรองแล้ว</p></div>
-    <div class="actions"><select class="phc-select" aria-label="ปีงบประมาณ" onchange="S.rf.fy=Number(this.value);renderReports()">${(S.refs.fyOptions||[]).map(x=>opt(x,'ปีงบประมาณ '+x,x===R.fy)).join('')}</select>${segHtml('rScope',[['COMMUNITY','ชุมชน'],['OTHER','สถานที่อื่น']],rf.scope,"S.rf.scope=segVal('rScope');S.rf.metric='';renderReports()")}<button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์</button></div></div>
+    <div class="actions"><select class="phc-select" aria-label="ปีงบประมาณ" onchange="S.rf.fy=Number(this.value);renderReports()">${(S.refs.fyOptions||[]).map(x=>opt(x,'ปีงบประมาณ '+x,x===R.fy)).join('')}</select>${segHtml('rScope',[['COMMUNITY','ชุมชน'],['OTHER','สถานที่อื่น']],rf.scope,"S.rf.scope=segVal('rScope');S.rf.metric='';renderReports()")}<button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์</button></div></div>
   <div class="grid g4"><div class="stat"><span>แบบสำรวจทั้งปี</span><b>${esc(y.surveys)}</b><i>แผ่น</i></div><div class="stat"><span>หน่วยที่สำรวจ</span><b>${esc(y.Units)}</b><i>พบลูกน้ำ ${esc(y.UnitsPos)}</i></div><div class="stat"><span>HI · CI · BI ทั้งปี</span><b style="font-size:22px">${esc(pct(y.HI))} · ${esc(pct(y.CI))} · ${esc(pct(y.BI))}</b><i>${lvPair(y)}</i></div><div class="stat"><span>ภาชนะ ทั้งหมด / พบ</span><b style="font-size:22px">${esc(y.Containers)} / ${esc(y.ContainersPos)}</b><i>ที่รกร้างเข้าไม่ได้ ${esc(y.VacantOut)} แห่ง</i></div></div>
   <div class="tabs" style="margin-top:14px">${tabs.map(t=>`<button class="tab ${rf.tab===t[0]?'on':''}" onclick="S.rf.tab='${t[0]}';drawReport()">${esc(t[1])}</button>`).join('')}</div>${body}`;
 }
@@ -1702,12 +1704,12 @@ async function drawVols(){ $('setBody').innerHTML='<div class="card">'+phcSk(5)+
   if(S.page==='settings'&&S.setTab==='vols') drawVolsBody(); }
 function drawVolsBody(){ const A=S.vols, st=A.status, L=A.list, q=(S.volQ||'').trim().toLowerCase();
   const stBox=st.enabled?`<div class="alert-row s"><b>✅ เปิดให้ อสส. กรอกแล้ว</b><span class="small">ใครมีลิงก์/QR นี้ก็กรอกได้ทันที ไม่ต้องเข้าสู่ระบบ · ทุกแผ่นต้องรับรองก่อนนับผล</span></div>`
-    :`<div class="alert-row w"><b>⚠️ ยังไม่เปิดให้ อสส. กรอก</b><span class="small">ผู้ดูแลต้องตั้ง Script Properties: ${esc((st.missing||[]).join(' · '))}</span></div>`;
+    :`<div class="alert-row w"><b>⚠ ยังไม่เปิดให้ อสส. กรอก</b><span class="small">ผู้ดูแลต้องตั้ง Script Properties: ${esc((st.missing||[]).join(' · '))}</span></div>`;
   const shown=q?L.filter(v=>(v.FullName+' '+v.PlaceNames.join(' ')).toLowerCase().indexOf(q)>=0):L;
   $('setBody').innerHTML=`<div class="card"><h3>หน้าให้ อสส. กรอกเองจากมือถือ</h3>${stBox}
-    ${st.volUrl?`<div class="line-grid" style="margin-top:12px"><div><p class="small" style="margin:0 0 6px"><b>ลิงก์สำหรับ อสส.</b> (ลิงก์เดียวใช้ทุกคน · ส่งในกลุ่ม LINE / ปักหมุด / พิมพ์ QR ติดบอร์ด)</p><input class="phc-input" readonly value="${esc(st.volUrl)}" onclick="this.select()"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="copyText('${esc(st.volUrl)}')">📋 คัดลอกลิงก์</button><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printVolQr()">🖨️ พิมพ์ QR</button></div>
+    ${st.volUrl?`<div class="line-grid" style="margin-top:12px"><div><p class="small" style="margin:0 0 6px"><b>ลิงก์สำหรับ อสส.</b> (ลิงก์เดียวใช้ทุกคน · ส่งในกลุ่ม LINE / ปักหมุด / พิมพ์ QR ติดบอร์ด)</p><input class="phc-input" readonly value="${esc(st.volUrl)}" onclick="this.select()"><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="copyText('${esc(st.volUrl)}')">📋 คัดลอกลิงก์</button><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printVolQr()">🖨 พิมพ์ QR</button></div>
       <p class="muted xs" style="margin-top:10px">อสส. เปิดลิงก์ → เลือกชุมชน → แตะชื่อตัวเอง (ไม่มีชื่อพิมพ์เองได้) → กรอกทีละบ้าน → ส่ง · แบบสำรวจที่ส่งมาอยู่ในเมนู "รอรับรอง"${A.guest?` · มีแผ่นที่พิมพ์ชื่อเอง ${esc(A.guest)} แผ่น`:''}</p></div><div class="qr-box" id="qrVol"></div></div>`:''}</div>
-  <div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">รายชื่อให้เลือกในมือถือ (${esc(L.length)})</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${A.ossLinked?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="ossImport()">⬇️ นำเข้าจาก อสส. (OSS2)</button>`:''}<button class="phc-btn phc-btn--sm" onclick="volForm('')">+ เพิ่มรายชื่อ</button></div></div>
+  <div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">รายชื่อให้เลือกในมือถือ (${esc(L.length)})</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${A.ossLinked?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="ossImport()">⬇ นำเข้าจาก อสส. (OSS2)</button>`:''}<button class="phc-btn phc-btn--sm" onclick="volForm('')">+ เพิ่มรายชื่อ</button></div></div>
     <p class="muted small">มือถือแสดงรายชื่อตามชุมชน/สถานที่ที่ผูกไว้ · ปิดใช้ = ไม่แสดงในมือถือ (แบบสำรวจเดิมยังอยู่)</p>
     <input class="phc-input" style="max-width:320px;margin-bottom:8px" placeholder="ค้นชื่อ / ชุมชน" value="${esc(S.volQ||'')}" oninput="S.volQ=this.value;clearTimeout(S.volT);S.volT=setTimeout(drawVolsBody,250)">
     ${shown.length?`<div class="table-wrap"><table class="t"><thead><tr><th>ชื่อ</th><th>ชุมชน / สถานที่</th><th class="num">ส่งแล้ว / รอ</th><th>สำรวจล่าสุด</th><th></th></tr></thead><tbody>${shown.map(v=>`<tr><td><b>${esc(v.FullName)}</b><small>${esc(v.VolTypeName)}${v.Active?'':' · ปิดใช้'}${v.OssID?' · จาก OSS2':''}</small></td><td>${esc(v.PlaceNames.join(', '))}</td><td class="num">${esc(v.total)} / ${esc(v.pending)}</td><td>${v.lastAt?esc(shortDate(v.lastAt)):'-'}</td>
@@ -1737,8 +1739,9 @@ async function ossApply(){ const b=$('ossBtn'); const items=[...document.querySe
   if(!items.length){ toast('กรุณาเลือกรายชื่อ',true); return; } setBusy(b,true,'กำลังนำเข้า…');
   try{ S.vols=await api('apiVolOssImport',items); closeModal(); toast('นำเข้าแล้ว '+S.vols.imported+' คน'); drawVolsBody(); }catch(e){ setBusy(b,false); toast(e.message,true); } }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="lvs"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('lvs1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };

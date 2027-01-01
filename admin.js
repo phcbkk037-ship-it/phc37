@@ -86,11 +86,11 @@
   // ---------- แท็บ ----------
   var PERM_GROUP = { menus: 1, perms: 1, settings: 1 };
   var PAGE = {
-    users: ['users', 'ผู้ใช้งาน', '⚙️ จัดการระบบกลาง'], bulk: ['users', 'ผู้ใช้งาน', '⚙️ จัดการระบบกลาง'],
-    requests: ['requests', 'คำขอรออนุมัติ', '⚙️ จัดการระบบกลาง'], menus: ['perm', 'สิทธิ์และเมนู', '⚙️ จัดการระบบกลาง'],
-    perms: ['perm', 'สิทธิ์และเมนู', '⚙️ จัดการระบบกลาง'], settings: ['perm', 'สิทธิ์และเมนู', '⚙️ จัดการระบบกลาง'],
+    users: ['users', 'ผู้ใช้งาน', '⚙ จัดการระบบกลาง'], bulk: ['users', 'ผู้ใช้งาน', '⚙ จัดการระบบกลาง'],
+    requests: ['requests', 'คำขอรออนุมัติ', '⚙ จัดการระบบกลาง'], menus: ['perm', 'สิทธิ์และเมนู', '⚙ จัดการระบบกลาง'],
+    perms: ['perm', 'สิทธิ์และเมนู', '⚙ จัดการระบบกลาง'], settings: ['perm', 'สิทธิ์และเมนู', '⚙ จัดการระบบกลาง'],
     logs: ['logs', 'บันทึกการใช้งาน (Log)', '🧾 ประวัติการใช้งาน'],
-    usage: ['usage', 'การใช้ทรัพยากร', '⚙️ จัดการระบบกลาง']
+    usage: ['usage', 'การใช้ทรัพยากร', '⚙ จัดการระบบกลาง']
   };
   function switchTab(tab) {
     A.tab = tab;
@@ -248,7 +248,7 @@
       if (!fl.some(function (x) { return x[0] === 'ปิดใช้งาน'; })) st.appendChild(el('span', 'gw-st on', 'ใช้งาน'));
       fl.forEach(function (x) { st.appendChild(document.createTextNode(' ')); st.appendChild(el('span', 'gw-st ' + (x[1] === 'danger' ? 'danger' : (x[1] === 'warn' ? 'warn' : (x[1] === 'info' ? 'info' : 'off'))), x[0])); });
       tr.appendChild(st);
-      var act = el('td'); var b = el('button', 'gw-edit', '✏️ แก้ไข'); b.type = 'button'; act.appendChild(b); tr.appendChild(act);
+      var act = el('td'); var b = el('button', 'gw-edit', '✏ แก้ไข'); b.type = 'button'; act.appendChild(b); tr.appendChild(act);
       tr.addEventListener('click', function () { editUser(u); });
       wrap.appendChild(tr);
     });
@@ -273,7 +273,7 @@
     A.editing = u; A.request = request || null;
     A.mode = request ? 'approve' : (u ? 'edit' : 'new');
     P.setAlert('user-alert', '');
-    $('user-title').textContent = A.mode === 'approve' ? '✅ อนุมัติคำขอสมัคร' : (u ? '✏️ แก้ไขผู้ใช้งาน' : '➕ เพิ่มผู้ใช้งาน');
+    $('user-title').textContent = A.mode === 'approve' ? '✅ อนุมัติคำขอสมัคร' : (u ? '✏ แก้ไขผู้ใช้งาน' : '➕ เพิ่มผู้ใช้งาน');
     var src = u || {};
     if (request) src = { username: request.username, fullName: request.fullName, email: request.email,
       position: request.position, affiliation: request.affiliation, groups: request.workgroup ? [request.workgroup] : [],
@@ -462,7 +462,7 @@
           acts = el('span', 'acts'); card.lastChild.appendChild(acts);
           var ok = el('button', 'gbtn gbtn-green gbtn-sm', '✅ อนุมัติ'); ok.type = 'button';
           ok.addEventListener('click', function () { editUser(null, r); });
-          var no = el('button', 'gbtn gbtn-gray gbtn-sm', '✖️ ไม่อนุมัติ'); no.type = 'button';
+          var no = el('button', 'gbtn gbtn-gray gbtn-sm', '✖ ไม่อนุมัติ'); no.type = 'button';
           no.addEventListener('click', function () {
             confirmBox('ไม่อนุมัติคำขอ', 'ไม่อนุมัติคำขอของ "' + r.fullName + '"', true, function (reason) {
               return call('admin.rejectRequest', { requestId: r.id, reason: reason }).then(function (res2) {
@@ -493,7 +493,7 @@
       $('bulk-email').disabled = !res.withEmail;
       $('bulk-email').textContent = '📧 ส่งรหัสทางอีเมล (' + res.withEmail + ' คน)';
       $('bulk-print').disabled = !res.withoutEmail;
-      $('bulk-print').textContent = '🖨️ ออกรหัสและพิมพ์ใบแจก (' + res.withoutEmail + ' คน)';
+      $('bulk-print').textContent = '🖨 ออกรหัสและพิมพ์ใบแจก (' + res.withoutEmail + ' คน)';
     });
   }
   function statBox(n, label) {
@@ -712,7 +712,7 @@
         .forEach(function (c) { var x = el('div', 'lg2-card' + (c[2] ? ' ' + c[2] : '')); x.appendChild(el('span', null, c[0])); x.appendChild(el('b', null, c[1])); cards.appendChild(x); });
       al.appendChild(cards);
       a.burst.forEach(function (x) {
-        var line = el('div', 'lg2-alert'); line.appendChild(document.createTextNode('⚠️ ')); line.appendChild(el('b', null, x.fullName || x.user));
+        var line = el('div', 'lg2-alert'); line.appendChild(document.createTextNode('⚠ ')); line.appendChild(el('b', null, x.fullName || x.user));
         line.appendChild(document.createTextNode((x.fullName ? ' (' + x.user + ')' : (x.known ? '' : ' — ไม่พบบัญชีนี้ อาจมีคนเดาชื่อผู้ใช้')) +
           ' ใส่รหัสผิด ' + x.count + ' ครั้งภายใน 15 นาที (ทั้งช่วง ' + x.total + ' ครั้ง) ล่าสุด ' + lgBE(x.lastAt) + ' น.'));
         al.appendChild(line);
@@ -815,7 +815,7 @@
       row.appendChild(main);
       var acts = el('span', 'row-actions');
       var b = el('button', 'btn btn-sm ' + (a.status === 'maintenance' ? 'btn-primary' : 'btn-edit'),
-        a.status === 'maintenance' ? (a.scheduled ? '✖ ยกเลิกการตั้งเวลา' : '▶️ เปิดใช้งาน') : '🔧 ปิดปรับปรุง');
+        a.status === 'maintenance' ? (a.scheduled ? '✖ ยกเลิกการตั้งเวลา' : '▶ เปิดใช้งาน') : '🔧 ปิดปรับปรุง');
       b.type = 'button';
       b.addEventListener('click', function () {
         if (a.status === 'maintenance') setApp(a, 'active', '', b);
@@ -914,7 +914,8 @@
   function menuRow(m, child) {
     var row = el('tr', (child ? 'child' : '') + (m.status !== 'active' ? ' off' : ''));
     var nm = el('td'); var box = el('span', 'gw7-mv-name');
-    box.appendChild(el('span', 'gw7-mv-ic', m.icon && /[^\x00-\x7F]/.test(m.icon) ? m.icon : (child ? '📌' : '📁')));
+    var pc = window.PHC37Icons && window.PHC37Icons.get(m.key, 'perm'), mi = el('span', 'gw7-mv-ic', pc ? '' : m.icon && /[^\x00-\x7F]/.test(m.icon) ? m.icon : (child ? '📌' : '📁'));   // รูปเดียวกับการ์ดหน้าหลัก
+    if (pc) { mi.classList.add('pic'); mi.appendChild(pc); } box.appendChild(mi);
     var t = el('span'); t.appendChild(el('b', null, m.name)); t.appendChild(el('span', 'gw7-mv-key', m.key));
     box.appendChild(t); nm.appendChild(box);
     if (child) nm.style.paddingLeft = '34px';
@@ -939,7 +940,7 @@
       });
       acts.appendChild(b);
     });
-    var e = el('button', 'gw-edit', '✏️ แก้ไข'); e.type = 'button';
+    var e = el('button', 'gw-edit', '✏ แก้ไข'); e.type = 'button';
     e.addEventListener('click', function () { editMenu(m); });
     acts.appendChild(e);
     return row;
@@ -960,7 +961,7 @@
   function editMenu(m) {
     MN.editing = m;
     P.setAlert('mn-alert', '');
-    $('mn-title').textContent = m ? '✏️ แก้ไขเมนู' : '➕ เพิ่มเมนู';
+    $('mn-title').textContent = m ? '✏ แก้ไขเมนู' : '➕ เพิ่มเมนู';
     var g = $('mn-group'); g.textContent = '';
     [{ key: 'all', label: 'ทั่วไป (ทุกกลุ่ม)' }].concat(MN.wg).forEach(function (w) {
       var o = el('option', null, w.label); o.value = w.key; g.appendChild(o);
@@ -979,6 +980,7 @@
     $('mn-key').value = m ? m.key : ''; $('mn-key').readOnly = !!m;
     $('mn-name').value = m ? m.name : '';
     $('mn-icon').value = m ? m.icon : '';
+    $('mn-icon-note').hidden = !(m && window.PHC37Icons && window.PHC37Icons.has(m.key));
     $('mn-url').value = m ? m.url : '';
     g.value = m ? (m.group || 'all') : 'all';
     if (m && m.group && g.value !== m.group) { var og = el('option', null, m.group); og.value = m.group; g.appendChild(og); g.value = m.group; }

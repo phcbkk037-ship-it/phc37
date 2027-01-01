@@ -1,4 +1,4 @@
-/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-2.0.0 · 28 ธ.ค. 2569 · 2.0.0 เลือกระบบที่ให้แจ้งเตือนต่อคน ใช้ทุกเครื่อง: ปิดแล้วไม่เด้ง ไม่นับในกระดิ่ง ดูได้ในแท็บ "ปิดไว้" · เอาเครื่องที่ไม่ใช้แล้วออกได้ · 1.9.0 แบบสอบถาม: เรื่องแจ้งเตือน (ร้องเรียน / ขอให้ติดต่อกลับ) ดูรายละเอียด + เบอร์โทร + ดำเนินการแล้ว (Edge 2.44.0) · 1.8.0 มาตรฐานการเรียกข้อมูล ชุด 5: ตัวเลขกระดิ่ง/แถบงานรอบนหน้าหลักใช้จำนวนจากเลขรุ่น (Edge 2.43.0 + 52_notice_counts.sql) · โหลดรายการเต็มเมื่อเปิดกระดิ่ง/หน้าเรื่องเท่านั้น · Edge/SQL เก่า = โหลดแบบเดิม · 1.7.0 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
+/* PHC37 PWA — notice.js (PHC37-PWA-NOTICE-2.1.0 · 30 ธ.ค. 2569 · 2.1.0 แถบหน้าหลักแยกเป็น แจ้งเตือน / งานที่ได้รับมอบหมาย มีไอคอน · กระดิ่งสั่นเมื่อมีเรื่องใหม่ · 2.0.0 เลือกระบบที่ให้แจ้งเตือนต่อคน ใช้ทุกเครื่อง: ปิดแล้วไม่เด้ง ไม่นับในกระดิ่ง ดูได้ในแท็บ "ปิดไว้" · เอาเครื่องที่ไม่ใช้แล้วออกได้ · 1.9.0 แบบสอบถาม: เรื่องแจ้งเตือน (ร้องเรียน / ขอให้ติดต่อกลับ) ดูรายละเอียด + เบอร์โทร + ดำเนินการแล้ว (Edge 2.44.0) · 1.8.0 มาตรฐานการเรียกข้อมูล ชุด 5: ตัวเลขกระดิ่ง/แถบงานรอบนหน้าหลักใช้จำนวนจากเลขรุ่น (Edge 2.43.0 + 52_notice_counts.sql) · โหลดรายการเต็มเมื่อเปิดกระดิ่ง/หน้าเรื่องเท่านั้น · Edge/SQL เก่า = โหลดแบบเดิม · 1.7.0 15 ธ.ค. 2569 · 1.7.0 แบบสอบถามรายห้อง: ปุ่ม "ดำเนินการแล้ว" + หมายเหตุ · 1.6.0 2 ธ.ค. 2569 · 1.6.0 ความคิดเห็นประเมินเจ้าหน้าที่รอกรอง → เปิดหน้ากรองในระบบแบบสอบถาม) : ศูนย์แจ้งเตือนกลาง (ระยะ 2)
  * 1.5.0: เวชระเบียนออนไลน์ — เปิดคำขอตรงจากแจ้งเตือน · รับเรื่องจากกระดิ่ง
  * 1.4.0: รอบ 4 — เปิดระบบ อสส. / ผู้สูงอายุ / ควบคุมโรค / กลุ่มเสี่ยงชุมชน / ลูกน้ำ / แจ้งซ่อม จากแจ้งเตือน · ระบบที่ให้เด้งครบทุกระบบ
  * 1.3.0: รอบ 3 — เปิดระบบ NCD / ผ้าอ้อม / IMC จากแจ้งเตือน · ระบบที่ให้เด้ง เพิ่ม NCD / ผ้าอ้อม / IMC
@@ -89,24 +89,33 @@
     var b = $('bell-badge'); if (!b) return;
     var n = tasksUnread() + (S.u || 0);
     b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n);
+    if (n > (S.seenN || 0) && window.PHC37Icons) window.PHC37Icons.play($('bell-ic'));   // มีเรื่องเพิ่ม = กระดิ่งสั่น 1 ครั้ง
+    S.seenN = n;
   }
 
   // ---------- แถบสรุปบนหน้าหลัก: "งานรอดำเนินการ" (ไม่มีงาน = ซ่อนทั้งแถบ) ----------
+  function pic(id, key) {
+    var h = $(id), p = h && window.PHC37Icons && window.PHC37Icons.get(key, id); if (!p || p.parentNode === h) return;
+    h.textContent = ''; h.classList.add('pic'); h.appendChild(p); if (h.parentNode) h.parentNode.classList.add('cute');
+  }
+  function pics() { pic('bell-ic', '__bell'); pic('pd-bell-ic', '__bell'); pic('pd-task-ic', '__task'); pic('home-svy-ic', '__svy'); }
   function renderStrip() {
-    var box = $('home-pending'), wrap = $('pd-chips'); if (!box || !wrap) return;
-    wrap.textContent = '';
+    var box = $('home-pending'), wrap = $('pd-chips'), wrapT = $('pd-chips-task'); if (!box || !wrap || !wrapT) return;
+    wrap.textContent = ''; wrapT.textContent = '';
     if (!P.token()) { box.hidden = true; return; }
     var c = counts(), t = tasks() || {};
     [
       [c.group, 'รอรับเรื่อง', 'accent', function () { openBell('group'); }],
       [c.mine, 'ของฉัน', '', function () { openBell('mine'); }],
-      [t.todo, 'งานมอบหมาย', '', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('todo'); }],
-      [t.overdue, 'เลยกำหนด', 'danger', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('todo'); }],
-      [t.canAssign ? t.toReview : 0, 'ต้องตรวจรับ', '', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('review', true); }]
+      [t.todo, 'ต้องทำ', '', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('todo'); }, 1],
+      [t.overdue, 'เลยกำหนด', 'danger', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('todo'); }, 1],
+      [t.canAssign ? t.toReview : 0, 'รอคุณตรวจรับ', '', function () { if (window.PHC37Tasks) window.PHC37Tasks.open('review', true); }, 1]
     ].forEach(function (x) {
-      if (x[0]) wrap.appendChild(btn('pd-chip' + (x[2] ? ' ' + x[2] : ''), x[1] + ' ' + x[0], x[3]));
+      if (x[0]) (x[4] ? wrapT : wrap).appendChild(btn('pd-chip' + (x[2] ? ' ' + x[2] : ''), x[1] + ' ' + x[0], x[3]));
     });
-    box.hidden = !wrap.childNodes.length;
+    $('pd-bell').hidden = !wrap.childNodes.length; $('pd-task').hidden = !wrapT.childNodes.length;
+    $('pd-task').querySelector('h3').textContent = t.todo || t.overdue ? 'งานที่ได้รับมอบหมาย' : 'งานที่มอบหมาย';
+    box.hidden = !wrap.childNodes.length && !wrapT.childNodes.length;
   }
 
   // ---------- แถวผู้ป่วย 1 ราย ----------
@@ -214,7 +223,7 @@
         acts.appendChild(ci);
         acts.appendChild(btn('btn btn-primary btn-sm', '✅ ดำเนินการแล้ว', function (ev) { roomDone(e, ci.value, ev.currentTarget); }));
       }
-      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', g.app === 'svy' && e.topic === 'ct' ? '👁 ดูชื่อและเบอร์ (เห็นเฉพาะคุณ)' : '➡️ เปิด ' + g.appName, function () { openUrl(e.url); }));
+      if (e.url) acts.appendChild(btn('btn btn-edit btn-sm', g.app === 'svy' && e.topic === 'ct' ? '👁 ดูชื่อและเบอร์ (เห็นเฉพาะคุณ)' : '➡ เปิด ' + g.appName, function () { openUrl(e.url); }));
       if (acts.childNodes.length) card.appendChild(acts);
       body.appendChild(card);
     });
@@ -393,7 +402,7 @@
     var later = btn('btn btn-ghost btn-sm', 'ไว้ทีหลัง', function () { lset(KEY_HINT, String(Date.now())); bellPushHint(); });
     if (isIos() && !standalone()) {
       h.hidden = false;
-      h.appendChild(el('span', null, '📱 iPhone/iPad: แตะปุ่มแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากไอคอน จึงจะรับแจ้งเตือนเด้งได้ (iOS 16.4 ขึ้นไป)'));
+      h.appendChild(el('span', null, '📱 iPhone/iPad: แตะปุ่มแชร์ ⬆ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากไอคอน จึงจะรับแจ้งเตือนเด้งได้ (iOS 16.4 ขึ้นไป)'));
       h.appendChild(later); return;
     }
     if (!pushSupported() || Notification.permission === 'denied') return;
@@ -418,7 +427,7 @@
     prefsLoad();
     var ios = isIos() && !standalone();
     $('np-ios').hidden = !ios;
-    if (!pushSupported() && !ios) { st.textContent = '⚠️ เบราว์เซอร์นี้ไม่รองรับแจ้งเตือนเด้ง — ลองใช้ Chrome / Edge / Safari (iPhone ต้องเพิ่มไปหน้าจอโฮม)'; return; }
+    if (!pushSupported() && !ios) { st.textContent = '⚠ เบราว์เซอร์นี้ไม่รองรับแจ้งเตือนเด้ง — ลองใช้ Chrome / Edge / Safari (iPhone ต้องเพิ่มไปหน้าจอโฮม)'; return; }
     if (ios) { st.textContent = '📱 ยังเปิดจากเบราว์เซอร์ — ต้องเพิ่มไปหน้าจอโฮมก่อน'; return; }
     getSub().then(function (sub) {
       body.hidden = false;
@@ -590,6 +599,7 @@
     });
   }
 
+  pics();
   window.PHC37Notice = {
     refresh: function (force) { var j = check(!!force); pushKeepAlive(false); return j; },
     badge: badge,

@@ -896,6 +896,7 @@ table.t td.reason{max-width:340px;overflow-wrap:anywhere}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -903,20 +904,20 @@ html.p37b-on #loading{visibility:hidden!important}
 window.addEventListener('error',function(e){ try{ if(window.__swBooted) return; var g=document.getElementById('gate'),eg=document.getElementById('errGate'),t=document.getElementById('errText'); if(!eg||!t) return; if(g) g.className+=' hidden'; t.textContent='โหลดหน้าเว็บไม่สำเร็จ: '+(e&&e.message?e.message:'ไม่ทราบสาเหตุ'); eg.className=eg.className.split(' hidden').join(''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px;margin:auto"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><button class="phc-btn" type="button" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px;margin:auto"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><button class="phc-btn" type="button" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>บันทึกผู้ใช้บริการสังคมสงเคราะห์</b><span>ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="clients"><span class="ico">👤</span>ผู้ใช้บริการ</button>
-      <button type="button" data-page="history"><span class="ico">🗂️</span>ประวัติงาน</button>
+      <button type="button" data-page="history"><span class="ico">🗂</span>ประวัติงาน</button>
       <button type="button" data-page="inbox"><span class="ico">📥</span>รับจากระบบส่งต่อ<span class="count hidden" id="cntInbox"></span><span class="count hidden" id="cntRefFail" title="ส่งผลกลับไม่สำเร็จ" style="background:#B42318;margin-left:4px"></span></button>
       <button type="button" data-page="report"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" id="navSettings" class="hidden"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" id="navSettings" class="hidden"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -929,6 +930,7 @@ window.addEventListener('error',function(e){ try{ if(window.__swBooted) return; 
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts" aria-live="polite"></div>
 
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"SWCR3-3.0.2","appName":"แบบบันทึกผู้ใช้บริการสังคมสงเคราะห์","launchToken":"pwa","gatewayReturnUrl":""};
 const S = { token:'', user:null, lists:{}, settings:{}, dw:null, home:null, page:'home', file:null, found:null, q:'', form:null, hist:null, inbox:null, report:null, rptMode:'fiscal', pendingRef:null, guardAdded:false };
@@ -1143,7 +1145,7 @@ function drawFile(){
   const f=S.file, c=f.central, minor=c.AgeYears!=null&&c.AgeYears<18;
   $('content').innerHTML='<div class="page-head"><div><button class="phc-btn phc-btn--ghost phc-btn--sm" type="button" onclick="S.file=null;renderClients()">← กลับไปค้นหา</button></div><div class="actions">'
       +(canAdd()?'<button class="phc-btn" type="button" onclick="newVisit()">📝 บันทึกงานใหม่</button>':'')
-      +(canAdd()||canEdit()?'<button class="phc-btn phc-btn--secondary" type="button" onclick="editPatientForm()">✏️ แก้ไขข้อมูลส่วนตัว / ผู้ติดต่อ</button>':'')+'</div></div>'
+      +(canAdd()||canEdit()?'<button class="phc-btn phc-btn--secondary" type="button" onclick="editPatientForm()">✏ แก้ไขข้อมูลส่วนตัว / ผู้ติดต่อ</button>':'')+'</div></div>'
     +(S.pendingRef?'<div class="ref-banner"><b>📥 ใบส่งต่อ '+esc(S.pendingRef.ReferralSN)+'</b> — '+esc(S.pendingRef.PatientName||'')+' · กด "บันทึกงานใหม่" เพื่อบันทึกผลของใบส่งต่อนี้</div>':'')
     +'<div class="grid g2" style="align-items:start">'
     +'<div class="card"><div class="pt-head"><div><h2>'+esc(c.FullName)+'</h2><div class="sub">'+[c.HN?'HN '+c.HN:'', c.CIDMasked, c.Gender, c.AgeText?'อายุ '+c.AgeText:''].filter(Boolean).map(esc).join(' · ')+'</div></div><div>'+adpChip(f.adp)+'</div></div>'
@@ -1287,7 +1289,7 @@ async function savePatient(force){
   finally{ setBusy(b,false); }
 }
 function dupBox(r){
-  const box=$('dupBox'); box.innerHTML='<div class="dup"><b>⚠️ '+esc(r.message||'พบข้อมูลที่อาจซ้ำในเวชระเบียนกลาง')+'</b><p class="small" style="margin:4px 0 8px">ถ้าเป็นคนเดียวกัน ให้เลือกรายชื่อด้านล่าง (ไม่ต้องเพิ่มใหม่)</p><div class="grid" style="gap:8px">'
+  const box=$('dupBox'); box.innerHTML='<div class="dup"><b>⚠ '+esc(r.message||'พบข้อมูลที่อาจซ้ำในเวชระเบียนกลาง')+'</b><p class="small" style="margin:4px 0 8px">ถ้าเป็นคนเดียวกัน ให้เลือกรายชื่อด้านล่าง (ไม่ต้องเพิ่มใหม่)</p><div class="grid" style="gap:8px">'
     +r.matches.map(m=>'<button type="button" class="pick" onclick="openFile(\''+esc(m.PatientID)+'\')"><div><b>'+esc(m.FullName)+'</b><span>'+[m.HN?'HN '+m.HN:'',m.CIDMasked,m.BirthDate?'เกิด '+m.BirthDate:'',m.AgeText].filter(Boolean).map(esc).join(' · ')+'</span><br><span>'+esc(m.AddressText||'')+'</span></div><div class="r">'+chip(m.reason||'อาจซ้ำ','warning')+'<br><span>เลือกคนนี้ →</span></div></button>').join('')
     +'</div>'+(r.canForceCreate===false?'<p class="small" style="margin:10px 0 0"><b>เลขบัตรประชาชนหรือ HN นี้มีอยู่แล้ว — กรุณาเลือกคนเดิม</b></p></div>':'<div style="margin-top:10px"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="confirmBox(\'ยืนยันเพิ่มผู้ป่วยใหม่\',\'ไม่ใช่คนเดียวกับรายชื่อที่พบ ต้องการเพิ่มเป็นผู้ป่วยใหม่ในเวชระเบียนกลาง\',\'เพิ่มใหม่\').then(ok=>{ if(ok) savePatient(true); })">ไม่ใช่คนเดียวกัน → เพิ่มใหม่</button></div></div>');
   box.scrollIntoView({block:'start'});
@@ -1451,10 +1453,10 @@ function showVisit(r){
   const body='<div class="actions" style="margin-bottom:10px">'+chip('เลขที่ '+r.VisitSN,'info')+chip('เคส '+r.CaseSN+' · ครั้งที่ '+r.VisitNo,'neutral')+chip('ปีงบ '+(r.FiscalYearBE||''),'success')+'</div>'
     +visitSections(r).map(s=>'<div class="dsec"><h4>'+esc(s[0])+'</h4>'+s[1]+'</div>').join('')
     +'<div class="xs muted">บันทึกโดย '+esc(r.CreatedByFullName||r.CreatedByName||'-')+' · '+esc(r.CreatedAtBE||r.CreatedAt||'')+(r.UpdatedAtBE&&r.UpdatedAtBE!==r.CreatedAtBE?' · แก้ไขล่าสุด '+esc(r.UpdatedByFullName||r.UpdatedByName||'')+' '+esc(r.UpdatedAtBE):'')+'</div>';
-  const foot='<div class="left">'+(isAdmin()?'<button class="phc-btn phc-btn--danger-soft" type="button" onclick="deleteVisit()">🗑️ ลบ</button>':'')+(r.RefResultStatus==='FAILED'&&canAdd()?'<button class="phc-btn phc-btn--secondary" type="button" onclick="retryRefer(\''+esc(r.VisitID)+'\',this)">📤 ส่งผลกลับอีกครั้ง</button>':'')+'</div>'
-    +'<button class="phc-btn phc-btn--secondary" type="button" onclick="printVisit()">🖨️ พิมพ์</button>'
+  const foot='<div class="left">'+(isAdmin()?'<button class="phc-btn phc-btn--danger-soft" type="button" onclick="deleteVisit()">🗑 ลบ</button>':'')+(r.RefResultStatus==='FAILED'&&canAdd()?'<button class="phc-btn phc-btn--secondary" type="button" onclick="retryRefer(\''+esc(r.VisitID)+'\',this)">📤 ส่งผลกลับอีกครั้ง</button>':'')+'</div>'
+    +'<button class="phc-btn phc-btn--secondary" type="button" onclick="printVisit()">🖨 พิมพ์</button>'
     +(S.page!=='clients'||!S.file||S.file.central.PatientID!==r.PatientID?'<button class="phc-btn phc-btn--secondary" type="button" onclick="openFile(\''+esc(r.PatientID)+'\')">👤 เปิดแฟ้ม</button>':'')
-    +(canEdit()?'<button class="phc-btn" type="button" onclick="editVisit(\''+esc(r.VisitID)+'\')">✏️ แก้ไข</button>':'');
+    +(canEdit()?'<button class="phc-btn" type="button" onclick="editVisit(\''+esc(r.VisitID)+'\')">✏ แก้ไข</button>':'');
   openModal('งาน '+r.VisitSN+' · '+(r.PatientName||''), body, foot);
 }
 async function deleteVisit(){
@@ -1497,7 +1499,7 @@ function histPreset(f){ S.hist={f:Object.assign({keyword:'',fy:'',from:'',to:'',
 function renderHistory(keep){
   if(!S.hist||!keep&&!S.hist.rows) S.hist=S.hist||{f:{keyword:'',fy:String(S.dw.fy),from:'',to:'',targetGroup:''}, rows:null, total:0};
   const f=S.hist.f, fys=[S.dw.fy,S.dw.fy-1,S.dw.fy-2,S.dw.fy-3].map(String);
-  $('content').innerHTML='<div class="page-head"><div><h2>ประวัติงาน</h2><p>ล่าสุดก่อน · ค้นได้ทั้งชื่อ HN เลขที่งาน เรื่อง และผู้บันทึก</p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="printHistory()">🖨️ พิมพ์รายการ</button></div></div>'
+  $('content').innerHTML='<div class="page-head"><div><h2>ประวัติงาน</h2><p>ล่าสุดก่อน · ค้นได้ทั้งชื่อ HN เลขที่งาน เรื่อง และผู้บันทึก</p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="printHistory()">🖨 พิมพ์รายการ</button></div></div>'
     +'<form class="card toolbar" onsubmit="event.preventDefault();loadHist(true)">'
       +field('ค้นหา',inputHtml('hQ',f.keyword,'placeholder="ชื่อ / HN / เลขที่ / เรื่อง"'),'grow')
       +field('ปีงบประมาณ','<select class="phc-select" id="hFy">'+opt('','ทุกปีงบ',!f.fy)+fys.map(y=>opt(y,y,y===String(f.fy))).join('')+'</select>')
@@ -1574,7 +1576,7 @@ function recordRef(i){
  * ===================================================================== */
 function renderReport(){
   const fy=S.report&&S.report.fiscalYearBE?S.report.fiscalYearBE:S.dw.fy, years=(S.report&&S.report.availableFiscalYears)||[S.dw.fy, S.dw.fy-1];
-  $('content').innerHTML='<div class="page-head"><div><h2>รายงาน</h2><p id="rptInfo"></p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="printReport()">🖨️ พิมพ์รายงาน</button></div></div>'
+  $('content').innerHTML='<div class="page-head"><div><h2>รายงาน</h2><p id="rptInfo"></p></div><div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" type="button" onclick="printReport()">🖨 พิมพ์รายงาน</button></div></div>'
     +'<div class="rpt-filters">'+field('รูปแบบ',segHtml('rMode',[['fiscal','ปีงบประมาณ'],['quarter','ไตรมาส'],['range','ช่วงวันที่']],S.rptMode,'rptMode()'))
       +field('ปีงบประมาณ','<select class="phc-select" id="rFy">'+years.map(y=>opt(y,y,Number(y)===Number(fy))).join('')+'</select>','rf-fy')
       +field('ไตรมาส','<select class="phc-select" id="rQ">'+[1,2,3,4].map(q=>opt(q,'ไตรมาส '+q+' ('+['ต.ค.–ธ.ค.','ม.ค.–มี.ค.','เม.ย.–มิ.ย.','ก.ค.–ก.ย.'][q-1]+')',S.report&&Number(S.report.quarter)===q)).join('')+'</select>','rf-q')
@@ -1676,8 +1678,9 @@ async function saveSettings(){
   catch(e){ toast(e.message,true); setBusy(b,false); }
 }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="scr"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };

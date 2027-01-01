@@ -59,21 +59,23 @@ const IM = { more: false, qk: [], sc: null };
   IM.pick = function (id) { repKeep(); S.rep.assetId = id; S.rep.other = false; renderReport(); };
   IM.other = function () { repKeep(); S.rep.other = true; S.rep.assetId = ''; renderReport(); };
   IM.quick = function (t) { repKeep(); const i = IM.qk.indexOf(t); if (i >= 0) IM.qk.splice(i, 1); else IM.qk.push(t); document.querySelectorAll('[data-qk]').forEach(b => { const on = IM.qk.indexOf(b.dataset.qk) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); MK.buzz(15); };
+  /* ตั้งค่า: ปุ่มบันทึกปุ่มเดียวทั้งหน้า → นิ่งด้านล่าง */
+  const RS = renderSettings; renderSettings = function () { RS(); const b = mob() && box.querySelector('[onclick="saveSettings(this)"]'); if (!b) return; b.parentNode.style.display = 'none'; MK.act({ note: 'มีผลกับทุกคนที่ใช้ระบบ', btn: 'บันทึก', go: () => { if (!b.disabled) b.click(); } }); };
   renderReport = function () {
     if (!mob()) return O.renderReport();
     $('toasts').innerHTML = ''; if (S.repDone) { S.repDone = null; S.rep = null; }
     if (!S.rep) { S.rep = { assetId: '', other: false, urgency: 'NORMAL', symptom: '', phone: '', device: '', loc: '', q: '' }; IM.qk = []; }
     const r = S.rep, a = r.assetId ? S.byId[r.assetId] : null;
     if (!a && !r.other) {
-      put({ key: 'report:1', title: 'เครื่องไหนมีปัญหา', back: 'IM.back()', ask: false, backLabel: S.user.isManager ? 'กลับ' : 'กลับเมนูหลัก', sub: MK.steps(1, 2) },
-        `<div class="m-tools"><label class="m-find">${I('search', 20)}<input id="rQ" type="search" aria-label="ค้นหาเครื่อง" placeholder="เลขครุภัณฑ์ ห้อง หรือชื่อผู้ใช้" value="${esc(r.q)}" oninput="S.rep.q=this.value;repList()"></label></div><button type="button" class="m-it m-c-p" onclick="IM.scan()">${I('qr', 40)}<span class="g1"><b style="font-size:19px">สแกน QR ที่ตัวเครื่อง</b>แตะเพื่อเปิดกล้อง ไม่ต้องค้นหา</span></button><div id="rList"></div>`);
-      repList(); nav(); return;
+      put({ key: 'report:1', title: 'เครื่องไหนมีปัญหา', back: 'IM.back()', ask: false, backLabel: S.user.isManager ? 'กลับ' : 'กลับเมนูหลัก', tabs: MK.steps(1, 2), sub: `<label class="m-find">${I('search', 20)}<input id="rQ" type="search" aria-label="ค้นหาเครื่อง" placeholder="เลขครุภัณฑ์ ห้อง หรือชื่อผู้ใช้" oninput="S.rep.q=this.value;repList()"></label>` },
+        `<button type="button" class="m-it m-c-p" onclick="IM.scan()">${I('qr', 40)}<span class="g1"><b style="font-size:19px">สแกน QR ที่ตัวเครื่อง</b>แตะเพื่อเปิดกล้อง ไม่ต้องค้นหา</span></button><div id="rList"></div>`);
+      if ($('rQ').value !== r.q) $('rQ').value = r.q || ''; repList(); nav(); return;
     }
     const near = []; if (a) {
       const ups = S.upsOf[a.AssetID] || [], host = a.Type === 'UPS' ? S.byId[a.LinkedAssetID] : null;
       if (ups.length) near.push([ups[0], 'เครื่องสำรองไฟ (UPS)']); (S.printersOf[a.AssetID] || []).slice(0, 4).forEach(p => near.push([p, 'เครื่องพิมพ์ ' + ([p.Brand, p.Model].filter(Boolean).join(' ') || p.AssetCode)])); if (host) near.push([host, 'เครื่องหลักที่ UPS นี้ต่ออยู่']);
     }
-    put({ key: 'report:2', title: 'อาการเป็นอย่างไร', back: 'IM.back()', ask: false, backLabel: 'กลับไปเลือกเครื่อง', sub: MK.steps(2, 2), act: { note: a && a.OpenJobs ? 'มีงานค้างอยู่ ' + a.OpenJobs + ' งาน' : 'ขั้นสุดท้าย', btn: 'ส่งแจ้งซ่อม', id: 'rSend', go: "sendReport(document.getElementById('rSend'))" } }, `
+    put({ key: 'report:2', title: 'อาการเป็นอย่างไร', back: 'IM.back()', ask: false, backLabel: 'กลับไปเลือกเครื่อง', tabs: MK.steps(2, 2), act: { note: a && a.OpenJobs ? 'มีงานค้างอยู่ ' + a.OpenJobs + ' งาน' : 'ขั้นสุดท้าย', btn: 'ส่งแจ้งซ่อม', id: 'rSend', go: "sendReport(document.getElementById('rSend'))" } }, `
       ${a ? `<div class="m-it" id="rDevBox">${sq(a.Type)}<span class="g1"><b>${esc(assetTitle(a))}</b><span class="m-mu">${esc([a.Location, a.WorkGroup, a.AssetNo || a.AssetCode].filter(Boolean).join(' · '))}</span></span><button type="button" class="m-lk" onclick="IM.back()">เปลี่ยน</button></div>`
         : `<div class="m-bx" id="rDevBox"><div style="display:flex;align-items:center;gap:12px">${sq('NETWORK')}<b class="m-g1" style="font-size:18px">อุปกรณ์ที่ไม่อยู่ในทะเบียน</b></div><label class="m-lb" for="rDev">อุปกรณ์ที่มีปัญหา</label><input class="m-fi" id="rDev" maxlength="200" value="${esc(r.device)}" placeholder="เช่น อินเทอร์เน็ตทั้งห้อง"><label class="m-lb" for="rLoc">จุดที่ใช้งาน</label><input class="m-fi" id="rLoc" maxlength="160" value="${esc(r.loc)}" placeholder="เช่น ห้องตรวจ 2"></div>`}
       ${a && a.OpenJobs ? `<p class="m-note m-c-y">เครื่องนี้มีงานซ่อมค้างอยู่ ${a.OpenJobs} งาน ถ้าเป็นอาการเดียวกัน ไม่ต้องแจ้งซ้ำ</p>` : ''}${a && a.Type === 'PRINTER' && (a.SharedWith || []).length ? `<p class="m-note m-c-b">เครื่องพิมพ์นี้ใช้ร่วมกัน ${a.SharedWith.length} เครื่อง</p>` : ''}

@@ -355,7 +355,7 @@ window.viewVisitResult=async function(visitID){
   await v2OldView(visitID);
   if(!v2IsAdmin())return;
   const acts=$('workflowModalActions');if(!acts||!$('workflowModal').classList.contains('show'))return;
-  const b=document.createElement('button');b.type='button';b.className='btn danger v2-del';b.textContent='🗑️ ลบรายการ';b.onclick=()=>ltcVisit2AskDelete(visitID);
+  const b=document.createElement('button');b.type='button';b.className='btn danger v2-del';b.textContent='🗑 ลบรายการ';b.onclick=()=>ltcVisit2AskDelete(visitID);
   acts.insertBefore(b,acts.firstChild);
 };
 window.ltcVisit2AskDelete=function(visitID){

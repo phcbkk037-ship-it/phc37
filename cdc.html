@@ -1212,6 +1212,7 @@ td.up{background:var(--phc-success-bg);font-weight:700}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1221,19 +1222,19 @@ window.addEventListener('error',function(e){ try{ if(window.__cdcBooted) return;
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>ควบคุมโรคติดต่อ</b><span>เฝ้าระวัง · ติดตาม · ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="home"><span class="ico">📊</span>ภาพรวม</button>
-      <button type="button" data-page="map"><span class="ico">🗺️</span>แผนที่</button>
+      <button type="button" data-page="map"><span class="ico">🗺</span>แผนที่</button>
       <button type="button" data-page="cases"><span class="ico">🧾</span>ทะเบียนผู้ป่วย</button>
       <button type="button" data-page="foci"><span class="ico">📍</span>จุดระบาด<span class="count hidden" id="cntDue" title="ครบกำหนด รอประเมินปิด"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-set"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -1245,6 +1246,7 @@ window.addEventListener('error',function(e){ try{ if(window.__cdcBooted) return;
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"CDC1-1.1.1","appName":"ระบบเฝ้าระวัง ติดตาม และควบคุมโรคติดต่อ","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, refs:null, text:{}, dash:null, page:'home', back:'cases', cf:{fy:0,disease:'',state:'',q:''}, ff:{status:'open',disease:''}, mf:{disease:'',scope:'open',anon:false},
@@ -1434,14 +1436,14 @@ function fRow(f){ return `<div class="arow" onclick="openFocus('${esc(f.FocusID)
 function drawHome(){
   const d=S.dash, mx=Math.max(1,...d.weeks.map(w=>w.total)), ds=S.refs.diseases;
   const sec=(t,list,empty,fn)=>`<div class="card"><h3>${t} <span class="muted small">${esc(list.length)}</span></h3>${list.length?`<div class="alist">${list.slice(0,8).map(fn).join('')}</div>${list.length>8?`<p class="muted xs">และอีก ${esc(list.length-8)} รายการ</p>`:''}`:`<p class="muted">${esc(empty)}</p>`}</div>`;
-  $('content').innerHTML=`<div class="page-head"><div><h2>ภาพรวมโรคติดต่อ</h2><p>วันนี้ ${esc(thDate(d.today,true))} · นับผู้ป่วยตามวันพบ/รับแจ้ง</p></div><div class="actions">${can('add')?'<button class="phc-btn" onclick="addCase()">+ บันทึกผู้ป่วย</button>':''}<button class="phc-btn phc-btn--secondary" onclick="go(\'map\')">🗺️ แผนที่</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ภาพรวมโรคติดต่อ</h2><p>วันนี้ ${esc(thDate(d.today,true))} · นับผู้ป่วยตามวันพบ/รับแจ้ง</p></div><div class="actions">${can('add')?'<button class="phc-btn" onclick="addCase()">+ บันทึกผู้ป่วย</button>':''}<button class="phc-btn phc-btn--secondary" onclick="go(\'map\')">🗺 แผนที่</button></div></div>
   <div class="grid g4">${d.diseases.map(x=>`<div class="stat"><span>${dzChip(x.DiseaseCode,x.DiseaseName,x.Color)}</span><b>${esc(x.month)}</b><i>รายเดือนนี้ · 7 วันล่าสุด ${esc(x.week)} · จุดเปิด ${esc(x.open)}${x.due?' · รอปิด '+esc(x.due):''}</i></div>`).join('')}
     <div class="stat ${d.due.length?'warn':''}"><span>รอประเมินปิด</span><b>${esc(d.due.length)}</b><i>จุดที่ครบกำหนดแล้ว</i></div>
     <div class="stat ${d.needPin.length?'bad':''}"><span>รอปักหมุด</span><b>${esc(d.needPin.length)}</b><i>ผู้ป่วยที่ยังไม่มีพิกัด/สถานที่</i></div></div>
   <div class="grid g2" style="margin-top:14px">
     ${sec('⏰ รอประเมินปิด',d.due,'ไม่มีจุดที่ครบกำหนด',fRow)}
     ${sec('⏳ ใกล้ครบกำหนด',d.soon,'ไม่มี',fRow)}
-    ${sec('🛠️ จุดที่ยังไม่มีกิจกรรม',d.noActivity,'ทุกจุดมีกิจกรรมแล้ว',fRow)}
+    ${sec('🛠 จุดที่ยังไม่มีกิจกรรม',d.noActivity,'ทุกจุดมีกิจกรรมแล้ว',fRow)}
     ${sec('📍 รอปักหมุด',d.needPin,'ไม่มี',c=>`<div class="arow" onclick="openCase('${esc(c.CaseID)}','home')"><div><b>${esc(c.FullName)}</b> ${dzChip(c.DiseaseCode,c.DiseaseName,c.Color)}<small>${esc(c.CaseNo)} · เริ่มนับ ${esc(shortDate(c.StartDate))} · ${esc(c.CommunityName||'-')}</small></div><div>${caseStChip('NEED_PIN')}</div></div>`)}
   </div>
   <div class="grid g2" style="margin-top:14px">
@@ -1483,7 +1485,7 @@ function drawMapLayers(){ if(!MAP) return; MAPL.clearLayers(); const pts=[], fit
 function drawMapList(){ const D=S.mapData;
   $('mapSub').textContent=`${D.foci.length} จุด · ผู้ป่วยในจุด ${D.foci.reduce((a,f)=>a+f.cases.length,0)} ราย${D.loose.length?' · นอกจุด '+D.loose.length:''}${D.needPin?' · รอปักหมุด '+D.needPin+' ราย (ไม่แสดงบนแผนที่)':''}`;
   $('mapList').innerHTML=`<div class="grid g2"><div class="card"><h3>จุดระบาดบนแผนที่</h3>${D.foci.length?D.foci.map(f=>`<div class="fcard s-${esc(f.state)}" onclick="${D.anon?'':`openFocus('${esc(f.FocusID)}','map')`}"><div><b>${esc(f.FocusCode)}</b> ${dzChip(f.DiseaseCode,f.DiseaseName,f.Color)}<small>${esc(f.CommunityName||f.PlaceName||'-')} · ${esc(f.CaseCount)} ราย</small></div><div class="days">${stChip(f.state)}<small>${esc(daysLeftText(f))}</small></div></div>`).join(''):'<p class="muted">ไม่มี</p>'}</div>
-    <div class="card"><h3>ผู้ป่วยในจุดระบาดรายชุมชน</h3>${D.byCommunity.length?`<table class="t mtable"><tbody>${D.byCommunity.map(x=>`<tr><td>${esc(x.name)}</td><td class="num"><b>${esc(x.n)}</b> ราย</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ไม่มี</p>'}<div style="margin-top:10px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printAnon()">🖨️ พิมพ์สรุป (ไม่ระบุตัวบุคคล)</button></div></div></div>`; }
+    <div class="card"><h3>ผู้ป่วยในจุดระบาดรายชุมชน</h3>${D.byCommunity.length?`<table class="t mtable"><tbody>${D.byCommunity.map(x=>`<tr><td>${esc(x.name)}</td><td class="num"><b>${esc(x.n)}</b> ราย</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ไม่มี</p>'}<div style="margin-top:10px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printAnon()">🖨 พิมพ์สรุป (ไม่ระบุตัวบุคคล)</button></div></div></div>`; }
 function myLocation(){ if(!navigator.geolocation){ toast('อุปกรณ์นี้ไม่รองรับตำแหน่ง',true); return; } navigator.geolocation.getCurrentPosition(p=>{ if(MAP){ MAP.setView([p.coords.latitude,p.coords.longitude],17); L.circle([p.coords.latitude,p.coords.longitude],{radius:Math.max(5,p.coords.accuracy),color:'#2563EB',weight:1,fillOpacity:.15}).addTo(MAPL); } },e=>toast('หาตำแหน่งไม่ได้: '+e.message,true),{enableHighAccuracy:true,timeout:15000}); }
 function printAnon(){ const D=S.mapData; printDoc({ title:'สรุปจุดระบาดโรคติดต่อ (ไม่ระบุตัวบุคคล)', meta:[['ข้อมูล ณ',shortDate(todayKey())],['โรค',S.mf.disease?dis(S.mf.disease).DiseaseName:'ทุกโรค']],
   bodyHtml:`<table class="phc-p-table"><thead><tr><th>#</th><th>จุดระบาด</th><th>โรค</th><th>ชุมชน/สถานที่</th><th>ผู้ป่วย</th><th>เปิด</th><th>สิ้นสุด/ปิด</th><th>สถานะ</th></tr></thead><tbody>${D.foci.map((f,i)=>`<tr><td class="phc-p-num">${i+1}</td><td>${esc(f.FocusCode)}</td><td>${esc(f.DiseaseName)}</td><td>${esc(f.CommunityName||f.PlaceName||'-')}</td><td class="phc-p-num">${esc(f.CaseCount)}</td><td>${esc(shortDate(f.OpenDate))}</td><td>${esc(shortDate(f.state==='CLOSED'?f.CloseDate:f.EndDate))}</td><td>${esc(ST_TH[f.state])}</td></tr>`).join('')}</tbody></table>
@@ -1514,7 +1516,7 @@ async function openCase(id, back){ S.back=back||S.back||'cases'; S.page='caseFil
 function showCase(c, back){ S.caseFile=c; S.back=back||S.back; S.page='caseFile'; try{ sessionStorage.setItem('cdc1.page','caseFile'); sessionStorage.setItem('cdc1.key',c.CaseID); }catch(e){} setNav('caseFile'); window.scrollTo(0,0); drawCase(); }
 function drawCase(){ const c=S.caseFile, p=c.patient||{}, f=c.focus, canc=c.Status==='CANCELLED';
   $('content').innerHTML=`<div class="page-head"><div><a href="#" class="backlink" onclick="go(S.back);return false">← กลับ</a><h2>${esc(c.FullName)} ${dzChip(c.DiseaseCode,c.DiseaseName,c.Color)} ${caseStChip(c.state)}</h2><p>${esc(c.CaseNo)} · HN ${esc(c.HN||'-')} · ${esc(ageSex(c))}${c.Phone?' · ☎ '+esc(c.Phone):''}</p></div>
-    <div class="actions">${c.canChange?`<button class="phc-btn phc-btn--edit" onclick="editCase()">✏️ แก้ไข / ปักหมุด</button>`:''}${S.user.isAdmin&&!canc&&(c.Lat!==''||c.PlaceID)?'<button class="phc-btn phc-btn--secondary" onclick="moveCaseForm()">ย้ายจุด</button>':''}${S.user.isAdmin&&!canc?'<button class="phc-btn phc-btn--danger-soft" onclick="cancelCase()">ยกเลิกผู้ป่วย</button>':''}</div></div>
+    <div class="actions">${c.canChange?`<button class="phc-btn phc-btn--edit" onclick="editCase()">✏ แก้ไข / ปักหมุด</button>`:''}${S.user.isAdmin&&!canc&&(c.Lat!==''||c.PlaceID)?'<button class="phc-btn phc-btn--secondary" onclick="moveCaseForm()">ย้ายจุด</button>':''}${S.user.isAdmin&&!canc?'<button class="phc-btn phc-btn--danger-soft" onclick="cancelCase()">ยกเลิกผู้ป่วย</button>':''}</div></div>
   ${canc?`<div class="card" style="border-color:var(--phc-danger);margin-bottom:12px"><b>ยกเลิกแล้ว</b> — ${esc(c.CancelReason)}</div>`:''}
   <div class="grid g2"><div class="card"><h3>ข้อมูลการป่วย</h3><dl class="kv"><dt>การวินิจฉัย</dt><dd>${esc(tx('diagMap',c.Diagnosis))}</dd><dt>ที่มา</dt><dd>${esc(tx('sourceMap',c.Source))}${c.Source==='NOTIFIED'?' · '+esc(tx('notifyMap',c.NotifyFrom))+(c.NotifyUnit?' ('+esc(c.NotifyUnit)+')':''):''}</dd>
     <dt>วันเริ่มป่วย</dt><dd>${esc(c.OnsetDate?thDate(c.OnsetDate,true):'ไม่ทราบ')}</dd><dt>${c.Source==='NOTIFIED'?'วันรับแจ้ง':'วันที่พบ'}</dt><dd>${esc(thDate(c.FoundDate,true))}</dd><dt>วันเริ่มนับติดตาม</dt><dd><b>${esc(thDate(c.StartDate,true))}</b></dd>
@@ -1650,7 +1652,7 @@ function drawPin(){ const F=S.F; pinInfo(); if(!PINMAP) return; PINM.clearLayers
   mk.on('dragend',e=>{ const p=e.target.getLatLng(); setPin(p.lat,p.lng,'MAP',''); });
   PINMAP.setView([F.Lat,F.Lng],Math.max(PINMAP.getZoom(),17)); }
 function pinInfo(){ const F=S.F, el=$('pinInfo'); if(!el) return; const st=S.refs.settings;
-  el.innerHTML=F.Lat===''?'ยังไม่ปักหมุด · แตะบนแผนที่ / ใช้ GPS / ค้นจากที่อยู่ (ไม่ปักก็บันทึกได้ จะอยู่ในรายการ "รอปักหมุด")':`📍 <b>${esc(F.Lat)}, ${esc(F.Lng)}</b> · ${esc(tx('pinMap',F.PinMethod))}${F.GpsAcc!==''?' · ความแม่นยำ ±'+esc(F.GpsAcc)+' ม.':''}${F.GpsAcc!==''&&F.GpsAcc>st.GPS_WARN_M?' <span style="color:var(--phc-danger)">⚠️ GPS คลาดเคลื่อนมาก ลากหมุดให้ตรงบ้าน</span>':''} · ลากหมุดเพื่อปรับได้`; }
+  el.innerHTML=F.Lat===''?'ยังไม่ปักหมุด · แตะบนแผนที่ / ใช้ GPS / ค้นจากที่อยู่ (ไม่ปักก็บันทึกได้ จะอยู่ในรายการ "รอปักหมุด")':`📍 <b>${esc(F.Lat)}, ${esc(F.Lng)}</b> · ${esc(tx('pinMap',F.PinMethod))}${F.GpsAcc!==''?' · ความแม่นยำ ±'+esc(F.GpsAcc)+' ม.':''}${F.GpsAcc!==''&&F.GpsAcc>st.GPS_WARN_M?' <span style="color:var(--phc-danger)">⚠ GPS คลาดเคลื่อนมาก ลากหมุดให้ตรงบ้าน</span>':''} · ลากหมุดเพื่อปรับได้`; }
 function pinGps(){ if(!navigator.geolocation){ toast('อุปกรณ์นี้ไม่รองรับ GPS',true); return; } const b=$('gpsBtn'); setBusy(b,true,'กำลังหาตำแหน่ง…');
   navigator.geolocation.getCurrentPosition(p=>{ setBusy(b,false); setPin(p.coords.latitude,p.coords.longitude,'GPS',p.coords.accuracy); }, e=>{ setBusy(b,false); toast('หาตำแหน่งไม่ได้: '+e.message+' (อนุญาตตำแหน่งในเบราว์เซอร์ก่อน)',true); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }
 async function pinGeocode(){ const q=val('geoQ'), b=$('geoBtn'); if(q.length<4){ toast('พิมพ์ที่อยู่อย่างน้อย 4 ตัวอักษร',true); return; } setBusy(b,true,'…');
@@ -1659,9 +1661,9 @@ async function pinGeocode(){ const q=val('geoQ'), b=$('geoBtn'); if(q.length<4){
 let NEAR_SEQ=0;
 async function checkNear(){ const F=S.F, el=$('nearBox'); if(!el) return; const d=val('cDis'), pl=val('cPlace'); if(!d||(F.Lat===''&&!pl)){ el.innerHTML=''; return; }
   const my=++NEAR_SEQ; try{ const r=await api('apiCheckLocation',{DiseaseCode:d,Lat:F.Lat,Lng:F.Lng,PlaceID:pl,StartDate:dateVal('cStart'),CaseID:F.CaseID}); if(my!==NEAR_SEQ||!$('nearBox')) return;
-    let h=''; if(r.candidates.length) h+=`<div class="near hit">⚠️ อยู่ในเงื่อนไขของจุดระบาดที่ยังไม่ปิด ${r.candidates.length} จุด: ${r.candidates.map(x=>esc(x.FocusCode)+(x.distanceM!==''?' ('+esc(x.distanceM)+' ม.)':'')+(x.byPlace?' (สถานที่เดียวกัน)':'')).join(', ')} · ตอนบันทึกจะให้เลือก</div>`;
+    let h=''; if(r.candidates.length) h+=`<div class="near hit">⚠ อยู่ในเงื่อนไขของจุดระบาดที่ยังไม่ปิด ${r.candidates.length} จุด: ${r.candidates.map(x=>esc(x.FocusCode)+(x.distanceM!==''?' ('+esc(x.distanceM)+' ม.)':'')+(x.byPlace?' (สถานที่เดียวกัน)':'')).join(', ')} · ตอนบันทึกจะให้เลือก</div>`;
     else h+=`<div class="near ok">ไม่อยู่ในรัศมีจุดระบาดที่เปิดอยู่ · บันทึกแล้วจะเปิดจุดระบาดใหม่</div>`;
-    if(r.nearClosed.length) h+=`<div class="near info">ℹ️ เคยเป็นจุดระบาด: ${r.nearClosed.map(x=>esc(x.FocusCode)+' (ปิด '+esc(shortDate(x.CloseDate))+')').join(', ')}</div>`;
+    if(r.nearClosed.length) h+=`<div class="near info">ℹ เคยเป็นจุดระบาด: ${r.nearClosed.map(x=>esc(x.FocusCode)+' (ปิด '+esc(shortDate(x.CloseDate))+')').join(', ')}</div>`;
     $('nearBox').innerHTML=h; }catch(e){} }
 function readCase(){ const F=S.F; return { CaseID:F.CaseID, Version:F.Version, DiseaseCode:val('cDis'), Diagnosis:segVal('cDiag'), Source:segVal('cSrc'), NotifyFrom:val('cNf'), NotifyUnit:val('cNu'), OnsetDate:dateVal('cOnset'), FoundDate:dateVal('cFound'), StartDate:dateVal('cStart'),
   CommunityName:val('cComm'), AddressText:val('cAddr'), PlaceID:val('cPlace'), ClassRoom:val('cRoom'), Outcome:val('cOut'), Note:val('cNote'), Lat:F.Lat, Lng:F.Lng, PinMethod:F.PinMethod, GpsAcc:F.GpsAcc }; }
@@ -1682,7 +1684,7 @@ async function saveCase(extra){
     closeModal(); refreshAfterWrite(); if(d.warn) toast(d.warn,true);
     const fc=d.focus; let msg='บันทึก '+d.file.CaseNo+' แล้ว';
     if(fc&&fc.action==='NEW') msg+=' · เปิดจุดระบาดใหม่ '+(d.file.FocusCode||''); if(fc&&fc.action==='JOIN') msg+=' · เข้าจุด '+(d.file.FocusCode||'')+(fc.restart?' · นับวันใหม่ ถึง '+shortDate(fc.newEnd):'')+(fc.merged?' · รวม '+fc.merged+' จุด':'');
-    toast(msg); if(d.nearClosed&&d.nearClosed.length) toast('ℹ️ บริเวณนี้เคยเป็นจุดระบาด '+d.nearClosed.map(x=>x.FocusCode).join(', '));
+    toast(msg); if(d.nearClosed&&d.nearClosed.length) toast('ℹ บริเวณนี้เคยเป็นจุดระบาด '+d.nearClosed.map(x=>x.FocusCode).join(', '));
     showCase(d.file, S.page==='caseFile'?S.back:'cases');
   }catch(e){
     setBusy(b,false); const m=String(e.message||'');
@@ -1698,7 +1700,7 @@ function decisionBox(d, extra){
       <small>${c.distanceM!==''?'ห่างผู้ป่วย '+esc(c.nearCaseNo)+' <b>'+esc(c.distanceM)+' ม.</b>':''}${c.byPlace?' · สถานที่เดียวกัน':''}${c.nearEdge?' · <span style="color:var(--phc-danger)">ใกล้ขอบรัศมี ตรวจตำแหน่งให้แน่ใจ</span>':''}</small>
       <small>วันสิ้นสุด ${esc(shortDate(c.EndDate))} → <b>${esc(shortDate(c.newEnd))}</b>${c.state==='DUE'?' · จุดนี้ครบกำหนดแล้วแต่ยังไม่ปิด':''}</small></div></label>`).join('')}
     <label class="cand" id="decNewLbl"><input type="checkbox" id="decNew" onchange="decNewToggle()"><div><b>เปิดจุดระบาดใหม่</b><small>ไม่เกี่ยวกับจุดเดิม (เช่น คนละฝั่งคลอง/ถนนใหญ่)</small></div></label>
-    ${d.nearClosed.length?`<div class="near info">ℹ️ เคยเป็นจุดระบาด: ${d.nearClosed.map(x=>esc(x.FocusCode)+' (ปิด '+esc(shortDate(x.CloseDate))+')').join(', ')}</div>`:''}
+    ${d.nearClosed.length?`<div class="near info">ℹ เคยเป็นจุดระบาด: ${d.nearClosed.map(x=>esc(x.FocusCode)+' (ปิด '+esc(shortDate(x.CloseDate))+')').join(', ')}</div>`:''}
     <div class="pin-info" id="decHint"></div></div>
     <div class="modal-foot"><button class="phc-btn phc-btn--secondary" onclick="document.getElementById('decRoot').remove()">กลับไปแก้</button><button class="phc-btn" id="decBtn">ยืนยัน</button></div></div></div>`;
   document.body.appendChild(root); decSync();
@@ -1727,16 +1729,16 @@ function drawFoci(){ const f=S.ff, open=f.status==='open', all=S.foci.rows, pk=o
 async function openFocus(id, back){ S.back=back||S.back||'foci'; S.page='focus'; setNav('focus'); closeModal(); loading('กำลังเปิดแฟ้มจุด…');
   try{ const f=await api('apiFocus',id); showFocus(f,S.back); }catch(e){ errBox(e); } }
 function showFocus(f, back){ S.focus=f; S.back=back||S.back; S.page='focus'; try{ sessionStorage.setItem('cdc1.page','focus'); sessionStorage.setItem('cdc1.key',f.FocusID); }catch(e){} setNav('focus'); window.scrollTo(0,0); drawFocus(); }
-const EV_IC={OPEN:'🟥',JOIN:'➕',RESTART:'🔁',MERGE_IN:'🔗',MERGED:'🔗',REMOVE:'➖',RECALC:'🧮',CLOSE:'✅',REOPEN:'↩️',CANCEL:'⛔'};
+const EV_IC={OPEN:'🟥',JOIN:'➕',RESTART:'🔁',MERGE_IN:'🔗',MERGED:'🔗',REMOVE:'➖',RECALC:'🧮',CLOSE:'✅',REOPEN:'↩',CANCEL:'⛔'};
 function timeline(f){ const items=[];
   f.events.forEach(e=>items.push({d:e.EventDate,k:'e',e}));
   f.activities.forEach(a=>items.push({d:a.ActDate,k:'a',a}));
   items.forEach((it,i)=>{ it.i=i; }); items.sort((x,y)=>x.d.localeCompare(y.d)||(x.k===y.k?x.i-y.i:(x.k==='e'?-1:1)));
   return `<ul class="tl2">${items.map(it=>{ if(it.k==='e'){ const e=it.e; return `<li class="ev-${esc(e.Type)}"><span class="d">${esc(shortDate(e.EventDate))}</span><span class="ic">${EV_IC[e.Type]||'•'}</span><div>${esc(tx('events',e.Type))}${e.CaseNo?' · '+esc(e.CaseNo):''}${e.Type==='RESTART'||e.Type==='RECALC'?` · วันสิ้นสุด ${esc(shortDate(e.OldEnd))} → <b>${esc(shortDate(e.NewEnd))}</b>`:''}<small>${esc(e.Detail||'')}${e.ByName?' · '+esc(e.ByName):''}</small></div></li>`; }
-    const a=it.a; return `<li><span class="d">${esc(shortDate(a.ActDate))}</span><span class="ic">🛠️</span><div><b>${esc(a.ActType)}</b>${a.Houses!==''?' · '+esc(a.Houses)+' หลังคาเรือน':''}${a.CaseNo?' · '+esc(a.CaseNo):''}<small>${esc(a.Detail||'')}${a.DoneBy?' · โดย '+esc(a.DoneBy):''}</small>${a.canChange?`<div class="acts"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="actForm('${esc(a.ActivityID)}')">แก้ไข</button><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="delAct('${esc(a.ActivityID)}')">ลบ</button></div>`:''}</div></li>`; }).join('')}</ul>`; }
+    const a=it.a; return `<li><span class="d">${esc(shortDate(a.ActDate))}</span><span class="ic">🛠</span><div><b>${esc(a.ActType)}</b>${a.Houses!==''?' · '+esc(a.Houses)+' หลังคาเรือน':''}${a.CaseNo?' · '+esc(a.CaseNo):''}<small>${esc(a.Detail||'')}${a.DoneBy?' · โดย '+esc(a.DoneBy):''}</small>${a.canChange?`<div class="acts"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="actForm('${esc(a.ActivityID)}')">แก้ไข</button><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="delAct('${esc(a.ActivityID)}')">ลบ</button></div>`:''}</div></li>`; }).join('')}</ul>`; }
 function drawFocus(){ const f=S.focus, open=f.Status==='ACTIVE';
   $('content').innerHTML=`<div class="page-head"><div><a href="#" class="backlink" onclick="go(S.back);return false">← กลับ</a><h2>${esc(f.FocusCode)} ${dzChip(f.DiseaseCode,f.DiseaseName,f.Color)} ${stChip(f.state)}</h2><p>${esc(f.CommunityName||'-')}${f.PlaceName?' · '+esc(f.PlaceName):''} · เปิด ${esc(thDate(f.OpenDate,true))} · ${esc(tx('groupMap',f.GroupMode))} ${esc(f.RadiusM)} ม. · ติดตาม ${esc(f.FollowDays)} วัน</p></div>
-    <div class="actions">${open&&can('add')?'<button class="phc-btn" onclick="actForm(\'\')">+ บันทึกกิจกรรม</button>':''}${open&&can('add')?'<button class="phc-btn phc-btn--secondary" onclick="closeFocusForm()">✅ ปิดจุด</button>':''}${f.Status==='CLOSED'&&S.user.isAdmin?'<button class="phc-btn phc-btn--secondary" onclick="reopenFocus()">↩️ เปิดอีกครั้ง</button>':''}${open&&S.user.isAdmin&&f.otherOpen.length?'<button class="phc-btn phc-btn--ghost" onclick="mergeForm()">🔗 รวมจุด</button>':''}<button class="phc-btn phc-btn--secondary" onclick="printFocus()">🖨️ พิมพ์แฟ้มจุด</button></div></div>
+    <div class="actions">${open&&can('add')?'<button class="phc-btn" onclick="actForm(\'\')">+ บันทึกกิจกรรม</button>':''}${open&&can('add')?'<button class="phc-btn phc-btn--secondary" onclick="closeFocusForm()">✅ ปิดจุด</button>':''}${f.Status==='CLOSED'&&S.user.isAdmin?'<button class="phc-btn phc-btn--secondary" onclick="reopenFocus()">↩ เปิดอีกครั้ง</button>':''}${open&&S.user.isAdmin&&f.otherOpen.length?'<button class="phc-btn phc-btn--ghost" onclick="mergeForm()">🔗 รวมจุด</button>':''}<button class="phc-btn phc-btn--secondary" onclick="printFocus()">🖨 พิมพ์แฟ้มจุด</button></div></div>
   ${f.state==='DUE'?`<div class="card" style="border-color:#E0A526;background:var(--phc-warning-bg);margin-bottom:12px">⏰ <b>ครบกำหนดติดตามแล้ว (${esc(shortDate(f.EndDate))})</b> ไม่พบผู้ป่วยรายใหม่ — ตรวจว่ากิจกรรมครบแล้วกด "ปิดจุด"</div>`:''}
   ${f.state==='MERGED'?`<div class="card" style="margin-bottom:12px">จุดนี้ถูกรวมเข้า <a href="#" onclick="openFocus('${esc(f.MergedInto)}','foci');return false"><b>${esc(f.MergedIntoCode)}</b></a></div>`:''}
   ${f.state==='CLOSED'?`<div class="card" style="margin-bottom:12px">✅ ปิดเมื่อ ${esc(thDate(f.CloseDate,true))} โดย ${esc(f.CloseByName)}${f.CloseReason?' · '+esc(f.CloseReason):''}</div>`:''}
@@ -1797,17 +1799,17 @@ function byPrint(title, list, R){ return `<h3>${esc(title)}</h3><table class="ph
 function drawReport(){ const R=S.report, rf=S.rf, fs=R.fociSummary;
   const tabs=[['r1','R1 ทะเบียนผู้ป่วย'],['r2','R2 สรุปรายเดือน'],['r3','R3 สรุปจุดระบาด'],['r4','R4 ความทันเวลา'],['r6','R6 สรุปไม่ระบุตัวบุคคล']];
   let body='';
-  if(rf.tab==='r1') body=`<div class="card"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR1()">⬇️ CSV</button></div>${R.cases.length?caseTable(R.cases.slice().sort((a,b)=>a.FoundDate.localeCompare(b.FoundDate)),'reports'):'<p class="muted">ไม่มีผู้ป่วยในปีงบนี้</p>'}</div>`;
-  if(rf.tab==='r2') body=`<div class="card"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR2()">⬇️ CSV</button></div><div class="table-wrap"><table class="t"><thead><tr><th>โรค</th>${R.months.map(m=>`<th class="num">${esc(m.label.split(' ')[0])}</th>`).join('')}<th class="num">รวม</th></tr></thead><tbody>${R.byMonth.map(r=>`<tr><td>${dzChip(r.DiseaseCode,r.DiseaseName)}</td>${r.cells.map(n=>`<td class="num">${n||'-'}</td>`).join('')}<td class="num"><b>${esc(r.total)}</b></td></tr>`).join('')}</tbody></table></div></div>
+  if(rf.tab==='r1') body=`<div class="card"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR1()">⬇ CSV</button></div>${R.cases.length?caseTable(R.cases.slice().sort((a,b)=>a.FoundDate.localeCompare(b.FoundDate)),'reports'):'<p class="muted">ไม่มีผู้ป่วยในปีงบนี้</p>'}</div>`;
+  if(rf.tab==='r2') body=`<div class="card"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR2()">⬇ CSV</button></div><div class="table-wrap"><table class="t"><thead><tr><th>โรค</th>${R.months.map(m=>`<th class="num">${esc(m.label.split(' ')[0])}</th>`).join('')}<th class="num">รวม</th></tr></thead><tbody>${R.byMonth.map(r=>`<tr><td>${dzChip(r.DiseaseCode,r.DiseaseName)}</td>${r.cells.map(n=>`<td class="num">${n||'-'}</td>`).join('')}<td class="num"><b>${esc(r.total)}</b></td></tr>`).join('')}</tbody></table></div></div>
     <div class="grid g2" style="margin-top:14px"><div class="card"><h3>รายชุมชน</h3><div class="table-wrap">${byTable(R.byCommunity,R)}</div></div><div class="card"><h3>กลุ่มอายุ</h3><div class="table-wrap">${byTable(R.byAge,R)}</div></div>
     <div class="card"><h3>เพศ</h3><div class="table-wrap">${byTable(R.bySex,R)}</div></div><div class="card"><h3>ที่มา / การวินิจฉัย</h3><div class="table-wrap">${byTable(R.bySource.concat(R.byDiagnosis),R)}</div></div></div>`;
   if(rf.tab==='r3') body=`<div class="grid g4"><div class="stat"><span>จุดระบาดที่เปิดในปีงบ</span><b>${esc(fs.total)}</b><i>ยังไม่ปิด ${esc(fs.open)}</i></div><div class="stat ${fs.withNext?'warn':''}"><span>จุดที่มีผู้ป่วยรายถัดไป</span><b>${esc(fs.withNext)}</b><i>${esc(fs.pctNext===''?'-':fs.pctNext+'%')}</i></div><div class="stat good"><span>ปิดโดยไม่มีรายใหม่</span><b>${esc(fs.closedClean)}</b><i>${esc(fs.pctClean===''?'-':fs.pctClean+'%')} ของจุดที่ปิด ${esc(fs.closed)}</i></div><div class="stat"><span>นับวันใหม่รวม</span><b>${esc(R.foci.reduce((a,f)=>a+f.Restarts,0))}</b><i>ครั้ง</i></div></div>
-    <div class="card" style="margin-top:14px"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR3()">⬇️ CSV</button></div><div class="table-wrap"><table class="t"><thead><tr><th>จุด</th><th>โรค</th><th>ชุมชน</th><th>เปิด</th><th class="num">ผู้ป่วย</th><th class="num">นับใหม่</th><th>สิ้นสุด</th><th>ปิด</th><th class="num">เฝ้าระวังจริง (วัน)</th><th class="num">กิจกรรม</th><th>สถานะ</th></tr></thead><tbody>${R.foci.map(f=>`<tr class="click" onclick="openFocus('${esc(f.FocusID)}','reports')"><td><b>${esc(f.FocusCode)}</b></td><td>${esc(f.DiseaseName)}</td><td>${esc(f.CommunityName||f.PlaceName||'-')}</td><td>${esc(shortDate(f.OpenDate))}</td><td class="num">${esc(f.CaseCount)}</td><td class="num">${esc(f.Restarts)}</td><td>${esc(shortDate(f.EndDate))}</td><td>${esc(f.CloseDate?shortDate(f.CloseDate):'-')}</td><td class="num">${esc(f.realDays===''?'-':f.realDays)}</td><td class="num">${esc(f.activities)}</td><td>${stChip(f.state)}</td></tr>`).join('')||'<tr><td colspan="11" class="muted">ไม่มี</td></tr>'}</tbody></table></div></div>`;
+    <div class="card" style="margin-top:14px"><div class="actions" style="justify-content:flex-end;margin-bottom:8px"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="csvR3()">⬇ CSV</button></div><div class="table-wrap"><table class="t"><thead><tr><th>จุด</th><th>โรค</th><th>ชุมชน</th><th>เปิด</th><th class="num">ผู้ป่วย</th><th class="num">นับใหม่</th><th>สิ้นสุด</th><th>ปิด</th><th class="num">เฝ้าระวังจริง (วัน)</th><th class="num">กิจกรรม</th><th>สถานะ</th></tr></thead><tbody>${R.foci.map(f=>`<tr class="click" onclick="openFocus('${esc(f.FocusID)}','reports')"><td><b>${esc(f.FocusCode)}</b></td><td>${esc(f.DiseaseName)}</td><td>${esc(f.CommunityName||f.PlaceName||'-')}</td><td>${esc(shortDate(f.OpenDate))}</td><td class="num">${esc(f.CaseCount)}</td><td class="num">${esc(f.Restarts)}</td><td>${esc(shortDate(f.EndDate))}</td><td>${esc(f.CloseDate?shortDate(f.CloseDate):'-')}</td><td class="num">${esc(f.realDays===''?'-':f.realDays)}</td><td class="num">${esc(f.activities)}</td><td>${stChip(f.state)}</td></tr>`).join('')||'<tr><td colspan="11" class="muted">ไม่มี</td></tr>'}</tbody></table></div></div>`;
   if(rf.tab==='r4'){ const tot=Math.max(1,R.foci.length); body=`<div class="card"><h3>วันพบ/รับแจ้งผู้ป่วยรายแรก → กิจกรรมแรกของจุด</h3><div class="dist">${R.timeliness.map(t=>`<div class="dist-row"><span>${esc(t.label)}</span><div class="dist-track"><div class="${t.key==='D4'||t.key==='NONE'?'d':(t.key==='D23'?'w':'')}" style="width:${Math.round(t.n*100/tot)}%"></div></div><span class="num">${esc(t.n)} จุด</span></div>`).join('')}</div>
     <div class="sub">จุดที่เริ่มกิจกรรมช้ากว่า 3 วัน / ยังไม่มีกิจกรรม</div>${R.foci.filter(f=>f.lagBin==='D4'||f.lagBin==='NONE').map(f=>`<div class="arow" onclick="openFocus('${esc(f.FocusID)}','reports')"><div><b>${esc(f.FocusCode)}</b> ${esc(f.CommunityName||'')}<small>พบรายแรก ${esc(shortDate(f.firstFound))} · กิจกรรมแรก ${esc(f.firstAct?shortDate(f.firstAct):'ยังไม่มี')}</small></div><div>${f.lagDays===''?chip('ยังไม่มี','danger'):chip(f.lagDays+' วัน','warning')}</div></div>`).join('')||'<p class="muted">ไม่มี</p>'}</div>`; }
-  if(rf.tab==='r6') body=`<div class="card"><p>แผนที่และสรุปสำหรับนำเสนอในที่ประชุม ไม่แสดงชื่อ/HN</p><button class="phc-btn" onclick="S.mf.anon=true;S.mf.scope='recent';go('map')">🗺️ เปิดแผนที่โหมดนำเสนอ</button></div><div class="card" style="margin-top:14px"><h3>ผู้ป่วยรายชุมชน (ปีงบ ${esc(R.fy)})</h3><div class="table-wrap">${byTable(R.byCommunity,R)}</div></div>`;
+  if(rf.tab==='r6') body=`<div class="card"><p>แผนที่และสรุปสำหรับนำเสนอในที่ประชุม ไม่แสดงชื่อ/HN</p><button class="phc-btn" onclick="S.mf.anon=true;S.mf.scope='recent';go('map')">🗺 เปิดแผนที่โหมดนำเสนอ</button></div><div class="card" style="margin-top:14px"><h3>ผู้ป่วยรายชุมชน (ปีงบ ${esc(R.fy)})</h3><div class="table-wrap">${byTable(R.byCommunity,R)}</div></div>`;
   $('content').innerHTML=`<div class="page-head"><div><h2>รายงานโรคติดต่อ</h2><p>ปีงบประมาณ ${esc(R.fy)} (${esc(shortDate(R.range.from))} – ${esc(shortDate(R.range.to))}) · ผู้ป่วย ${esc(R.cases.length)} ราย · นับตามวันพบ/รับแจ้ง · ไม่นับที่ยกเลิก</p></div>
-    <div class="actions"><select class="phc-select" aria-label="ปีงบ" onchange="S.rf.fy=Number(this.value);renderReports()">${(S.refs.fyOptions||[]).map(y=>opt(y,'ปีงบประมาณ '+y,y===R.fy)).join('')}</select><select class="phc-select" aria-label="โรค" onchange="S.rf.disease=this.value;renderReports()">${opt('','ทุกโรค',!rf.disease)}${S.refs.diseases.map(d=>opt(d.DiseaseCode,d.DiseaseName,d.DiseaseCode===rf.disease)).join('')}</select><button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์</button></div></div>
+    <div class="actions"><select class="phc-select" aria-label="ปีงบ" onchange="S.rf.fy=Number(this.value);renderReports()">${(S.refs.fyOptions||[]).map(y=>opt(y,'ปีงบประมาณ '+y,y===R.fy)).join('')}</select><select class="phc-select" aria-label="โรค" onchange="S.rf.disease=this.value;renderReports()">${opt('','ทุกโรค',!rf.disease)}${S.refs.diseases.map(d=>opt(d.DiseaseCode,d.DiseaseName,d.DiseaseCode===rf.disease)).join('')}</select><button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์</button></div></div>
   <div class="tabs">${tabs.map(t=>`<button class="tab ${rf.tab===t[0]?'on':''}" onclick="S.rf.tab='${t[0]}';drawReport()">${esc(t[1])}</button>`).join('')}</div>${body}`; }
 function printReport(){ const R=S.report, rf=S.rf, meta=[['ปีงบประมาณ',String(R.fy)],['โรค',rf.disease?dis(rf.disease).DiseaseName:'ทุกโรค']];
   if(rf.tab==='r1'){ printDoc({ title:'ทะเบียนผู้ป่วยโรคติดต่อ', orientation:'landscape', density:'compact', meta:meta.concat([['จำนวน',R.cases.length+' ราย']]),
@@ -1860,7 +1862,7 @@ function drawGeneral(){ const st=S.refs.settings, F=(k,l)=>field(l,`<input class
   $('setBody').innerHTML=`<div class="grid g2"><div class="card"><h3>แผนที่</h3><div class="form-grid">${F('MAP_LAT','กึ่งกลาง ละติจูด')}${F('MAP_LNG','กึ่งกลาง ลองจิจูด')}${F('MAP_ZOOM','ระดับซูม (10–19)')}${F('MAP_DAYS','แสดงจุดที่ปิดแล้วย้อนหลัง (วัน)')}${F('GPS_WARN_M','เตือน GPS คลาดเคลื่อนเกิน (ม.)')}${F('NEAR_EDGE_M','เตือนใกล้ขอบรัศมี (ม.)')}</div></div>
     <div class="card"><h3>ทั่วไป</h3><div class="form-grid">${F('DUE_SOON_DAYS','ใกล้ครบกำหนดภายใน (วัน)')}${F('NEAR_CLOSED_DAYS','แจ้งเคยเป็นจุดระบาด ภายใน (วัน)')}${field('รหัสไฟล์ข้อมูลระบบสำรวจลูกน้ำ (ไม่บังคับ)',`<input class="phc-input" id="g_LVS" value="${esc(st.LVS_SPREADSHEET_ID)}" placeholder="เว้นว่าง = ไม่แสดงผลสำรวจลูกน้ำ">`,'full')}</div></div></div>
     <div style="margin-top:12px"><button class="phc-btn" id="gBtn" onclick="saveGeneral()">บันทึก</button></div>
-    <div class="card" style="margin-top:14px"><h3>⏱️ วัดความเร็วเวชระเบียนกลาง</h3><p class="muted small">เรียก Gateway จริงอย่างละ 2–3 ครั้ง (ping · รายการ · ค้นหา · เปิดแฟ้ม) แล้วสรุปเวลา · ไม่แก้ข้อมูล · ใช้เวลาประมาณ 20–60 วินาที · ผลบันทึกใน Execution log ด้วย</p>
+    <div class="card" style="margin-top:14px"><h3>⏱ วัดความเร็วเวชระเบียนกลาง</h3><p class="muted small">เรียก Gateway จริงอย่างละ 2–3 ครั้ง (ping · รายการ · ค้นหา · เปิดแฟ้ม) แล้วสรุปเวลา · ไม่แก้ข้อมูล · ใช้เวลาประมาณ 20–60 วินาที · ผลบันทึกใน Execution log ด้วย</p>
       <div class="toolbar"><input class="phc-input" id="prKw" placeholder="HN ที่มีอยู่ในเวชระเบียนกลาง เช่น 123/70-37"><button class="phc-btn phc-btn--secondary" id="prBtn" onclick="runProbe()">เริ่มวัด</button></div><div id="prOut"></div></div>`; }
 async function runProbe(){ const b=$('prBtn'), kw=val('prKw'); if(kw.length<2){ toast('กรุณาพิมพ์ HN สำหรับทดสอบ',true); return; } setBusy(b,true,'กำลังวัด…'); $('prOut').innerHTML=phcSk(4); const t0=Date.now();
   try{ const r=await api('apiSpeedProbe',{keyword:kw}), all=Date.now()-t0, s=r.summary, f=v=>v===''||v===undefined?'-':(v/1000).toFixed(2)+' วิ';
@@ -1871,8 +1873,9 @@ async function runProbe(){ const b=$('prBtn'), kw=val('prKw'); if(kw.length<2){ 
 async function saveGeneral(){ const b=$('gBtn'), nums={}; ['MAP_LAT','MAP_LNG','MAP_ZOOM','MAP_DAYS','GPS_WARN_M','NEAR_EDGE_M','DUE_SOON_DAYS','NEAR_CLOSED_DAYS'].forEach(k=>nums[k]=val('g_'+k)); setBusy(b,true);
   try{ S.refs.settings=await api('apiSaveSettings',{numbers:nums,texts:{LVS_SPREADSHEET_ID:val('g_LVS')}}); toast('บันทึกแล้ว'); drawGeneral(); }catch(e){ setBusy(b,false); toast(e.message,true); } }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="cdc"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('cdc1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };

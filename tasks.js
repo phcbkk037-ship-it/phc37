@@ -32,9 +32,9 @@
   var PRIO = { urgent: ['ด่วน', 'warn'], very_urgent: ['ด่วนมาก', 'danger'] };
   var EV_LABEL = {
     create: '📝 มอบหมายงาน', accept: '✋ รับงาน', reject: '🚫 ปฏิเสธงาน', progress: '⏳ ความคืบหน้า', submit: '📤 ส่งผลงาน',
-    approve: '✅ ตรวจรับ', 'return': '↩️ ส่งกลับแก้ไข', cancel: '🛑 ยกเลิกงาน'
+    approve: '✅ ตรวจรับ', 'return': '↩ ส่งกลับแก้ไข', cancel: '🛑 ยกเลิกงาน'
   };
-  var NF_ICON = { start: '📣', assigned: '📝', accepted: '✋', rejected: '🚫', submitted: '📤', approved: '✅', returned: '↩️', cancelled: '🛑', due_soon: '⏰', overdue: '⚠️' };
+  var NF_ICON = { start: '📣', assigned: '📝', accepted: '✋', rejected: '🚫', submitted: '📤', approved: '✅', returned: '↩', cancelled: '🛑', due_soon: '⏰', overdue: '⚠' };
   var ASSIGNEE_BOX = { todo: 1, sent: 1, done: 1 };
   // งานจากระบบ: ชื่อระบบ + ป้ายสถานะตามกล่อง (ต้องทำ / รอตรวจรับ / ดำเนินการเรียบร้อย)
   var SYS_SRC = { survey: '📝 แบบสอบถาม', mr2: '📦 เบิก–จ่ายวัสดุ', usage: '📊 การใช้ทรัพยากร' };
@@ -245,7 +245,7 @@
               if (!r.ok) throw new Error(r.message);
               it.id = r.fileId; it.name = r.name;
               if (items.indexOf(it) < 0) { quiet('task.fileRemove', { fileId: r.fileId }); return; }
-              ch.classList.remove('uploading'); nm.textContent = (/^image\//.test(r.mime) ? '🖼️ ' : '📄 ') + r.name + ' · ' + sizeText(r.size);
+              ch.classList.remove('uploading'); nm.textContent = (/^image\//.test(r.mime) ? '🖼 ' : '📄 ') + r.name + ' · ' + sizeText(r.size);
             });
           });
         }).catch(function (e) {
@@ -263,7 +263,7 @@
   function fileChips(files) {
     var w = el('div', 'tk-files');
     files.forEach(function (f) {
-      var b = el('button', 'file-chip', (/^image\//.test(f.mime || '') ? '🖼️ ' : '📄 ') + f.name + (f.size ? ' · ' + sizeText(f.size) : ''));
+      var b = el('button', 'file-chip', (/^image\//.test(f.mime || '') ? '🖼 ' : '📄 ') + f.name + (f.size ? ' · ' + sizeText(f.size) : ''));
       b.type = 'button'; b.title = 'เปิดไฟล์';
       b.addEventListener('click', function () { viewFile(f, b); });
       w.appendChild(b);
@@ -376,12 +376,12 @@
     if (t.detail) body.appendChild(el('div', 'tk-detail', t.detail));
     if (t.actionUrl && /^#app:/.test(t.actionUrl)) {
       var open = me && me.status === 'assigned' && t.status === 'open';
-      var ab = el('button', 'btn ' + (open ? 'btn-primary' : 'btn-edit btn-sm'), '➡️ ' + (t.actionLabel || 'เปิดระบบที่เกี่ยวข้อง'));
+      var ab = el('button', 'btn ' + (open ? 'btn-primary' : 'btn-edit btn-sm'), '➡ ' + (t.actionLabel || 'เปิดระบบที่เกี่ยวข้อง'));
       ab.type = 'button';
       ab.addEventListener('click', function () { openApp(t.actionUrl); });
       var acts = el('div', 'dialog-actions tk-acts'); acts.appendChild(ab); body.appendChild(acts);
     }
-    body.appendChild(el('p', 'muted', 'ℹ️ งานนี้สร้างโดยระบบ — สถานะจะเปลี่ยนเองเมื่อดำเนินการในระบบนั้น ไม่ต้องกดรับหรือส่งงาน'));
+    body.appendChild(el('p', 'muted', 'ℹ งานนี้สร้างโดยระบบ — สถานะจะเปลี่ยนเองเมื่อดำเนินการในระบบนั้น ไม่ต้องกดรับหรือส่งงาน'));
   }
   function renderTask(r) {
     var t = r.task, body = $('tk-body'); body.textContent = '';
@@ -418,7 +418,7 @@
     if (me.returnCount) line.appendChild(chip('ส่งแก้ไขแล้ว ' + me.returnCount + ' ครั้ง', ''));
     s.appendChild(line);
     if (me.progress > 0 && me.status !== 'approved') { s.appendChild(progressBar(me.progress)); s.appendChild(el('div', 'muted tk-pct', 'ความคืบหน้า ' + me.progress + '%')); }
-    if (me.status === 'returned' && me.reviewRemark) s.appendChild(el('div', 'alert warn', '↩️ สิ่งที่ต้องแก้ไข: ' + me.reviewRemark));
+    if (me.status === 'returned' && me.reviewRemark) s.appendChild(el('div', 'alert warn', '↩ สิ่งที่ต้องแก้ไข: ' + me.reviewRemark));
     if (me.result && ['submitted', 'approved', 'returned'].indexOf(me.status) >= 0) {
       s.appendChild(el('div', 'tk-label', 'ผลการดำเนินงานที่ส่ง')); s.appendChild(el('div', 'tk-detail', me.result));
     }
@@ -496,12 +496,12 @@
       if (a.progress > 0 && ['approved', 'rejected', 'cancelled'].indexOf(a.status) < 0) box.appendChild(progressBar(a.progress));
       if (a.status === 'rejected') box.appendChild(el('div', 'muted', 'เหตุผล: ' + (a.rejectReason || '-')));
       if (a.result) { box.appendChild(el('div', 'tk-label', 'ผลการดำเนินงาน' + (a.submittedAt ? ' · ' + P.fmtTime(a.submittedAt) : ''))); box.appendChild(el('div', 'tk-detail', a.result)); }
-      if (a.reviewRemark && a.status !== 'submitted') box.appendChild(el('div', 'muted', (a.status === 'returned' ? '↩️ ส่งแก้: ' : '💬 ') + a.reviewRemark));
+      if (a.reviewRemark && a.status !== 'submitted') box.appendChild(el('div', 'muted', (a.status === 'returned' ? '↩ ส่งแก้: ' : '💬 ') + a.reviewRemark));
       var files = r.files.filter(function (f) { return f.userId === a.userId; });
       if (files.length) box.appendChild(fileChips(files));
       if (a.status === 'submitted' && t.status === 'open') {
         var acts = el('div', 'dialog-actions tk-acts');
-        var rt = el('button', 'btn btn-ghost btn-sm', '↩️ ส่งกลับแก้ไข'); rt.type = 'button';
+        var rt = el('button', 'btn btn-ghost btn-sm', '↩ ส่งกลับแก้ไข'); rt.type = 'button';
         var ap = el('button', 'btn btn-primary btn-sm', '✅ ตรวจรับ'); ap.type = 'button';
         rt.addEventListener('click', function () {
           promptNote('ส่งกลับให้แก้ไข', a.fullName, 'สิ่งที่ต้องแก้ไข', true, 'ส่งกลับแก้ไข', function (note) {

@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="psn.css">
   <link rel="stylesheet" href="welcome.css">
   <link rel="stylesheet" href="board.css">
+  <link rel="stylesheet" href="mkit.css">
   <script src="config.js"></script>
 </head>
 <body>
@@ -81,10 +82,11 @@
       <header id="topbar" class="gw7-top">
         <button type="button" id="gw7-burger" class="gw7-burger" aria-label="เปิดเมนู" aria-controls="gw7-side"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
         <button type="button" id="gw7-back" class="gw7-ic" aria-label="กลับ" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <span id="gw7-tpic" class="gw7-tpic" aria-hidden="true" hidden></span>
         <h1 id="gw7-title" class="gw7-title">หน้าหลัก</h1>
         <span id="gw7-acts" class="gw7-acts" hidden></span>
         <button id="btn-bell" type="button" class="gw7-bell" aria-label="การแจ้งเตือน">
-          <span aria-hidden="true">🔔</span><span id="bell-badge" class="badge bell-badge" hidden></span>
+          <span id="bell-ic" class="gw7-bell-ic" aria-hidden="true">🔔</span><span id="bell-badge" class="badge bell-badge" hidden></span>
         </button>
         <button id="btn-account" type="button" class="gw7-user" aria-haspopup="true" aria-expanded="false" title="ข้อมูลผู้ใช้งาน">
           <span id="acc-initial" class="gw7-avatar" aria-hidden="true"></span>
@@ -98,17 +100,17 @@
           <dl id="acc-info" class="acc-info"></dl>
           <button id="btn-open-change" class="menu-item">🔑 เปลี่ยนรหัสผ่าน</button>
           <button id="btn-install-menu" class="menu-item" hidden>📲 ติดตั้งแอพ</button>
-          <button id="btn-logout" class="menu-item danger">↩️ ออกจากระบบ</button>
+          <button id="btn-logout" class="menu-item danger">↩ ออกจากระบบ</button>
         </div>
       </header>
       <div class="gw7-container">
         <!-- หน้าหลัก -->
         <section id="view-home" class="view" hidden>
           <div id="home-maint" class="alert warn" role="status" hidden></div>
-          <div id="home-svy" class="svy-home" role="status" hidden><span class="svy-home-ic" aria-hidden="true">📝</span><span id="home-svy-text" class="svy-home-text"></span><button type="button" id="home-svy-go" class="svy-home-go">ตอบเลย</button></div>
+          <div id="home-svy" class="svy-home" role="status" hidden><span id="home-svy-ic" class="svy-home-ic" aria-hidden="true">📝</span><span id="home-svy-text" class="svy-home-text"></span><button type="button" id="home-svy-go" class="svy-home-go">ตอบเลย</button></div>
           <div id="home-pending" class="pd-strip" hidden>
-            <div class="pd-head"><h3>งานรอดำเนินการ</h3></div>
-            <div id="pd-chips" class="pd-chips"></div>
+            <div id="pd-bell" class="pd-box" hidden><span id="pd-bell-ic" class="pd-ic" aria-hidden="true">🔔</span><div class="pd-in"><h3>แจ้งเตือน</h3><div id="pd-chips" class="pd-chips"></div></div></div>
+            <div id="pd-task" class="pd-box" hidden><span id="pd-task-ic" class="pd-ic" aria-hidden="true">📌</span><div class="pd-in"><h3>งานที่ได้รับมอบหมาย</h3><div id="pd-chips-task" class="pd-chips"></div></div></div>
           </div>
           <div class="gw-card">
             <div class="gw-menu-head">
@@ -290,7 +292,7 @@
               <button type="button" class="gw-ttab tab" data-box="done">✅ ดำเนินการเรียบร้อย</button>
               <button type="button" class="gw-ttab tab" data-box="assigned" data-assigner="1">📌 งานที่มอบ (กำลังทำ)</button>
               <button type="button" class="gw-ttab tab" data-box="review" data-assigner="1">📥 รอฉันตรวจรับ <span class="badge" data-count="toReview" hidden></span></button>
-              <button type="button" class="gw-ttab tab" data-box="closed" data-assigner="1">🗄️ ปิดแล้ว</button>
+              <button type="button" class="gw-ttab tab" data-box="closed" data-assigner="1">🗄 ปิดแล้ว</button>
             </div>
             <label id="tk-all-wrap" class="check tk-all" hidden><input id="tk-all" type="checkbox"><span>แสดงงานที่ทุกคนมอบ (superadmin)</span></label>
             <div id="tk-list"></div>
@@ -301,7 +303,7 @@
         <section id="view-admin" class="view" hidden>
           <div class="gw-card">
             <div class="gw-hero">
-              <div><h3 id="adm-title">⚙️ จัดการระบบกลาง</h3><div id="adm-sub" class="gw-sub" hidden></div></div>
+              <div><h3 id="adm-title">⚙ จัดการระบบกลาง</h3><div id="adm-sub" class="gw-sub" hidden></div></div>
               <div class="gw-hero-actions">
                 <button id="adm-refresh" type="button" class="gbtn">↻ รีเฟรช</button>
                 <button id="adm-back" type="button" class="gbtn">🏠 กลับเมนูหลัก</button>
@@ -371,7 +373,7 @@
             <div id="tab-logs" class="tab-panel" hidden>
               <!-- 2.14.0: ประวัติการใช้งานแบบ Gateway เดิม (ความปลอดภัย / การใช้งานระบบ / ทั้งหมด) · superadmin เท่านั้น -->
               <div class="lg2-tabs" id="lg2-tabs" role="tablist">
-                <button type="button" data-t="security" class="on">🛡️ ความปลอดภัย</button>
+                <button type="button" data-t="security" class="on">🛡 ความปลอดภัย</button>
                 <button type="button" data-t="usage">📊 การใช้งานระบบ</button>
                 <button type="button" data-t="all">📜 ทั้งหมด</button>
               </div>
@@ -382,7 +384,7 @@
                   <label class="field"><span>ผู้ใช้ (ชื่อ / username)</span><input id="log-user" placeholder="เช่น สมศรี" autocapitalize="off"></label>
                   <label class="field lg2-hide-usage"><span>ค้นหาในรายการ</span><input id="log-q" placeholder="เช่น เวชระเบียน / ผู้สูงอายุ"></label>
                   <label class="field lg2-hide-usage"><span>ผล</span><select id="log-result" class="select"><option value="">ทั้งหมด</option><option value="success">สำเร็จ</option><option value="fail">ไม่สำเร็จ</option></select></label>
-                  <div class="field lg2-acts"><span>&nbsp;</span><div><button id="log-search" type="button" class="gbtn gbtn-green">🔍 แสดง</button><button id="log-reset" type="button" class="gbtn">ล้าง</button><button id="log-csv" type="button" class="gbtn">⬇️ CSV</button></div></div>
+                  <div class="field lg2-acts"><span>&nbsp;</span><div><button id="log-search" type="button" class="gbtn gbtn-green">🔍 แสดง</button><button id="log-reset" type="button" class="gbtn">ล้าง</button><button id="log-csv" type="button" class="gbtn">⬇ CSV</button></div></div>
                 </div>
                 <div class="lg2-quick"><span>ช่วงเร็ว:</span><button type="button" data-q="0">วันนี้</button><button type="button" data-q="6">7 วัน</button><button type="button" data-q="29">30 วัน</button></div>
               </div>
@@ -460,7 +462,7 @@
                 <div id="st-apps" class="list"></div>
               </div>
               <div class="gw-panel">
-                <div class="gw-head"><h3>⏱️ การเข้าสู่ระบบ</h3></div>
+                <div class="gw-head"><h3>⏱ การเข้าสู่ระบบ</h3></div>
                 <div class="gw-filter">
                   <label class="field"><span>อยู่ในระบบได้นาน (ชั่วโมง, 1–24)</span><input id="st-ttl" type="number" min="1" max="24" step="1"></label>
                   <button id="st-ttl-save" type="button" class="gbtn gbtn-green">บันทึก</button>
@@ -476,7 +478,7 @@
               <div id="bulk-summary" class="bulk-summary">กำลังโหลด...</div>
               <div class="bulk-actions">
                 <button id="bulk-email" type="button" class="gbtn gbtn-green" disabled>📧 ส่งรหัสทางอีเมล</button>
-                <button id="bulk-print" type="button" class="gbtn" disabled>🖨️ ออกรหัสและพิมพ์ใบแจก</button>
+                <button id="bulk-print" type="button" class="gbtn" disabled>🖨 ออกรหัสและพิมพ์ใบแจก</button>
               </div>
               <div id="bulk-result" class="alert info" hidden></div>
             </div>
@@ -517,7 +519,7 @@
             <span>รหัสผ่าน</span>
             <span class="pw-wrap">
               <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required>
-              <button type="button" class="pw-toggle" data-target="login-password" aria-label="แสดงรหัสผ่าน">👁️</button>
+              <button type="button" class="pw-toggle" data-target="login-password" aria-label="แสดงรหัสผ่าน">👁</button>
             </span>
           </label>
           <button id="btn-login" class="btn btn-primary btn-block" type="submit">เข้าสู่ระบบ</button>
@@ -565,7 +567,7 @@
           <p class="hint left">เมื่อได้รับอนุมัติ ระบบจะส่ง <b>รหัสผ่านชั่วคราว</b> ไปที่อีเมลนี้ แล้วให้ตั้งรหัสผ่านของคุณเองเมื่อเข้าระบบครั้งแรก</p>
           <button id="btn-register" class="btn btn-primary btn-block" type="submit">ส่งคำขอสมัคร</button>
         </div>
-        <button id="btn-reg-back" class="btn btn-ghost btn-block" type="button">↩️ กลับหน้าเข้าสู่ระบบ</button>
+        <button id="btn-reg-back" class="btn btn-ghost btn-block" type="button">↩ กลับหน้าเข้าสู่ระบบ</button>
       </form>
     </section>
 
@@ -590,7 +592,7 @@
             <input id="fg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="code-input"></label>
           <label class="field"><span>รหัสผ่านใหม่</span>
             <span class="pw-wrap"><input id="fg-new" type="password" autocomplete="new-password">
-            <button type="button" class="pw-toggle" data-target="fg-new" aria-label="แสดงรหัสผ่าน">👁️</button></span></label>
+            <button type="button" class="pw-toggle" data-target="fg-new" aria-label="แสดงรหัสผ่าน">👁</button></span></label>
           <ul class="rules" data-for="fg-new">
             <li data-rule="len">อย่างน้อย 8 ตัวอักษร</li><li data-rule="alpha">มีตัวอักษรภาษาอังกฤษ</li><li data-rule="digit">มีตัวเลข</li>
           </ul>
@@ -599,7 +601,7 @@
           <button id="btn-fg-resend" class="btn btn-ghost btn-block" type="button">ขอรหัสยืนยันใหม่</button>
         </div>
         </div>
-        <button id="btn-fg-back" class="btn btn-ghost btn-block" type="button">↩️ กลับหน้าเข้าสู่ระบบ</button>
+        <button id="btn-fg-back" class="btn btn-ghost btn-block" type="button">↩ กลับหน้าเข้าสู่ระบบ</button>
       </form>
     </section>
 
@@ -633,7 +635,7 @@
               <span>รหัสผ่านใหม่</span>
               <span class="pw-wrap">
                 <input id="lg-new" type="password" autocomplete="new-password" required>
-                <button type="button" class="pw-toggle" data-target="lg-new" aria-label="แสดงรหัสผ่าน">👁️</button>
+                <button type="button" class="pw-toggle" data-target="lg-new" aria-label="แสดงรหัสผ่าน">👁</button>
               </span>
             </label>
             <ul class="rules" data-for="lg-new">
@@ -665,7 +667,7 @@
           <span>รหัสผ่านใหม่</span>
           <span class="pw-wrap">
             <input id="setpw-new" type="password" autocomplete="new-password" required>
-            <button type="button" class="pw-toggle" data-target="setpw-new" aria-label="แสดงรหัสผ่าน">👁️</button>
+            <button type="button" class="pw-toggle" data-target="setpw-new" aria-label="แสดงรหัสผ่าน">👁</button>
           </span>
         </label>
         <ul class="rules" data-for="setpw-new">
@@ -701,7 +703,7 @@
         <span>รหัสผ่านใหม่</span>
         <span class="pw-wrap">
           <input id="change-new" type="password" autocomplete="new-password" required>
-          <button type="button" class="pw-toggle" data-target="change-new" aria-label="แสดงรหัสผ่าน">👁️</button>
+          <button type="button" class="pw-toggle" data-target="change-new" aria-label="แสดงรหัสผ่าน">👁</button>
         </span>
       </label>
       <ul class="rules" data-for="change-new">
@@ -786,7 +788,8 @@
         <label class="field"><span>ไอคอน</span><input id="mn-icon" maxlength="8" placeholder="📌"></label>
         <label class="field"><span>ลิงก์ <small class="muted">(https://… หรือ #หน้าในระบบ)</small></span><input id="mn-url" inputmode="url" spellcheck="false"></label>
       </div>
-      <div id="mn-icons" class="icon-picks"></div>
+      <div id="mn-icons" data-raw="1" class="icon-picks"></div>
+      <p id="mn-icon-note" class="muted" hidden>เมนูนี้มีรูปประจำอยู่แล้ว หน้าหลักจะแสดงรูปนั้น ไอคอนที่เลือกตรงนี้ใช้สำรองเมื่อแสดงรูปไม่ได้</p>
       <div class="grid2">
         <label class="field"><span>กลุ่มงานของเมนู</span><select id="mn-group" class="select"></select></label>
         <label class="field"><span>อยู่ใต้เมนูกลุ่ม</span><select id="mn-parent" class="select"></select></label>
@@ -922,7 +925,7 @@
       </div>
       <p id="np-state" class="np-state"></p>
       <p id="np-swver" class="muted small"></p>
-      <div id="np-ios" class="alert info" hidden>📱 iPhone/iPad (iOS 16.4 ขึ้นไป): แตะปุ่มแชร์ ⬆️ ใน Safari → "เพิ่มไปยังหน้าจอโฮม" → เปิดแอป PHC37 จากไอคอนบนหน้าจอโฮม แล้วกลับมาที่หน้านี้เพื่อเปิดแจ้งเตือน</div>
+      <div id="np-ios" class="alert info" hidden>📱 iPhone/iPad (iOS 16.4 ขึ้นไป): แตะปุ่มแชร์ ⬆ ใน Safari → "เพิ่มไปยังหน้าจอโฮม" → เปิดแอป PHC37 จากไอคอนบนหน้าจอโฮม แล้วกลับมาที่หน้านี้เพื่อเปิดแจ้งเตือน</div>
       <div id="np-body" hidden>
         <p class="muted small">แจ้งเตือนเด้งเฉพาะ จันทร์–ศุกร์ 08:00–16:00 (ไม่นับวันหยุดราชการ) · เรื่องที่เกิดนอกเวลาจะรวบส่งตอน 08:00 ของวันทำการถัดไป · ข้อความบนหน้าจอล็อกไม่มีชื่อผู้ป่วย</p>
         <div class="dialog-actions np-acts">
@@ -955,7 +958,7 @@
       </div>
       <div id="nf-notice" class="nc-list"></div>
       <div id="nf-list"></div>
-      <div class="dialog-actions"><button id="nf-push" type="button" class="btn btn-ghost btn-sm">⚙️ ตั้งค่าแจ้งเตือน</button><button id="nf-readall" type="button" class="btn btn-ghost btn-sm">✔️ อ่านทั้งหมด</button></div>
+      <div class="dialog-actions"><button id="nf-push" type="button" class="btn btn-ghost btn-sm">⚙ ตั้งค่าแจ้งเตือน</button><button id="nf-readall" type="button" class="btn btn-ghost btn-sm">✔ อ่านทั้งหมด</button></div>
     </div>
   </dialog>
 
@@ -964,7 +967,7 @@
     <div class="dlg-pad">
       <div class="tk-dlg-head"><h2 id="vw-name">ไฟล์</h2><button id="vw-close" type="button" class="btn btn-ghost btn-sm" aria-label="ปิด">✕</button></div>
       <div id="vw-body" class="vw-body"></div>
-      <div class="dialog-actions"><a id="vw-download" class="btn btn-ghost btn-sm" download>⬇️ ดาวน์โหลด</a></div>
+      <div class="dialog-actions"><a id="vw-download" class="btn btn-ghost btn-sm" download>⬇ ดาวน์โหลด</a></div>
     </div>
   </dialog>
 
@@ -994,6 +997,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="welcome.js"></script>
+  <script src="icons.js"></script>
   <script src="app.js"></script>
   <script src="public.js"></script>
   <script src="admin.js"></script>
@@ -1027,6 +1031,9 @@
   <script src="wbc.js"></script>
   <script src="ic.js"></script>
   <script src="arv.js"></script>
+  <script>window.MK_SHELL = 1;</script>
+  <script src="mkit.js"></script>
+  <script src="shell-m.js"></script>
   <script src="fx.js"></script>
 </body>
 </html>

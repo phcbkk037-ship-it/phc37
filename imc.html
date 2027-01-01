@@ -1153,6 +1153,7 @@ td.up{background:var(--phc-success-bg);font-weight:700}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1162,19 +1163,19 @@ window.addEventListener('error',function(e){ try{ if(window.__imcBooted) return;
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>ระบบฟื้นฟูสมรรถภาพผู้ป่วยระยะกลาง (IMC)</b><span>ศบส.37 · กลุ่มงานกายภาพบำบัด</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="dashboard"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="registry"><span class="ico">🦽</span>ผู้ป่วย IMC</button>
       <button type="button" data-page="inbox"><span class="ico">📥</span>รับจากระบบส่งต่อ<span class="count hidden" id="cntInbox"></span></button>
       <button type="button" data-page="follow"><span class="ico">🚩</span>ต้องติดตาม<span class="count hidden" id="cntFollow"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings" class="role-edit"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-edit"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -1186,6 +1187,7 @@ window.addEventListener('error',function(e){ try{ if(window.__imcBooted) return;
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"IMC1-1.1.1","appName":"ระบบฟื้นฟูสมรรถภาพผู้ป่วยระยะกลาง (IMC)","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, text:{}, fyOptions:[], list:null, comms:null, inbox:null, follow:null, followTab:'all',
@@ -1423,7 +1425,7 @@ async function renderRegistry(){
   if(S.page!=='registry') return;
   const f=S.filters, comms=[...new Set(S.list.map(r=>r.CommunityName||'ไม่ระบุชุมชน'))].sort((a,b)=>a.localeCompare(b,'th'));
   $('content').innerHTML=`<div class="page-head"><div><h2>ผู้ป่วย IMC</h2><p>1 แถว = 1 รอบการดูแล · กดที่แถวเพื่อเปิดแฟ้ม</p></div>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์รายชื่อ</button>${can('add')?`<button class="phc-btn" onclick="admitForm()">➕ รับผู้ป่วยเข้าโปรแกรม</button>`:''}</div></div>
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨 พิมพ์รายชื่อ</button>${can('add')?`<button class="phc-btn" onclick="admitForm()">➕ รับผู้ป่วยเข้าโปรแกรม</button>`:''}</div></div>
   <div class="toolbar"><input class="phc-input grow" id="fq" placeholder="ค้นชื่อ / HN / เลข IMC" value="${esc(f.q)}" oninput="S.filters.q=this.value;drawRegistry()">
     <select class="phc-select" onchange="S.filters.s=this.value;drawRegistry()">${opt('ACTIVE','อยู่ในการดูแล',f.s==='ACTIVE')}${opt('CLOSED','ปิดแล้ว',f.s==='CLOSED')}${opt('','ทุกสถานะ',!f.s)}</select>
     <select class="phc-select" onchange="S.filters.d=this.value;drawRegistry()">${opt('','ทุกกลุ่มโรค',!f.d)}${S.text.diseases.map(x=>opt(x[0],tx('diseaseShort',x[0]),f.d===x[0])).join('')}</select>
@@ -1605,8 +1607,8 @@ function renderFile(){
     <div class="vmeta"><span>เลข IMC <b>${esc(e.EpisodeNo)}</b></span><span>HN <b>${esc(p.HN||'-')}</b></span><span>${esc(ageSex(p))}</span>${p.Phone?`<span>โทร ${esc(p.Phone)}</span>`:''}<span>${esc(p.CommunityName||'ไม่ระบุชุมชน')}</span></div>
     <div class="vmeta" style="margin-top:6px">${dzChip(e)} ${stChip(e)} ${e.Source==='REFER'?chip('📥 '+(e.ReferralSN||'')+' จาก '+(e.ReferralFrom||''),'info'):''}</div></div>
     <div class="actions">${act&&can('add')?`<button class="phc-btn" onclick="visitForm()">📝 บันทึกการเยี่ยม</button><button class="phc-btn phc-btn--secondary" onclick="referForm()">📤 ส่งต่อ</button><button class="phc-btn phc-btn--secondary" onclick="closeMenu()">🔒 ปิดการดูแล</button>`:''}
-      ${!act&&can('edit')?`<button class="phc-btn phc-btn--secondary" onclick="reopenEp()">↩️ ยกเลิกการปิด</button>`:''}
-      <button class="phc-btn phc-btn--secondary" onclick="printEpisode()">🖨️ พิมพ์</button>${can('admin')&&!F.visits.length&&!F.referrals.length&&!e.ReferralID?`<button class="phc-btn phc-btn--danger" onclick="delEpisode()">🗑️ ลบ</button>`:''}</div></div>
+      ${!act&&can('edit')?`<button class="phc-btn phc-btn--secondary" onclick="reopenEp()">↩ ยกเลิกการปิด</button>`:''}
+      <button class="phc-btn phc-btn--secondary" onclick="printEpisode()">🖨 พิมพ์</button>${can('admin')&&!F.visits.length&&!F.referrals.length&&!e.ReferralID?`<button class="phc-btn phc-btn--danger" onclick="delEpisode()">🗑 ลบ</button>`:''}</div></div>
     <div class="timeline-bar">${tlBar(e)}</div></div>
   <div class="tabs" style="margin-top:14px">${tabs.map(t=>`<button class="tab ${S.fileTab===t[0]?'on':''}" onclick="S.fileTab='${t[0]}';renderFile()">${esc(t[1])}</button>`).join('')}</div>
   <div id="tabBody">${({summary:fileSummary,visits:fileVisits,refer:fileRefer,info:fileInfo})[S.fileTab]()}</div>`;
@@ -1660,17 +1662,17 @@ function fileVisits(){
       <span class="muted small" style="margin-left:auto">${esc(v.CreatedByName||'')}</span></div><div style="padding:12px 14px">
       <dl class="kv">${v.Activities.length?`<dt>กิจกรรม</dt><dd>${esc(actsTh(v.Activities))}</dd>`:''}${v.ActivityNote?`<dt>รายละเอียด</dt><dd>${esc(v.ActivityNote)}</dd>`:''}${v.Problem?`<dt>ปัญหาที่พบ</dt><dd>${esc(v.Problem)}</dd>`:''}${v.Plan?`<dt>แผน</dt><dd>${esc(v.Plan)}</dd>`:''}
         ${v.assess?`<dt>ผลประเมิน</dt><dd>${esc(assessSummary(v.assess))}</dd>`:''}${v.NextAppt?`<dt>นัดครั้งถัดไป</dt><dd><b>${esc(shortDate(v.NextAppt))}</b>${v.NextApptNote?' · '+esc(v.NextApptNote):''}</dd>`:''}</dl>
-      <div class="actions" style="margin-top:8px">${v.assess?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="viewVisit('${esc(v.VisitID)}')">ดูผลประเมิน</button>`:''}<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="printVisit('${esc(v.VisitID)}')">🖨️ พิมพ์</button>
-        ${canEditVisit(v)?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="visitForm('${esc(v.VisitID)}')">✏️ แก้ไข</button>`:''}${can('admin')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" style="color:var(--phc-danger)" onclick="delVisit('${esc(v.VisitID)}')">ลบ</button>`:''}</div></div></div>`).join(''):'<div class="card empty">ยังไม่มีการเยี่ยม</div>'}`;
+      <div class="actions" style="margin-top:8px">${v.assess?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="viewVisit('${esc(v.VisitID)}')">ดูผลประเมิน</button>`:''}<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="printVisit('${esc(v.VisitID)}')">🖨 พิมพ์</button>
+        ${canEditVisit(v)?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="visitForm('${esc(v.VisitID)}')">✏ แก้ไข</button>`:''}${can('admin')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" style="color:var(--phc-danger)" onclick="delVisit('${esc(v.VisitID)}')">ลบ</button>`:''}</div></div></div>`).join(''):'<div class="card empty">ยังไม่มีการเยี่ยม</div>'}`;
 }
 function canEditVisit(v){ const act=S.file.episode.Status==='ACTIVE'; if(!act) return can('edit'); return can('edit')||(can('add')&&v.CreatedBy===S.user.username); }
 function assessSummary(a){ if(!a) return ''; const t=[]; if(a.biTotal!=='') t.push('BI '+a.biTotal+'/20 ('+LV_TH[a.level]+')'); if(a.mobility) t.push(mobTh(a.mobility)); if(a.balanceSit||a.balanceStand) t.push('ทรงตัว นั่ง '+balShort(a.balanceSit)+' / ยืน '+balShort(a.balanceStand)); if(a.mmtCount) t.push('กำลังกล้ามเนื้อ '+a.mmtCount+'/8 ตำแหน่ง'); if(a.pu&&a.pu!=='0') t.push('แผลกดทับระดับ '+a.pu); return t.join(' · '); }
-function viewVisit(id){ const v=S.file.visits.find(x=>x.VisitID===id); openModal('ผลประเมิน '+thDate(v.VisitDate,true)+' · '+tx('kinds',v.Kind), assessView(v.assess), `<button class="phc-btn phc-btn--secondary" onclick="printVisit('${esc(id)}')">🖨️ พิมพ์</button><button class="phc-btn" onclick="closeModal()">ปิด</button>`, 'lg'); }
+function viewVisit(id){ const v=S.file.visits.find(x=>x.VisitID===id); openModal('ผลประเมิน '+thDate(v.VisitDate,true)+' · '+tx('kinds',v.Kind), assessView(v.assess), `<button class="phc-btn phc-btn--secondary" onclick="printVisit('${esc(id)}')">🖨 พิมพ์</button><button class="phc-btn" onclick="closeModal()">ปิด</button>`, 'lg'); }
 function fileInfo(){
   const F=S.file, p=F.patient||{}, e=F.episode;
-  return `<div class="grid g2"><div class="card"><h3>ข้อมูลผู้ป่วย ${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" style="float:right" onclick="editPatient()">✏️ แก้ไข</button>`:''}</h3>
+  return `<div class="grid g2"><div class="card"><h3>ข้อมูลผู้ป่วย ${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" style="float:right" onclick="editPatient()">✏ แก้ไข</button>`:''}</h3>
     <dl class="kv"><dt>ชื่อ-สกุล</dt><dd>${esc(p.FullName)}</dd><dt>HN</dt><dd>${esc(p.HN||'-')}</dd><dt>เลขบัตร</dt><dd>${esc(p.CIDMasked||'-')}</dd><dt>เพศ / อายุ</dt><dd>${esc(ageSex(p))}</dd><dt>วันเกิด</dt><dd>${esc(thDate(p.BirthDate,true))}</dd><dt>โทรศัพท์</dt><dd>${esc(p.Phone||'-')}</dd><dt>ที่อยู่</dt><dd>${esc(p.AddressText||'-')}</dd><dt>ชุมชน</dt><dd>${esc(p.CommunityName||'-')}</dd></dl></div>
-  <div class="card"><h3>รอบการดูแล ${esc(e.EpisodeNo)} ${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" style="float:right" onclick="editEpisode()">✏️ แก้ไข</button>`:''}</h3>
+  <div class="card"><h3>รอบการดูแล ${esc(e.EpisodeNo)} ${can('edit')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" style="float:right" onclick="editEpisode()">✏ แก้ไข</button>`:''}</h3>
     <dl class="kv"><dt>โรค</dt><dd>${esc(dzFull(e))}</dd><dt>การวินิจฉัย</dt><dd>${esc(e.Diagnosis||'-')}</dd><dt>ด้านที่อ่อนแรง</dt><dd>${esc(SIDE_TH[e.AffectedSide]||'-')}</dd><dt>วันเกิดโรค</dt><dd>${esc(thDate(e.OnsetDate,true))}</dd><dt>จำหน่ายจาก รพ.</dt><dd>${esc(e.HospitalDischargeDate?thDate(e.HospitalDischargeDate,true):'-')}</dd><dt>โรงพยาบาล</dt><dd>${esc(e.Hospital||'-')}</dd>
       <dt>ที่มา</dt><dd>${esc(tx('sourceMap',e.Source))}${e.SourceNote?' · '+esc(e.SourceNote):''}</dd><dt>รับเข้าโปรแกรม</dt><dd>${esc(thDate(e.AdmitDate,true))}</dd><dt>ครบกำหนด</dt><dd>${esc(thDate(e.EndDue,true))} <small class="muted">(นับจาก${e.HospitalDischargeDate?'วันจำหน่าย':'วันเกิดโรค'})</small></dd>
       <dt>ผู้ดูแลหลัก</dt><dd>${esc([e.CaregiverName,e.CaregiverRelation,e.CaregiverPhone].filter(Boolean).join(' · ')||'-')}</dd><dt>โรคประจำตัว</dt><dd>${esc(e.Comorbidity||'-')}</dd><dt>เป้าหมาย</dt><dd>${esc(e.Goal||'-')}</dd><dt>บันทึกโดย</dt><dd>${esc(e.CreatedByName||'-')} · ${esc(thDateTime(e.CreatedAt))}</dd></dl></div></div>`;
@@ -1884,7 +1886,7 @@ function fMatch(r,t){ if(t==='all') return r.flags.length>0; if(t==='WEEK'){ con
 function followRows(){ const q=norm(S.ff.q), a=S.follow.rows.filter(r=>fMatch(r,S.followTab)&&(!q||norm(r.FullName+r.HN+r.EpisodeNo+r.CommunityName).indexOf(q)>=0)); return S.followTab==='WEEK'?a.sort((x,y)=>x.NextAppt.localeCompare(y.NextAppt)):a; }
 function drawFollow(){
   const all=S.follow.rows, rows=followRows();
-  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>ผู้ป่วยที่อยู่ในการดูแล ${esc(all.length)} ราย · ข้อมูล ณ ${esc(thDate(S.follow.today,true))}</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨️ พิมพ์รายชื่อ</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>ผู้ป่วยที่อยู่ในการดูแล ${esc(all.length)} ราย · ข้อมูล ณ ${esc(thDate(S.follow.today,true))}</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨 พิมพ์รายชื่อ</button></div></div>
   <div class="tabs">${FOLLOW_TABS.map(t=>{ const n=all.filter(r=>fMatch(r,t[0])).length; return (t[0]==='all'||n)?`<button class="tab ${S.followTab===t[0]?'on':''}" onclick="S.followTab='${t[0]}';drawFollow()">${esc(t[1])} <span class="n">(${n})</span></button>`:''; }).join('')}</div>
   <div class="toolbar"><input class="phc-input grow" placeholder="ค้นชื่อ / HN / เลข IMC / ชุมชน" value="${esc(S.ff.q)}" oninput="S.ff.q=this.value;drawFollowBody()"></div><div id="fBody"></div>`;
   drawFollowBody();
@@ -1915,7 +1917,7 @@ function drawReport(){
   $('content').innerHTML=`<div class="page-head"><div><h2>รายงาน IMC ปีงบประมาณ ${esc(R.fy)}</h2><p>${esc(thDate(R.range.from,true))} – ${esc(thDate(R.range.to,true))}${R.filter.disease?' · เฉพาะ '+esc(T.diseaseShort[R.filter.disease]):''}</p></div>
     <div class="actions"><select class="phc-select" onchange="S.reportFy=Number(this.value);renderReports()">${S.fyOptions.map(y=>opt(y,'ปีงบ '+y,y===R.fy)).join('')}</select>
       <select class="phc-select" onchange="S.reportDz=this.value;renderReports()">${opt('','ทุกกลุ่มโรค',!S.reportDz)}${dzK.map(k=>opt(k,dzL[k],S.reportDz===k)).join('')}</select>
-      <button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์รายงาน</button></div></div>
+      <button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์รายงาน</button></div></div>
   <div class="grid g4"><div class="stat"><span>รับเข้าโปรแกรม</span><b>${esc(A.total)}</b><i>ราย${F.inTotal?' · จากระบบส่งต่อ '+esc(F.inTotal):''}</i></div><div class="stat"><span>ปิดการดูแล</span><b>${esc(C.total)}</b><i>ราย</i></div>
     <div class="stat good"><span>BI ดีขึ้น (แรกรับ → ก่อนปิด)</span><b>${esc(pc(C.pctImproved))}</b><i>${esc(C.improved)}/${esc(C.pair)} รายที่ประเมินครบ</i></div><div class="stat"><span>อยู่ในการดูแล ณ ${esc(shortDate(R.endKey))}</span><b>${esc(R.activeAt)}</b><i>ราย</i></div></div>
   <div class="grid g2" style="margin-top:14px">
@@ -1997,8 +1999,9 @@ function printEpisode(){
     signatures:['นักกายภาพบำบัด','หัวหน้ากลุ่มงาน'] });
 }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="imc"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { if ('imc1.session') sessionStorage.removeItem('imc1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };

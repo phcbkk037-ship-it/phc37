@@ -144,7 +144,7 @@ const MR = { more: false, w: null, find: false, act: null, dashAt: 0, dashOf: nu
     const q = (id, n, ok, t, body) => `<div class="m-q" id="q${id}"><p class="m-qh">${mark(ok, n)}${t}</p>${body}</div>`;
     const inp = (id, v, ph, lb, max) => `<input class="m-fi" id="${id}" maxlength="${max}" aria-label="${lb}" placeholder="${ph}" value="${esc(v)}" oninput="MR.typed()">`;
     const free = W.free || !g, cur = free ? '' : g.people.findIndex(p => p[0] === f.recv);
-    put({ key: 'create:1', title: W.d ? 'แก้ไขใบเบิก ' + W.d.ReqNo : 'เขียนใบเบิก', back: 'MR.leave()', ask: false, sub: steps(1), act: formAct() },
+    put({ key: 'create:1', title: W.d ? 'แก้ไขใบเบิก ' + W.d.ReqNo : 'เขียนใบเบิก', back: 'MR.leave()', ask: false, tabs: steps(1), act: formAct() },
       `<p class="m-who">รอบ ${esc(W.round)}${W.close ? ' · แก้ไขได้ถึง ' + thDate(W.close) : ''}</p>
       ${last && !W.d ? `<button type="button" class="m-it m-c-p" style="min-height:58px" onclick="MR.copy()">${I('bolt', 25)}<span class="g1"><b>ใช้ข้อมูลเหมือนใบล่าสุด</b></span></button>` : ''}
       ${q(1, 1, okP(), 'ใช้ในงานอะไร', `${inp('wP', f.purpose, 'เช่น ให้บริการคลินิกโรคเรื้อรัง', 'เพื่อใช้ในงาน', 300)}${chips.length ? `<div class="m-chs" style="margin-top:9px">${chips.map(t => `<button type="button" class="m-ch ${f.purpose === t ? 'on' : ''}" data-v="${esc(t)}" onclick="MR.purpose(this.dataset.v)">${esc(t)}</button>`).join('')}</div>` : ''}`)}
@@ -157,10 +157,9 @@ const MR = { more: false, w: null, find: false, act: null, dashAt: 0, dashOf: nu
 
   function drawShop() {
     if (S.draft.items.length && !S.draft.cat && !S.draft.q) S.draft.cat = draftCat() || '';
-    put({ key: 'create:2', title: MR.w.d ? 'แก้ไขใบเบิก ' + MR.w.d.ReqNo : 'เลือกวัสดุ', back: 'MR.leave()', ask: false, sub: steps(2), act: shopAct() },
-      `<div class="m-tools"><label class="m-find" style="flex:1.25">${I('search', 20)}<input id="cq" type="search" aria-label="ค้นหาวัสดุ" placeholder="ชื่อหรือรหัส" value="${esc(S.draft.q)}" oninput="S.draft.q=this.value;drawCatalog()"></label><label class="m-find"><select id="chips" aria-label="หมวดวัสดุ" onchange="MR.cat(this.value)"></select></label></div>
-      <p class="m-who">1 ใบเบิกได้ 1 หมวด · หมวดอื่นเขียนเป็นใบใหม่</p><div class="m-shop" id="catGrid"></div>`);
-    drawChips(); drawCatalog();
+    put({ key: 'create:2', title: MR.w.d ? 'แก้ไขใบเบิก ' + MR.w.d.ReqNo : 'เลือกวัสดุ', back: 'MR.leave()', ask: false, tabs: steps(2), sub: `<label class="m-find" style="flex:1.25">${I('search', 20)}<input id="cq" type="search" aria-label="ค้นหาวัสดุ" placeholder="ชื่อหรือรหัส" oninput="S.draft.q=this.value;drawCatalog()"></label><label class="m-find"><select id="chips" aria-label="หมวดวัสดุ" onchange="MR.cat(this.value)"></select></label>`, act: shopAct() },
+      `<p class="m-who">1 ใบเบิกได้ 1 หมวด · หมวดอื่นเขียนเป็นใบใหม่</p><div class="m-shop" id="catGrid"></div>`);
+    if ($('cq').value !== (S.draft.q || '')) $('cq').value = S.draft.q || ''; drawChips(); drawCatalog();
   }
   const shopAct = () => { const n = S.draft.items.length; return { note: n ? 'เลือกแล้ว ' + n + ' รายการ' : 'ยังไม่ได้เลือก', btn: 'ตรวจใบเบิก', off: !n, go: 'MR.step(3)' }; };
   MR.cat = function (v) { S.draft.cat = v; drawCatalog(); };
@@ -191,7 +190,7 @@ const MR = { more: false, w: null, find: false, act: null, dashAt: 0, dashOf: nu
   MR.note = function (id, v) { const it = draftItem(id); if (it) it.note = v; };
   function drawReview() {
     const W = MR.w, f = S.draft.form, cats = draftCats(), n = S.draft.items.length;
-    put({ key: 'create:3', title: W.d ? 'แก้ไขใบเบิก ' + W.d.ReqNo : 'ตรวจและบันทึก', back: 'MR.leave()', ask: false, sub: steps(3), act: { note: 'รวม ' + n + ' รายการ', btn: 'บันทึกใบเบิก', id: 'saveReqBtn', go: 'MR.save()', busy: MK.saving } },
+    put({ key: 'create:3', title: W.d ? 'แก้ไขใบเบิก ' + W.d.ReqNo : 'ตรวจและบันทึก', back: 'MR.leave()', ask: false, tabs: steps(3), act: { note: 'รวม ' + n + ' รายการ', btn: 'บันทึกใบเบิก', id: 'saveReqBtn', go: 'MR.save()', busy: MK.saving } },
       `${cats.length > 1 ? `<p class="m-note m-c-r">ใบเบิกนี้มีวัสดุ ${cats.length} หมวด (${cats.map(k => esc(catNameOf(k))).join(', ')}) · 1 ใบเบิกได้ 1 หมวด กรุณาเอารายการหมวดอื่นออก</p>` : ''}
       ${S.draft.items.map(it => { const m = matById(it.materialId) || { MaterialID: it.materialId, Name: it.name || '(วัสดุถูกปิดใช้งาน)', Unit: it.unit || '', StockState: 'OUT' };
         return `<div class="m-bx" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:11px">${sq(m)}<span class="m-g1"><b style="display:block">${esc(m.Name)}</b><span class="m-mu">${seesQty() && m.Balance != null ? 'คงเหลือ ' + fmtQty(m.Balance) + ' ' + esc(m.Unit) : 'หน่วย ' + esc(m.Unit)}</span></span>${stepper(it, m.Name, m.Unit, true)}</div>

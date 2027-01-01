@@ -48,7 +48,7 @@
     .flowline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}.flow-step{border:1px solid #D8DED9;background:#F8FAF8;border-radius:16px;padding:10px 12px;min-height:72px}.flow-step b{display:block;color:#15703A;font-size:14px}.flow-step small{display:block;color:#4A5550;margin-top:4px;line-height:1.35}.flow-step.on{background:#EAF6EC;border-color:#BFD3F2;box-shadow:0 8px 20px rgba(37,99,235,.08)}.section-label{font-size:14px;font-weight:700;color:#15703A;margin:14px 0 8px;display:flex;align-items:center;gap:8px}.form-card{border:1px solid #D8DED9;border-radius:18px;background:#fff;padding:14px;margin-bottom:12px}.empty-state{border:1px dashed #D8DED9;border-radius:16px;background:#F8FAF8;padding:18px;text-align:center;color:#4A5550;font-weight:700}.status-help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.status-help .badge{justify-content:center;padding:8px 10px}
     @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:0;height:auto}.kpis{grid-template-columns:repeat(2,1fr)}.flowline{grid-template-columns:1fr}.status-help{grid-template-columns:repeat(2,1fr)}.col-8,.col-6,.col-4,.col-3,.col-2{grid-column:span 12}.topbar{height:auto;min-height:64px;gap:8px;align-items:flex-start;padding:12px}.userbox{text-align:left}.brand h1{font-size:16px}}
 
-    .menu-icon,.btn-icon{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:9px;background:#EAF6EC;color:#1D5FBF;margin-right:8px;vertical-align:middle}.menu button{display:block;line-height:1.25}.menu button .label{display:inline-flex;align-items:center}.busy button,.busy input,.busy select,.busy textarea{pointer-events:none;opacity:.72}.panel-body{overflow:hidden}.table-wrap table{min-width:980px}.form-card{overflow:hidden}.grid > div{min-width:0}.actions .btn{white-space:nowrap}.soft-divider{height:1px;background:#D8DED9;margin:12px 0}.mini-meta{font-size:14px;color:#4A5550;line-height:1.45}.kpi b{font-variant-numeric:tabular-nums}.empty-state:before{content:'ℹ️';display:block;font-size:24px;margin-bottom:6px}.loading-state{display:flex;align-items:center;gap:10px}.loading-state:before{content:'';width:16px;height:16px;border:3px solid #D8DED9;border-top-color:#1D5FBF;border-radius:999px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .menu-icon,.btn-icon{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:9px;background:#EAF6EC;color:#1D5FBF;margin-right:8px;vertical-align:middle}.menu button{display:block;line-height:1.25}.menu button .label{display:inline-flex;align-items:center}.busy button,.busy input,.busy select,.busy textarea{pointer-events:none;opacity:.72}.panel-body{overflow:hidden}.table-wrap table{min-width:980px}.form-card{overflow:hidden}.grid > div{min-width:0}.actions .btn{white-space:nowrap}.soft-divider{height:1px;background:#D8DED9;margin:12px 0}.mini-meta{font-size:14px;color:#4A5550;line-height:1.45}.kpi b{font-variant-numeric:tabular-nums}.empty-state:before{content:'ℹ';display:block;font-size:24px;margin-bottom:6px}.loading-state{display:flex;align-items:center;gap:10px}.loading-state:before{content:'';width:16px;height:16px;border:3px solid #D8DED9;border-top-color:#1D5FBF;border-radius:999px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 
     /* V1.0.5 UI/UX + Icon Polish */
@@ -927,7 +927,7 @@ window.PHC37Load = window.PHC37Load || (function() {
 :root{--nav:var(--phc-ink);--text:var(--phc-ink);--muted:var(--phc-ink-2);--line:var(--phc-border);--bg:var(--phc-ground);--card:var(--phc-surface)}
 body{font-family:var(--phc-font)!important;background:var(--phc-ground)!important;color:var(--phc-ink)}
 button,input,select,textarea{font-family:inherit}
-.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",var(--phc-font);font-style:normal;line-height:1;display:inline-block}
+.emo{font-family:var(--phc-font);font-style:normal;line-height:1;display:inline-block}
 /* แถบหัว */
 .topbar{background:var(--phc-surface)!important;color:var(--phc-ink)!important;border-top:4px solid var(--phc-brand);border-bottom:1px solid var(--phc-border);box-shadow:none!important}
 .brand h1{color:var(--phc-ink)}
@@ -1000,7 +1000,7 @@ button,input,select,textarea{font-family:inherit}
 <style id="ref-kit-skin">
 /* ระบบส่งต่อกลาง × PHC37 UI kit (2.16.0) */
 body,body input,body select,body textarea,body button,body table,body th,body td,body label,body h1,body h2,body h3,body h4,body p,body li{font-family:var(--phc-font)!important}
-body .emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",var(--phc-font)!important}
+body .emo{font-family:var(--phc-font)!important}
 body > .topbar{display:none!important}
 .ref-kit-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 22px;background:#fff;border-bottom:1px solid var(--phc-border);margin:0 0 16px}
 .ref-kit-top h2{margin:0;font-size:20px;font-weight:700;color:var(--phc-ink);line-height:1.3}
@@ -1322,8 +1322,8 @@ const ICON_PATHS = {
   trash:'path d="M3 6h18" path d="M8 6V4h8v2" path d="M19 6l-1 14H6L5 6"'
 };
 /* PHC37 UI Kit 1.1.0 (06/10/2569): ไอคอนอีโมจิตามมาตรฐาน (แสดงได้บน Windows 10) — ชื่อที่ไม่มีในตารางใช้ไอคอนลายเส้นเดิม */
-const REFC_UI_EMOJI = {home:'↩️',diaper:'🏠',dashboard:'📊',report:'📈',filePlus:'➕',workflow:'🔁',inbox:'📥',users:'👥',user:'👤',history:'🕘',pdf:'🖨️',play:'▶️',done:'✅',check:'✔️',undo:'↪️',x:'✖️',edit:'✏️',trash:'🗑️',refresh:'🔄',search:'🔍',send:'📤',alert:'⚠️',clock:'🕒',activity:'⏳',list:'📋'};
-const REFC_MENU_EMOJI = {gateway:'↩️',dashboard:'📊',create:'➕',workspace:'🔁',batches:'🗃️',diaper:'🏠',history:'🕘',reports:'📈'};
+const REFC_UI_EMOJI = {home:'↩',diaper:'🏠',dashboard:'📊',report:'📈',filePlus:'➕',workflow:'🔁',inbox:'📥',users:'👥',user:'👤',history:'🕘',pdf:'🖨',play:'▶',done:'✅',check:'✔',undo:'↪',x:'✖',edit:'✏',trash:'🗑',refresh:'🔄',search:'🔍',send:'📤',alert:'⚠',clock:'🕒',activity:'⏳',list:'📋'};
+const REFC_MENU_EMOJI = {gateway:'↩',dashboard:'📊',create:'➕',workspace:'🔁',batches:'🗃',diaper:'🏠',history:'🕘',reports:'📈'};
 function refcEmoji_(e){ return `<span class="emo" aria-hidden="true">${e}</span>`; }
 function ico(name){ if(REFC_UI_EMOJI[name]) return refcEmoji_(REFC_UI_EMOJI[name]); const p = ICON_PATHS[name] || ICON_PATHS.list; const nodes = String(p).split(/\s+(?=(?:path|circle|rect|polygon)\s)/).map(seg => { const m = seg.match(/^(path|circle|rect|polygon)\s+(.+)$/); return m ? `<${m[1]} ${m[2]} />` : ''; }).join(''); return `<svg class="svgico" viewBox="0 0 24 24" aria-hidden="true">${nodes}</svg>`; }
 function hydrateIcons(root){ (root || document).querySelectorAll('[data-icon]').forEach(el => { const name = el.getAttribute('data-icon'); if(name && !el.dataset.iconReady){ const btn = el.classList.contains('menu-icon') ? el.closest('button') : null; const key = btn ? (btn.getAttribute('data-page') || btn.getAttribute('data-action') || '') : ''; el.innerHTML = (key && REFC_MENU_EMOJI[key]) ? refcEmoji_(REFC_MENU_EMOJI[key]) : ico(name); el.dataset.iconReady = '1'; } }); }
@@ -1857,7 +1857,7 @@ function dpCard(b){
   D.was=D.was||{}; D.was[id]=p;
   return `<article class="dp-card ${D.hot===id?'dp-hot':''}" id="dp_${esc(id)}"><div class="dp-h"><div><h3>${esc(dpName(b))}</h3><p class="muted">${esc(b.BatchSN||'')} · ส่งเมื่อ ${esc(fmtDateBE(b.CreatedAt||''))} · ${t} คน</p></div>
     ${sent===t?`<button class="btn btn-primary" onclick="dpAccept('${esc(id)}',this)">รับทราบและพิมพ์ใบรายชื่อ</button>`:`<p class="dp-n">บันทึกแล้ว <b>${c}</b> / ${t-out} คน</p>`}</div>
-    ${sent===t?'':`<div class="dp-bar"><i style="--a:${was===undefined?p:was}%;--z:${p}%"></i></div><div class="actions"><button class="btn ${isOpen||dpDone(b)?'':'btn-primary'}" onclick="dpOpen('${esc(id)}')">${isOpen?'ปิดรายชื่อ':dpDone(b)?'ดูผล':'กรอกผล'}</button><button class="btn" onclick="dpPrint('${esc(id)}')">🖨️ พิมพ์ใบรายชื่อ</button></div>`}
+    ${sent===t?'':`<div class="dp-bar"><i style="--a:${was===undefined?p:was}%;--z:${p}%"></i></div><div class="actions"><button class="btn ${isOpen||dpDone(b)?'':'btn-primary'}" onclick="dpOpen('${esc(id)}')">${isOpen?'ปิดรายชื่อ':dpDone(b)?'ดูผล':'กรอกผล'}</button><button class="btn" onclick="dpPrint('${esc(id)}')">🖨 พิมพ์ใบรายชื่อ</button></div>`}
     ${isOpen?`<div class="dp-body">${dpRows(b)}</div>`:''}</article>`;
 }
 async function dpDetail(id,force){
@@ -1912,7 +1912,7 @@ async function dpPrint(id){
 function loadBatchesPage(){
   $('page-batches').innerHTML = `
     <div class="panel-head">
-      <div><div class="panel-title">${refcEmoji_('🗃️')}ชุดงานส่งต่อ</div></div>
+      <div><div class="panel-title">${refcEmoji_('🗃')}ชุดงานส่งต่อ</div></div>
       <button class="btn" onclick="searchBatches(true)">${ico('refresh')}โหลดรายการ</button>
     </div>
     <div class="panel-body">
@@ -4347,5 +4347,6 @@ window.goGateway = function () { try { if ('') sessionStorage.removeItem(''); } 
 <script>window.PHC37_OV = { app: 'ref', page: 'dashboard', land: 'workspace', fn: 'setPage' };</script>
 <script src="ovoff.js"></script>
 <script>init();</script>
+<script>/* 2.83.0 มือถือ: ตาราง → การ์ด · ตัวหนังสือขั้นต่ำ · ฟอร์มตามมาตรฐาน 1.3 */ if (window.MK && MK.auto) MK.auto({ tables: '#content table:not([class]),#modalHost table:not([class]),.data-table,.dataTable' });</script>
 </body>
 </html>

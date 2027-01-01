@@ -1769,6 +1769,7 @@ input[type=date].ltc-th-src{display:none!important}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body>
 <!--p37b:start--><div id="p37b" class="p37b" role="status" aria-live="polite" data-phc-boot><div class="p37b-card"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><div class="p37b-text" id="p37bText">กำลังเปิดระบบผ่าน Gateway</div><div class="p37b-brand">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</div></div></div>
@@ -1782,13 +1783,14 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
 })();
 </script><!--p37b:end-->
 <a class="skip-link" href="#mainContent">ข้ามไปยังเนื้อหาหลัก</a>
+<script src="mkit.js"></script>
 <script>window.LTC_BOOTSTRAP={"version":"V1.5.7.GPT.วันที่ 24/08/2569","appName":"ระบบดูแลสุขภาพที่บ้าน (HHC)","appCode":"LTC_HHC_PalliativeCare_App","menuKey":"LTC_HHC_PalliativeCare","launchToken":"pwa","gatewayReturnUrl":"","gatewayFallbackUrl":"","sheetName":""};</script>
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="เมนูหลัก" aria-hidden="false">
     <div class="brand"><div class="brand-icon phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div class="brand-copy"><b>ระบบดูแลสุขภาพ<br>ที่บ้าน (HHC)</b><small id="brandVersion">กำลังเปิดระบบ...</small></div><button class="sidebar-close" type="button" aria-label="ปิดเมนู" onclick="closeSidebar(true)">×</button></div>
     <nav class="nav" aria-label="เมนูระบบ HHC">
       <div class="nav-label">ระบบ</div>
-      <button class="nav-btn nav-back" onclick="goGateway()"><span class="nav-icon" aria-hidden="true">↩️</span><span>กลับหน้าหลัก</span></button>
+      <button class="nav-btn nav-back" onclick="goGateway()"><span class="nav-icon" aria-hidden="true">↩</span><span>กลับหน้าหลัก</span></button>
       <div class="nav-label nav-section">งานประจำวัน</div>
       <button class="nav-btn active" data-page="notifications" onclick="showPage('notifications')"><span class="nav-icon" aria-hidden="true">🔔</span><span>การแจ้งเตือน</span><span class="nav-badge" id="notificationNavBadge">0</span></button>
       <button class="nav-btn" data-page="hhcmy" onclick="showPage('hhcmy')"><span class="nav-icon" aria-hidden="true">📌</span><span>งานของฉัน</span></button>
@@ -1797,7 +1799,7 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
       <button class="nav-btn" data-page="visits" onclick="showPage('visits')"><span class="nav-icon" aria-hidden="true">🏠</span><span>งานเยี่ยมบ้าน</span></button>
       <button class="nav-btn" data-page="referrals" onclick="showPage('referrals')"><span class="nav-icon" aria-hidden="true">🔁</span><span>งานส่งต่อ</span></button>
       <div class="nav-label nav-section">แผนที่และรายงาน</div>
-      <button class="nav-btn" data-page="routeplan" onclick="showPage('routeplan')"><span class="nav-icon" aria-hidden="true">🗺️</span><span>แผนที่และแผนการเยี่ยม</span></button>
+      <button class="nav-btn" data-page="routeplan" onclick="showPage('routeplan')"><span class="nav-icon" aria-hidden="true">🗺</span><span>แผนที่และแผนการเยี่ยม</span></button>
       <button class="nav-btn" data-page="dashboard" onclick="showPage('hhcrep')"><span class="nav-icon" aria-hidden="true">📊</span><span>รายงาน</span></button>
     </nav>
     <div class="sidebar-foot"><div id="scopeSide">กำลังตรวจขอบเขตชุมชน...</div></div>
@@ -1897,7 +1899,7 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
           <div><h1>งานเยี่ยมบ้าน</h1><p>นัด ยืนยัน เลื่อน ยกเลิก บันทึกผล และบันทึกย้อนหลัง</p></div>
           <div class="head-actions"><button class="btn" onclick="loadVisitWorkspace()">↻ รีเฟรช</button></div>
         </div>
-        <div class="report-switch" role="tablist" aria-label="คิวงานเยี่ยมบ้าน"><button class="report-switch-tab" data-vq="today" onclick="setVisitQueue('today')">📅 นัดวันนี้</button><button class="report-switch-tab" data-vq="upcoming" onclick="setVisitQueue('upcoming')">🗓️ กำลังจะถึง</button><button class="report-switch-tab" data-vq="overdue" onclick="setVisitQueue('overdue')">⏰ เกินกำหนด</button><button class="report-switch-tab" data-vq="planned" onclick="setVisitQueue('planned')">📝 รอยืนยัน</button><button class="report-switch-tab" data-vq="all" onclick="setVisitQueue('all')">ทั้งหมด</button></div>
+        <div class="report-switch" role="tablist" aria-label="คิวงานเยี่ยมบ้าน"><button class="report-switch-tab" data-vq="today" onclick="setVisitQueue('today')">📅 นัดวันนี้</button><button class="report-switch-tab" data-vq="upcoming" onclick="setVisitQueue('upcoming')">🗓 กำลังจะถึง</button><button class="report-switch-tab" data-vq="overdue" onclick="setVisitQueue('overdue')">⏰ เกินกำหนด</button><button class="report-switch-tab" data-vq="planned" onclick="setVisitQueue('planned')">📝 รอยืนยัน</button><button class="report-switch-tab" data-vq="all" onclick="setVisitQueue('all')">ทั้งหมด</button></div>
         <div class="visit-kpis" id="visitKpis"></div>
         <section class="card panel">
           <div class="workflow-toolbar">
@@ -1921,8 +1923,8 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
       <section class="page" id="page-route">
         <!-- LTC-MAP-2.0.0 (09/11/2569): แผนที่และแผนการเยี่ยม · สีหมุดตามกลุ่ม Home Health Care 6 กลุ่ม -->
         <div class="page-head">
-          <div><h1>🗺️ แผนที่และแผนการเยี่ยม</h1><p class="lm-sub" id="routeMapSubtitle">หมุดบ้านผู้รับบริการ · สีตามกลุ่ม Home Health Care</p></div>
-          <div class="head-actions"><button class="btn" id="routePlanReturnBtn" style="display:none" onclick="showPage('planbuilder')">← กลับไปจัดแผน</button><button class="btn" id="hhcSettingsBtn" style="display:none" onclick="openHHCSettings()">⚙️ ชื่อและสีกลุ่ม</button><button class="btn" onclick="lmPrint()">🖨️ พิมพ์รายชื่อตามตัวกรอง</button><button class="btn" onclick="loadBeneficiaryMap()">↻ รีเฟรช</button></div>
+          <div><h1>🗺 แผนที่และแผนการเยี่ยม</h1><p class="lm-sub" id="routeMapSubtitle">หมุดบ้านผู้รับบริการ · สีตามกลุ่ม Home Health Care</p></div>
+          <div class="head-actions"><button class="btn" id="routePlanReturnBtn" style="display:none" onclick="showPage('planbuilder')">← กลับไปจัดแผน</button><button class="btn" id="hhcSettingsBtn" style="display:none" onclick="openHHCSettings()">⚙ ชื่อและสีกลุ่ม</button><button class="btn" onclick="lmPrint()">🖨 พิมพ์รายชื่อตามตัวกรอง</button><button class="btn" onclick="loadBeneficiaryMap()">↻ รีเฟรช</button></div>
         </div>
         <section class="card panel lm-filter">
           <div class="field lm-f-q"><label for="routeKeyword">ค้นหา HN / เลขบัตร / ชื่อ</label><div class="lm-search"><input class="input" id="routeKeyword" placeholder="พิมพ์แล้วกด Enter" onkeydown="if(event.key==='Enter')loadBeneficiaryMap()"><button class="btn navy" onclick="loadBeneficiaryMap()">ค้นหา</button><button class="btn" id="lmClearQ" style="display:none" onclick="lmClearKeyword()">ล้าง</button></div></div>
@@ -3437,7 +3439,7 @@ function setReferralTab(tab){
 async function loadReferInbox(){
   const box=$('referInList');if(!box)return;box.innerHTML='<div class="empty">กำลังโหลดใบส่งต่อที่ส่งถึงเยี่ยมบ้าน...</div>';
   try{const r=await runRead('ltcUiListReferInbox',[state.sessionToken]);if(!isOk(r))throw new Error(r&&r.message||'โหลดไม่สำเร็จ');state.referInbox=r.rows||[];if($('referInGeneratedAt'))$('referInGeneratedAt').textContent='อัปเดต '+(r.generatedAtBE||'');renderReferInbox()}
-  catch(e){box.innerHTML='<div class="empty"><div class="icon">⚠️</div>'+esc(e.message||String(e))+'</div>'}
+  catch(e){box.innerHTML='<div class="empty"><div class="icon">⚠</div>'+esc(e.message||String(e))+'</div>'}
 }
 function referInboxFilter(){return String(val('referInKeyword')||'').trim().toLowerCase()}
 function renderReferInbox(){
@@ -3705,7 +3707,7 @@ function findBeneficiaryHouse(householdID){return ((state.beneficiaryMap&&state.
 function firstHouseCaseID(r){return r&&r.Cases&&r.Cases.length?r.Cases[0].CaseID:''}
 
 /* LTC-MAP-2.0.0 (09/11/2569): แผนที่และแผนการเยี่ยม — สีตามกลุ่ม HHC 6 กลุ่ม · ตัวกรอง HN/เลขบัตร/ชื่อ ชุมชน ช่วงวันนัด กลุ่ม · ขาดการติดตาม · นำทาง · รวมหมุด · ยังไม่ปักหมุด · พิมพ์ */
-/* LTC-HHC-DISPLAY-1.0.0: ชื่อย่อ/สีกลุ่มมาจากการตั้งค่า (admin แก้ได้ที่ ⚙️) */
+/* LTC-HHC-DISPLAY-1.0.0: ชื่อย่อ/สีกลุ่มมาจากการตั้งค่า (admin แก้ได้ที่ ⚙) */
 function lmGroups(){const out=[1,2,3,4,5,6].map(n=>{const g=hhcCfg('HHC'+n);return{no:n,c:g.color,bg:hhcTint(g.color),short:g.short}});out.push({no:0,c:'#64748b',bg:'#f1f5f9',short:'ยังไม่ระบุกลุ่ม'});return out}
 const LM_QUICK=[['range','📅 นัดในช่วงวันที่'],['missed','⏰ ขาดการติดตาม'],['noappt','📝 ยังไม่มีนัด'],['all','ทั้งหมด']];
 const LM_CLUSTER_CSS=['https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css','https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'];
@@ -3881,7 +3883,7 @@ function hhcSettingsRow(n){const g=hhcCfg('HHC'+n),full=((state.hhcDisplay||{})[
 function openHHCSettings(){
   if(!(state.access&&state.access.isAdmin)){toast('เฉพาะผู้ดูแลระบบเท่านั้น','err');return}
   const body='<p class="hhc-set-note">ใช้ทั้งระบบ: หมุดแผนที่ ชิปกรอง รายชื่อ การ์ด รายงาน และกราฟ · ชื่อเต็มตามเกณฑ์ HHC ไม่เปลี่ยน</p><div class="hhc-set-list">'+[1,2,3,4,5,6].map(hhcSettingsRow).join('')+'</div>';
-  openWorkflowModal('⚙️ ชื่อย่อและสีกลุ่ม Home Health Care',body,'<button class="btn" onclick="hhcSettingsDefaultAll()">คืนค่าเริ่มต้นทั้งหมด</button><button class="btn" onclick="closeWorkflowModal()">ยกเลิก</button><button class="btn primary" onclick="saveHHCSettings()">บันทึก</button>')
+  openWorkflowModal('⚙ ชื่อย่อและสีกลุ่ม Home Health Care',body,'<button class="btn" onclick="hhcSettingsDefaultAll()">คืนค่าเริ่มต้นทั้งหมด</button><button class="btn" onclick="closeWorkflowModal()">ยกเลิก</button><button class="btn primary" onclick="saveHHCSettings()">บันทึก</button>')
 }
 function hhcSettingsDefault(n){const d=HHC_DISPLAY_DEFAULT['HHC'+n];setVal('hhcSetShort'+n,d.short);setVal('hhcSetColor'+n,d.color);$('hhcSetNo'+n).style.background=d.color}
 function hhcSettingsDefaultAll(){[1,2,3,4,5,6].forEach(hhcSettingsDefault)}
@@ -5057,5 +5059,6 @@ boot();
 <script src="geoaddr.js"></script>
 <script src="prefix.js"></script>
 <script src="fx.js"></script>
+<script src="ltc-m.js"></script>
 </body>
 </html>

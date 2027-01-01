@@ -1224,6 +1224,7 @@ td.nw .chip{white-space:nowrap}
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1232,13 +1233,13 @@ window.__wbcErrs=[];
 window.addEventListener('error',function(e){ try{ if(window.__wbcBooted) return; var msg=(e&&e.message?e.message:'ไม่ทราบสาเหตุ')+(e&&e.lineno?' (บรรทัด '+e.lineno+':'+(e.colno||0)+')':''); if(window.__wbcErrs.length<5) window.__wbcErrs.push(msg); var g=document.getElementById('gate'),eg=document.getElementById('errGate'),t=document.getElementById('errText'); if(!eg||!t) return; if(g) g.className+=' hidden'; t.textContent='โหลดหน้าเว็บไม่สำเร็จ: '+window.__wbcErrs.join(' | '); eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>คลินิกสุขภาพเด็กดี</b><span>Well Baby Clinic · ศบส.37</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="dashboard"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="registry"><span class="ico">👶</span>ทะเบียนเด็ก</button>
@@ -1246,7 +1247,7 @@ window.addEventListener('error',function(e){ try{ if(window.__wbcBooted) return;
       <button type="button" data-page="follow"><span class="ico">🚩</span>ต้องติดตาม<span class="count hidden" id="cntFollow"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
       <button type="button" data-page="line"><span class="ico">💬</span>LINE แจ้งเตือน</button>
-      <button type="button" data-page="settings" class="role-edit"><span class="ico">⚙️</span>ตั้งค่า</button>
+      <button type="button" data-page="settings" class="role-edit"><span class="ico">⚙</span>ตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -1258,6 +1259,7 @@ window.addEventListener('error',function(e){ try{ if(window.__wbcBooted) return;
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"WBC1-1.6.0","appName":"คลินิกสุขภาพเด็กดี (WBC)","launchToken":"","returnUrl":""};
 const S = { token:'', user:null, dash:null, page:'dashboard', settings:{}, fixed:{}, list:null, detail:null, childTab:'vaccine', weekOf:'', week:null, follow:null, followTab:'missed', report:null, repFrom:'', repTo:'', setPage:null, apptLoad:null, filters:{q:'',st:'',flag:''}, reg:null, regStale:false, tpl:null };
@@ -1351,7 +1353,7 @@ function nutChip(t){ return t?chip(t,nutTone(t)):''; }
 function z(v){ return v===''||v==null?'-':(Number(v)>0?'+':'')+Number(v).toFixed(2); }
 const APPT_TONE={SCHEDULED:'info',ATTENDED:'success',MISSED:'danger',CANCELLED:'neutral'};
 function respChip(a){ return a.ParentResponse?` <span class="chip tone-${a.ParentResponse==='CONFIRM'?'success':(a.ParentResponse==='CANCEL'?'neutral':'warning')}" title="${esc(a.ParentRespondedAt?thDateTime(a.ParentRespondedAt):'')}">💬 ${esc(a.ParentResponseTH||a.ParentResponse)}</span>`:''; }
-function dayIssue(a){ return a.DayIssue?`<span class="day-issue">⚠️ ${esc(a.DayIssue)}</span>`:''; }
+function dayIssue(a){ return a.DayIssue?`<span class="day-issue">⚠ ${esc(a.DayIssue)}</span>`:''; }
 function apptChip(a){ return `<span class="chip st tone-${APPT_TONE[a.State]||'neutral'}">${esc(a.StateTH||a.State)}</span>`; }
 const DEV_TONE={PASS:'success',WAIT_REASSESS:'warning',PASS_AFTER:'success',NEED_REFER:'danger',REFERRED:'info'};
 const AN_TONE={NORMAL:'success',WAIT:'warning',NORMAL_AFTER:'success',PERSIST:'danger'};
@@ -1418,7 +1420,7 @@ function apptCheckHtml(k, plan){
   if(I.holiday) w.push('ตรงวันหยุด: '+I.holiday);
   if(I.known&&I.count>=I.cap) w.push(I.cap?'นัดเต็มแล้ว'+(I.capNote?' ('+I.capNote+')':''):'งดรับนัด'+(I.capNote?' ('+I.capNote+')':''));
   const pd=planDayText(k,plan); if(pd) w.push(pd);
-  return `<div class="chk-line ${w.length?'bad-t':'ok-t'}">${esc(dayLabel(k))} · นัดแล้ว ${I.known?I.count:'?'}/${I.cap}${w.length?' · ⚠️ '+esc(w.join(' · ')):' · ✓ นัดได้'}</div>`;
+  return `<div class="chk-line ${w.length?'bad-t':'ok-t'}">${esc(dayLabel(k))} · นัดแล้ว ${I.known?I.count:'?'}/${I.cap}${w.length?' · ⚠ '+esc(w.join(' · ')):' · ✓ นัดได้'}</div>`;
 }
 
 /* ---------- เปิดระบบ ---------- */
@@ -1468,12 +1470,12 @@ async function renderDashboard(fromCache){
   if(S.page!=='dashboard') return;
   const d=S.dash, f=d.follow||{}, t=d.today;
   const todo=[];
-  (d.badDays||[]).forEach(b=>todo.push(['d','⚠️ นัด '+b.count+' ราย '+dayLabel(b.key),b.reason+' — ตรวจ/เลื่อนนัด',`S.weekOf='${b.key}';go('appts')`,'ดูวันนั้น']));
+  (d.badDays||[]).forEach(b=>todo.push(['d','⚠ นัด '+b.count+' ราย '+dayLabel(b.key),b.reason+' — ตรวจ/เลื่อนนัด',`S.weekOf='${b.key}';go('appts')`,'ดูวันนั้น']));
   if(f.missed) todo.push(['d','📵 ผิดนัด '+f.missed+' ราย','โทรติดตาม แล้วเลื่อนนัด',`S.followTab='missed';go('follow')`,'ดูรายชื่อ']);
   if(f.vaccine) todo.push(['w','💉 วัคซีนค้าง ไม่มีนัด '+f.vaccine+' ราย','เลยกำหนดเกิน 30 วัน',`S.followTab='vaccine';go('follow')`,'ดูรายชื่อ']);
   if(f.anemia) todo.push(['w','🩸 ซีด รอเจาะซ้ำ '+f.anemia+' ราย','',`S.followTab='anemia';go('follow')`,'ดูรายชื่อ']);
   if(f.development) todo.push(['w','🧩 พัฒนาการ รอประเมินซ้ำ/ส่งต่อ '+f.development+' ราย','',`S.followTab='development';go('follow')`,'ดูรายชื่อ']);
-  if(f.nutrition) todo.push(['i','⚖️ ติดตามโภชนาการ '+f.nutrition+' ราย','ผอม/อ้วน ติดตาม 6 เดือน',`S.followTab='nutrition';go('follow')`,'ดูรายชื่อ']);
+  if(f.nutrition) todo.push(['i','⚖ ติดตามโภชนาการ '+f.nutrition+' ราย','ผอม/อ้วน ติดตาม 6 เดือน',`S.followTab='nutrition';go('follow')`,'ดูรายชื่อ']);
   if(!todo.length) todo.push(['s','✅ ไม่มีงานค้าง','','','']);
   const todayDay=(d.week.days||[]).find(x=>x.key===t)||{rows:[],vaccines:{}};
   const prep=Object.keys(todayDay.vaccines||{});
@@ -1491,7 +1493,7 @@ async function renderDashboard(fromCache){
         ${todayDay.rows.length?`<div class="table-wrap"><table class="t rt"><thead><tr><th>เด็ก</th><th>นัดเพื่อ</th><th>สถานะ</th></tr></thead><tbody>${todayDay.rows.map(r=>`<tr class="click" onclick="openChild('${r.ChildID}')"><td>${kidCell(r.child)}</td><td>${esc(r.TypesTH)}${r.PlannedLabel?`<small>${esc(r.PlannedLabel)}</small>`:''}</td><td>${apptChip(r)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ไม่มีนัดวันนี้</div>'}</div>
     </div>
     <div class="stack">
-      <div class="card"><h3>วันคลินิกถัดไป</h3><div class="grid" style="gap:10px">${(d.nextDays||[]).map(x=>`<div class="pick" onclick="S.weekOf='${x.key}';go('appts')"><div><b>${esc(dayLabel(x.key))}</b><span>${x.holiday?'⚠️ วันหยุด: '+esc(x.holiday):'นัดแล้ว '+x.count+' / '+x.capacity+' ราย'}</span></div><div style="width:110px">${prog(x.count,x.capacity)}</div></div>`).join('')||'<div class="empty">-</div>'}</div></div>
+      <div class="card"><h3>วันคลินิกถัดไป</h3><div class="grid" style="gap:10px">${(d.nextDays||[]).map(x=>`<div class="pick" onclick="S.weekOf='${x.key}';go('appts')"><div><b>${esc(dayLabel(x.key))}</b><span>${x.holiday?'⚠ วันหยุด: '+esc(x.holiday):'นัดแล้ว '+x.count+' / '+x.capacity+' ราย'}</span></div><div style="width:110px">${prog(x.count,x.capacity)}</div></div>`).join('')||'<div class="empty">-</div>'}</div></div>
     </div>
   </div>`;
 }
@@ -1524,7 +1526,7 @@ async function regSearchData(q,st,flag){
 const REG_FLAGS=[['','— เลือกรายชื่อตามเงื่อนไข —'],['all','ทุกคน'],['missed','ผิดนัด'],['late','วัคซีนค้าง'],['noappt','ยังไม่มีนัด'],['u12','อายุต่ำกว่า 1 ปี']];
 function renderRegistry(){
   const F=S.filters;
-  $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนเด็ก</h2><p>ค้นหาด้วย HN · ชื่อ-สกุล · เลขบัตรประชาชน 13 หลัก แล้วแตะชื่อเพื่อเปิดแฟ้ม</p></div><div class="actions">${can('add')?`<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนเด็ก</button>`:''}<button class="phc-btn phc-btn--secondary" id="rgPrint" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียนเด็ก</h2><p>ค้นหาด้วย HN · ชื่อ-สกุล · เลขบัตรประชาชน 13 หลัก แล้วแตะชื่อเพื่อเปิดแฟ้ม</p></div><div class="actions">${can('add')?`<button class="phc-btn" onclick="registerForm()">➕ ลงทะเบียนเด็ก</button>`:''}<button class="phc-btn phc-btn--secondary" id="rgPrint" onclick="printRegistry()">🖨 พิมพ์ทะเบียน</button></div></div>
     <div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0"><input class="phc-input grow" id="rgQ" placeholder="HN / ชื่อ-สกุล / เลขบัตรประชาชน 13 หลัก" value="${esc(F.q)}" autocomplete="off" onkeydown="if(event.key==='Enter')regSearch()" oninput="S.filters.q=this.value"><button class="phc-btn" id="rgGo" onclick="regSearch()">🔎 ค้นหา</button><button class="phc-btn phc-btn--secondary" title="โหลดทะเบียนล่าสุดจากเซิร์ฟเวอร์" onclick="S.list=null;regSearch()">↻</button>
       <select class="phc-select" id="rgSt" onchange="S.filters.st=this.value;if(S.reg)regSearch()">${opt('','ทุกสถานะ',!F.st)}${opt('ACTIVE','อยู่ในทะเบียน',F.st==='ACTIVE')}${opt('CLOSED','ปิดแฟ้มแล้ว',F.st==='CLOSED')}</select>
       <select class="phc-select" id="rgFlag" onchange="S.filters.flag=this.value;regSearch(true)">${REG_FLAGS.map(x=>opt(x[0],x[1],F.flag===x[0])).join('')}</select></div>
@@ -1625,7 +1627,7 @@ function dupBox(d){
 /* =====================================================================
  * แฟ้มเด็ก
  * ===================================================================== */
-const CHILD_TABS=[['vaccine','💉 วัคซีน'],['visits','🩺 การมารับบริการ'],['nutrition','⚖️ โภชนาการ'],['dev','🧩 พัฒนาการ'],['anemia','🩸 ภาวะซีด'],['appts','📅 นัดหมาย']];
+const CHILD_TABS=[['vaccine','💉 วัคซีน'],['visits','🩺 การมารับบริการ'],['nutrition','⚖ โภชนาการ'],['dev','🧩 พัฒนาการ'],['anemia','🩸 ภาวะซีด'],['appts','📅 นัดหมาย']];
 async function openChild(id, keepTab){
   closeModal();
   if(!keepTab) S.childTab='vaccine';
@@ -1641,12 +1643,12 @@ function afterChildWrite(r, msg){ if(r&&r.detail){ S.detail=r.detail; } dirty();
 function renderChild(){
   const D=S.detail; if(!D){ go('registry'); return; }
   const c=D.child, open=c.Status==='ACTIVE';
-  const sync=D.sync?(D.sync.ok?`<div class="sync-line ok">✓ ข้อมูลตรงกับเวชระเบียนกลาง${D.sync.changed&&D.sync.changed.length?' (ปรับ '+D.sync.changed.length+' ช่องให้แล้ว)':''}</div>`:`<div class="sync-line warn">⚠️ ${esc(D.sync.message)}</div>`):'';
+  const sync=D.sync?(D.sync.ok?`<div class="sync-line ok">✓ ข้อมูลตรงกับเวชระเบียนกลาง${D.sync.changed&&D.sync.changed.length?' (ปรับ '+D.sync.changed.length+' ช่องให้แล้ว)':''}</div>`:`<div class="sync-line warn">⚠ ${esc(D.sync.message)}</div>`):'';
   const pol=D.vaccine.polio;
   const tabCount={appts:D.appts.filter(a=>a.State==='SCHEDULED'||a.State==='MISSED'&&a.Status==='SCHEDULED').length, dev:D.dev.filter(x=>x.State==='WAIT_REASSESS'||x.State==='NEED_REFER').length, anemia:D.anemia.filter(x=>x.State==='WAIT').length, nutrition:D.nut.filter(x=>x.Status==='OPEN').length};
   $('content').innerHTML=`<div class="actions" style="margin-bottom:10px"><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="go('registry')">‹ ทะเบียนเด็ก</button></div>
   <div class="card" style="margin-bottom:14px"><div class="kid-head"><div class="avatar lg">${c.Sex==='หญิง'?'👧':'👦'}</div><div><h2>${esc(c.ChildName)}</h2><div class="sub">${chip('HN '+(c.HN||'-'),'neutral')}${chip(c.Sex||'-','info')}${chip(c.AgeText,'success')}${open?'':chip('ปิดแฟ้ม: '+(c.CloseReason||''),'danger')}</div></div>
-    <div class="acts">${open&&can('add')?`<button class="phc-btn" onclick="openVisitForm()">➕ บันทึกการมารับบริการ</button><button class="phc-btn phc-btn--secondary" onclick="apptForm()">📅 นัดหมาย</button>`:''}${can('add')?`<button class="phc-btn phc-btn--edit" onclick="editChild()">✏️ แก้ไขข้อมูล</button>`:''}${can('edit')?(open?`<button class="phc-btn phc-btn--danger-soft" onclick="closeChild()">ปิดแฟ้ม</button>`:`<button class="phc-btn phc-btn--secondary" onclick="reopenChild()">เปิดแฟ้มอีกครั้ง</button>`):''}${open&&S.line&&S.line.linkReady?`<button class="phc-btn phc-btn--secondary" onclick="lineParent()">💬 LINE ผู้ปกครอง${D.lineLinks?' ('+D.lineLinks+')':''}</button>`:''}<button class="phc-btn phc-btn--ghost" onclick="printChild()">🖨️ พิมพ์</button></div></div>
+    <div class="acts">${open&&can('add')?`<button class="phc-btn" onclick="openVisitForm()">➕ บันทึกการมารับบริการ</button><button class="phc-btn phc-btn--secondary" onclick="apptForm()">📅 นัดหมาย</button>`:''}${can('add')?`<button class="phc-btn phc-btn--edit" onclick="editChild()">✏ แก้ไขข้อมูล</button>`:''}${can('edit')?(open?`<button class="phc-btn phc-btn--danger-soft" onclick="closeChild()">ปิดแฟ้ม</button>`:`<button class="phc-btn phc-btn--secondary" onclick="reopenChild()">เปิดแฟ้มอีกครั้ง</button>`):''}${open&&S.line&&S.line.linkReady?`<button class="phc-btn phc-btn--secondary" onclick="lineParent()">💬 LINE ผู้ปกครอง${D.lineLinks?' ('+D.lineLinks+')':''}</button>`:''}<button class="phc-btn phc-btn--ghost" onclick="printChild()">🖨 พิมพ์</button></div></div>
     <div class="kv"><div><span>วันเกิด</span><b>${esc(thDate(c.BirthDate,true))}</b></div><div><span>เบอร์โทร</span><b>${telLink(c.Phone)}</b></div><div><span>สิทธิ</span><b>${esc(c.MainRight||'-')}</b></div><div><span>ลงทะเบียน</span><b>${esc(shortDate(c.RegisteredDate))}</b></div>
       <div><span>โปลิโอ</span><b>${pol.scheme==='NEW'?'สูตรใหม่ 2 IPV + 3 OPV':'สูตรเดิม'}${pol.auto?' <span class="muted xs">(อัตโนมัติ: '+esc(pol.reason)+')</span>':''}</b></div><div><span>นมแม่ 6 ด.</span><b>${esc(c.Breastfeed6m||'-')}</b></div><div><span>ยาธาตุเหล็กครั้งแรก</span><b>${c.IronFirstDate?esc(shortDate(c.IronFirstDate)):'-'}</b></div><div style="grid-column:1/-1"><span>ที่อยู่</span><b>${esc(c.AddressText||'-')}</b></div>${c.Note?`<div style="grid-column:1/-1"><span>หมายเหตุ</span><b>${esc(c.Note)}</b></div>`:''}</div>${sync}</div>
   <div class="tabs">${CHILD_TABS.map(t=>`<button class="tab ${S.childTab===t[0]?'on':''}" onclick="S.childTab='${t[0]}';renderChild()">${t[1]}${tabCount[t[0]]?'<span class="pill-n">'+tabCount[t[0]]+'</span>':''}</button>`).join('')}</div>
@@ -1699,7 +1701,7 @@ function vacSide(V, open){
 }
 function tabVaccine(){
   const V=S.detail.vaccine, open=S.detail.child.Status==='ACTIVE', view=S.vacView||'table';
-  $('childTab').innerHTML=`<div class="toolbar"><div class="seg"><button type="button" class="${view==='table'?'on':''}" onclick="S.vacView='table';tabVaccine()">ตารางรายวัคซีน</button><button type="button" class="${view==='detail'?'on':''}" onclick="S.vacView='detail';tabVaccine()">รายละเอียดตามนัด</button></div><span style="flex:1"></span>${open&&can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="historyDoseForm()">➕ บันทึกวัคซีนย้อนหลัง / ฉีดที่อื่น</button>`:''}${can('add')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="polioForm()">⚙️ สูตรโปลิโอ</button>`:''}</div>
+  $('childTab').innerHTML=`<div class="toolbar"><div class="seg"><button type="button" class="${view==='table'?'on':''}" onclick="S.vacView='table';tabVaccine()">ตารางรายวัคซีน</button><button type="button" class="${view==='detail'?'on':''}" onclick="S.vacView='detail';tabVaccine()">รายละเอียดตามนัด</button></div><span style="flex:1"></span>${open&&can('add')?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="historyDoseForm()">➕ บันทึกวัคซีนย้อนหลัง / ฉีดที่อื่น</button>`:''}${can('add')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="polioForm()">⚙ สูตรโปลิโอ</button>`:''}</div>
     <div class="vac-wrap"><div class="vac-main">${view==='table'?vacTable(V):vacDetail(V)}${vacLegend()}<p class="muted small">ระบบนับต่อจากครั้งสูงสุดที่บันทึกไว้ (ไม่ต้องเริ่มใหม่) · ระยะห่างขั้นต่ำระหว่างครั้ง ${esc(V.minGap)} (ค่ากลาง) · ตารางวัคซีนแก้ได้ที่ ตั้งค่า → วัคซีน</p></div>${vacSide(V,open)}</div>`;
 }
 function visitWithDue(){
@@ -2001,7 +2003,7 @@ async function openVisitForm(preset){
   const c=S.detail.child;
   VF={ childId:c.ChildID, date:todayKey(), pf:null, doses:(preset||[]).slice(), nut:null, mode:'', anemiaOn:false, dspmOn:false, dspm:{point:0,failed:new Set(),mode:'new'}, nextOn:true, nextManual:false, next:{date:'',types:['VACCINE'],plan:[],note:''} };
   openModal('บันทึกการมารับบริการ — '+c.ChildName,`<div class="vf-sec"><h4>📅 วันที่รับบริการ</h4><div class="form-grid">${field('วันที่',dateField('vfDate',VF.date,{max:todayKey(),min:c.BirthDate}),'',1)}<div id="vfAge" class="phc-field"></div></div><div id="vfApptNote"></div></div>
-    <div class="vf-sec"><h4>⚖️ ชั่งน้ำหนัก วัดส่วนสูง</h4><div class="vf-grid">${field('น้ำหนัก (กก.)',numIn('vfW','','0.01','เช่น 7.25'))}${field('ความยาว/ส่วนสูง (ซม.)',numIn('vfL','','0.1'))}${field('รอบศีรษะ (ซม.)',numIn('vfHC','','0.1'))}${field('รอบอก (ซม.)',numIn('vfCC','','0.1'))}</div>
+    <div class="vf-sec"><h4>⚖ ชั่งน้ำหนัก วัดส่วนสูง</h4><div class="vf-grid">${field('น้ำหนัก (กก.)',numIn('vfW','','0.01','เช่น 7.25'))}${field('ความยาว/ส่วนสูง (ซม.)',numIn('vfL','','0.1'))}${field('รอบศีรษะ (ซม.)',numIn('vfHC','','0.1'))}${field('รอบอก (ซม.)',numIn('vfCC','','0.1'))}</div>
       <div class="cb-row" style="margin-top:8px"><span class="small muted">วัดท่า:</span><label><input type="radio" name="vfMode" value="L"> นอน (ความยาว)</label><label><input type="radio" name="vfMode" value="H"> ยืน (ส่วนสูง)</label></div><div id="vfNut"></div></div>
     <div class="vf-sec"><h4>💉 วัคซีน <span class="muted small" id="vfPolio"></span></h4><div class="due-chips" id="vfDue"></div><div id="vfDoses"></div><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="VF.doses.push({Vaccine:'',DoseNo:''});drawVfDoses()">➕ เพิ่มวัคซีน</button></div>
     <div class="vf-sec" id="vfExtra"></div>
@@ -2083,7 +2085,7 @@ async function previewNut(){
   if(!w&&!l){ el.innerHTML=''; VF.nut=null; return; }
   try{ const n=await api('apiPreviewNutrition',{ChildID:VF.childId,VisitDate:VF.date,Weight:w,Length:l,MeasureMode:VF.mode});
     VF.nut=n; const cur=($('vfNutWH')||{}).value||'';
-    el.innerHTML=`<div class="result-box info" style="font-weight:400"><div class="zline">${n.NutWA?'<span>น้ำหนัก/อายุ '+nutChip(n.NutWA)+' <small>z '+z(n.WAZ)+'</small></span>':''}${n.NutHA?'<span>ส่วนสูง/อายุ '+nutChip(n.NutHA)+' <small>z '+z(n.HAZ)+'</small></span>':''}${n.NutWHAuto?'<span>น้ำหนัก/ส่วนสูง '+nutChip(n.NutWHAuto)+' <small>z '+z(n.WHZ)+'</small></span>':''}</div>${n.note?`<div class="small" style="margin-top:4px">⚠️ ${esc(n.note)}</div>`:''}</div>
+    el.innerHTML=`<div class="result-box info" style="font-weight:400"><div class="zline">${n.NutWA?'<span>น้ำหนัก/อายุ '+nutChip(n.NutWA)+' <small>z '+z(n.WAZ)+'</small></span>':''}${n.NutHA?'<span>ส่วนสูง/อายุ '+nutChip(n.NutHA)+' <small>z '+z(n.HAZ)+'</small></span>':''}${n.NutWHAuto?'<span>น้ำหนัก/ส่วนสูง '+nutChip(n.NutWHAuto)+' <small>z '+z(n.WHZ)+'</small></span>':''}</div>${n.note?`<div class="small" style="margin-top:4px">⚠ ${esc(n.note)}</div>`:''}</div>
       ${n.NutWHAuto?field('ผลน้ำหนักตามส่วนสูง (บันทึก)',`<select class="phc-select" id="vfNutWH">${opt('','ตามที่คำนวณ: '+n.NutWHAuto,!cur)}${(S.fixed.whList||[]).map(x=>opt(x,'แก้เป็น: '+x,x===cur)).join('')}</select>`,'','','ระบบคำนวณจากเกณฑ์ WHO — แก้ได้ถ้าแปลผลจากกราฟต่างไป'):''}`;
   }catch(e){ el.innerHTML=`<div class="small bad-t">${esc(e.message)}</div>`; }
 }
@@ -2213,7 +2215,7 @@ function weekMove(n){ S.weekOf=n===0?todayKey():addDays(S.week.from,n*7); render
 function apptAheadHtml(W){
   const badAll=W.badDays||[], bad=S.badAll?badAll:badAll.slice(0,3), next=W.nextDays||[]; if(!badAll.length&&!next.length) return '';
   const jump=k=>`S.weekOf='${k}';renderAppts()`;
-  return `<div class="appt-ahead">${bad.length?`<div class="grid" style="gap:8px">${bad.map(b=>`<div class="alert-row d"><b>⚠️ ${esc(dayLabel(b.key))} นัด ${b.count} ราย</b><span>${esc(b.reason)}</span><button class="phc-btn phc-btn--secondary phc-btn--sm go" onclick="${jump(b.key)}">ดูวันนั้น</button></div>`).join('')}${badAll.length>3?`<button class="phc-btn phc-btn--ghost phc-btn--sm" style="justify-self:start" onclick="S.badAll=!S.badAll;drawAppts()">${S.badAll?'แสดง 3 วันแรก':'ดูวันที่ต้องตรวจนัดทั้งหมด '+badAll.length+' วัน'}</button>`:''}</div>`:''}
+  return `<div class="appt-ahead">${bad.length?`<div class="grid" style="gap:8px">${bad.map(b=>`<div class="alert-row d"><b>⚠ ${esc(dayLabel(b.key))} นัด ${b.count} ราย</b><span>${esc(b.reason)}</span><button class="phc-btn phc-btn--secondary phc-btn--sm go" onclick="${jump(b.key)}">ดูวันนั้น</button></div>`).join('')}${badAll.length>3?`<button class="phc-btn phc-btn--ghost phc-btn--sm" style="justify-self:start" onclick="S.badAll=!S.badAll;drawAppts()">${S.badAll?'แสดง 3 วันแรก':'ดูวันที่ต้องตรวจนัดทั้งหมด '+badAll.length+' วัน'}</button>`:''}</div>`:''}
     ${next.length?`<div class="appt-next"><b>วันคลินิกถัดไป</b>${next.map(x=>`<button type="button" onclick="${jump(x.key)}"><b>${esc(dayLabel(x.key))}</b><span class="${x.holiday||x.count>=x.capacity?'full':''}">${x.holiday?'วันหยุด: '+esc(x.holiday):'นัดแล้ว '+x.count+' / '+x.capacity}</span></button>`).join('')}</div>`:''}</div>`;
 }
 function drawAppts(){
@@ -2223,7 +2225,7 @@ function drawAppts(){
   $('content').innerHTML=`<div class="page-head"><div><h2>นัดหมาย</h2><p>${esc(thDate(W.from))} – ${esc(thDate(W.to))} · ${total} นัด · วันละไม่เกิน ${W.capacity} ราย (ยกเว้นวันที่กำหนดเฉพาะ)</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="weekMove(-1)">‹ สัปดาห์ก่อน</button><button class="phc-btn phc-btn--ghost" onclick="weekMove(0)">สัปดาห์นี้</button><button class="phc-btn phc-btn--secondary" onclick="weekMove(1)">สัปดาห์ถัดไป ›</button><div class="date-box">${dateField('wkPick',S.weekOf)}</div></div></div>
   ${apptAheadHtml(W)}
   ${show.map(d=>{ const vk=Object.keys(d.vaccines), past=d.key<W.today, came=d.rows.filter(r=>r.State==='ATTENDED').length;
-    return `<div class="day-card ${d.holiday?'hol':''}"><div class="day-head"><h3>${esc(dayLabel(d.key))}${d.key===W.today?' · วันนี้':''}</h3>${d.holiday?chip('วันหยุด: '+d.holiday,'danger'):''}${!d.clinicDay?chip('ไม่ใช่วันคลินิก','warning'):''}${d.capNote?chip('รับ '+d.capacity+' ราย: '+d.capNote,'warning'):''}<div class="cap">${prog(d.count,d.capacity)}<span>${d.count}/${d.capacity}</span></div>${past||d.key===W.today?`<span class="small muted">มาแล้ว ${came}</span>`:''}<div class="acts">${d.rows.length?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="printDay('${d.key}')">🖨️ พิมพ์รายชื่อ</button>`:''}${d.rows.length&&d.key>=W.today&&can('add')&&S.line&&S.line.linkReady?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="lineInviteDay('${d.key}')">📱 ใบ QR LINE</button>`:''}</div></div>
+    return `<div class="day-card ${d.holiday?'hol':''}"><div class="day-head"><h3>${esc(dayLabel(d.key))}${d.key===W.today?' · วันนี้':''}</h3>${d.holiday?chip('วันหยุด: '+d.holiday,'danger'):''}${!d.clinicDay?chip('ไม่ใช่วันคลินิก','warning'):''}${d.capNote?chip('รับ '+d.capacity+' ราย: '+d.capNote,'warning'):''}<div class="cap">${prog(d.count,d.capacity)}<span>${d.count}/${d.capacity}</span></div>${past||d.key===W.today?`<span class="small muted">มาแล้ว ${came}</span>`:''}<div class="acts">${d.rows.length?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="printDay('${d.key}')">🖨 พิมพ์รายชื่อ</button>`:''}${d.rows.length&&d.key>=W.today&&can('add')&&S.line&&S.line.linkReady?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="lineInviteDay('${d.key}')">📱 ใบ QR LINE</button>`:''}</div></div>
       ${vk.length?`<div class="prep"><span class="small b">เตรียมวัคซีน:</span>${vk.map(k=>`<span class="chip">${esc(k)} × ${d.vaccines[k]}</span>`).join('')}</div>`:''}
       ${d.rows.length?`<div class="table-wrap" style="border:0;border-radius:0"><table class="t rt"><thead><tr><th>เด็ก</th><th>นัดเพื่อ</th><th>เบอร์โทร</th><th>สถานะ</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr><td class="click" onclick="openChild('${r.ChildID}')">${kidCell(r.child)}</td><td>${esc(r.TypesTH)}${r.PlannedLabel?`<small>${esc(r.PlannedLabel)}</small>`:''}${r.Note?`<small>${esc(r.Note)}</small>`:''}${dayIssue(r)}</td><td>${telLink(r.child.Phone)}</td><td>${apptChip(r)}${respChip(r)}</td><td><div class="row-acts">${apptActs(r,'week')}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีนัด</div>'}</div>`; }).join('')||'<div class="card empty">สัปดาห์นี้ไม่มีวันคลินิก</div>'}`;
   $('wkPick').addEventListener('change',()=>{ const k=dateVal('wkPick'); if(k){ S.weekOf=k; renderAppts(); } });
@@ -2238,7 +2240,7 @@ function printDay(k){
 /* =====================================================================
  * ต้องติดตาม
  * ===================================================================== */
-const FOLLOW_TABS=[['missed','📵 ผิดนัด'],['vaccine','💉 วัคซีนค้าง (ไม่มีนัด)'],['anemia','🩸 ซีด รอเจาะซ้ำ'],['development','🧩 พัฒนาการ'],['nutrition','⚖️ โภชนาการ']];
+const FOLLOW_TABS=[['missed','📵 ผิดนัด'],['vaccine','💉 วัคซีนค้าง (ไม่มีนัด)'],['anemia','🩸 ซีด รอเจาะซ้ำ'],['development','🧩 พัฒนาการ'],['nutrition','⚖ โภชนาการ']];
 async function renderFollow(){
   if(!S.follow){ loading(); try{ S.follow=await api('apiFollow'); }catch(e){ errBox(e); return; } }
   if(S.page!=='follow') return;
@@ -2250,7 +2252,7 @@ async function renderFollow(){
   if(t==='anemia') body=F.anemia.map(a=>row(a.child,`<b>ซีด ช่วงที่ ${a.Round} · เจาะ ${esc(shortDate(a.TestDate))}</b><small>${a.Hct!==''?'Hct '+esc(a.Hct):''} ${a.Hb!==''?'Hb '+esc(a.Hb):''} · ครบเจาะซ้ำ ${esc(shortDate(a.RetestDue))}${a.RetestDue<today?' (เลยกำหนด)':''}</small>`,can('add')?`<button class="phc-btn phc-btn--sm" onclick="anemiaForm('retest','${a.AnemiaID}')">บันทึกเจาะซ้ำ</button>`:'')).join('');
   if(t==='development') body=F.development.map(d=>row(d.child,`<b>ช่วง ${d.AgePoint} เดือน · ${esc(d.StateTH)}</b><small>ประเมิน ${esc(shortDate(d.AssessDate))}${d.State==='WAIT_REASSESS'?' · ครบประเมินซ้ำ '+esc(shortDate(d.ReassessDue))+(d.Overdue?' (เลยกำหนด)':''):' · ประเมินซ้ำ '+esc(shortDate(d.ReassessDate))}</small>`,can('add')?(d.State==='WAIT_REASSESS'?`<button class="phc-btn phc-btn--sm" onclick="devForm('reassess','${d.DevID}')">ประเมินซ้ำ</button>`:`<button class="phc-btn phc-btn--sm" onclick="referForm('${d.DevID}')">บันทึกส่งต่อ</button>`):'')).join('');
   if(t==='nutrition') body=F.nutrition.map(n=>row(n.child,`<b>${esc(n.FoundResult)} · พบ ${esc(shortDate(n.FoundDate))}</b><small>ครบติดตาม ${esc(shortDate(n.DueDate))}${n.Overdue?' (เลยกำหนด)':(n.Due?' (ใกล้ครบ)':'')} · ให้ความรู้ ${n.EduDate?esc(shortDate(n.EduDate)):'-'} · นมผง ${n.MilkDate?esc(shortDate(n.MilkDate)):'-'}</small>`,can('add')?`<button class="phc-btn phc-btn--sm" onclick="nutForm('${n.FollowID}')">บันทึกติดตาม</button>`:'')).join('');
-  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>เด็กที่อยู่ในทะเบียน · แตะชื่อเพื่อเปิดแฟ้ม</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨️ พิมพ์รายการนี้</button><button class="phc-btn phc-btn--ghost" onclick="S.follow=null;renderFollow()">↻ โหลดใหม่</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>เด็กที่อยู่ในทะเบียน · แตะชื่อเพื่อเปิดแฟ้ม</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨 พิมพ์รายการนี้</button><button class="phc-btn phc-btn--ghost" onclick="S.follow=null;renderFollow()">↻ โหลดใหม่</button></div></div>
     <div class="tabs">${FOLLOW_TABS.map(x=>`<button class="tab ${t===x[0]?'on':''}" onclick="S.followTab='${x[0]}';renderFollow()">${x[1]} <span class="n">(${F.counts[x[0]]||0})</span></button>`).join('')}</div>
     ${body?`<div class="table-wrap"><table class="t rt"><thead><tr><th>เด็ก</th><th>รายละเอียด</th><th>เบอร์โทร</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`:'<div class="card empty">✅ ไม่มีรายการ</div>'}`;
 }
@@ -2289,7 +2291,7 @@ async function runReport(){
 function repVal(r){ if(r.value===null||r.value===undefined) return ''; return r.pct?Number(r.value).toFixed(1):String(r.value); }
 function drawReport(){
   const R=S.report; if(!R||!$('repBody')) return;
-  $('repActs').innerHTML=`${isAdm()?`<button class="phc-btn phc-btn--ghost" onclick="tplFromReport(${Number(R.template&&R.template.year)||0})">✏️ แก้แบบฟอร์ม</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์</button><button class="phc-btn phc-btn--ghost" onclick="csvReport()">⬇️ CSV</button>`;
+  $('repActs').innerHTML=`${isAdm()?`<button class="phc-btn phc-btn--ghost" onclick="tplFromReport(${Number(R.template&&R.template.year)||0})">✏ แก้แบบฟอร์ม</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์</button><button class="phc-btn phc-btn--ghost" onclick="csvReport()">⬇ CSV</button>`;
   const TP=R.template||{};
   const sec=s=>{
     let extra='';
@@ -2301,7 +2303,7 @@ function drawReport(){
   $('repBody').innerHTML=`<p class="muted small">ช่วงรายงาน ${esc(thDate(R.from,true))} – ${esc(thDate(R.to,true))} · คำนวณ ${esc(thDateTime(R.generatedAt))} · แบบฟอร์มปีงบ ${esc(TP.year||'-')}${TP.builtin?' (ค่าตั้งต้นของระบบ)':''}</p>${TP.fallback?`<div class="alert-row w" style="margin-bottom:12px"><b>ยังไม่มีแบบฟอร์มปีงบ ${esc(TP.requested)}</b><span>ใช้แบบฟอร์มปีงบ ${esc(TP.year)} แทน${isAdm()?' · สร้างแบบฟอร์มปีใหม่ได้ที่ “แก้แบบฟอร์ม”':''}</span></div>`:''}${R.sections.map(sec).join('')}
     <div class="card"><h3>ตรวจสอบความถูกต้องของข้อมูล</h3>${R.checks.map(c=>`<div class="alert-row ${c.value?'d':'s'}" style="margin-bottom:6px"><b>${c.value}</b><span>${esc(c.label)}</span></div>`).join('')}</div>`;
 }
-function manualCell(r){ const v=r.value===null||r.value===undefined?'<span class="muted small">ยังไม่กรอก</span>':esc(repVal(r)); return v+(can('edit')?` <button class="phc-btn phc-btn--edit phc-btn--sm" onclick="manualForm('${esc(r.itemId)}')">✏️</button>`:''); }
+function manualCell(r){ const v=r.value===null||r.value===undefined?'<span class="muted small">ยังไม่กรอก</span>':esc(repVal(r)); return v+(can('edit')?` <button class="phc-btn phc-btn--edit phc-btn--sm" onclick="manualForm('${esc(r.itemId)}')">✏</button>`:''); }
 function manualForm(id){
   const R=S.report; let r=null; R.sections.forEach(s=>s.rows.forEach(x=>{ if(x.itemId===id) r=x; }));
   if(!r) return;
@@ -2579,7 +2581,7 @@ function tplFormHtml(D){
     if((P.op||'pct')!=='sum') h+=field((P.op==='diff'?'ตัวลบ':'ตัวหาร')+' (รวมกัน)',box('tfB',P.b),'full',1);
   }
   if(K==='TABLE') h+=field('ตาราง',tfSel('tfTable',S.tpl.tables,D.Metric),'full',1,'แสดงต่อท้ายหมวดที่รายการนี้อยู่');
-  if(K==='MANUAL') h+='<p class="muted small full" style="margin:0">ตัวเลขกรอกในหน้ารายงาน (ปุ่ม ✏️ ที่ข้อนี้) แยกตามช่วงรายงาน · ผู้ที่มีสิทธิ์แก้ไขกรอกได้</p>';
+  if(K==='MANUAL') h+='<p class="muted small full" style="margin:0">ตัวเลขกรอกในหน้ารายงาน (ปุ่ม ✏ ที่ข้อนี้) แยกตามช่วงรายงาน · ผู้ที่มีสิทธิ์แก้ไขกรอกได้</p>';
   if(TPL_VAL[K]) h+=field('วิธีนับ / หมายเหตุ',`<textarea class="phc-input" id="tfNote" rows="2">${esc(D.Note||'')}</textarea>`,'full','',(K==='FORMULA'?'{a} = ผลรวมตัวตั้ง · {b} = ผลรวมตัวหาร · ':K==='METRIC'?'ใส่ผลอื่นของตัวนับได้ เช่น {den} {times} · ':'')+'ค่าตั้ง เช่น {HCT_CUTOFF}'+(K==='FORMULA'?` · <a href="#" onclick="tplAutoNote();return false">ใส่วิธีนับอัตโนมัติ</a>`:''));
   return h+'</div>';
 }
@@ -2697,11 +2699,11 @@ function drawLine(){
   else if(!M.sendReady) h+=`<div class="alert-row w" style="margin-bottom:12px">เชื่อม LINE ได้แล้ว แต่ยังไม่เปิดส่งข้อความ (WBC_LINE_ENABLED)</div>`;
   h+=`<div class="card line-card" style="margin-bottom:14px"><h3 style="margin-top:0">LINE ของฉัน (${esc(me.FullName||S.user.fullName)})</h3>`+(me.LineLinked
     ?`<div class="alert-row s">✅ เชื่อมแล้วกับ LINE <b>${esc(me.LineName)}</b>${me.LineLinkedAt?' · เมื่อ '+esc(thDateTime(me.LineLinkedAt)):''}</div>
-      <p class="small">${me.Active===false?'⏸️ ผู้ดูแลระบบปิดการรับรายงานของคุณไว้':'รับรายงาน PDF: วันจันทร์ (ผู้ปกครองตอบนัด + ติดตามผิดนัด) · วันศุกร์ (ผิดนัดประจำสัปดาห์)'} · ${me.Email?'เปิดไฟล์ด้วยอีเมล Google <b>'+esc(me.Email)+'</b>':'<span class="bad-t">ยังไม่มีอีเมล Google ในระบบ — แจ้งผู้ดูแลระบบ (ต้องใช้เปิดไฟล์ PDF)</span>'}</p>
+      <p class="small">${me.Active===false?'⏸ ผู้ดูแลระบบปิดการรับรายงานของคุณไว้':'รับรายงาน PDF: วันจันทร์ (ผู้ปกครองตอบนัด + ติดตามผิดนัด) · วันศุกร์ (ผิดนัดประจำสัปดาห์)'} · ${me.Email?'เปิดไฟล์ด้วยอีเมล Google <b>'+esc(me.Email)+'</b>':'<span class="bad-t">ยังไม่มีอีเมล Google ในระบบ — แจ้งผู้ดูแลระบบ (ต้องใช้เปิดไฟล์ PDF)</span>'}</p>
       <div class="actions"><a class="phc-btn phc-btn--secondary" target="_blank" rel="noopener" href="${esc(M.addFriendUrl)}">เพิ่มเพื่อน ${esc(M.oaName)}</a><button class="phc-btn phc-btn--secondary" onclick="lineStaffQr('')">🔄 เชื่อมกับ LINE อื่น</button><button class="phc-btn phc-btn--danger-soft" onclick="lineUnlink('')">ยกเลิกการเชื่อม</button></div>`
     :`<p>เชื่อม LINE เพื่อรับรายงาน PDF ทุกวันจันทร์และวันศุกร์ ${esc(M.times.staff)} น. ${me.Email?'':'<span class="bad-t">· ยังไม่มีอีเมล Google ในระบบ (แจ้งผู้ดูแลระบบ)</span>'}</p>${M.linkReady?`<div class="actions"><button class="phc-btn" onclick="lineStaffQr('')">💬 เชื่อม LINE</button></div>`:''}`)+`</div>`;
   if(M.linkReady&&can('add')) h+=`<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">LINE ผู้ปกครอง</h3><p class="small" style="margin-top:0">ผู้ปกครองเชื่อม LINE ได้ 2 ทาง: <b>ใบ QR</b> (หน้านัดหมาย → "📱 ใบ QR LINE" ของแต่ละวัน หรือแฟ้มเด็ก → LINE ผู้ปกครอง) · <b>ป้าย QR ตั้งโต๊ะ</b> (ผู้ปกครองกรอก HN + วันเกิดลูก + เบอร์โทร 4 ตัวท้ายเอง)</p>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printPoster(S.lineP.me.selfLinkUrl)">🖨️ พิมพ์ป้าย QR ตั้งโต๊ะ</button><button class="phc-btn phc-btn--ghost" onclick="copyText(S.lineP.me.selfLinkUrl)">📋 คัดลอกลิงก์ป้าย</button></div></div>`;
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printPoster(S.lineP.me.selfLinkUrl)">🖨 พิมพ์ป้าย QR ตั้งโต๊ะ</button><button class="phc-btn phc-btn--ghost" onclick="copyText(S.lineP.me.selfLinkUrl)">📋 คัดลอกลิงก์ป้าย</button></div></div>`;
   if(A){
     const q=A.quota, pct=q&&q.limit?Math.min(100,Math.round(q.used*100/q.limit)):0, low=q&&q.remaining!=null&&q.remaining<=A.reserve;
     h+=`<div class="stat-row"><div><span>สถานะ</span><b>${A.sendReady?'เปิดส่ง':'ปิดส่ง'}</b></div>
@@ -2765,7 +2767,7 @@ async function lineParentQr(){
   try{
     const d=await api('apiLineParentInvite',c.ChildID); S.lpInvite=d;
     $('lpQr').innerHTML=`<div class="alert-row i" style="margin:12px 0">ให้ผู้ปกครองเปิด<b>แอป LINE → สแกน QR</b> แล้วแตะ "ฉันเป็นแม่ / พ่อ" · QR นี้ใช้ได้ ${esc(d.days)} วัน (ถึง ${esc(thDateTime(d.expiresAt))}) · พ่อแม่สแกนใบเดียวกันได้ไม่เกิน ${esc(d.maxUses)} LINE</div>
-      <div class="line-step keep"><div><h4><span class="line-num">1</span>สแกนด้วยแอป LINE</h4><p class="small muted">ระบบชวนเพิ่มเพื่อน ${esc(d.oaName)} ให้เอง → แตะ "ฉันเป็นแม่ / พ่อ" จบ</p><div class="actions"><button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" id="cpPLink">📋 คัดลอกลิงก์</button><button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printSlips({slips:[S.lpInvite],days:S.lpInvite.days,maxUses:S.lpInvite.maxUses,oaName:S.lpInvite.oaName})">🖨️ พิมพ์ใบ QR</button></div></div><div class="qr" id="qrPLink"></div></div>
+      <div class="line-step keep"><div><h4><span class="line-num">1</span>สแกนด้วยแอป LINE</h4><p class="small muted">ระบบชวนเพิ่มเพื่อน ${esc(d.oaName)} ให้เอง → แตะ "ฉันเป็นแม่ / พ่อ" จบ</p><div class="actions"><button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" id="cpPLink">📋 คัดลอกลิงก์</button><button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printSlips({slips:[S.lpInvite],days:S.lpInvite.days,maxUses:S.lpInvite.maxUses,oaName:S.lpInvite.oaName})">🖨 พิมพ์ใบ QR</button></div></div><div class="qr" id="qrPLink"></div></div>
       <div class="actions"><button class="phc-btn" onclick="lineParentCheck()">✓ ผู้ปกครองเชื่อมแล้ว ตรวจสถานะ</button></div>`;
     $('cpPLink').onclick=()=>copyText(d.url);
     drawQr('qrPLink',d.url);
@@ -2778,7 +2780,7 @@ function lineInviteDay(k){
   openModal('ใบ QR LINE ผู้ปกครอง — '+dayLabel(k),`<p style="margin-top:0">พิมพ์ใบ QR ของเด็กทุกคนที่มีนัดวันนี้ (${n} นัด) แจกตอนลงทะเบียน ผู้ปกครองสแกนระหว่างนั่งรอได้เลย</p>
     <label class="cb-row"><label><input type="checkbox" id="ivNew" checked> เฉพาะเด็กที่ยังไม่มี LINE ผู้ปกครอง</label></label>
     <p class="small muted">ใบละ 1 เด็ก · A4 ได้ 8 ใบ (ตัดตามเส้นประ) · ใช้ได้ 7 วัน · พ่อแม่สแกนใบเดียวกันได้ไม่เกิน 4 LINE</p>`,
-    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="ivB" onclick="lineInviteDayGo('${k}')">🖨️ สร้างและพิมพ์</button>`);
+    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="ivB" onclick="lineInviteDayGo('${k}')">🖨 สร้างและพิมพ์</button>`);
 }
 async function lineInviteDayGo(k){
   const b=$('ivB'); setBusy(b,true);
@@ -2843,8 +2845,9 @@ function printChild(){
       <div class="phc-p-section"><h2>การมารับบริการ (ล่าสุด 20 ครั้ง)</h2><table class="phc-p-table"><thead><tr><th>วันที่</th><th>อายุ</th><th>น้ำหนัก</th><th>ยาว/สูง</th><th>โภชนาการ</th><th>วัคซีน</th></tr></thead><tbody>${vis||'<tr><td colspan="6">-</td></tr>'}</tbody></table></div>` });
 }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="wbc"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 if (typeof window.returnToGateway === 'function' || 'wbc' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };

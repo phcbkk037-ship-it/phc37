@@ -14,7 +14,10 @@
 :root{--g:#15703A;--g2:#3DA852;--gl:#EAF6EC;--bg:#F4F6F4;--line:#DCE7DF;--ink:#1F3326;--mute:#5B6B60;--warn:#B45309;--warnbg:#FFF4E0;--red:#B42318;--redbg:#FDECEA;--blue:#1D4F91;--bluebg:#E8F1FB}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;font-size:15px}
+/* ไอคอนเส้นชุดเดียวกับทุกระบบ (phcline.woff2 · เส้นจาก Lucide · ISC License) */
+@font-face{font-family:'PHCI';src:url(phcline.woff2) format('woff2');font-display:block;unicode-range:U+2139,U+21A9,U+21AA,U+21BA,U+21BB,U+2315,U+2316,U+23F0,U+23F1,U+23F3,U+23F8,U+25A3,U+25A6,U+25B6,U+25CE,U+260E,U+2611,U+2630,U+2696,U+2699,U+26A0,U+26A1,U+26D4,U+2705,U+270B,U+270D,U+270E,U+270F,U+2713,U+2714,U+2715,U+2716,U+2717,U+2728,U+2753,U+2764,U+2795,U+2796,U+27A1,U+2B06,U+2B07,U+2B50,U+FE0E,U+FE0F,U+1F194,U+1F198,U+1F310,U+1F31F,U+1F331,U+1F37C,U+1F382,U+1F389,U+1F3A8,U+1F3AF,U+1F3D8,U+1F3DA,U+1F3E0,U+1F3E2,U+1F3E5,U+1F3EB,U+1F43E,U+1F440,U+1F441,U+1F44B,U+1F454,U+1F464,U+1F465,U+1F466,U+1F467,U+1F468,U+1F469,U+1F46A,U+1F474,U+1F475,U+1F476,U+1F489,U+1F48A,U+1F491,U+1F493,U+1F4A1,U+1F4A7,U+1F4AA,U+1F4AC,U+1F4BE,U+1F4C1,U+1F4C3,U+1F4C4,U+1F4C5,U+1F4C8,U+1F4CA,U+1F4CB,U+1F4CC,U+1F4CD,U+1F4CE,U+1F4CF,U+1F4D1,U+1F4D2,U+1F4DA,U+1F4DC,U+1F4DD,U+1F4DE,U+1F4E3,U+1F4E4,U+1F4E5,U+1F4E6,U+1F4E7,U+1F4E8,U+1F4EC,U+1F4ED,U+1F4F1,U+1F4F2,U+1F4F5,U+1F4F6,U+1F4F7,U+1F500,U+1F501,U+1F504,U+1F50D,U+1F50E,U+1F510,U+1F511,U+1F512,U+1F513,U+1F514,U+1F517,U+1F522,U+1F527,U+1F552,U+1F558,U+1F5A5,U+1F5A8,U+1F5BC,U+1F5C2,U+1F5C3,U+1F5C4,U+1F5D1,U+1F5D3,U+1F5FA,U+1F648,U+1F64B,U+1F680,U+1F6A6,U+1F6A8,U+1F6A9,U+1F6AA,U+1F6AB,U+1F6AD,U+1F6B6,U+1F6D1,U+1F6E0,U+1F6E1,U+1F7E5,U+1F91D,U+1F930,U+1F99F,U+1F9A0,U+1F9B4,U+1F9B6,U+1F9B7,U+1F9BD,U+1F9E0,U+1F9E9,U+1F9EA,U+1F9EE,U+1F9F9,U+1F9FA,U+1F9FE,U+1FA72,U+1FA78,U+1FA79,U+1FA7A,U+1FAAA}
+.phi,.phi svg{display:block;width:100%;height:100%}.phi svg{overflow:visible}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'PHCI','Sarabun','Noto Sans Thai',system-ui,sans-serif;font-size:15px}
 button,input,select,textarea{font-family:inherit;font-size:inherit}
 .app{display:flex;min-height:100%}
 .side{width:236px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;position:sticky;top:0;height:100vh}
@@ -210,6 +213,7 @@ body{background:#F3FBEF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .nav .ic{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:16px;background:#EEF3EF}
 .nav button[data-v=inbox] .ic{background:#FFE8EC}.nav button[data-v=mine] .ic{background:#E8F0FC}.nav button[data-v=create] .ic{background:#EAF6EC}
 .nav button[data-v=shared] .ic{background:#FFF4E5}.nav button[data-v=all] .ic{background:#E6F6F8}.nav button[data-v=person] .ic{background:#F1E8FC}
+.has-pic .ic.pic,#bsheet button .ic.pic{background:none!important;border-radius:0}#bsheet button .ic.pic .phi,#bsheet button .ic.pic svg{width:36px!important;height:36px!important}
 .nav button[data-v=me] .ic{background:#FFF8D6}.nav button[data-v=reviewers] .ic{background:#FDECEA}
 .buddy{display:flex;gap:8px;align-items:center;background:var(--gl);border-radius:16px;padding:10px;margin:10px 4px 8px;font-size:12.5px;line-height:1.4}
 .buddy .m{width:46px;height:50px;flex:none}.buddy .m svg{width:100%;height:100%}
@@ -535,6 +539,42 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
 .othl{margin:6px 0 0;padding-left:18px;font-size:14px}.othl li{margin:2px 0}
 .alc .ph{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFF7ED;border-radius:10px;padding:6px 10px;margin-top:6px}
 .alc .ph a{font-weight:800;font-size:17px;color:#9A3412;text-decoration:none}
+
+/* ---------- 2.83.0 มือถือ: ใช้โครงเดียวกับทุกระบบ (มาตรฐาน 1.3) · แถบบนของ PHC37 · เมนูล่างเขียวเข้ม ไอคอนเส้น · ตัวหนังสือไม่ต่ำกว่า 14px · ปุ่มสูง 44px ขึ้นไป ---------- */
+@media screen and (max-width:860px){
+  body #main .kpi span,body #main .kpi small,body #main .tb th,body #main .st,body #main .ib .meta,body #main .sec .sub,body #main .f label,body #main .hint,body #main .note,body #main .masc span,body #main .thm span,body #main .thm small,body #main .tag,body #main .qi-h b,body #main .dirty,body #main .qs .meta,body #main .hb .n,body #main .tb td[data-l]:before,body #main .buddy,body #main .svc .aud,body #main .svc .sub,body #main .svc .cnt,body #main .svc .sc small,body #main .donut .dl span,body #main .nums .lv,body #main .nums .who2,body #main .drow .n,body #main .warnp,body #main .qs h3 small,body #main .tb1,body #main .tb1 b,body #main .edtop p,body #main .edtop .stp,body #main .dmark,body #main .edprev-h,body #main .chc button .t small,body #main .qc-h small,body #main .qc .num,body #main .kb,body #main .qc .styles .lb,body #main .rv .t small,body #main .rv .t em,body #main .edfoot .mid,body #main .eds .l,body #main .ibc .band .own,body #main .ibc .due,body #main .pc small,body #main .prh .nm small,body #main .prh .n,body #main .prh .cm,body #main .pc b,body #main .meq .cmp>b::before,body #main .meq .cmp>span.hint::before,body #main .nums .av span,body #main .lvw small,body #main .fold,body #main .scw .tgs,body #main .sck span,body #main .scr em,body #main .scg,body #main .dst span,body #main .nmr span,body #main .ctc small,body #main .ctrow small,body #main .rmfl,body #main .rmsum h3 small,body #main .rmt th,body #main .oflag,body #main .gsel{font-size:14.5px}
+  body #main .kpi .ki{font-size:19px}body #main .eds,body #main .thd-v,body #main .thd-b,body #main .fchip,body #main .chip,body #main .flt button,body #main .search,body #main input[type=search],body #main .tabs button,body #main .ptabs button{min-height:44px}
+  body #main .btn,body #main .btn.sm,body #main .sel,body #main .inp{min-height:46px}
+  #bnav{background:#0D3B36;border-top:0;height:calc(66px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+  #bnav button{font-size:14px;color:#D3EDE6;gap:3px;min-width:0;padding:0}#bnav button .e{filter:none;opacity:1;height:23px;display:block}#bnav button .e svg{width:23px;height:23px;display:block}
+  #bnav button.on{color:#FFD9C7}
+  #bnav button.plus{font-size:0}#bnav button.plus .e,body.ansview #bnav button.plus .e{width:50px;height:50px;margin:0;border-radius:50%;background:#FF8A6B;color:#0D3B36;display:grid;place-items:center;box-shadow:none}#bnav button.plus.on .e{background:#FFD9C7}#bnav button.plus .e svg{width:26px;height:26px}
+  #bnav button .bd{background:#FF8A6B;color:#0D3B36;font-size:14px;line-height:19px;top:2px}
+  body #bsheet.open{bottom:calc(66px + env(safe-area-inset-bottom,0px))}#bsheet .pn{background:#FFF8EF;border-radius:26px 26px 0 0;padding-bottom:14px;max-height:calc(100% - 20px);overflow:hidden auto;box-sizing:border-box}#bsheet button{min-height:58px;font-size:17px;font-weight:600;border-top:1px solid #EADFD2}#bsheet button .ic{background:#DDF1E6;color:#0D3B36;border-radius:13px;width:42px;height:42px}#bsheet button .ic svg{width:23px;height:23px}
+}
+/* ---------- 2.83.0 (มาตรฐาน 1.4) โครงนิ่ง: แถบบน · แถบหัวข้อ/ขั้นที่ (#msub) · เนื้อหา (#main เลื่อนที่เดียว) · ปุ่มของหน้า (#mfoot) · เมนูล่าง ---------- */
+#msub,#mfoot{display:none}
+@media screen and (max-width:860px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;margin:0}
+  body .app,body.ansview .app{position:static;flex:1;min-height:0;display:flex;flex-direction:column}
+  body #main,body.ansview #main{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 12px 20px;position:relative}
+  body.ansview #main{padding:0;overflow:hidden}
+  body #bnav{position:relative;left:auto;right:auto;bottom:auto;flex:none}
+  #msub:not(:empty){flex:none;display:flex;align-items:center;height:54px;padding:0 0 8px;background:#0D3B36;overflow:hidden}
+  #msub>*{flex:1;min-width:0;display:flex;gap:8px;margin:0;padding:0 14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#msub>*::-webkit-scrollbar{display:none}
+  body #msub :is(.ptabs,.edsteps) button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+  body #msub :is(.ptabs,.edsteps) button.on{background:#FFD9C7;color:#0D3B36;font-weight:700}#msub .ptabs .i{display:none}
+  body #msub .eds{padding:0 12px 0 7px}body #msub .eds .l{font-size:16px}#msub .eds:not(.on){padding:0 7px}#msub .eds .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff;font-size:15px;font-weight:700}#msub .eds.on .n{background:#0D3B36;color:#fff}#msub .eds.done .n{background:#BFE8D6;color:#0D3B36}
+  #mfoot:not(:empty){flex:none;display:flex;align-items:center;height:70px;padding:0 14px;background:#fff;border-top:1px solid #E6DACF;box-sizing:border-box}
+  body #mfoot .edfoot{position:static;flex:1;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:8px}#mfoot .edfoot .mid{flex:none;font-size:15px;color:#4A403B}
+  body #mfoot .btn{min-height:52px;border-radius:16px;font-size:17px;font-weight:700;padding:0 14px;white-space:nowrap;border:1.5px solid #D9CCC2;background:#fff;color:#1F1815}body #mfoot .btn.pri{flex:1;min-width:0;background:#0D3B36;border-color:#0D3B36;color:#fff;overflow:hidden;text-overflow:ellipsis}body #mfoot .btn:disabled{opacity:1;background:#EFE9E3;color:#8A7F77;border-color:#EFE9E3}
+  .edtop .edsavebtn{display:none}
+  #toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  body #main :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),#modal :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16.5px}
+  .mk-kbx{padding-bottom:48vh!important}
+  .modal{align-items:flex-end;padding:20px 0 0}.modal .mc{width:100%;max-width:720px;max-height:100%;border-radius:24px 24px 0 0;box-sizing:border-box}
+}
 </style>
 </head>
 <body>
@@ -554,7 +594,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       <button type="button" data-v="all" id="nav-all" hidden><span class="ic" aria-hidden="true">🌐</span><span class="lb">ภาพรวมทั้งหมด</span></button>
       <button type="button" data-v="person" id="nav-person" hidden><span class="ic" aria-hidden="true">👥</span><span class="lb">ประเมินรายบุคคล</span> <span class="bd" id="bd-p" hidden></span></button>
       <button type="button" data-v="me" id="nav-me" hidden><span class="ic" aria-hidden="true">⭐</span><span class="lb">ผลประเมินของฉัน</span></button>
-      <button type="button" data-v="reviewers" id="nav-rv" hidden><span class="ic" aria-hidden="true">🛡️</span><span class="lb">ผู้ดูแลผลประเมิน</span></button>
+      <button type="button" data-v="reviewers" id="nav-rv" hidden><span class="ic" aria-hidden="true">🛡</span><span class="lb">ผู้ดูแลผลประเมิน</span></button>
     </nav>
     <div class="side-foot">
       <div class="buddy" id="buddy" hidden><span class="m" id="buddy-m"></span><div id="buddy-t"></div></div>
@@ -562,8 +602,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       <button type="button" class="btn block" id="home">← กลับหน้าหลัก</button>
     </div>
   </aside>
+  <div id="msub"></div>
   <main id="main"></main>
 </div>
+<div id="mfoot"></div>
 <nav id="bnav" aria-label="เมนูแบบสอบถาม"></nav>
 <div id="bsheet"><div class="pn" role="dialog" aria-label="เมนูเพิ่มเติม"><div class="gr"></div><div id="bsheet-l"></div></div></div>
 <div id="modal" class="modal" hidden><div class="mc" id="mc"><button type="button" class="x" id="mx" aria-label="ปิด">✕</button><div id="mbody"></div></div></div>
@@ -659,8 +701,8 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     document.body.classList.remove('ansview'); ST.run = null;
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === base || (base === 'edit' && b.dataset.v === 'create' && !v.split('/')[1])); });
     Array.prototype.forEach.call(document.querySelectorAll('#bnav button[data-v]'), function (b) { b.classList.toggle('on', b.dataset.v === base); });
-    closeSheet();
-    window.scrollTo(0, 0);
+    closeSheet(); topBar();
+    window.scrollTo(0, 0); main.scrollTop = 0;
     var id = v.split('/')[1];
     if (base === 'inbox') return vInbox();
     if (base === 'mine' || base === 'shared' || base === 'all') return vList(base);
@@ -856,7 +898,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       if (r.sets.length > 1) { var ss = el('select', 'sel'); ss.style.width = 'auto'; ss.setAttribute('aria-label', 'ชุดประเมิน'); r.sets.forEach(function (x) { var o = el('option', null, x.title + (x.status === 'open' ? ' (เปิดรับ)' : '')); o.value = x.id; if (x.id === r.set.id) o.selected = true; ss.appendChild(o); }); ss.addEventListener('change', function () { pResult(box, g, ss.value, rk); }); bar.appendChild(ss); }
       bar.appendChild(el('span')).style.flex = '1';
       bar.appendChild(btn('🖥 โหมดนำเสนอ', '', function () { presentP(r, prev, rk); }));
-      bar.appendChild(btn('⬇️ ส่งออก Excel', '', function () { pCsv(r); }));
+      bar.appendChild(btn('⬇ ส่งออก Excel', '', function () { pCsv(r); }));
       box.appendChild(bar);
       box.appendChild(el('p', 'sumper', rangeLabel(rk) + (r.from ? ' · ' + thDate(r.from) + ' – ' + thDate(r.to) : '') + ' · ' + r.set.title));
       var ga = r.groupAvg || {}, ranked = r.rows.filter(function (x) { return x.n && x.avg !== null; });
@@ -1461,7 +1503,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     var dmark = el('span', 'dmark'); sub.appendChild(dmark);
     top.appendChild(el('span', 'sp'));
     var bPrev = btn('👁 ดูตัวอย่าง', 'edprevbtn', function () { preview(S, QS); }); top.appendChild(bPrev);
-    var bSave = btn(DRAFT ? 'บันทึกร่าง' : 'บันทึก', '', function () { save(); }); top.appendChild(bSave);
+    var bSave = btn(DRAFT ? 'บันทึกร่าง' : 'บันทึก', 'edsavebtn', function () { save(); }); top.appendChild(bSave);
     if (PERSON) top.appendChild(btn('← ชุดประเมิน', '', function () { go('person/' + S.owner + '/sets'); }));
 
     if (PERSON) main.appendChild(el('div', 'note info', '👥 ชุดประเมินรายบุคคลของ ' + gLabel(S.owner) + ' — ประชาชนสแกน QR ของเจ้าหน้าที่แต่ละคน · ไม่เก็บข้อมูลส่วนบุคคลของผู้ตอบ'));
@@ -1521,6 +1563,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     }
     function drawFoot() {
       foot.textContent = '';
+      if (MQ.matches) {   // 2.83.0 มือถือ: ปุ่มบันทึกอยู่กับที่ด้านล่างคู่กับปุ่มเปลี่ยนขั้น
+        var last = cur >= STEPS.length - 1, b1 = btn('‹', '', function () { goStep(cur - 1); }), b2 = btn('บันทึก', last ? 'pri' : '', function () { bSave.click(); }); b1.disabled = cur === 0; b1.setAttribute('aria-label', 'ขั้นก่อนหน้า');
+        foot.appendChild(b1); foot.appendChild(el('span', 'mid', (cur + 1) + '/' + STEPS.length)); foot.appendChild(b2); if (!last) foot.appendChild(btn('ถัดไป ›', 'pri', function () { goStep(cur + 1); })); return;
+      }
       var bk = btn('‹ ย้อนกลับ', '', function () { goStep(cur - 1); }); bk.disabled = cur === 0; foot.appendChild(bk);
       foot.appendChild(el('span', 'mid', (window.innerWidth < 860 ? '' : 'ขั้นที่ ') + (cur + 1) + (window.innerWidth < 860 ? '/' : ' จาก ') + STEPS.length));
       if (cur < STEPS.length - 1) foot.appendChild(btn(window.innerWidth < 860 && STEPS[cur + 1][1].length > 16 ? 'ถัดไป: ตรวจและเปิดรับ ›' : 'ถัดไป: ' + STEPS[cur + 1][1] + ' ›', 'pri', function () { goStep(cur + 1); }));
@@ -1890,7 +1936,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     function pVia() {
       var w = el('div', 'grp'); pane.appendChild(w);
       if (S.identity === 'named') { w.appendChild(el('div', 'note info', 'แบบระบุตัวตนต้องตอบในระบบ PHC37 เพื่อให้รู้ว่าใครตอบ')); return; }
-      field(w, 'เจ้าหน้าที่ตอบทางไหน', choice([['qr', '📱', 'QR หรือลิงก์เดียว', 'ทุกคนใช้เหมือนกัน ไม่ต้องเข้าสู่ระบบ'], ['app', '🖥️', 'ตอบในระบบ PHC37', 'ต้องเข้าสู่ระบบ'], ['both', '🔀', 'ใช้ทั้งสองทาง', 'ในระบบ และ QR']].filter(function (x) { return !(wasQr && x[0] === 'app'); }), S.via, function (v) { S.via = v; dirty(); drawPane(); }));
+      field(w, 'เจ้าหน้าที่ตอบทางไหน', choice([['qr', '📱', 'QR หรือลิงก์เดียว', 'ทุกคนใช้เหมือนกัน ไม่ต้องเข้าสู่ระบบ'], ['app', '🖥', 'ตอบในระบบ PHC37', 'ต้องเข้าสู่ระบบ'], ['both', '🔀', 'ใช้ทั้งสองทาง', 'ในระบบ และ QR']].filter(function (x) { return !(wasQr && x[0] === 'app'); }), S.via, function (v) { S.via = v; dirty(); drawPane(); }));
       w.appendChild(el('div', 'note ' + (S.via === 'qr' ? 'ok' : 'warn'), { qr: S.pos ? 'ไม่ต้องเข้าสู่ระบบ ระบบรู้แค่ตำแหน่ง ไม่รู้ชื่อ' : 'ไม่ต้องเข้าสู่ระบบ ระบบไม่รู้ว่าใครตอบ จึงบอกได้แค่จำนวนคนที่ตอบแล้ว', app: 'คนที่ยังไม่ได้เข้าใช้ระบบจะตอบไม่ได้', both: 'คนเดียวกันอาจตอบได้ 2 ครั้ง เพราะ QR ไม่รู้ว่าใครตอบ' }[S.via]));
       if (S.via === 'app') return;
       var c = el('div', 'qrc'); w.appendChild(c);
@@ -2552,9 +2598,9 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       e.target.disabled = true; api('svy.pQr', { group: g, action: 'issueAll' }).then(function (x) { if (!x.ok) { e.target.disabled = false; return toast(x.message, true); } toast('ออก QR แล้ว'); go('person/' + g + '/members'); });
     }));
     bar.appendChild(el('span', 'sp')).style.flex = '1';
-    bar.appendChild(btn('🖨️ บัตรห้อยคอ', '', function () { printCards(g, 'badge'); }));
-    bar.appendChild(btn('🖨️ ป้ายตั้งโต๊ะ', '', function () { printCards(g, 'stand'); }));
-    bar.appendChild(btn('🖨️ A4 12 ใบ/แผ่น', '', function () { printCards(g, 'a4'); }));
+    bar.appendChild(btn('🖨 บัตรห้อยคอ', '', function () { printCards(g, 'badge'); }));
+    bar.appendChild(btn('🖨 ป้ายตั้งโต๊ะ', '', function () { printCards(g, 'stand'); }));
+    bar.appendChild(btn('🖨 A4 12 ใบ/แผ่น', '', function () { printCards(g, 'a4'); }));
     box.appendChild(bar);
     box.appendChild(el('div', 'hint', 'QR ผูกกับเจ้าหน้าที่ + กลุ่มงาน (ไม่ผูกกับชุดคำถาม) — เปลี่ยนชุดคำถามแล้วการ์ดเดิมใช้ต่อได้ · "ออก QR ใหม่" = รหัสเดิมใช้ไม่ได้ทันที (ต้องพิมพ์การ์ดใหม่) · รูปใช้เฉพาะการ์ดที่พิมพ์ ประชาชนไม่เห็นรูป'));
     var c = el('div', 'card'); c.style.marginTop = '10px'; box.appendChild(c);
@@ -2579,7 +2625,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
       ac3.appendChild(btn(m.photo ? 'เปลี่ยนรูป' : 'อัปโหลดรูป', 'sm', function () { pickPhoto(m, r.group.key); }));
       if (m.photo) ac3.appendChild(btn('ลบรูป', 'dan sm', function () { if (!window.confirm('ลบรูปของ ' + m.name + '?')) return; api('svy.pPhoto', { personnel: m.id, photo: '' }).then(function (x) { if (!x.ok) return toast(x.message, true); toast('ลบรูปแล้ว'); go('person/' + r.group.key + '/members'); }); }));
       td3.appendChild(ac3); row.appendChild(td3);
-      var td4 = el('td'); if (m.code) td4.appendChild(btn('🖨️ การ์ด', 'sm', function () { printCards(r.group.key, 'badge', [m.id]); })); row.appendChild(td4);
+      var td4 = el('td'); if (m.code) td4.appendChild(btn('🖨 การ์ด', 'sm', function () { printCards(r.group.key, 'badge', [m.id]); })); row.appendChild(td4);
       tb.appendChild(row);
     });
   }
@@ -2772,6 +2818,32 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   }
 
   // ---------- 1.3.0 มือถือ: เมนูล่าง 5 ปุ่ม + แผ่นเมนูเพิ่มเติม ----------
+  // 2.83.0 ไอคอนเส้นชุดเดียวกับทุกระบบ
+  var LN = { inbox: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4', mine: 'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h6', create: 'M12 5v14M5 12h14', person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6', shared: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.600 13.500l6.800 4M15.400 6.500l-6.800 4', all: 'M4 20V10M10 20V4M16 20v-7M22 20H2', more: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', review: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4' };
+  function ln(k) { var d = LN[k] || LN.review, n = el('span'); n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; return n.firstChild; }
+  // 2.83.0 แถบบนใช้แถบของ PHC37 แบบเดียวกับทุกระบบ (ชื่อหน้า + ปุ่มกลับ) · จอคอมใช้แบบเดิม
+  var MQ = window.matchMedia('(max-width:860px)'), TT = { inbox: 'แบบสอบถามที่รอตอบ', mine: 'แบบสอบถามของกลุ่ม', shared: 'แชร์ถึงฉัน', all: 'ภาพรวมทั้งหมด', create: 'สร้างแบบสอบถาม', edit: 'แก้ไขแบบสอบถาม', person: 'ประเมินรายบุคคล', review: 'ประเมินรายบุคคล', answer: 'ตอบแบบสอบถาม', sum: 'ผลสรุป' };
+  function topBar() {
+    var H = null; try { H = window.parent !== window && window.parent.PHC37; } catch (e) {} if (!H || !H.childBar) return;
+    var v = String(ST.view || 'mine').split('/'), b = v[0], land = b === 'inbox' || b === 'mine', nb = document.querySelector('#nav button[data-v="' + v[0] + '"] .lb');
+    H.childBar(window, MQ.matches ? { title: TT[b] || (nb && nb.textContent) || 'ระบบแบบสอบถามกลาง', back: land ? null : function () { go('mine'); }, backLabel: 'กลับ', right: [] } : null);
+  }
+  if (MQ.addEventListener) MQ.addEventListener('change', topBar);
+  // 2.83.0 มือถือ: แถบขั้นที่/แท็บ → ใต้แถบบน · ปุ่มของหน้า → เหนือเมนูล่าง (ตัวจริงย้ายไป ไม่ทำสำเนา) · จอคอมย้ายกลับที่เดิม
+  var HOSTS = [['.edsteps,.ptabs', $('msub')], ['.edfoot', $('mfoot')]];
+  function hosts(fresh) {
+    HOSTS.forEach(function (h) {
+      var n = MQ.matches ? Array.prototype.filter.call(main.children, function (x) { return x.matches(h[0]); })[0] : null;
+      if (n) { var m = document.createComment('m'); n.replaceWith(m); n._m = m; h[1].textContent = ''; h[1].appendChild(n); var o = n.querySelector('.on'); if (o && o.scrollIntoView) try { n.scrollLeft = Math.max(0, o.offsetLeft - n.offsetLeft - 60); } catch (e) {} }
+      else if (fresh || !MQ.matches) { var k = h[1].firstElementChild; if (k && !MQ.matches && k._m && k._m.isConnected) k._m.replaceWith(k); h[1].textContent = ''; }
+    });
+  }
+  new MutationObserver(function (l) {
+    var add = l.some(function (x) { return Array.prototype.some.call(x.addedNodes, function (n) { return n.nodeType === 1; }); }), rm = l.some(function (x) { return Array.prototype.some.call(x.removedNodes, function (n) { return n.nodeType === 1 && !n.matches('.edsteps,.ptabs,.edfoot'); }); });
+    if (add) hosts(rm && !main.querySelector(':scope>.empty>.big'));
+  }).observe(main, { childList: true });
+  if (MQ.addEventListener) MQ.addEventListener('change', function () { hosts(false); });
+  document.documentElement.classList.toggle('mk-still', MQ.matches); if (MQ.addEventListener) MQ.addEventListener('change', function () { document.documentElement.classList.toggle('mk-still', MQ.matches); });
   function closeSheet() { var sh = $('bsheet'); if (sh) sh.classList.remove('open'); }
   function buildBnav() {
     var bn = $('bnav'); if (!bn) return; bn.textContent = '';
@@ -2781,7 +2853,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     items.forEach(function (it) {
       var b = el('button', it[0] === 'create' ? 'plus' : ''); b.type = 'button';
       if (it[0] !== 'more') b.dataset.v = it[0];
-      b.appendChild(el('span', 'e', it[1])); b.appendChild(document.createTextNode(it[2]));
+      var ei = el('span', 'e'); ei.appendChild(ln(it[0])); b.appendChild(ei); b.appendChild(document.createTextNode(it[2])); if (it[0] === 'create') b.setAttribute('aria-label', 'สร้างแบบสอบถาม');
       if (it[0] === 'inbox') { var bd = el('span', 'bd'); bd.id = 'bnav-bd'; bd.hidden = true; b.appendChild(bd); }
       b.addEventListener('click', function () { if (it[0] === 'more') openSheet(fourth[0]); else go(it[0]); });
       bn.appendChild(b);
@@ -2792,10 +2864,10 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
     var l = $('bsheet-l'); l.textContent = '';
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) {
       var v = b.dataset.v; if (b.hidden || v === 'inbox' || v === 'mine' || v === 'create' || v === skip) return;
-      var x = el('button'); x.type = 'button'; x.appendChild(el('span', 'ic', b.querySelector('.ic').textContent)); x.appendChild(el('span', null, b.querySelector('.lb').textContent));
+      var x = el('button'); x.type = 'button'; var xi = el('span', 'ic'), pv = window.MK && MK.pic ? MK.pic(v) : ''; if (pv) { xi.classList.add('pic'); xi.innerHTML = pv; } else xi.appendChild(ln(v)); x.appendChild(xi); x.appendChild(el('span', null, b.querySelector('.lb').textContent));
       x.addEventListener('click', function () { closeSheet(); go(v); }); l.appendChild(x);
     });
-    var hm = el('button'); hm.type = 'button'; hm.appendChild(el('span', 'ic', '🏠')); hm.appendChild(el('span', null, 'กลับหน้าหลัก PHC37'));
+    var hm = el('button'); hm.type = 'button'; var hi = el('span', 'ic'); hi.appendChild(ln('home')); hm.appendChild(hi); hm.appendChild(el('span', null, 'กลับหน้าหลัก PHC37'));
     hm.addEventListener('click', function () { closeSheet(); $('home').click(); }); l.appendChild(hm);
     $('bsheet').classList.add('open');
   }
@@ -2824,6 +2896,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   });
 })();
 </script>
+<script>window.MK_SHELL=1</script><script src="mkit.js"></script><script>if(window.MK)MK.apply=function(){return false}</script>
 <script src="fx.js"></script>
 </body>
 </html>

@@ -55,8 +55,8 @@
 
   var S = { tab: 'ORG', data: null, q: '', loading: false };
   var TABS = [
-    { key: 'ORG', label: '🏘️ ชุมชนจัดตั้ง' },
-    { key: 'UNORG', label: '🏚️ ชุมชนไม่จัดตั้ง' },
+    { key: 'ORG', label: '🏘 ชุมชนจัดตั้ง' },
+    { key: 'UNORG', label: '🏚 ชุมชนไม่จัดตั้ง' },
     { key: 'SCHOOL', label: '🏫 โรงเรียน / ศูนย์พัฒนาเด็กเล็ก' },
     { key: 'ROOM', label: '🚪 ห้อง / จุดในศูนย์' },
     { key: 'HEAD', label: '👔 หัวหน้ากลุ่มงาน' }
@@ -69,14 +69,14 @@
     if (!document.getElementById('ar-css')) { var st = el('style'); st.id = 'ar-css'; st.textContent = CSS; document.head.appendChild(st); }
     v.textContent = '';
     var card = el('div', 'gw-card'), hero = el('div', 'gw-hero'), h = el('div');
-    h.appendChild(el('h3', null, '🗺️ พื้นที่และผู้รับผิดชอบ'));
+    h.appendChild(el('h3', null, '🗺 พื้นที่และผู้รับผิดชอบ'));
     h.appendChild(el('div', 'gw-sub', 'ชุมชน · ชุมชนไม่จัดตั้ง · โรงเรียน — ใช้รายชื่อเดียวกันทุกระบบ'));
     hero.appendChild(h);
     var acts = el('div', 'gw-hero-actions');
     var add = btn('➕ เพิ่ม', 'gbtn gbtn-green', function () { edit(null); }); add.id = 'ar-add';
     acts.appendChild(add);
-    acts.appendChild(btn('↻ รีเฟรช', 'gbtn', function () { load(); }));
-    acts.appendChild(btn('🏠 กลับเมนูหลัก', 'gbtn', function () { P.goHome(); }));
+    var rf = btn('↻ รีเฟรช', 'gbtn', function () { load(); }); rf.id = 'ar-refresh'; acts.appendChild(rf);
+    var bk = btn('🏠 กลับเมนูหลัก', 'gbtn', function () { P.goHome(); }); bk.id = 'ar-back'; acts.appendChild(bk);
     hero.appendChild(acts); card.appendChild(hero);
     var tabs = el('div', 'ar-tabs'); tabs.id = 'ar-tabs';
     TABS.forEach(function (t) {

@@ -84,7 +84,7 @@
     var bar = h('div', { class: 'bar' }, [
       h('div', { class: 'seg' }, [['day', 'รายวัน'], ['month', 'รายเดือน']].map(function (x) { return h('button', { class: S.mode === x[0] ? 'on' : '', text: x[1], onclick: function () { if (S.mode === x[0]) return; S.mode = x[0]; load(); } }); })),
       sel, h('button', { class: 'bt', text: '🔄 ล่าสุด', onclick: load, disabled: S.busy ? 'disabled' : null }),
-      S.data ? h('button', { class: 'bt', text: '⬇️ CSV', onclick: csv }) : null]);
+      S.data ? h('button', { class: 'bt', text: '⬇ CSV', onclick: csv }) : null]);
     var box = h('div', { class: 'os' }, [bar]);
     if (S.err) box.appendChild(h('div', { class: 'er', text: S.err }));
     if (S.busy && !S.data) { box.appendChild(h('div', { class: 'ld', text: 'กำลังโหลด…' })); el.appendChild(box); return; }

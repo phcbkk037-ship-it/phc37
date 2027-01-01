@@ -141,7 +141,7 @@ window.RW = {};
     const t = n === 1 ? (W.way === 'out' && !W.kw ? 'รอปลายทาง' : 'รอรับทราบ') : n === 2 ? 'รับทราบ' : W.kind === 'cancelled' && !W.kw ? 'ยกเลิกแล้ว' : 'เสร็จแล้ว';
     const sub = r4 ? (back4() ? `ถูกส่งกลับ ${r4} ใบ` : `ส่งกลับแล้ว ${r4} ใบ รอแก้`) : o ? `ค้างเกิน 30 วัน ${o} ราย` : n === 3 && !W.kw && W.kind === 'done' && !W.older ? '30 วันล่าสุด' : '';
     const c = W.rows === null || (W.kw && W.find && W.find.wait) ? '' : n === 1 && !W.kw ? cnt(W.way, 1) + (back4() ? r4 : 0) : n === 3 && !W.kw ? (!d ? '' : W.older || W.kind === 'cancelled' ? d.total : L.length + (d.more && L.length === d.rows.length ? '+' : '')) : L.length;
-    return `<header class="ch">${PIC[n]}<h2>${t}${sub ? `<small>${sub}</small>` : ''}</h2><b>${c}</b></header>`;
+    return `<header class="ch">${window.MK && MK.pic && MK.pic('c' + n) || PIC[n]}<h2>${t}${sub ? `<small>${sub}</small>` : ''}</h2><b>${c}</b></header>`;
   }
   function list() {
     const m = q('.rw-main'); if (!m) return; const f = keepFocus(), wait = W.rows === null || (W.kw && W.find && W.find.wait);
@@ -363,16 +363,33 @@ window.RW = {};
       const r = res.referral || {}; W.at = 0; FX.sent({ id: res.ReferralID || r.ReferralID || args[1], sn: res.ReferralSN || r.ReferralSN || '', name: f.PatientName || r.PatientName || '', to: f.ToWorkGroup || r.ToWorkGroup || 'ปลายทาง', replay: !!res.idempotencyReplay, again: !!rs }); return res;
     }, async e => { await FX.min(); await FX.bad(); const x = new Error(netErr(e)); x.code = e && e.code; throw x; });
   };
+  const RF = window.applyReportFilters; window.applyReportFilters = function () { const r = RF.apply(this, arguments); if (mob()) { state.reportFiltersOpen = false; renderReportFilters(); } return r; };
   window.renderCreateSuccess_ = function () { state.createRequestId = ''; W.nav = false; O.renderCreate(); W.at = 0; };
 
   /* ---------- มือถือ: แถบบน แถบรอง ปุ่มหลัก เมนูล่าง ---------- */
   const TT = { dashboard: 'ภาพรวม', create: 'ส่งต่อรายใหม่', diaper: 'งานประเมินผ้าอ้อม', batches: 'ชุดงานส่งต่อ', history: 'ประวัติ', reports: 'รายงาน', workspace: 'งานส่งต่อ' };
+  /** มือถือ: ข้อความใต้ฟอร์ม (อยู่ล่างสุด มองไม่เห็นตอนกดปุ่มที่ค้างอยู่ด้านล่าง) → แสดงข้างปุ่มหลักด้วย */
+  function say() {
+    const r = $('createResult'), p = document.querySelector('.m-act p'); if (!r || !p) return;
+    const put = () => { const t = r.textContent.replace(/\s+/g, ' ').trim(), bad = !!r.querySelector('.err'); MK.note(bad ? t : 'ช่องที่มี * ต้องกรอก'); p.classList.toggle('er', bad); if (bad && document.activeElement === document.body) r.scrollIntoView({ block: 'center' }); };
+    if (!r._m) { r._m = 1; new MutationObserver(put).observe(r, { childList: true, subtree: true }); } put();
+  }
+  /** งานประเมินผ้าอ้อม: ปุ่มบันทึกผลของชุดที่เปิดอยู่ = ปุ่มหลักด้านล่าง (ปุ่มเดิมซ่อนไว้และเป็นตัวทำงานจริง) */
+  function dpAct() { const b = $('dpSaveBtn'), g = $('dpMsg'); return b && !b.closest('.hide') ? { btn: b.textContent.trim(), note: g && g.textContent.trim() || 'ผลที่เลือกยังไม่ถูกบันทึก', off: b.disabled, go: () => { const x = $('dpSaveBtn'); if (x && !x.disabled) x.click(); } } : null; }
+  const DPG = $('page-diaper'); if (DPG) { let t = 0; new MutationObserver(() => { if (!mob() || t || state.currentPage !== 'diaper' || W.more) return; t = 1; requestAnimationFrame(() => { t = 0; if (mob() && state.currentPage === 'diaper' && !W.more) MK.act(dpAct()); }); }).observe(DPG, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] }); }
+  /** หน้าต่างเดิมบนมือถือ (แก้ไขใบ · บันทึกผล): แถวปุ่มท้ายฟอร์มอยู่กับที่ด้านล่าง เลื่อนเฉพาะคำถาม · ข้อความแจ้งเลื่อนมาให้เห็น */
+  const MH = $('modalHost'); if (MH) new MutationObserver(() => {
+    if (!mob()) return; const m = MH.querySelector('.modal-backdrop>.modal'), b = m && m.querySelector(':scope>.modal-body'); if (!b || m._f) return;
+    const L = [...b.children], a = L.filter(x => x.matches('.actions') && x.querySelector('.btn-primary')).pop(); if (!a || L.indexOf(a) < L.length - 3) return; m._f = 1; a.classList.add('m-shf'); m.appendChild(a);
+    const g = b.lastElementChild; if (g && g.id) new MutationObserver(() => { if (g.textContent.trim()) g.scrollIntoView({ block: 'nearest' }); }).observe(g, { childList: true, subtree: true, characterData: true });
+  }).observe(MH, { childList: true, subtree: true });
+  W.kwm = v => { const i = $('rwQ'); if (!i) return; i.value = v; i.dispatchEvent(new Event('input')); };
   function bars() {
     if (!mob()) return; const p = state.currentPage || 'workspace', legacy = W.more || p !== 'workspace' || W.off, box = $('content'); box.classList.toggle('m-legacy', legacy);
     if (W.more) MK.page({ key: 'more', title: 'เพิ่มเติม', back: () => setPage('workspace') });
-    else if (legacy) MK.page({ key: p, title: TT[p] || 'ระบบส่งต่อกลาง', back: () => setPage('workspace'), backLabel: 'กลับไปงานส่งต่อ' });
+    else if (legacy) MK.page({ key: p, title: TT[p] || 'ระบบส่งต่อกลาง', back: () => setPage('workspace'), backLabel: 'กลับไปงานส่งต่อ', pin: p === 'reports' ? $('reportTabs') : null, act: p === 'create' && $('createBtn') ? { btn: 'บันทึกและส่งต่อ', note: 'ช่องที่มี * ต้องกรอก', go: () => { $('createBtn').click(); say(); } } : p === 'diaper' ? dpAct() : null });
     else {
-      MK.page({ key: 'ws', title: 'งานส่งต่อ', right: [{ ic: 'sync', label: 'โหลดข้อมูลล่าสุด', go: () => W.refresh() }], sub: W.me && ways().length > 1 ? MK.strip(ways().map(([k, l]) => [k, l + ' ' + open(k)]), W.way, 'RW.setWay', 'ทิศทางงาน') : '' });
+      MK.page({ key: 'ws', title: 'งานส่งต่อ', right: [{ ic: 'sync', label: 'โหลดข้อมูลล่าสุด', go: () => W.refresh() }], tabs: W.me && ways().length > 1 ? MK.strip(ways().map(([k, l]) => [k, l + ' ' + open(k)]), W.way, 'RW.setWay', 'ทิศทางงาน') : '', sub: MK.find('ชื่อ HN หรือเลขใบ', 'RW.kwm', '') }); MK.findSet(W.kw ? ($('rwQ') || {}).value : '');
     }
     const k = W.more ? 'more' : TT[p] && ['workspace', 'create', 'history'].indexOf(p) >= 0 ? p : 'more', n = W.rows ? mine('in').filter(r => step(r) === 1).length : 0;
     MK.nav([{ k: 'workspace', t: 'งานส่งต่อ', ic: 'doc', n: n || '', go: () => setPage('workspace') }, { k: 'create', t: 'ส่งต่อรายใหม่', plus: 1, go: () => setPage('create') }, { k: 'history', t: 'ประวัติ', ic: 'search', go: () => setPage('history') }, { k: 'more', t: 'เพิ่มเติม', ic: 'more', go: () => more(true) }], k, W.more ? true : k !== 'more');
@@ -382,7 +399,7 @@ window.RW = {};
     W.more = true; document.querySelectorAll('#content > section').forEach(x => x.classList.add('hide'));
     const L = [['diaper', 'งานประเมินผ้าอ้อม', W.batch ? 'ค้าง ' + W.batch + ' งาน' : 'ใบประเมินของชุมชน', 'home', 'p'], ['batches', 'ชุดงานส่งต่อ', 'ใบส่งต่อที่ส่งเป็นชุด', 'box', 'b'], ['dashboard', 'ภาพรวม', 'จำนวนใบส่งต่อของปีงบ', 'chart', 'g'], ['reports', 'รายงาน', 'สรุปตามช่วงวันที่', 'clip', 'y']].filter(r => !(r[0] === 'dashboard' && window.PHC37_OFF && PHC37_OFF()));
     let s = p; if (!s) { s = document.createElement('section'); s.id = 'page-more'; s.setAttribute('data-fx', 'off'); $('content').appendChild(s); s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) setPage(b.dataset.p); else goGateway(); }); }
-    s.className = 'm-bd'; s.innerHTML = `<p class="m-who">${esc((state.user || {}).fullName || '')}${(state.user || {}).workGroup ? ' · ' + esc(state.user.workGroup) : ''}</p>` + L.map(r => `<button type="button" class="m-it" data-p="${r[0]}"><span class="m-sq m-c-${r[4]}">${MK.icon(r[3], 24)}</span><span class="g1"><b>${r[1]}</b><span class="m-mu">${esc(r[2])}</span></span></button>`).join('') + `<button type="button" class="m-it"><span class="m-sq m-c-w">${MK.icon('back', 24)}</span><span class="g1"><b>กลับหน้าหลัก</b><span class="m-mu">ออกจากระบบส่งต่อกลาง</span></span></button>`;
+    s.className = 'm-bd'; s.innerHTML = `<p class="m-who">${esc((state.user || {}).fullName || '')}${(state.user || {}).workGroup ? ' · ' + esc(state.user.workGroup) : ''}</p>` + L.map(r => `<button type="button" class="m-it" data-p="${r[0]}"><span class="m-sq m-c-${r[4]}">${MK.icon(r[3], 24)}</span><span class="g1"><b>${r[1]}</b><span class="m-mu">${esc(r[2])}</span></span></button>`).join('') + `<button type="button" class="m-it"><span class="m-sq m-c-w">${MK.icon('back', 24)}</span><span class="g1"><b>กลับหน้าหลัก</b><span class="m-mu">ออกจากระบบส่งต่อกลาง</span></span></button>`; if (MK.rows) MK.rows(s);
     bars();
   }
   if (window.MK) { MK.apply(); MK.onChange = () => { $('content').classList.remove('m-legacy'); if (W.more && !MK.on) { setPage(state.currentPage || 'workspace'); return; } if (state.currentPage === 'workspace' && !W.off) draw(true); else bars(); }; }

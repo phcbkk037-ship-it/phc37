@@ -64,7 +64,7 @@
       if (r.noMainRight) q.appendChild(st('ไม่มีสิทธิหลัก ' + r.noMainRight, 'off'));
       nt.hidden = false;
       nt.textContent = r.native ? '✅ ' + r.notice : '🔄 ' + r.notice + (r.lastOkText ? ' · ดึงล่าสุด ' + r.lastOkText : ' · ยังไม่เคยดึงข้อมูล');
-      if (!r.native && r.lastRun && r.lastRun.status === 'error') nt.textContent += ' · ⚠️ รอบล่าสุดไม่สำเร็จ (' + (r.lastRun.startedText || '') + ')';
+      if (!r.native && r.lastRun && r.lastRun.status === 'error') nt.textContent += ' · ⚠ รอบล่าสุดไม่สำเร็จ (' + (r.lastRun.startedText || '') + ')';
       if (S.cur) renderActions();
     }, null, fresh === true);
   }
@@ -106,11 +106,11 @@
     var s = el('td'); s.appendChild(inactive(p) ? st('ปิดใช้งาน', 'off') : st('ใช้งาน', 'on')); tr.appendChild(s);
     var up = el('td', 'nowrap', p.updatedAt || p.createdAt || '-'); if (p.updatedBy || p.createdBy) up.appendChild(el('span', 'sub', p.updatedBy || p.createdBy)); tr.appendChild(up);
     var act = el('td'), box = el('span', 'acts');
-    var v = el('button', 'gw-view', '👁️ ดู'); v.type = 'button';
+    var v = el('button', 'gw-view', '👁 ดู'); v.type = 'button';
     v.addEventListener('click', function (e) { e.stopPropagation(); openPatient(p.patientID); });
     box.appendChild(v);
     if (!S.ov || S.ov.canEdit) {
-      var ed = el('button', 'gw-edit', '✏️ แก้ไข'); ed.type = 'button';
+      var ed = el('button', 'gw-edit', '✏ แก้ไข'); ed.type = 'button';
       ed.addEventListener('click', function (e) { e.stopPropagation(); editPatient(p.patientID); });
       box.appendChild(ed);
     }
@@ -162,7 +162,7 @@
     var a = $('pt-dacts'); if (!a || !S.cur) return;
     a.textContent = '';
     if (!S.ov || S.ov.canEdit) {
-      var e = el('button', 'gbtn gbtn-orange gbtn-sm', '✏️ แก้ไขข้อมูล'); e.type = 'button';
+      var e = el('button', 'gbtn gbtn-orange gbtn-sm', '✏ แก้ไขข้อมูล'); e.type = 'button';
       if (S.pending === S.cur) { e.disabled = true; e.title = 'รอบันทึกครั้งก่อนให้เสร็จก่อน'; }
       e.addEventListener('click', function () { editPatient(S.cur); }); a.appendChild(e);
     }
@@ -185,8 +185,8 @@
     ht.appendChild(fl); head.appendChild(ht);
     if (m && m.error) {
       var er = el('div', 'alert error pt-err');
-      er.appendChild(el('span', null, '⚠️ บันทึกไม่สำเร็จ — ' + m.error + ' · ข้อมูลยังเป็นค่าเดิม '));
-      var again = el('button', 'gbtn gbtn-orange gbtn-sm', '✏️ แก้ไขอีกครั้ง (ค่าที่กรอกไว้ยังอยู่)'); again.type = 'button';
+      er.appendChild(el('span', null, '⚠ บันทึกไม่สำเร็จ — ' + m.error + ' · ข้อมูลยังเป็นค่าเดิม '));
+      var again = el('button', 'gbtn gbtn-orange gbtn-sm', '✏ แก้ไขอีกครั้ง (ค่าที่กรอกไว้ยังอยู่)'); again.type = 'button';
       again.addEventListener('click', function () { editPatient(p.patientID, m.draft, m.error); });
       er.appendChild(again);
       body.appendChild(head); body.appendChild(er); head = null;
@@ -204,7 +204,7 @@
     var cidBox = el('span', 'pt-cid');
     cidBox.appendChild(el('span', null, p.cidMasked || '—'));
     if (p.cidMasked) {
-      var rb = el('button', 'gw-view', '👁️ แสดงเลขบัตร'); rb.type = 'button';
+      var rb = el('button', 'gw-view', '👁 แสดงเลขบัตร'); rb.type = 'button';
       rb.title = 'ระบบจะบันทึกประวัติการดูเลขบัตร';
       rb.addEventListener('click', function () {
         P.busy(rb, true, 'กำลังโหลด...');

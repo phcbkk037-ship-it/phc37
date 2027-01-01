@@ -70,7 +70,7 @@
     var root = $('view-personnel');
     // เมนูของเว็บลูก (แบบระบบเดิม): กลับเมนูหลัก + หัวข้อ
     var lay = el('div', 'psn-layout'), side = el('nav', 'psn-topic'); side.setAttribute('aria-label', 'เมนูงานทะเบียนบุคลากร');
-    var back = el('button', 'psn-topic-back', '↩️ กลับเมนูหลัก'); back.type = 'button'; back.id = 'psn-back';
+    var back = el('button', 'psn-topic-back', '↩ กลับเมนูหลัก'); back.type = 'button'; back.id = 'psn-back';
     back.addEventListener('click', function () { P.goHome(); });
     side.appendChild(back);
     var tb = el('button', 'psn-topic-btn on'); tb.type = 'button'; tb.setAttribute('aria-current', 'page');
@@ -365,7 +365,7 @@
     s3.appendChild(g3); x.body.appendChild(s3);
 
     // 4) พื้นที่ที่รับผิดชอบ — 1.2.0 (15 ธ.ค. 2569) ดูอย่างเดียว · กำหนดที่หน้า "พื้นที่และผู้รับผิดชอบ" ที่เดียว (ผู้ใช้ตัดสิน: ลดความซับซ้อน)
-    var s4 = section('🏘️', 'พื้นที่ที่รับผิดชอบ'); s4.id = 'pf-comm-sec';
+    var s4 = section('🏘', 'พื้นที่ที่รับผิดชอบ'); s4.id = 'pf-comm-sec';
     var cc = el('div', 'psn-cc');
     var mine = (rec.communities || []).filter(function (c) { return c && (c.name || c.key); });
     if (mine.length) {
@@ -382,7 +382,7 @@
     var cnote = el('div', 'psn-sub', 'กำหนดผู้รับผิดชอบชุมชน / ชุมชนไม่จัดตั้ง / โรงเรียน ได้ที่เมนู "พื้นที่และผู้รับผิดชอบ" (superadmin / admin)');
     cnote.style.marginTop = '8px'; cc.appendChild(cnote);
     if (ov.scope === 'all' && window.PHC37Area) {
-      var go = btn('🗺️ ไปหน้าพื้นที่และผู้รับผิดชอบ', 'mini', function () { x.close(); window.PHC37Area.open(); });
+      var go = btn('🗺 ไปหน้าพื้นที่และผู้รับผิดชอบ', 'mini', function () { x.close(); window.PHC37Area.open(); });
       go.style.marginTop = '8px'; cc.appendChild(go);
     }
     s4.appendChild(cc); x.body.appendChild(s4);

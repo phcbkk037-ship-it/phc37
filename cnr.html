@@ -1181,6 +1181,7 @@ button.drill{border:0;background:none;padding:0 2px;margin:0;font:inherit;color:
 html.p37b-on #loading{visibility:hidden!important}
 @media (prefers-reduced-motion:reduce){.p37b-logo{animation:none}.p37b-ecg-run{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
+<link rel="stylesheet" href="mkit.css">
 </head>
 <body class="phc-app">
 <script>
@@ -1190,20 +1191,20 @@ window.addEventListener('error',function(e){ try{ if(window.__cnrBooted) return;
   eg.className=eg.className.replace(' hidden',''); }catch(x){} });
 </script>
 <div id="gate" class="gate p37b-gate" data-phc-boot><div class="gate-card" role="status" aria-live="polite"><span class="p37b-logo" role="img" aria-label="ตรา ศบส.37"></span><svg class="p37b-ecg" viewBox="0 0 180 40" aria-hidden="true"><path class="p37b-ecg-base" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180"/><path class="p37b-ecg-run" d="M0 22 H62 L70 22 L76 12 L82 22 L90 22 L96 4 L104 38 L110 16 L116 22 H180" pathLength="400"/></svg><h2>กำลังเปิดระบบผ่าน Gateway</h2><p class="muted">ศบส.37 ประสงค์ - สุดสาคร ตู้จินดา</p></div></div>
-<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩️ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
+<div id="errGate" class="gate hidden" data-phc-boot><div class="gate-card"><div class="phc-brand-mark" style="width:52px;height:52px"></div><h2>ไม่สามารถเปิดระบบได้</h2><p id="errText" class="muted"></p><pre id="errLine" class="err-line hidden"></pre><button class="phc-btn" onclick="goGateway()">↩ กลับหน้าหลัก</button><button class="phc-btn phc-btn--secondary" onclick="phcRetryBoot()" style="margin-top:8px">↻ ลองใหม่</button></div></div>
 
 <div id="app" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="phc-brand-mark" role="img" aria-label="ตรา ศบส.37"></div><div><b>คัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชน</b><span>ศบส.37 · กลุ่มงานเยี่ยมบ้าน</span></div></div>
     <nav class="nav" id="nav">
-      <button type="button" onclick="goGateway()"><span class="ico">↩️</span>กลับหน้าหลัก</button>
+      <button type="button" onclick="goGateway()"><span class="ico">↩</span>กลับหน้าหลัก</button>
       <div class="nav-sep"></div>
       <button type="button" data-page="dashboard"><span class="ico">📊</span>ภาพรวม</button>
       <button type="button" data-page="registry"><span class="ico">👥</span>ทะเบียน</button>
       <button type="button" data-page="follow"><span class="ico">🚩</span>ต้องติดตาม<span class="count hidden" id="cntFollow"></span></button>
-      <button type="button" data-page="programs"><span class="ico">⚖️</span>โปรแกรมลดเสี่ยงเบาหวาน<span class="count hidden" id="cntProg"></span></button>
+      <button type="button" data-page="programs"><span class="ico">⚖</span>โปรแกรมลดเสี่ยงเบาหวาน<span class="count hidden" id="cntProg"></span></button>
       <button type="button" data-page="reports"><span class="ico">📈</span>รายงาน</button>
-      <button type="button" data-page="settings"><span class="ico">⚙️</span>เกณฑ์และตั้งค่า</button>
+      <button type="button" data-page="settings"><span class="ico">⚙</span>เกณฑ์และตั้งค่า</button>
     </nav>
     <div class="side-user"><div class="avatar" id="avatar">-</div><div><b id="uName">-</b><span id="uMeta">-</span></div></div>
   </aside>
@@ -1215,6 +1216,7 @@ window.addEventListener('error',function(e){ try{ if(window.__cnrBooted) return;
 </div>
 <div id="modalRoot"></div>
 <div class="toast-box" id="toasts"></div>
+<script src="mkit.js"></script>
 <script>
 const BOOT = {"version":"CNR1-1.5.0","appName":"ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชน","launchToken":"","returnUrl":""};
 const $ = id => document.getElementById(id);
@@ -1410,7 +1412,7 @@ async function renderDashboard(fromCache){
   if(d.urgentList.length) todo.push(['d','🚨 อาการเตือน BE FAST '+d.urgentList.length+' คน','ส่งด่วน 1669 / บันทึกการดำเนินการ',`S.followTab='URGENT';go('follow')`,'ดูรายการ']);
   if(f.pastDeadline) todo.push(['d','⏰ สงสัยป่วยเกินกำหนดยืนยัน '+f.pastDeadline+' เรื่อง','ควรได้ผลยืนยันภายใน '+S.crit.criteria.suspectConfirmMonths+' เดือน',`S.followTab='SUSPECT';go('follow')`,'ดูรายการ']);
   if(f.overdue) todo.push(['w','📅 ถึง/เลยรอบติดตามที่แนะนำ '+f.overdue+' เรื่อง','รอบติดตามไม่บังคับ ใช้ช่วยวางแผนเยี่ยม',`S.followTab='DUE';go('follow')`,'ดูรายการ']);
-  if(d.programs.overdue) todo.push(['w','⚖️ โปรแกรมลดเสี่ยงเบาหวาน เลยกำหนดนัด '+d.programs.overdue+' คน','',`go('programs')`,'ดูรายชื่อ']);
+  if(d.programs.overdue) todo.push(['w','⚖ โปรแกรมลดเสี่ยงเบาหวาน เลยกำหนดนัด '+d.programs.overdue+' คน','',`go('programs')`,'ดูรายชื่อ']);
   if(d.active-d.screenedFy>0) todo.push(['i','🩺 ยังไม่คัดกรองปีงบนี้ '+(d.active-d.screenedFy)+' คน','',`S.filters.f='NOFY';go('registry')`,'ดูรายชื่อ']);
   if(!todo.length) todo.push(['s','✅ ไม่มีงานค้าง','','','']);
   const lvRow=(dz,k,lab,tone)=>{ const n=d.levels[dz][k]||0, p=d.active?Math.round(n*1000/d.active)/10:0; return `<div class="dist-row click" onclick="S.filters.d='${dz}';S.filters.l='${k}';go('registry')"><span>${lab}</span><div class="dist-track"><div class="${tone}" style="width:${p}%"></div></div><span class="num">${n}</span></div>`; };
@@ -1450,7 +1452,7 @@ async function renderRegistry(){
   const f=S.filters, comms=commNames(S.list), subs=subNames(S.list), fy=S.dash?S.dash.fy:'';
   const lvOpts=[['NORMAL','ปกติ'],['RISK','เสี่ยง'],['HIGH','เสี่ยงสูง (CVA)'],['SUSPECT','สงสัยป่วย'],['RECHECK','ต้องตรวจซ้ำ (DM)'],['DX','ป่วยแล้ว'],['NONE','ยังไม่มีผล']];
   $('content').innerHTML=`<div class="page-head"><div><h2>ทะเบียน</h2><p>ลงทะเบียนจากเวชระเบียนกลาง · อายุ ${esc(S.crit.criteria.minAge)} ปีขึ้นไป · คลิกรายชื่อเพื่อเปิดแฟ้ม</p></div>
-    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨️ พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="personForm()">➕ ลงทะเบียน</button>':''}</div></div>
+    <div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printRegistry()">🖨 พิมพ์ทะเบียน</button>${can('add')?'<button class="phc-btn" onclick="personForm()">➕ ลงทะเบียน</button>':''}</div></div>
     <div class="toolbar"><input class="phc-input grow" placeholder="🔍 ค้นหา ชื่อ / HN / เลขทะเบียน / เบอร์โทร" value="${esc(f.q)}" oninput="S.filters.q=this.value;drawRegistry()">
       <select class="phc-select" aria-label="แขวง" onchange="S.filters.sd=this.value;drawRegistry()">${opt('','ทุกแขวง')}${subs.map(c=>opt(c,c,f.sd===c)).join('')}</select>
       <select class="phc-select" onchange="S.filters.c=this.value;drawRegistry()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select>
@@ -1661,8 +1663,8 @@ function renderFile(){
     <div class="card"><div class="vhead"><div><h2>${esc(v.FullName)} ${dxChips(F)} ${active?'':chip('จำหน่ายแล้ว','neutral')} ${g?chip('อยู่ในโปรแกรมลดเสี่ยง','info'):''}</h2>
       <div class="vmeta"><span>${esc(v.RegNo)}</span><span>HN <b>${esc(v.HN||'-')}</b></span><span>เลขบัตร <b>${esc(v.CIDMasked||'-')}</b></span><span>${esc(SEX_TH[v.Sex]||'-')} · อายุ <b>${esc(v.Age)}</b> ปี (${esc(bandName(v.AgeBand))} · เกิด ${esc(shortDate(v.BirthDate))})</span><span>ชุมชน <b>${esc(v.CommunityName||'-')}</b>${v.SubDistrict?' · แขวง'+esc(v.SubDistrict):''}</span><span>โทร <b>${esc(v.Phone||'-')}</b></span>${v.RegisteredDate?`<span>ลงทะเบียน ${esc(shortDate(v.RegisteredDate))} โดย <b>${esc(v.CreatedByName||'-')}</b></span>`:''}</div>
       ${v.AddressText?`<div class="vmeta"><span>ที่อยู่ ${esc(v.AddressText)}</span></div>`:''}${!active?`<div class="vmeta"><span>จำหน่าย ${esc(shortDate(v.EndDate))} · ${esc(v.EndReason||'')}</span></div>`:''}${v.Note?`<div class="vmeta"><span>หมายเหตุ ${esc(v.Note)}</span></div>`:''}</div>
-      <div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printFile()">🖨️ พิมพ์</button>${canEditRec()?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="personForm(S.file.person)">✏️ แก้ไขข้อมูล</button>`:''}${can('edit')?`${active?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="endForm()">จำหน่าย</button>':'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reactivate()">กลับเข้าทะเบียน</button>'}`:''}${can('admin')?(!F.measures.length&&!F.programs.length&&!(F.decisions||[]).length?'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="delPerson()">ลบ</button>':'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="purgePerson()">🗑️ ลบถาวร (ข้อมูลทดสอบ)</button>'):''}</div></div>
-      ${active&&can('add')?`<div class="actions" style="margin-top:12px;justify-content:flex-start"><button class="phc-btn" onclick="measureForm('SCREEN')">🩺 บันทึกผลคัดกรอง</button><button class="phc-btn phc-btn--secondary" onclick="measureForm('FOLLOW')">📝 บันทึกติดตาม</button>${riskDmOpen()&&!g?'<button class="phc-btn phc-btn--secondary" onclick="enrollForm()">⚖️ เข้าโปรแกรมลดเสี่ยงเบาหวาน</button>':''}</div>`:''}</div>
+      <div class="actions"><button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="printFile()">🖨 พิมพ์</button>${canEditRec()?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="personForm(S.file.person)">✏ แก้ไขข้อมูล</button>`:''}${can('edit')?`${active?'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="endForm()">จำหน่าย</button>':'<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="reactivate()">กลับเข้าทะเบียน</button>'}`:''}${can('admin')?(!F.measures.length&&!F.programs.length&&!(F.decisions||[]).length?'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="delPerson()">ลบ</button>':'<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="purgePerson()">🗑 ลบถาวร (ข้อมูลทดสอบ)</button>'):''}</div></div>
+      ${active&&can('add')?`<div class="actions" style="margin-top:12px;justify-content:flex-start"><button class="phc-btn" onclick="measureForm('SCREEN')">🩺 บันทึกผลคัดกรอง</button><button class="phc-btn phc-btn--secondary" onclick="measureForm('FOLLOW')">📝 บันทึกติดตาม</button>${riskDmOpen()&&!g?'<button class="phc-btn phc-btn--secondary" onclick="enrollForm()">⚖ เข้าโปรแกรมลดเสี่ยงเบาหวาน</button>':''}</div>`:''}</div>
     ${(F.errors||[]).length?`<div class="alert-row d" style="margin-top:12px"><b>ข้อมูลการติดตามไม่ตรงกัน</b><span>${esc(F.errors.map(e=>e.message).join(' · '))}</span></div>`:''}
     <div class="grid g3" style="margin-top:14px">${DIS.map(d=>`<div class="card lv-card"><h3>${esc(DIS_SHORT[d])}</h3>${latestValue(d,F.latest[d])}${(()=>{ const c=openCases().find(x=>x.disease===d&&x.kind!=='URGENT'); return c?`<small>${kindChip(c.kind)}${c.next?' · ครั้งถัดไป '+esc(shortDate(c.next))+(c.overdue?' (เลยกำหนด)':''):''}</small>`:''; })()}</div>`).join('')}</div>
     <div class="tabs" style="margin-top:14px">${tabs.map(t=>`<button class="tab ${S.fileTab===t[0]?'on':''}" onclick="S.fileTab='${t[0]}';renderFile()">${esc(t[1])}</button>`).join('')}</div>
@@ -1674,7 +1676,7 @@ function caseActions(c){
   if(c.kind==='URGENT') b.push(`<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="decisionForm('${c.key}','URGENT')">🚨 บันทึกการดำเนินการ</button>`);
   else b.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="measureForm('FOLLOW',{targets:['${c.disease}']})">📝 บันทึกติดตาม</button>`);
   if(c.kind==='SUSPECT') b.push(`<button class="phc-btn phc-btn--sm" onclick="decisionForm('${c.key}','CONFIRM')">✔ บันทึกผลยืนยัน</button>`);
-  if(c.disease==='DM'&&c.kind==='RISK'&&!activeProgram()) b.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="enrollForm()">⚖️ เข้าโปรแกรม</button>`);
+  if(c.disease==='DM'&&c.kind==='RISK'&&!activeProgram()) b.push(`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="enrollForm()">⚖ เข้าโปรแกรม</button>`);
   if(c.kind!=='URGENT') b.push(`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="decisionForm('${c.key}','STOP')">ปิดการติดตาม</button>`);
   return b.join(' ');
 }
@@ -1682,7 +1684,7 @@ function caseLine(c, full){
   const lvl=c.kind==='URGENT'?'':lvChip(c.curLevel), vis=c.visits.length;
   const due=c.status==='OPEN'?(c.kind==='URGENT'?'<b style="color:var(--phc-danger)">ส่งด่วน 1669 / ดำเนินการทันที</b>':(c.next?`ครั้งถัดไป (แนะนำ) <b>${esc(shortDate(c.next))}</b> ${esc(c.nextLabel)}${c.overdue?' '+chip('เลยกำหนด','warning'):''}`:'ครบรอบที่แนะนำแล้ว — คัดกรองซ้ำปีงบถัดไป')):'';
   const dl=c.kind==='SUSPECT'&&c.deadline?` · ควรยืนยันภายใน ${esc(shortDate(c.deadline))}${c.status==='OPEN'&&c.pastDeadline?' '+chip('เกินกำหนดยืนยัน','danger'):''}`:'';
-  const closed=c.status==='CLOSED'?`<small>ปิด ${esc(shortDate(c.closeDate))} · <b>${esc(closeName(c.closeReason))}</b>${c.decision&&c.decision.Note?' · '+esc(c.decision.Note):''}${c.decision&&c.decision.ByName?' · '+esc(c.decision.ByName):''}${c.decision&&decisionCanEdit(c.decision)?` <button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="decisionEdit('${c.key}')">✏️ แก้ผล</button>`:''}${c.decision&&canEditRec()?` <button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="delDecision('${c.decision.DecisionID}')">ยกเลิกผลนี้</button>`:''}</small>`:'';
+  const closed=c.status==='CLOSED'?`<small>ปิด ${esc(shortDate(c.closeDate))} · <b>${esc(closeName(c.closeReason))}</b>${c.decision&&c.decision.Note?' · '+esc(c.decision.Note):''}${c.decision&&c.decision.ByName?' · '+esc(c.decision.ByName):''}${c.decision&&decisionCanEdit(c.decision)?` <button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="decisionEdit('${c.key}')">✏ แก้ผล</button>`:''}${c.decision&&canEditRec()?` <button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="delDecision('${c.decision.DecisionID}')">ยกเลิกผลนี้</button>`:''}</small>`:'';
   const visits=full&&vis?`<small>ติดตามแล้ว: ${c.visits.map(x=>`<a href="javascript:void(0)" onclick="measureView('${x.MeasureID}')">${esc(shortDate(x.Date))}</a>`).join(', ')}</small>`:'';
   return `<div class="case-row ${c.status==='OPEN'?'open':''} k-${c.kind}"><div><b>${esc(DIS_SHORT[c.disease])}</b> ${kindChip(c.kind)} ${lvl}
     <small>เริ่ม ${esc(shortDate(c.openDate))}${c.openByType==='D'?' (จากผลยืนยัน)':''} · ติดตามแล้ว ${vis} ครั้ง${dl}</small>${due?`<small>${due}</small>`:''}${visits}${closed}</div><div class="case-act">${caseActions(c)}</div></div>`;
@@ -1695,7 +1697,7 @@ function fileSummary(){
 function fileMeasures(){
   const M=S.file.measures;
   if(!M.length) return `<div class="card empty">ยังไม่มีผลการวัด${can('add')&&S.file.person.Status!=='INACTIVE'?' — กด "บันทึกผลคัดกรอง"':''}</div>`;
-  return `<div class="table-wrap"><table class="t rt"><thead><tr><th>วันที่</th><th>ชนิด</th><th>ความดัน</th><th>น้ำตาล</th><th>BMI / รอบเอว</th><th>CVD Risk</th><th>DM</th><th>HT</th><th>CVA</th><th>ผู้บันทึก</th><th></th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="measureView('${m.MeasureID}')"><td class="nowrap"><b>${esc(shortDate(m.Date))}</b><small>อายุ ${esc(m.AgeYears)} ปี</small></td><td>${esc((S.text.kind||{})[m.Kind]||m.Kind)}${m.SessionNo?' ครั้งที่ '+m.SessionNo:''}${m.Kind==='FOLLOW'?`<small>${esc(m.Targets.join(', '))}</small>`:''}${m.BeFast?'<small>'+chip('BE FAST','danger')+'</small>':''}</td><td>${esc(bpText(m)||'-')}</td><td>${esc(dtxText(m)||'-')}</td><td>${m.BMI!==''?esc(m.BMI):'-'}${m.WaistInch!==''?`<small>รอบเอว ${esc(m.WaistInch)} นิ้ว${m.WaistOver===true?' (เกิน)':''}</small>`:''}</td><td>${m.CvdPercent!==''?esc(m.CvdPercent)+'%':(m.CVALevel==='NA'?'<span class="muted">อายุ &lt; 35</span>':'-')}</td>${DIS.map(d=>`<td>${m.eff[d]?lvChip(m.eff[d]):'<span class="muted">-</span>'}</td>`).join('')}<td><small>${esc(m.CreatedByName||'')}</small><small>ชุดเกณฑ์ ${m.CriteriaVersion}</small></td><td class="nowrap">${measureCanEdit(m)?`<button class="phc-btn phc-btn--secondary phc-btn--sm" title="แก้ไขผลนี้" onclick="event.stopPropagation();measureForm('${m.Kind}',{measure:fMeasure('${m.MeasureID}')})">✏️ แก้ไข</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="t rt"><thead><tr><th>วันที่</th><th>ชนิด</th><th>ความดัน</th><th>น้ำตาล</th><th>BMI / รอบเอว</th><th>CVD Risk</th><th>DM</th><th>HT</th><th>CVA</th><th>ผู้บันทึก</th><th></th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="measureView('${m.MeasureID}')"><td class="nowrap"><b>${esc(shortDate(m.Date))}</b><small>อายุ ${esc(m.AgeYears)} ปี</small></td><td>${esc((S.text.kind||{})[m.Kind]||m.Kind)}${m.SessionNo?' ครั้งที่ '+m.SessionNo:''}${m.Kind==='FOLLOW'?`<small>${esc(m.Targets.join(', '))}</small>`:''}${m.BeFast?'<small>'+chip('BE FAST','danger')+'</small>':''}</td><td>${esc(bpText(m)||'-')}</td><td>${esc(dtxText(m)||'-')}</td><td>${m.BMI!==''?esc(m.BMI):'-'}${m.WaistInch!==''?`<small>รอบเอว ${esc(m.WaistInch)} นิ้ว${m.WaistOver===true?' (เกิน)':''}</small>`:''}</td><td>${m.CvdPercent!==''?esc(m.CvdPercent)+'%':(m.CVALevel==='NA'?'<span class="muted">อายุ &lt; 35</span>':'-')}</td>${DIS.map(d=>`<td>${m.eff[d]?lvChip(m.eff[d]):'<span class="muted">-</span>'}</td>`).join('')}<td><small>${esc(m.CreatedByName||'')}</small><small>ชุดเกณฑ์ ${m.CriteriaVersion}</small></td><td class="nowrap">${measureCanEdit(m)?`<button class="phc-btn phc-btn--secondary phc-btn--sm" title="แก้ไขผลนี้" onclick="event.stopPropagation();measureForm('${m.Kind}',{measure:fMeasure('${m.MeasureID}')})">✏ แก้ไข</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function fileCases(){ const C=S.file.cases; return `<div class="card">${C.length?C.map(c=>caseLine(c,true)).join(''):'<p class="muted">ยังไม่มีการติดตาม</p>'}</div>`; }
 
@@ -1714,7 +1716,7 @@ function measureView(id){
   rows.push(['ระดับ',DIS.map(d=>d+' '+lvName(m.eff[d]||'')).join(' · ')],['บันทึกโดย',(m.CreatedByName||'-')+' · '+thDateTime(m.CreatedAt)+' · ชุดเกณฑ์ที่ '+m.CriteriaVersion]);
   const canE=measureCanEdit(m);
   openModal('ผล'+((S.text.kind||{})[m.Kind]||'')+' '+shortDate(m.Date),`<dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`,
-    `${can('admin')?`<button class="phc-btn phc-btn--danger" onclick="delMeasure('${m.MeasureID}')">ลบ</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button>${canE?`<button class="phc-btn" onclick="measureForm('${m.Kind}',{measure:fMeasure('${m.MeasureID}')})">✏️ แก้ไข</button>`:''}`,'');
+    `${can('admin')?`<button class="phc-btn phc-btn--danger" onclick="delMeasure('${m.MeasureID}')">ลบ</button>`:''}<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button>${canE?`<button class="phc-btn" onclick="measureForm('${m.Kind}',{measure:fMeasure('${m.MeasureID}')})">✏ แก้ไข</button>`:''}`,'');
 }
 
 /* ----- measure form (screen / follow / program session) ----- */
@@ -1857,7 +1859,7 @@ async function purgePerson(){ const F=S.file, v=F.person, n=F.measures.length, g
 /* ----- DM risk reduction program ----- */
 function fileProgram(){
   const P=S.file.programs, can1=riskDmOpen()&&!activeProgram()&&can('add')&&S.file.person.Status!=='INACTIVE';
-  return (can1?`<div class="alert-row i" style="margin-bottom:12px"><b>อยู่ในกลุ่มเสี่ยงเบาหวาน</b><span>เข้าโปรแกรมปรับพฤติกรรม ติดตาม 4 ครั้ง</span><button class="phc-btn phc-btn--sm go" onclick="enrollForm()">⚖️ เข้าโปรแกรม</button></div>`:'')
+  return (can1?`<div class="alert-row i" style="margin-bottom:12px"><b>อยู่ในกลุ่มเสี่ยงเบาหวาน</b><span>เข้าโปรแกรมปรับพฤติกรรม ติดตาม 4 ครั้ง</span><button class="phc-btn phc-btn--sm go" onclick="enrollForm()">⚖ เข้าโปรแกรม</button></div>`:'')
     +(P.length?P.map(programCard).join(''):'<div class="card empty">ยังไม่เคยเข้าโปรแกรม'+(riskDmOpen()?'':' (เข้าได้เมื่ออยู่ในกลุ่มเสี่ยงเบาหวาน)')+'</div>');
 }
 const PST={ACTIVE:['กำลังดำเนินการ','info'],DONE:['สรุปผลแล้ว','success'],CANCELLED:['ออกจากโปรแกรม','neutral']};
@@ -1867,7 +1869,7 @@ function programCard(g){
   return `<div class="card pcard"><div class="vhead"><div><h3 style="margin:0">${esc(S.text.programName)} ${chip(st[0],st[1])} ${g.Outcome?chip(S.text.programOutcome[g.Outcome],g.Outcome==='NORMALIZED'?'success':g.Outcome==='SUSPECT'?'danger':'warning'):''}</h3>
     <div class="vmeta"><span>เข้าโปรแกรม <b>${esc(shortDate(g.EnrollDate))}</b></span><span>เริ่มต้น น้ำหนัก <b>${esc(fmtN(g.BaseWeightKg,'กก.'))}</b>${g.BaseBMI!==''?' (BMI '+esc(g.BaseBMI)+')':''}</span><span>รอบเอว <b>${esc(fmtN(g.BaseWaistInch,'นิ้ว'))}</b></span><span>DTX <b>${g.BaseDTX!==''?esc(g.BaseDTX+' ('+((S.text.dtxType||{})[g.BaseDTXType]||'')+')'):'-'}</b></span>${g.weightChange!==''?`<span>น้ำหนักเปลี่ยน <b>${g.weightChange>0?'+':''}${esc(g.weightChange)} กก.</b></span>`:''}</div>
     ${g.GoalText?`<div class="vmeta"><span>เป้าหมาย: ${esc(g.GoalText)}</span></div>`:''}${g.OutcomeNote||g.CancelReason?`<div class="vmeta"><span>${esc(g.OutcomeNote||g.CancelReason)}</span></div>`:''}</div>
-    <div class="actions">${act&&ed?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="programEdit('${g.ProgramID}')">✏️ ค่าเริ่มต้น</button><button class="phc-btn phc-btn--sm" onclick="programCloseForm('${g.ProgramID}')">สรุปผล</button><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="programCancel('${g.ProgramID}')">ออกจากโปรแกรม</button>`:''}${!act&&can('edit')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="programReopen('${g.ProgramID}')">เปิดใหม่</button>`:''}${can('admin')&&!g.done?`<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="programDelete('${g.ProgramID}')">ลบ</button>`:''}</div></div>
+    <div class="actions">${act&&ed?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="programEdit('${g.ProgramID}')">✏ ค่าเริ่มต้น</button><button class="phc-btn phc-btn--sm" onclick="programCloseForm('${g.ProgramID}')">สรุปผล</button><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="programCancel('${g.ProgramID}')">ออกจากโปรแกรม</button>`:''}${!act&&can('edit')?`<button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="programReopen('${g.ProgramID}')">เปิดใหม่</button>`:''}${can('admin')&&!g.done?`<button class="phc-btn phc-btn--danger phc-btn--sm" onclick="programDelete('${g.ProgramID}')">ลบ</button>`:''}</div></div>
     <div class="ses-grid">${g.sessions.map(s=>{ const m=s.measure; return `<div class="ses ${m?'done':(s.overdue?'late':'')}"><b>ครั้งที่ ${s.no} · ${esc(s.label)}</b><small>นัด ${esc(shortDate(s.due))}${s.overdue?' (เลยกำหนด)':''}</small>${m?`<small>✓ ${esc(shortDate(m.Date))} · ${esc(fmtN(m.WeightKg,'กก.'))}${s.weightStatus?' · '+esc(wsText(s.weightStatus)):''}</small><small>${m.DTX!==''?'DTX '+esc(m.DTX)+' '+lvChip(m.DMLevel):''}</small><button class="phc-btn phc-btn--ghost phc-btn--sm" onclick="measureView('${m.MeasureID}')">ดู</button>`:(act&&ed?`<button class="phc-btn phc-btn--secondary phc-btn--sm" onclick="measureForm('PROGRAM',{programId:'${g.ProgramID}',sessionNo:${s.no}})">บันทึก</button>`:'')}</div>`; }).join('')}</div></div>`;
 }
 function findProg(id){ return S.file.programs.find(g=>g.ProgramID===id); }
@@ -1925,7 +1927,7 @@ function cMatch(c,t){ if(t==='all') return true; if(t==='DUE') return c.overdue|
 function drawFollowShell(){
   const L=S.follow.rows, f=S.ff, comms=commNames(L.concat(S.follow.closed));
   const cnt=t=>{ if(t==='closed') return S.follow.closed.length+' เรื่อง'; const x=L.map(p=>p.cases.filter(c=>cMatch(c,t)&&(!f.d||c.disease===f.d)).length); return x.filter(Boolean).length+' คน'; };
-  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>คำนวณจากผลคัดกรองล่าสุด · รอบติดตามเป็นคำแนะนำ (ไม่บังคับ) · 1 คน 1 แถว กดเพื่อดูแต่ละเรื่อง</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨️ พิมพ์รายการ</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>ต้องติดตาม</h2><p>คำนวณจากผลคัดกรองล่าสุด · รอบติดตามเป็นคำแนะนำ (ไม่บังคับ) · 1 คน 1 แถว กดเพื่อดูแต่ละเรื่อง</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printFollow()">🖨 พิมพ์รายการ</button></div></div>
     <div class="tabs">${FTABS.map(t=>`<button class="tab ${S.followTab===t[0]?'on':''}" onclick="S.followTab='${t[0]}';drawFollowShell()">${t[1]} <span class="n">(${cnt(t[0])})</span></button>`).join('')}</div>
     <div class="toolbar"><input class="phc-input grow" placeholder="🔍 ค้นหา ชื่อ / HN" value="${esc(f.q)}" oninput="S.ff.q=this.value;drawFollow()"><select class="phc-select" onchange="S.ff.d=this.value;drawFollowShell()">${opt('','ทุกโรค',!f.d)}${DIS.map(x=>opt(x,DIS_SHORT[x],f.d===x)).join('')}</select><select class="phc-select" onchange="S.ff.c=this.value;drawFollow()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select></div><div id="fList"></div>`;
   drawFollow();
@@ -1960,7 +1962,7 @@ async function renderPrograms(){
   try{ S.programs=await api('apiPrograms'); }catch(e){ if(!S.programs){ errBox(e); return; } toast(e.message,true); }
   if(S.page!=='programs') return;
   const L=S.programs, f=S.pf, comms=commNames(L), tabs=[['ACTIVE','กำลังดำเนินการ'],['DONE','สรุปผลแล้ว'],['CANCELLED','ออกจากโปรแกรม'],['','ทั้งหมด']];
-  $('content').innerHTML=`<div class="page-head"><div><h2>${esc(S.text.programName)}</h2><p>สำหรับกลุ่มเสี่ยงเบาหวาน · ติดตาม 4 ครั้ง (${esc(S.crit.criteria.plans.PROGRAM)}) · เข้าโปรแกรมจากแฟ้มบุคคล</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printPrograms()">🖨️ พิมพ์</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>${esc(S.text.programName)}</h2><p>สำหรับกลุ่มเสี่ยงเบาหวาน · ติดตาม 4 ครั้ง (${esc(S.crit.criteria.plans.PROGRAM)}) · เข้าโปรแกรมจากแฟ้มบุคคล</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printPrograms()">🖨 พิมพ์</button></div></div>
     <div class="tabs">${tabs.map(t=>`<button class="tab ${S.progTab===t[0]?'on':''}" onclick="S.progTab='${t[0]}';renderPrograms()">${t[1]} <span class="n">(${L.filter(g=>!t[0]||g.Status===t[0]).length})</span></button>`).join('')}</div>
     <div class="toolbar"><input class="phc-input grow" placeholder="🔍 ค้นหา ชื่อ / HN" value="${esc(f.q)}" oninput="S.pf.q=this.value;drawPrograms()"><select class="phc-select" onchange="S.pf.c=this.value;drawPrograms()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select></div><div id="pgList"></div>`;
   drawPrograms();
@@ -1989,7 +1991,7 @@ const RTABS=[['year','ผลคัดกรองปีงบ'],['people','ร�
 function drawReport(){
   const R=S.report, f=S.rf, comms=[...new Set(R.rows.concat(R.prev,R.cases).map(r=>r.CommunityName))].sort((a,b)=>a.localeCompare(b,'th')), subs=subNames(R.rows.concat(R.prev,R.cases));
   const fys=[...new Set((S.fyOptions||[]).concat([R.fy,S.dash.fy]))].sort((a,b)=>b-a);
-  $('content').innerHTML=`<div class="page-head"><div><h2>รายงาน ปีงบประมาณ ${R.fy}</h2><p>${esc(shortDate(R.range.from))} – ${esc(shortDate(R.range.to))} · ช่วงวัยตามอายุ ณ วันคัดกรอง · ใช้ระดับที่บันทึกไว้ตามชุดเกณฑ์ ณ วันบันทึก</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨️ พิมพ์</button></div></div>
+  $('content').innerHTML=`<div class="page-head"><div><h2>รายงาน ปีงบประมาณ ${R.fy}</h2><p>${esc(shortDate(R.range.from))} – ${esc(shortDate(R.range.to))} · ช่วงวัยตามอายุ ณ วันคัดกรอง · ใช้ระดับที่บันทึกไว้ตามชุดเกณฑ์ ณ วันบันทึก</p></div><div class="actions"><button class="phc-btn phc-btn--secondary" onclick="printReport()">🖨 พิมพ์</button></div></div>
     <div class="toolbar"><select class="phc-select" onchange="S.reportFy=Number(this.value);renderReports()">${fys.map(y=>opt(y,'ปีงบ '+y,y===R.fy)).join('')}</select><select class="phc-select" aria-label="แขวง" onchange="S.rf.sd=this.value;drawReport()">${opt('','ทุกแขวง')}${subs.map(c=>opt(c,c,f.sd===c)).join('')}</select><select class="phc-select" onchange="S.rf.c=this.value;drawReport()">${opt('','ทุกชุมชน')}${comms.map(c=>opt(c,c,f.c===c)).join('')}</select><select class="phc-select" onchange="S.rf.b=this.value;drawReport()">${opt('','ทุกช่วงวัย')}${BANDS.map(b=>opt(b,bandName(b),f.b===b)).join('')}</select></div>
     <div class="tabs">${RTABS.map(t=>`<button class="tab ${S.reportTab===t[0]?'on':''}" onclick="S.reportTab='${t[0]}';drawReport()">${t[1]}</button>`).join('')}</div><div id="rBody">${reportBody(S.reportTab)}</div>`;
 }
@@ -2082,7 +2084,7 @@ function drillOpen(id){
   const D=DRILL[id]; if(!D) return; S.drill=D; const L=D.list;
   const unit=L.length&&L[0].kind&&L[0].disease?'เรื่อง':'คน';
   openModal(D.title+' · '+L.length+' '+unit, `<div class="table-wrap"><table class="t ppl"><thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>เพศ / อายุ</th><th>ชุมชน / โทร</th><th>ระดับ (ครั้งแรก → ล่าสุด)</th><th>รายละเอียด</th></tr></thead><tbody>${L.map((x,i)=>{ const r=pplRow(x.PersonID)||x; return `<tr class="click" onclick="closeModal();openFile('${x.PersonID}','reports')"><td>${i+1}</td><td><b>${esc(x.FullName||r.FullName||'-')}</b><small>${esc(x.HN||r.HN||'')}</small></td><td>${esc(SEX_TH[r.Sex]||'')}${r.age!==undefined&&r.age!==''?' · '+esc(r.age)+' ปี':''}</td><td>${esc(x.CommunityName||r.CommunityName||'-')}<small>${esc(r.Phone||'')}</small></td><td>${lvCell(pplRow(x.PersonID))}</td><td>${detailOf(x)}</td></tr>`; }).join('')}</tbody></table></div><p class="muted small">กดชื่อเพื่อเปิดแฟ้ม · ตัวกรองชุมชน/แขวง/ช่วงวัยตามแถบด้านบนของรายงาน</p>`,
-    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button><button class="phc-btn phc-btn--ghost" onclick="printDrill()">🖨️ พิมพ์รายชื่อ</button>`,'lg');
+    `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ปิด</button><button class="phc-btn phc-btn--ghost" onclick="printDrill()">🖨 พิมพ์รายชื่อ</button>`,'lg');
 }
 function printDrill(){ const D=S.drill; if(!D) return; const R=S.report;
   kitPrint({ title:D.title, docDate:shortDate(todayKey()), orientation:'landscape', meta:[['ปีงบประมาณ',String(R.fy)],['ตัวกรอง',pplFilterText()||'ทั้งหมด'],['จำนวน',D.list.length+' รายการ']],
@@ -2177,8 +2179,9 @@ async function saveSettings(){ const b=$('setSave'); setBusy(b,true);
  * ===================================================================== */
 function kitPrint(o){ if(!window.PHC37Print){ toast('ไม่พบชุดพิมพ์มาตรฐาน',true); return; } PHC37Print.print(PHC37Print.document(Object.assign({systemName:'ระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชน',systemShort:'กลุ่มเสี่ยง NCDs ชุมชน',printedBy:S.user.fullName},o)),{onDone:e=>{ if(e) toast('เปิดหน้าพิมพ์ไม่สำเร็จ: '+e.message,true); }}); }
 
-boot();
 </script>
+<script src="apps-m.js" data-app="cnr"></script>
+<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('cnr1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };

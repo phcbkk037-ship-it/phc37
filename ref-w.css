@@ -101,7 +101,7 @@ html.mk body,html.mk body .content{background:var(--m-ground)!important}
 html.mk .content.m-legacy>section.panel{margin:0 auto;max-width:900px}
 html.mk .content>#notice{margin:0 14px}html.mk .content.m-legacy>#notice{margin:0}html.mk .content>#notice:not(:empty){padding-top:12px}
 html.mk .rw{display:block;height:auto;overflow:visible;background:none;max-width:860px;margin:0 auto;font-size:17px;--ink:#1F1815;--ink2:#4A403B;--p:#0D3B36;--ln:#E6DACF}
-html.mk .rw-hd{display:block;padding:12px 14px 10px;position:sticky;top:0;z-index:3;background:var(--m-ground)}html.mk .rw-hd>:not(.rw-q){display:none}
+html.mk .rw-hd{display:none}html.mk .rw{padding-top:12px}html.mk .dp-save{display:none}
 html.mk .rw-q{max-width:none;border:1.5px solid var(--m-line)}html.mk .rw-q input{min-height:50px;font-size:17px!important}html.mk .rw-q button{top:3px}
 html.mk .rw-note,html.mk .rw-bat{margin:0 14px 10px}html.mk .rw-bat{width:calc(100% - 28px)}
 html.mk .rw-rows{padding:0 12px 16px;display:flex;flex-direction:column;gap:10px}html.mk .rw-rows>h3{padding:10px 6px 0!important;font-size:17px;font-weight:700}
@@ -116,7 +116,7 @@ html.mk .rw-b{border-color:var(--m-line);border-radius:14px}html.mk .rw-sec{back
 #page-more{display:block}#page-more.hide{display:none}
 @media(max-height:440px){html.mk .rw-hd{position:static}}
 @media(max-width:1240px){.rw-hd{gap:10px}.rw-way button{padding:0 13px}.rw-new{padding:0 17px}.rw-hd h1{font-size:22px}}
-@media(max-width:1060px){.rw-hd h1{display:none}.rw-col .ch svg{display:none}}
+@media(max-width:1060px){.rw-hd h1{display:none}.rw-col .ch svg,.rw-col .ch>.phi{display:none}}
 /* ---------- เอฟเฟกต์ตอนส่ง: จดหมายเข้าซอง = กำลังบันทึก · ซองบิน = เซิร์ฟเวอร์ตอบว่าส่งแล้ว ---------- */
 dialog.rwfx{border:0;border-radius:20px;padding:0;margin:auto;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;box-shadow:0 20px 60px rgba(10,40,20,.35);overflow:auto}
 dialog.rwfx::backdrop{background:rgba(10,40,22,.55)}
@@ -141,3 +141,26 @@ dialog.rwfx::backdrop{background:rgba(10,40,22,.55)}
 .rwfx .dot{position:absolute;left:0;top:0;width:35px;height:35px;border-radius:50%;background:#E8EDE9;color:var(--ink2);display:flex;align-items:center;justify-content:center;font-weight:700}.rwfx .dot.g{background:var(--p);color:#fff}
 @media(max-width:480px){.rwfx .bt .rw-b{flex:1 1 100%}.rwfx .in{min-height:0;padding:16px 16px 18px}}
 @media(prefers-reduced-motion:reduce){.rw *,.rwfx,.rwfx *,.rw-ok,.rw-ok *{animation:none!important;transition:none!important}}
+/* ---------- 2.83.0 มือถือ: หน้าเดิมของระบบส่งต่อ ตามมาตรฐาน 1.3 ---------- */
+html.mk3.mk .m-legacy .emo,html.mk3.mk .m-legacy .panel-title,html.mk3.mk .m-legacy .batch-disclosure-icon,html.mk3.mk .m-legacy .batch-idle-icon,html.mk3.mk .m-legacy .priority-field-icon,html.mk3.mk .m-legacy #refKitReportHint,html.mk3.mk .m-legacy .panel-body>.actions:has(#createBtn){display:none!important}
+html.mk3.mk .m-legacy>section.panel{border:0;background:none;box-shadow:none;border-radius:0;overflow:visible}html.mk3.mk .m-legacy .panel-body{padding:0}
+html.mk3.mk .m-legacy .panel-head{padding:0 2px 10px;border:0;background:none;display:flex;flex-wrap:wrap;gap:9px;align-items:center}html.mk3.mk .m-legacy .panel-head:not(:has(button,.muted,.report-scope)){display:none}html.mk3.mk .m-legacy .panel-head>div:first-child:not(:has(.muted)){display:none}html.mk3.mk .m-legacy .panel-head .muted{font-size:16px;line-height:1.5}
+html.mk3.mk .m-legacy .report-head-actions{display:flex;flex-wrap:wrap;gap:9px;width:100%}html.mk3.mk .m-legacy .report-head-actions .btn{flex:1 1 40%}html.mk3.mk .m-legacy .report-scope{flex:1 0 100%;border:0;background:none;padding:0 2px;font-size:16px;color:var(--m-ink2);font-weight:600}
+html.mk3.mk .m-legacy .section-label{font-size:18px;font-weight:700;color:var(--m-ink);margin:16px 2px 8px;padding:0;border:0;background:none}html.mk3.mk .m-legacy .section-label:first-child{margin-top:2px}
+html.mk3.mk .m-legacy :is(.form-card,.history-search-card,.batch-filter-panel,.report-filter-panel){background:#fff;border:0;border-radius:20px;box-shadow:none;padding:15px 16px 16px;margin:0 0 12px}html.mk3.mk .m-legacy .form-card{gap:14px 12px}
+html.mk3.mk .m-legacy :is(.batch-filter-panel,.report-filter-panel).hide{display:none}
+html.mk3.mk .m-legacy .panel label:not(.choice-chip){font-size:16px;font-weight:600;color:var(--m-ink)}html.mk3.mk .m-legacy .panel :is(input:not([type=radio],[type=checkbox]),select,textarea){font-size:17px;min-height:50px;border-radius:14px;border:1.5px solid var(--m-line);background-color:#fff}html.mk3.mk .m-legacy .panel :is(input,textarea).pt-lock{background:#F6F0E8;border-color:transparent}
+html.mk3.mk .m-legacy .radio-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}html.mk3.mk .m-legacy .radio-row:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr)}html.mk3.mk .m-legacy .choice-chip{min-height:50px;border-radius:14px;border:1.5px solid var(--m-line);background:#fff;font-size:16.5px;font-weight:600;padding:8px 14px;display:flex;align-items:center;gap:10px;margin:0}html.mk3.mk .m-legacy .choice-chip input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--m-deep)}html.mk3.mk .m-legacy .choice-chip:has(:checked){background:#DDF1E6;border-color:var(--m-deep)}
+html.mk3.mk .m-legacy .panel .btn{min-height:48px;border-radius:14px;border:1.5px solid var(--m-line);background:#fff;color:var(--m-ink);font-size:16.5px;font-weight:600;box-shadow:none}html.mk3.mk .m-legacy .panel .btn.btn-primary{background:var(--m-deep);border-color:var(--m-deep);color:#fff}html.mk3.mk .m-legacy .panel .btn:disabled{background:#E3E0DA;border-color:#E3E0DA;color:#6B625B}
+html.mk3.mk .m-legacy .batch-disclosure,html.mk3.mk .m-legacy .report-filter-toggle{width:100%;min-height:56px;border:0;border-radius:18px;background:#fff;color:var(--m-ink);display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:17px;font-weight:700;margin:0 0 9px;box-shadow:none;text-align:left}html.mk3.mk .m-legacy .batch-disclosure b{font-size:17px}html.mk3.mk .m-legacy :is(.batch-disclosure-arrow,#reportFilterArrow){margin-left:auto;font-size:22px;color:var(--m-ink)}
+html.mk3.mk .m-legacy .batch-idle-state{background:#fff;border:0;border-radius:20px;padding:22px 16px;gap:12px}html.mk3.mk .m-legacy .batch-idle-state b{font-size:18px}
+html.mk3.mk .m-legacy :is(.dp-tabs,.report-tabs){display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px 2px;border:0;background:none}html.mk3.mk .m-legacy :is(.dp-tabs button,.report-tab){flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--m-ink);box-shadow:inset 0 0 0 1.5px var(--m-line);font-size:16px;font-weight:600;white-space:nowrap}html.mk3.mk .m-legacy :is(.dp-tabs button.on,.report-tab.active){background:var(--m-deep);color:#fff;box-shadow:none}
+html.mk3.mk .m-legacy :is(.empty-state,#historyResult>.note){background:none;border:0;padding:18px 6px;font-size:16.5px;color:var(--m-ink2);line-height:1.6}html.mk3.mk .m-legacy .empty-state{text-align:center}
+html.mk3.mk .m-legacy .thai-date-field{position:relative;display:block}html.mk3.mk .m-legacy .thai-date-field input{width:100%;padding-right:54px}html.mk3.mk .m-legacy .thai-date-field button{position:absolute;right:3px;top:3px;width:44px;height:44px;min-height:44px;border:0;border-radius:11px;font-size:0;padding:0;background:#F6F0E8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1815' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'/%3E%3C/svg%3E") center/22px no-repeat}
+html.mk3.mk #modalHost .emo{display:none!important}
+html.mk3.mk body{--phc-primary:#0D3B36;--phc-primary-hover:#0D3B36}
+html.mk3.mk .m-legacy :is(.dp-tabs button,.report-tab){width:auto}html.mk3.mk .m-legacy .panel .btn.btn.btn-primary:disabled{background:#E3E0DA!important;border-color:#E3E0DA!important;color:#6B625B!important}html.mk3.mk .m-legacy .panel .btn.btn{border-radius:14px!important;min-height:48px!important}
+html.mk3.mk .m-legacy .panel .actions .btn-primary{flex:1 1 100%}html.mk3.mk .m-legacy .history-search-card .col-4>label{display:none}
+html.mk3.mk .m-legacy .report-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}html.mk3.mk .m-legacy .report-kpis>*{background:#fff;border:0;border-radius:18px;padding:13px 14px;min-width:0}html.mk3.mk #modalHost .avatar{display:none}
+.m-act p.er{color:#9C2418;font-weight:600;font-size:15.5px;-webkit-line-clamp:3}
+html.mk .modal-backdrop>.modal>.m-shf{flex:none;display:flex;gap:9px;margin:0;padding:11px 16px calc(11px + var(--sab,0px));background:#fff;border-top:1px solid #E6DACF}html.mk .modal-backdrop>.modal>.m-shf>.btn{flex:1;min-height:52px;margin:0}
