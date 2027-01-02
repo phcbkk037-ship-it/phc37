@@ -2,6 +2,7 @@
 <!-- Index.html - CNR1 community NCD risk screening & follow-up PHC37 (CNR1-1.0.0 2026-10-20) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.3.0 — หน้าเดิมของระบบคัดกรองและติดตามกลุ่มเสี่ยงโรคเรื้อรังในชุมชน (CNR1 CNR1-1.5.0) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge cnr.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -2182,7 +2183,6 @@ function kitPrint(o){ if(!window.PHC37Print){ toast('ไม่พบชุดพ
 
 </script>
 <script src="apps-m.js" data-app="cnr"></script>
-<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('cnr1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
@@ -2192,5 +2192,6 @@ window.goGateway = function () { try { sessionStorage.removeItem('cnr1.session')
 <script src="fx.js"></script>
 <script>window.PHC37_OV = { app: 'cnr', page: 'dashboard', land: 'registry', dash: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 </body>
 </html>

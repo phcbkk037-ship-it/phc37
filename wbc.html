@@ -2,6 +2,7 @@
 <!-- Index.html — คลินิกสุขภาพเด็กดี (Well Baby Clinic) ศบส.37 กลุ่มงาน OPD (WBC1-1.4.1 · 02/11/2569: ใบ QR LINE ทั้งวัน · QR ตั้งโต๊ะ · ตอบนัดในแชต LINE) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.7.0 — หน้าเดิมของคลินิกสุขภาพเด็กดี (WBC) (WBC1-1.6.0 · 15/12/2569: ลบช่วงอายุ/ข้อคำถาม DSPM · ช่วงทับกันได้ · กำหนดวันครบกำหนดประเมินซ้ำเอง · แก้ผลประเมินซ้ำ) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge wbc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -2170,12 +2171,12 @@ async function apptForm(id, from, childId){
     `<button class="phc-btn phc-btn--secondary" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" id="afB" onclick="saveAppt()">บันทึกนัด</button>`);
   $('afDate').addEventListener('change',()=>{ AF.date=dateVal('afDate'); $('afChk').innerHTML=apptCheckHtml(AF.date, AF.plan); });
   drawAfPlan();
-  await loadApptLoad();
+  const F0=AF; await loadApptLoad(); if(AF!==F0||!$('afDate')) return;   // ปิดฟอร์มไปแล้ว
   if(a&&!resched){ setDate('afDate',a.ApptDate); $('afWhy').textContent='วันนัดเดิม'; return; }
-  try{ const s=await api('apiSuggestNext',cid,todayKey(),[]);
+  try{ const s=await api('apiSuggestNext',cid,todayKey(),[]); if(AF!==F0||!$('afWhy')) return;
     if(s){ setDate('afDate',s.ApptDate<todayKey()?todayKey():s.ApptDate); $('afWhy').textContent=s.reason+' · อายุ '+s.ageText; if(!a){ AF.types=s.Types.slice(); $('afTypes').innerHTML=typesHtml('af',AF.types); } if(!AF.plan.length&&s.PlannedVaccines){ AF.plan=s.PlannedVaccines.split(',').map(t=>{ const x=t.split(':'); return {code:x[0],dose:Number(x[1])}; }); drawAfPlan(); } }
     else $('afWhy').textContent='ไม่มีวัคซีนที่ถึงกำหนด — เลือกวันเอง';
-  }catch(e){ $('afWhy').textContent='-'; }
+  }catch(e){ if($('afWhy')) $('afWhy').textContent='-'; }
 }
 function afTypes(cb){ const t=cb.dataset.t; AF.types=AF.types.filter(x=>x!==t); if(cb.checked) AF.types.push(t); }
 function drawAfPlan(){ $('afPlan').innerHTML=planHtml(AF.plan,'afPlanRm','afPlanAdd'); if(AF.date&&$('afChk')) $('afChk').innerHTML=apptCheckHtml(AF.date, AF.plan); }
@@ -2685,7 +2686,7 @@ async function saveDspmItem(pt){
 const LN_KIND={SUN:'นัดสัปดาห์หน้า',APPT:'นัดใหม่ / เปลี่ยนวัน',MON:'สรุปวันจันทร์',FRI:'ผิดนัดวันศุกร์'};
 const LN_ST={SENT:['ส่งแล้ว','success'],FAILED:['ส่งไม่สำเร็จ','danger'],SKIPPED_QUOTA:['งดส่ง (โควตา)','warning'],SKIPPED_PARENT:['ไม่ส่ง (ผู้ปกครองเลื่อนเอง)','neutral'],READY:['พร้อม','success'],NEW:['กำลังสร้าง','info'],PDF_FAILED:['สร้าง PDF ไม่สำเร็จ','danger']};
 function lnChip(st){ const x=LN_ST[st]||[st,'neutral']; return chip(x[0],x[1]); }
-function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
+function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src='lib/qrcode.min.js'; s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
 async function drawQr(id, url){ const el=$(id); if(!el) return; const ok=await loadQrLib(); if(!ok||!window.qrcode){ el.innerHTML='<span class="small muted">แสดง QR ไม่ได้ ใช้ลิงก์แทน</span>'; return; } const q=window.qrcode(0,'M'); q.addData(url); q.make(); el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('คัดลอกลิงก์แล้ว'); }catch(e){ window.prompt('คัดลอกลิงก์นี้',t); } }
 async function renderLine(){
@@ -2732,14 +2733,14 @@ async function lineStaffQr(u){
   const self=!u||u===S.user.username;
   openModal(self?'เชื่อม LINE รับรายงาน':'QR เชื่อม LINE','<div id="lnBody">'+phcSk(4)+'</div>','','');
   try{
-    const d=await api('apiLineLink',u||'');
+    const d=await api('apiLineLink',u||''); if(!$('lnBody')) return;   // ปิดหน้าต่างไปแล้ว
     $('lnBody').innerHTML=`${self?'<p style="margin-top:0">ทำ 2 ขั้นตอน (บนมือถือกดปุ่ม · บนคอมพิวเตอร์สแกน QR ด้วยกล้องมือถือ)</p>':`<div class="alert-row i" style="margin-bottom:12px">ให้ <b>${esc(d.fullName)}</b> (${esc(d.username)}) สแกนด้วยมือถือของตัวเอง · อย่าให้ผู้อื่นสแกน (LINE ที่สแกนจะได้รับรายงานข้อมูลเด็ก)</div>`}
       <div class="line-step keep"><div><h4><span class="line-num">1</span>เพิ่มเพื่อน ${esc(d.oaName)}</h4><p class="small muted">${esc(d.oaBasicId)} · จำเป็นสำหรับรับข้อความ (ทำครั้งเดียว)</p><a class="phc-btn phc-btn--secondary phc-btn--sm" target="_blank" rel="noopener" href="${esc(d.addFriendUrl)}">เพิ่มเพื่อนบนอุปกรณ์นี้</a></div><div class="qr" id="qrOa"></div></div>
       <div class="line-step keep"><div><h4><span class="line-num">2</span>เชื่อมบัญชี ${esc(d.fullName)}</h4><p class="small muted">ลิงก์ใช้ได้ครั้งเดียว หมดอายุ ${esc(thDateTime(d.expiresAt))} · เข้าสู่ระบบ LINE → ติ๊กยินยอม → ยืนยัน</p><div class="actions">${self?`<a class="phc-btn phc-btn--sm" target="_blank" rel="noopener" href="${esc(d.url)}">เชื่อม LINE บนอุปกรณ์นี้</a>`:''}<button type="button" class="phc-btn phc-btn--secondary phc-btn--sm" id="cpLink">📋 คัดลอกลิงก์</button></div></div><div class="qr" id="qrLink"></div></div>
       <div class="actions"><button class="phc-btn" onclick="lineStaffCheck('${esc(d.username)}')">✓ เชื่อมเสร็จแล้ว ตรวจสถานะ</button></div><div id="lnChk"></div>`;
     $('cpLink').onclick=()=>copyText(d.url);
     drawQr('qrOa',d.addFriendUrl); drawQr('qrLink',d.url);
-  }catch(e){ $('lnBody').innerHTML=`<div class="alert-row d">${esc(e.message)}</div>`; }
+  }catch(e){ if($('lnBody')) $('lnBody').innerHTML=`<div class="alert-row d">${esc(e.message)}</div>`; }
 }
 async function lineStaffCheck(u){
   try{ S.lineP=await api('apiLinePage'); S.line=S.lineP.me;
@@ -2848,7 +2849,6 @@ function printChild(){
 
 </script>
 <script src="apps-m.js" data-app="wbc"></script>
-<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 if (typeof window.returnToGateway === 'function' || 'wbc' === 'ncd') window.returnToGateway = function () { try { window.parent.PHC37.goHome(); } catch (e) {} };
@@ -2859,5 +2859,6 @@ window.goGateway = function () { try { if ('wbc1.session') sessionStorage.remove
 <script src="fx.js"></script>
 <script>window.PHC37_OV = { app: 'wbc', page: 'dashboard', land: 'registry', dash: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 </body>
 </html>

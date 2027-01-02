@@ -2,6 +2,7 @@
 <!-- Index.html - ELD1 elderly care record PHC37 (ELD1-1.0.2 2026-10-20) · PWA eld.html 1.2.5 (15 ธ.ค. 2569): หลังบันทึกรายคนแก้แถวในรายชื่อเดิม (row จาก Edge) ไม่โหลดรายชื่อทั้งหมดใหม่ · รายชื่อเก่าเกิน 10 นาทีค่อยโหลดใหม่ · ปุ่ม 🔄 รีเฟรช · 1.2.4: ส่ง ElderID ไปกับคำสั่งบันทึกรายคน (Edge 2.35.0 โหลดเฉพาะแถวของผู้สูงอายุคนนั้น ลด egress) · 1.2.3: แก้ช่องติ๊กวันเกิดโดยประมาณซ้อนทับในหน้านำเข้า · 1.2.2 (14 ธ.ค. 2569): วันเกิดโดยประมาณจากอายุ (ติ๊กเลือกตอนนำเข้า) + ป้าย/ตัวกรอง "วันเกิดโดยประมาณ" · 1.2.1: ไฟล์วันเกิดจาก HOSxP คู่กับไฟล์เดิม (เพิ่มคนเข้าเวชระเบียนกลาง · เติมวันเกิด) · 1.2.0: นำเข้าผลคัดกรองจาก Excel (superadmin · ตั้งค่า) · ป้าย 📥 นำเข้าจาก Excel ที่การประเมิน · ประเมินเต็มแทนผลนำเข้า · รายการติดตาม "ปิดแล้ว (นำเข้า)" เปิดใหม่ได้ · รายงานกรองแหล่งที่มา (Edge ELD1-1.2.0) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.6.0 — หน้าเดิมของระบบบันทึกข้อมูลผู้สูงอายุ (ELD1-1.1.1) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge eld.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -2030,7 +2031,7 @@ function renderSettings(){
  * - ส่งไป Edge เฉพาะช่องที่ใช้ (ไม่ส่งชื่อ/ที่อยู่) ทีละ 25 แถว · ทดลองก่อน แล้วค่อยนำเข้าจริง
  * ===================================================================== */
 const IMP = { rows:null, local:[], res:{}, fy:0, file:'', hx:null, hxFile:'', hxCols:[] };
-function impLoadLib(){ if(window.XLSX) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('โหลดตัวอ่าน Excel ไม่ได้ กรุณาตรวจอินเทอร์เน็ต')); document.head.appendChild(sc); }); }
+function impLoadLib(){ if(window.XLSX) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='lib/xlsx-0.20.3.min.js'; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('โหลดตัวอ่าน Excel ไม่ได้ กรุณาตรวจอินเทอร์เน็ต')); document.head.appendChild(sc); }); }
 function impOpen(){
   openModal('นำเข้าผลคัดกรองจาก Excel',`<p style="margin-top:0">เลือกไฟล์ "แบบบันทึกการให้บริการคลินิกผู้สูงอายุ" (.xlsx) · ระบบอ่านไฟล์ในเครื่องนี้ แล้วส่งเฉพาะเลขบัตร วันที่ และผลคัดกรองไปตรวจ</p><label class="phc-label">1. ไฟล์ผลคัดกรอง (Excel ของกลุ่มงานเยี่ยมบ้าน)</label><input type="file" id="impFile" accept=".xlsx,.xls" class="phc-input" onchange="impRead(this.files[0])">
     <label class="phc-label" style="margin-top:10px">2. ไฟล์วันเกิดจาก HOSxP (ไม่บังคับ · .xlsx / .csv ที่มีคอลัมน์เลขบัตร + วันเกิด)</label><input type="file" id="impHx" accept=".xlsx,.xls,.csv" class="phc-input" onchange="impReadHx(this.files[0])">
@@ -2187,7 +2188,6 @@ function printAssess(){
 
 </script>
 <script src="eld-m.js"></script>
-<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('eld1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
@@ -2197,5 +2197,6 @@ window.goGateway = function () { try { sessionStorage.removeItem('eld1.session')
 <script src="fx.js"></script>
 <script>window.PHC37_OV = { app: 'eld', page: 'dashboard', land: 'registry', dash: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 </body>
 </html>

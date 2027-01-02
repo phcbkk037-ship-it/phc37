@@ -51,7 +51,7 @@ function merge(){
       if(p.quality)o.quality=true;Object.keys(p).forEach(f=>{if(typeof p[f]==='string'&&!o[f])o[f]=p[f]});['diseases'].forEach(f=>p[f].forEach(x=>{if(o[f].indexOf(x)<0)o[f].push(x)}));
       p.visits.forEach(v=>{const e=o.visits.find(x=>x.date===v.date);if(!e)o.visits.push(v);else['sugar','bp','pulse'].forEach(f=>{if(!e[f])e[f]=v[f]})});p.quarters.forEach(q=>{if(!o.quarters.some(x=>x.q===q.q))o.quarters.push(q)});p.undated.forEach(m=>{if(o.undated.indexOf(m)<0)o.undated.push(m)})})})});
   S.people=L}
-const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'));document.head.appendChild(s)});
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/xlsx-0.20.3.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'));document.head.appendChild(s)});
 const isAdm=()=>!!(state.access&&(state.access.isAdmin||state.access.isSuperadmin));
 async function call(fn,a){const r=await run(fn,[state.sessionToken].concat(a||[]));if(!isOk(r))throw new Error(r&&r.message||'ไม่สำเร็จ');return r}
 /** เน็ตสะดุด/ระบบไม่ว่าง: ลองซ้ำเอง 3 ครั้ง (คำสั่งนำเข้าส่งซ้ำได้ ไม่เกิดรายการซ้ำ) */

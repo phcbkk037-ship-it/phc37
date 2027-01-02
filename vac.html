@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -169,7 +170,10 @@ html.p37b-on #loading{visibility:hidden!important}
 // ====================== ข้อมูลตัวอย่าง (สมมติทั้งหมด) ======================
 let CLOS=[],TODAY='',USER='',CATS=[],VAC=[],AGENCIES=[],CLINICS=[],SET={rg:[],closed:[],cut:29,seatView:'num'},CAMP=[],TX=[],BK=[],LOTDAY={},STATS={pending:{},unmarked:[],used:{}},ME={},BOOT=null,PBK=[];
 const P0=(function(){try{return window.parent&&window.parent!==window?window.parent.PHC37:null}catch(e){return null}})();
-function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r||{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
+/** ชื่อวัคซีน/Lot/ยี่ห้อ/หมายเหตุ ที่พิมพ์เอง: เปลี่ยน < > " ' ` เป็นตัวอักษรที่หน้าตาเหมือนกันแต่ไม่ใช่โค้ด (ทำที่ทางเข้าข้อมูลจุดเดียว) */
+const PLAIN={'<':'‹','>':'›','"':'”',"'":'’','`':'’'};
+function plain(v){if(typeof v==='string')return /[<>"'`]/.test(v)?v.replace(/[<>"'`]/g,c=>PLAIN[c]):v;if(Array.isArray(v))return v.map(plain);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=plain(v[k]);return o}return v}
+function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r?plain(r):{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
 function D(v){return v?String(v).slice(0,10):''}
 function goHome(){try{if(P0&&P0.goHome)P0.goHome()}catch(e){}}
 function fromBoot(r){BOOT=r;CLOS=(r.closures||[]).map(x=>({id:x.cl_id,day:D(x.day),camp:x.camp_id||'',round:x.round||'',reason:x.reason||'',by:x.created_by||'',hol:!!x.hol}));TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;

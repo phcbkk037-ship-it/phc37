@@ -3,8 +3,9 @@
  * - ฟอนต์ Google: ใช้ของที่เก็บไว้ก่อน
  * - API (script.google.com) และข้อมูลอื่น: ไม่เก็บเลย
  */
-var CACHE = 'phc37-shell-v2.85.0';
+var CACHE = 'phc37-shell-v2.86.0';
 var FONT_CACHE = 'phc37-fonts-v1';
+var LIB_CACHE = 'phc37-lib-v1';   // ไลบรารี (โฟลเดอร์ lib/) แผนที่ QR Excel — เปลี่ยนรุ่น = เปลี่ยนชื่อไฟล์
 var SCAN_CACHE = 'phc37-scan-v1';   // ตัวอ่านใบ (โฟลเดอร์ scan/) โหลดเมื่อใช้ครั้งแรก เก็บข้ามรุ่น
 var SHELL = [
   './', './index.html', './styles.css', './gw7.css', './icons.js', './app.js', './admin.js', './public.js', './welcome.js', './welcome.css', './tasks.js', './patient-form.js', './mrscan.js', './patients.js', './psn.css', './personnel.js', './area.js', './board.js', './board.css', './ovoff.js', './svy.js', './svy.html', './svy-run.js', './svy-run.css', './survey.html', './material.js', './mr.html', './mkit.css', './mkit.js', './mr-m.js', './it-m.js', './jsqr.js', './itasset.js', './it.html', './report.html', './cnr.js', './cnr.html', './ltc.js', './ltc.html', './ltc_visit2.js', './hhc.js', './hhc_import.js', './oss.js', './oss.html', './cdc.js', './cdc.html', './lvs.js', './lvs.html', './eld.js', './eld.html', './eld-m.js', './shell-m.js', './desk-m.js', './desk-m.css', './apps-m.js', './ltc-m.js', './ncd-m.js', './ref.js', './ref.html', './ref-addon.js', './ref-w.js', './ref-w.css', './notice.js', './imc.js', './imc.html', './adp.js', './adp.html', './scr.js', './scr.html', './ncd.js', './ncd.html', './wbc.js', './wbc.html', './wbcline.html', './ic.js', './ic.html', './icline.html', './arv.js', './arv.html', './arvline.html', './omr.html', './dpr.html', './omrs.html', './omrapp.js', './thdate.js', './thtime.js', './fx.js', './ostat.js', './vac.html', './vacapp.js', './att.html', './attapp.js', './geo/index.json', './geo/p1.json', './geo/zip.json', './geoaddr.js', './vol.html', './config.js', './manifest.webmanifest',
@@ -17,7 +18,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== FONT_CACHE && k !== SCAN_CACHE && k.indexOf('phc37-att') !== 0; })
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== FONT_CACHE && k !== SCAN_CACHE && k !== LIB_CACHE && k.indexOf('phc37-att') !== 0; })
       .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
@@ -38,8 +39,8 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.indexOf('/scan/') >= 0) {
-    e.respondWith(caches.open(SCAN_CACHE).then(function (c) {
+  if (url.pathname.indexOf('/scan/') >= 0 || url.pathname.indexOf('/lib/') >= 0) {
+    e.respondWith(caches.open(url.pathname.indexOf('/lib/') >= 0 ? LIB_CACHE : SCAN_CACHE).then(function (c) {
       return c.match(req.url).then(function (hit) { return hit || fetch(req).then(function (res) { if (res.ok) c.put(req.url, res.clone()); return res; }); });
     }));
     return;

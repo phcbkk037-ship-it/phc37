@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
@@ -88,7 +89,7 @@ button,input,select,textarea{font-family:inherit}
 .kv{font-size:16px;padding:4px 0}
 .step .s{font-size:13px}.step .n{width:32px;height:32px;font-size:15px}.step .s+.s::before{top:15px}
 .pc .tx b{font-size:17px}.pc .ac button{font-size:15px;padding:6px 11px}
-.tag{font-size:13px}
+.tag{font-size:13px;white-space:nowrap;flex:none}
 .chk{font-size:16.5px;padding:12px}.day h4{font-size:17px}.rb{font-size:15.5px;padding:9px 12px}.rb small{font-size:13.5px}
 .ok,.warn,.bad{font-size:15.5px}.pv{font-size:15px}
 .miss{background:#FEF2F2;border:1px solid #fecaca;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15.5px}
@@ -727,7 +728,7 @@ html.p37b-on #loading{visibility:hidden!important}
     }
     return box;
   }
-  function loadQr() { if (window.qrcode) return Promise.resolve(true); return new Promise(function (res) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = function () { res(true); }; s.onerror = function () { res(false); }; document.head.appendChild(s); }); }
+  function loadQr() { if (window.qrcode) return Promise.resolve(true); return new Promise(function (res) { var s = document.createElement('script'); s.src = 'lib/qrcode.min.js'; s.onload = function () { res(true); }; s.onerror = function () { res(false); }; document.head.appendChild(s); }); }
   /** 1.2.0 แบบสอบถามผู้มารับบริการวัคซีนป้องกันโรคไข้หวัดใหญ่ตามฤดูกาล · ตอบใช่ข้อใด = หยุดจอง ให้ติดต่อศูนย์ฯ */
   V.vscreen = function () {
     var v = S.v, c = campOf(v.camp), sc = v.screen, Q = (S.vb && S.vb.screen) || [], yes = Q.some(function (x) { return sc.ans[x.id] === 'yes'; }), all = Q.length && Q.every(function (x) { return sc.ans[x.id]; });
@@ -758,7 +759,7 @@ html.p37b-on #loading{visibility:hidden!important}
       }))]));
     });
     if (v.resched) return phone(kids, [btn('ยืนยันเลื่อนนัด', '', function (e) { var dn = busy(e);
-      api('vac.pubResched', { cid: S.find.cid, id: v.resched, day: v.day, round: v.round }).then(function (r) { dn(); if (!r || !r.ok) { toast((r && r.message) || 'เลื่อนนัดไม่สำเร็จ'); if (r && (r.code === 'full' || r.code === 'stock' || r.code === 'late')) { v.avail = null; render(); loadAvail(); } return; }
+      api('vac.pubResched', { cid: S.find.cid, id: v.resched, tel4: v.tel4, day: v.day, round: v.round }).then(function (r) { dn(); if (!r || !r.ok) { toast((r && r.message) || 'เลื่อนนัดไม่สำเร็จ'); if (r && (r.code === 'full' || r.code === 'stock' || r.code === 'late')) { v.avail = null; render(); loadAvail(); } return; }
         var bk = v.back || 'vfind'; S.find.list = r.list; toast(r.message || 'เลื่อนนัดแล้ว'); S.v = null; go(bk); }); }, !v.day)]);
     return phone(kids, [btn('ถัดไป', '', function () { v.err = ''; if (c.kind === 'flu') { autoGroups(); go('vreview'); } else go('vform'); }, !v.day)]);
   };
@@ -855,6 +856,16 @@ html.p37b-on #loading{visibility:hidden!important}
     S.find.list.forEach(function (b) { kids.push(bookCard(b, S.find, 'mine')); });
     return phone(kids, [btn('🔄 ดูสถานะล่าสุด', 'out', function (e) { var d = busy(e, 'กำลังโหลด…'); findMine(S.find.cid).then(d); })]);
   };
+  /** เลื่อน/ยกเลิก ต้องรู้เบอร์โทร 4 ตัวท้ายที่ใช้จอง (กันคนที่มีแค่เลขบัตร) */
+  function telBox(b, m) {
+    m.t4 = m.t4 || {};
+    var i = h('input', { class: 'big', id: 't4_' + b.id, inputmode: 'numeric', maxlength: 4, autocomplete: 'off', placeholder: '4 ตัวท้าย' }); i.value = m.t4[b.id] || ''; i.oninput = function () { i.value = m.t4[b.id] = digits(i.value).slice(0, 4); };
+    return h('div', { style: 'margin:10px 0' }, [h('label', { class: 'lbl', for: 't4_' + b.id, text: 'เบอร์โทร 4 ตัวท้ายที่ใช้จอง (สำหรับเลื่อนหรือยกเลิก)' }), i]);
+  }
+  function telOk(b, m) {
+    var t = (m.t4 || {})[b.id] || ''; if (t.length === 4) return t;
+    toast('ใส่เบอร์โทร 4 ตัวท้ายที่ใช้ตอนจองก่อน'); var i = document.getElementById('t4_' + b.id); if (i) i.focus(); return '';
+  }
   /** การ์ดการจอง (หน้าตรวจสอบการจอง / หน้าติดตามรวม) */
   function bookCard(b, m, from) {
     var st = VST[b.status] || ['', 't-gray'];
@@ -862,9 +873,11 @@ html.p37b-on #loading{visibility:hidden!important}
       h('div', { text: thDate(b.day) }), h('div', { text: b.round + (b.start ? ' ' + b.start + '–' + b.end + ' น.' : '') }),
       h('div', { class: 'hint', text: b.who + (b.pets ? ' · ' + b.pets : '') + ' · เลขจอง ' + b.code }),
       b.closed !== null && b.closed !== undefined ? h('div', { class: 'bad', text: '📅 วันนัดนี้ปิดบริการ' + (b.closed ? ' (' + b.closed + ')' : '') + ' · กรุณาเลื่อนนัด' }) : null,
-      b.can ? h('div', { class: 'row2' }, [btn('เลื่อนนัด', 'out', function () { if (!S.vb) { toast('กรุณารอโหลดข้อมูล'); return; } S.v = vblank(b.camp); S.v.resched = b.id; S.v.max = b.doses; S.v.back = from; go('vday'); loadAvail(); }),
-        btn('ยกเลิก', 'red', function (e) { if (!confirm('ยืนยันยกเลิกการจองนี้?')) return; var d = busy(e, 'กำลังยกเลิก…');
-          api('vac.pubCancel', { cid: m.cid, id: b.id }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยกเลิกไม่สำเร็จ'); return; } m.list = r.list; toast('ยกเลิกแล้ว · ที่ว่างคืนเข้าระบบ'); render(); }); })])
+      b.can ? telBox(b, m) : null,
+      b.can ? h('div', { class: 'row2' }, [btn('เลื่อนนัด', 'out', function (e) { if (!S.vb) { toast('กรุณารอโหลดข้อมูล'); return; } var t4 = telOk(b, m); if (!t4) return; var d = busy(e, 'กำลังตรวจ…');
+          api('vac.pubVerify', { cid: m.cid, id: b.id, tel4: t4 }).then(function (r) { d(); if (r && !r.ok && r.code !== 'unknown_action') { toast(r.message || 'ตรวจไม่สำเร็จ'); return; } S.v = vblank(b.camp); S.v.resched = b.id; S.v.tel4 = t4; S.v.max = b.doses; S.v.back = from; go('vday'); loadAvail(); }); }),
+        btn('ยกเลิก', 'red', function (e) { var t4 = telOk(b, m); if (!t4) return; if (!confirm('ยืนยันยกเลิกการจองนี้?')) return; var d = busy(e, 'กำลังยกเลิก…');
+          api('vac.pubCancel', { cid: m.cid, id: b.id, tel4: t4 }).then(function (r) { d(); if (!r || !r.ok) { toast((r && r.message) || 'ยกเลิกไม่สำเร็จ'); return; } m.list = r.list; toast('ยกเลิกแล้ว · ที่ว่างคืนเข้าระบบ'); render(); }); })])
       : b.status === 'wait' ? h('div', { class: 'warn', style: 'margin-bottom:0', text: 'เลยเวลาเลื่อน/ยกเลิกแล้ว (ต้องทำก่อนเริ่มรอบ ' + b.cutoff + ' ชม.) กรุณาโทรแจ้งศูนย์ฯ ' + ((S.vb && S.vb.tel) || TEL) }) : null]);
   }
   V.vfind = function () {

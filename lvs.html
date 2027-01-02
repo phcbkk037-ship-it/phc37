@@ -2,6 +2,7 @@
 <!-- Index.html - LVS1 larval survey PHC37 (LVS1-2.1.0 2026-11-06: volunteer review without LINE + 4-level HI/CI) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.6.0 — หน้าเดิมของระบบสำรวจลูกน้ำยุงลาย (LVS1-2.1.1) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge lvs.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -1717,7 +1718,7 @@ function drawVolsBody(){ const A=S.vols, st=A.status, L=A.list, q=(S.volQ||'').t
       <td class="nowrap"><button class="phc-btn phc-btn--edit phc-btn--sm" onclick="volForm('${esc(v.VolID)}')">แก้ไข</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">'+(q?'ไม่พบ':'ยังไม่มีรายชื่อ · เพิ่มเอง หรือนำเข้าจากระบบ อสส.')+'</p>'}</div>`;
   if(st.volUrl) drawQr('qrVol',st.volUrl); }
 function copyText(t){ try{ navigator.clipboard.writeText(t).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ ให้กดค้างที่ช่องลิงก์แล้วคัดลอกเอง',true)); }catch(e){ toast('คัดลอกไม่ได้',true); } }
-function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src=['https:','','cdnjs.cloudflare.com','ajax','libs','qrcode-generator','1.4.4','qrcode.min.js'].join(String.fromCharCode(47)); s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
+function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src='lib/qrcode.min.js'; s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
 async function qrSvg(url, cell){ const ok=await loadQrLib(); if(!ok||!window.qrcode) return ''; const q=window.qrcode(0,'M'); q.addData(url); q.make(); return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true}); }
 async function drawQr(id, url){ const el=$(id); if(!el) return; const svg=await qrSvg(url); el.innerHTML=svg||'<span class="small muted">แสดง QR ไม่ได้ ใช้ลิงก์แทน</span>'; }
 async function printVolQr(){ const url=S.vols.status.volUrl, svg=await qrSvg(url,8); if(!svg){ toast('สร้าง QR ไม่ได้ (เน็ตไม่ออก) ใช้ลิงก์แทน',true); return; }
@@ -1742,7 +1743,6 @@ async function ossApply(){ const b=$('ossBtn'); const items=[...document.querySe
 
 </script>
 <script src="apps-m.js" data-app="lvs"></script>
-<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('lvs1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
@@ -1750,5 +1750,6 @@ window.goGateway = function () { try { sessionStorage.removeItem('lvs1.session')
 <script src="fx.js"></script>
 <script>window.PHC37_OV = { app: 'lvs', page: 'home', land: function () { return can('add') ? 'entry' : 'history'; }, dash: 1, light: function (lt) { setWaiting(lt.waiting); } };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 </body>
 </html>

@@ -695,8 +695,10 @@
     var w = el('div', 'w');
     w.appendChild(el('span', 'lg2-badge ' + (r.cat === 'security' ? 'request' : (r.cat === 'usage' ? 'login' : 'system')), r.label));
     if (r.system) w.appendChild(el('span', 'sys', r.system));
-    var about = [r.system ? '' : r.targetName, r.detail].filter(function (x) { return x && x !== '-' && x !== r.user && x !== r.fullName; }).join(' · ');
+    var why = { invalid: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', locked: 'บัญชีถูกล็อกชั่วคราว', no_password: 'ยังไม่มีรหัสผ่านในระบบนี้', inactive: 'บัญชีปิดใช้งาน', temp_expired: 'รหัสชั่วคราวหมดอายุ' }[r.detail];
+    var about = [r.system ? '' : r.targetName, why || r.detail].filter(function (x) { return x && x !== '-' && x !== r.user && x !== r.fullName; }).join(' · ');
     if (about) w.appendChild(el('div', 'd', about));
+    if (r.ip || r.ua) w.appendChild(el('div', 'd', 'จาก ' + [r.ip, r.ua].filter(Boolean).join(' · ')));   // 2.86.0 เฉพาะเรื่องเข้าสู่ระบบ/รหัสผ่าน
     row.appendChild(w);
     var rr = el('div', 'r'); rr.appendChild(el('span', 'lg2-badge ' + (r.result === 'fail' ? 'fail' : 'success'), r.result === 'fail' ? 'ไม่สำเร็จ' : 'สำเร็จ'));
     row.appendChild(rr);

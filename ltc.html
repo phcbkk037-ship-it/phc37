@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.4.0 — หน้าเดิมของระบบดูแลและติดตามผู้มีภาวะพึ่งพิง (LTC V1.5.7.GPT.วันที่ 24/08/2569) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge ltc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -2227,8 +2228,8 @@ var ready=function(){var d=(typeof ltcLoadingDepth==="number")?ltcLoadingDepth:-
 'use strict';
 const BOOT=window.LTC_BOOTSTRAP||{};
 const state={sessionToken:'',user:{},access:{},permission:{},dashboard:null,dashboardLoaded:false,operationalReferrals:[],notifications:[],notificationSummary:{},notificationLoaded:false,cases:[],visitWorkspace:[],beneficiaryMap:null,visitPlanMode:false,visitPlanID:'',visitPlanItems:[],visitPlanCandidates:[],visitPlanCandidateSummary:{},visitPlanDragID:'',visitPlanSaved:false,detailTab:'profile',executionTab:'today',executionPlans:[],executionBundle:null,requeueRows:[],visitPlanReport:null,integrityReport:null,pdfTab:'individual',pdfCases:[],pdfPlans:[],currentReferralPrint:null,selectedPatient:null,currentBundle:null,currentSchedule:null,currentVisit:null,currentPage:'notifications',referralSyncTimer:null,referralSyncBusy:false,lastReferralSyncAt:0};
-const LTC_LEAFLET_CSS_URL='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-const LTC_LEAFLET_JS_URL='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+const LTC_LEAFLET_CSS_URL='lib/leaflet.css';
+const LTC_LEAFLET_JS_URL='lib/leaflet.js';
 let ltcLeafletPromise=null;
 function ensureLeafletLoaded(){
   if(typeof L!=='undefined')return Promise.resolve(L);
@@ -3710,8 +3711,8 @@ function firstHouseCaseID(r){return r&&r.Cases&&r.Cases.length?r.Cases[0].CaseID
 /* LTC-HHC-DISPLAY-1.0.0: ชื่อย่อ/สีกลุ่มมาจากการตั้งค่า (admin แก้ได้ที่ ⚙) */
 function lmGroups(){const out=[1,2,3,4,5,6].map(n=>{const g=hhcCfg('HHC'+n);return{no:n,c:g.color,bg:hhcTint(g.color),short:g.short}});out.push({no:0,c:'#64748b',bg:'#f1f5f9',short:'ยังไม่ระบุกลุ่ม'});return out}
 const LM_QUICK=[['range','📅 นัดในช่วงวันที่'],['missed','⏰ ขาดการติดตาม'],['noappt','📝 ยังไม่มีนัด'],['all','ทั้งหมด']];
-const LM_CLUSTER_CSS=['https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css','https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'];
-const LM_CLUSTER_JS='https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';
+const LM_CLUSTER_CSS=['lib/markercluster.css'];
+const LM_CLUSTER_JS='lib/leaflet.markercluster.js';
 let lmClusterPromise=null,lmClusterLayer=null;
 function lmState(){if(!state.lmap)state.lmap={quick:'all',off:{},selHouse:'',selCase:'',unpinned:false};return state.lmap}
 function lmGroup(no){const G=lmGroups();return G.find(g=>g.no===Number(no||0))||G[6]}

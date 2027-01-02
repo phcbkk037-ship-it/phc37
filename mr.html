@@ -2,6 +2,7 @@
 <!-- Index.html — ระบบเบิก–จ่ายวัสดุ ศบส.37 (MR2-1.3.2 · 09/10/2569) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.1.0 — หน้าเดิมของระบบเบิก–จ่ายวัสดุ (MR2 MR2-1.3.6) ทำงานในแอปใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → แอปแม่ PHC37.api('mr.call', {token, fn, args}) → Edge (ตรรกะเดิมทุกบรรทัด) */
@@ -1646,7 +1647,6 @@ function editRound(rk){ const r=S.admin.rounds.find(x=>x.roundKey===rk); if(!r) 
   `<button class="phc-btn phc-btn--secondary" type="button" onclick="closeModal()">ยกเลิก</button><button class="phc-btn" type="button" onclick="saveRound('${esc(rk)}')">💾 บันทึก</button>`,'sm'); }
 async function saveRound(rk){ try{ S.admin=await api('apiSaveRound',{roundKey:rk,closeDate:dateVal('rdClose'),issueDueDate:dateVal('rdIssue'),note:$('rdNote').value.trim()}); closeModal(); toast('บันทึกวันของรอบแล้ว'); drawSettings(); }catch(e){ toast(e.message,true); } }
 
-boot();
 </script>
 <script>
 /* ปุ่ม "กลับเมนูหลัก" → หน้าหลักของแอป PHC37 */
@@ -1657,6 +1657,7 @@ window.goGateway = function () { try { window.parent.PHC37.goHome(); } catch (e)
 <script src="mr-m.js"></script>
 <script>window.PHC37_OV = { app: 'mr2', page: 'dashboard', land: 'mine', home: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 <script>/* 2.83.0 มือถือ: ตาราง → การ์ด · ตัวหนังสือขั้นต่ำ · ฟอร์มตามมาตรฐาน 1.3 */ if (window.MK && MK.auto) MK.auto({ tables: '.table,.t,.data-table' });</script>
 </body>
 </html>

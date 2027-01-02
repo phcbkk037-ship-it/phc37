@@ -2,6 +2,7 @@
 <!-- Index.html - CDC1 communicable disease control PHC37 (CDC1-1.1.0 2026-11-04) · PWA cdc.html 1.2.0 (15 ธ.ค. 2569): ไม่ทราบวันเกิด → กรอกอายุแทน (วันเกิดโดยประมาณ 1 ม.ค. ของปี = ปีวันเริ่มนับติดตาม − อายุ · Edge CDC1-1.2.0) · ป้าย "(ประมาณ)" ต่อท้ายอายุ -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.6.0 — หน้าเดิมของระบบเฝ้าระวัง ติดตาม และควบคุมโรคติดต่อ (CDC1-1.1.2 · 11 ธ.ค. 2569 ไฟล์ส่งออก R1/R3 วันที่เป็น พ.ศ.) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge cdc.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -1260,7 +1261,7 @@ const ST_TH = {ACTIVE:'กำลังเฝ้าระวัง',DUE:'รอ�
 const CASE_ST = {IN_FOCUS:['อยู่ในจุดระบาด','success'],NO_FOCUS:['ไม่อยู่ในจุด','neutral'],NEED_PIN:['รอปักหมุด','info'],CANCELLED:['ยกเลิก','neutral']};
 const ST_COLOR = {ACTIVE:'#D6453D',DUE:'#E0A526',CLOSED:'#2E8B57',MERGED:'#9AA7A0',CANCELLED:'#9AA7A0'};
 const SL = String.fromCharCode(47), WEB = 'https:' + SL + SL;
-const LEAF_BASE = [WEB + 'cdnjs.cloudflare.com', 'ajax', 'libs', 'leaflet', '1.9.4', 'leaflet.min'].join(SL), LEAF_JS = LEAF_BASE + '.js', LEAF_CSS = LEAF_BASE + '.css';
+const LEAF_BASE = ['lib', 'leaflet'].join(SL), LEAF_JS = LEAF_BASE + '.js', LEAF_CSS = LEAF_BASE + '.css';
 const TILE = [WEB + '{s}.tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join(SL);
 const NL = String.fromCharCode(10);
 const $ = id => document.getElementById(id);
@@ -1876,7 +1877,6 @@ async function saveGeneral(){ const b=$('gBtn'), nums={}; ['MAP_LAT','MAP_LNG','
 
 </script>
 <script src="apps-m.js" data-app="cdc"></script>
-<script>boot();</script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
 window.goGateway = function () { try { sessionStorage.removeItem('cdc1.session'); } catch (e) {} try { window.parent.PHC37.goHome(); } catch (e) {} };
@@ -1886,5 +1886,6 @@ window.goGateway = function () { try { sessionStorage.removeItem('cdc1.session')
 <script src="fx.js"></script>
 <script>window.PHC37_OV = { app: 'cdc', page: 'home', land: 'cases', dash: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 </body>
 </html>

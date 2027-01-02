@@ -2,6 +2,7 @@
 <!-- Index.html - ITA1 computer asset register and repair requests PHC37 (ITA1-1.3.0 2026-11-11) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.2.0 — หน้าเดิมของทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม (ITA1 ITA1-1.3.0) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge ita.call (ตรรกะเดิมทุกบรรทัด) */
@@ -1749,7 +1750,6 @@ async function reloadStaff(btn){ setBusy(btn,true,'กำลังอ่าน�
 /* ---------- print ---------- */
 function kitPrint(o){ if(!window.PHC37Print){ toast('ไม่พบชุดพิมพ์มาตรฐาน',true); return; } PHC37Print.print(PHC37Print.document(Object.assign({systemName:'ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม',systemShort:'ครุภัณฑ์คอมพิวเตอร์',printedBy:S.user.fullName},o)),{onDone:e=>{ if(e) toast('เปิดหน้าพิมพ์ไม่สำเร็จ',true); }}); }
 
-boot();
 </script>
 <script>
 /* ปุ่ม "กลับหน้าหลัก" → หน้าหลักของแอป PHC37 */
@@ -1760,6 +1760,7 @@ window.goGateway = function () { try { window.parent.PHC37.goHome(); } catch (e)
 <script src="it-m.js"></script>
 <script>window.PHC37_OV = { app: 'ita', page: 'dashboard', land: function () { return S.user && S.user.isManager ? 'jobs' : 'report'; }, home: 1 };</script>
 <script src="ovoff.js"></script>
+<script>boot();</script><!-- 2.86.0 เริ่มหลังตัวช่วยโหลดครบ (เดิมเน็ตช้าแล้วขึ้น "ไม่สามารถเปิดระบบได้" เป็นบางครั้ง) -->
 <script>/* 2.83.0 มือถือ: ตาราง → การ์ด · ตัวหนังสือขั้นต่ำ · ฟอร์มตามมาตรฐาน 1.3 */ if (window.MK && MK.auto) MK.auto({ tables: '.table,.t,.data-table' });</script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <!-- Index.html - ARV2 ระบบติดตามการรักษาและรับยากลุ่มผู้ป่วย ARV (สร้างใหม่ ARV2-1.0.0 2026-11-21) -->
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* PHC37 PWA 2.7.0 — หน้าเดิมของระบบติดตามการรักษาและรับยากลุ่มผู้ป่วย ARV (ARV2-1.0.1) ทำงานบนระบบใหม่
  * google.script.run.<ฟังก์ชันเดิม>(...) → Edge arv.call ผ่านแอปแม่ (ตรรกะเดิมทุกบรรทัด · ข้อมูลระบุตัวตนเข้ารหัสที่ Edge) */
@@ -1823,7 +1824,7 @@ async function ptLineTest(){ try{ await api('apiLineTest','PATIENT',S.file.patie
 /* ---------- LINE ของฉัน (เจ้าหน้าที่) ---------- */
 function drawLineSide(){ const L=S.line||{}, b=$('lineSide'); if(!b) return; b.classList.toggle('hidden',!L.linkReady); b.classList.toggle('on',!!L.linked); $('lineSideText').textContent=L.linked?'LINE: '+(L.lineName||'เชื่อมแล้ว'):'เชื่อม LINE รับแจ้งเตือน'; }
 function lineBanner(){ const L=S.line||{}; if(!L.linkReady||L.linked) return ''; return `<div class="line-banner"><span style="font-size:22px">💬</span><div class="grow"><b>เชื่อม LINE เพื่อรับแจ้งเตือน</b><div class="small muted">แจ้งเมื่อผู้ป่วยที่คุณรับผิดชอบมีนัด · ใกล้ถึงนัด · ขาดนัด · ขอเลื่อน/ยกเลิก ทาง LINE ${esc(L.oaName||'')}</div></div><button class="phc-btn phc-btn--sm" onclick="lineModal()">เชื่อม LINE</button></div>`; }
-function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
+function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new Promise(res=>{ const s=document.createElement('script'); s.src='lib/qrcode.min.js'; s.onload=()=>res(!!window.qrcode); s.onerror=()=>res(false); document.head.appendChild(s); }); }
 async function drawQr(id, url){ const el=$(id); if(!el) return; const ok=await loadQrLib(); if(!ok||!window.qrcode){ el.innerHTML='<span class="small muted">แสดง QR ไม่ได้ ใช้ลิงก์แทน</span>'; return; } const q=window.qrcode(0,'M'); q.addData(url); q.make(); el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }
 async function lineModal(){
   openModal('LINE ของฉัน','<div id="lnBody">'+phcSk(4)+'</div>','','');

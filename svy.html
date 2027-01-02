@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบแบบสอบถามกลาง · PHC37</title>
@@ -1233,7 +1234,7 @@ body.ansview{overflow:hidden}body.ansview .app{position:fixed;inset:0;min-height
   }
   function loadQrLib() {
     if (window.qrcode) return Promise.resolve(true);
-    return new Promise(function (res) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = function () { res(!!window.qrcode); }; s.onerror = function () { res(false); }; document.head.appendChild(s); });
+    return new Promise(function (res) { var s = document.createElement('script'); s.src = 'lib/qrcode.min.js'; s.onload = function () { res(!!window.qrcode); }; s.onerror = function () { res(false); }; document.head.appendChild(s); });
   }
   function qrSvg(url, cell) { return loadQrLib().then(function (ok) { if (!ok || !window.qrcode) return ''; var q = window.qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: cell || 4, margin: 2, scalable: true }); }); }
   function modal(node, wide) { var b = $('mbody'); b.textContent = ''; b.appendChild(node); $('mc').className = 'mc' + (wide ? ' wide' : ''); $('modal').hidden = false; }
