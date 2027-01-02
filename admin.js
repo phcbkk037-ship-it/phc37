@@ -1049,8 +1049,9 @@
       if (!res.ok) { body.appendChild(el('p', 'alert err', res.message || 'โหลดไม่สำเร็จ (ติดตั้ง SQL 26 + Edge 2.6.0 แล้วหรือยัง)')); return; }
       var rep = res.report || {}, lim = rep.limits || {}, tot = rep.total || {};
       var egLimit = (Number(lim.egressGb) || 5) * 1073741824, dbLimit = (Number(lim.dbMb) || 500) * 1048576, callLimit = Number(lim.edgeCalls) || 500000;
-      var eg = Number(tot.db || 0) + Number(tot.out || 0);
-      body.appendChild(el('p', 'muted', 'รอบบิล ' + P.fmtTime(rep.cycleStart, true) + ' – ' + P.fmtTime(rep.cycleEnd, true) + ' · นับโดยระบบของเราเอง (ใกล้เคียงหน้า Usage ของ Supabase · ไม่ต้องเปิดหน้า Logs ของ Supabase)'));
+      var zd = Number(lim.dbZip) || 2.9, zo = Number(lim.outZip) || 4.62, est = function (db, out) { return (Number(db) || 0) / zd + (Number(out) || 0) / zo; }, dayMb = Number(lim.dayMb) || 120;   // 1.12.0 ข้อมูลที่ส่งจริงถูกบีบอัด (เทียบกับหน้า Usage ของ Supabase 29 ธ.ค. 2569)
+      var eg = est(tot.db, tot.out);
+      body.appendChild(el('p', 'muted', 'รอบบิล ' + P.fmtTime(rep.cycleStart, true) + ' – ' + P.fmtTime(rep.cycleEnd, true) + ' · ตัวเลขข้อมูลรับส่งเป็นค่าประมาณหลังบีบอัด เทียบกับหน้า Usage ของ Supabase แล้ว ไม่ต้องเปิดหน้า Logs ของ Supabase'));
       body.appendChild(meter('Egress (ประมาณ)', eg, egLimit, fmtBytes(eg) + ' / ' + fmtBytes(egLimit)));
       body.appendChild(meter('ขนาดฐานข้อมูล', Number(rep.dbSize) || 0, dbLimit, fmtBytes(rep.dbSize) + ' / ' + fmtBytes(dbLimit)));
       body.appendChild(meter('เรียก Edge', Number(tot.calls) || 0, callLimit, (Number(tot.calls) || 0).toLocaleString('th-TH') + ' / ' + callLimit.toLocaleString('th-TH') + ' ครั้ง'));
@@ -1096,7 +1097,7 @@
       // แยกระบบ
       var byApp = {}, byDay = {};
       (rep.days || []).forEach(function (d) {
-        var b = Number(d.db) + Number(d.out);
+        var b = est(d.db, d.out);
         var a = byApp[d.app] = byApp[d.app] || { bytes: 0, calls: 0 }; a.bytes += b; a.calls += Number(d.calls);
         byDay[d.day] = (byDay[d.day] || 0) + b;
       });
@@ -1132,10 +1133,10 @@
       // รายวัน
       var days = Object.keys(byDay).sort(), mx = Math.max.apply(null, days.map(function (d) { return byDay[d]; }).concat([1]));
       if (days.length) {
-        body.appendChild(el('h4', 'us-h', 'รายวัน (เป้าหมาย ≤ 120 MB/วัน)'));
+        body.appendChild(el('h4', 'us-h', 'รายวัน (เป้าหมายไม่เกิน ' + dayMb + ' MB ต่อวัน เกินแล้วระบบเตือนผู้ดูแลเช้าวันถัดไป)'));
         var list = el('div', 'us-days');
         days.forEach(function (d) {
-          var row = el('div', 'us-day'), bar = el('div', 'us-bar'), fill = el('i', byDay[d] > 125829120 ? 'bad' : 'ok');
+          var row = el('div', 'us-day'), bar = el('div', 'us-bar'), fill = el('i', byDay[d] > dayMb * 1048576 ? 'bad' : 'ok');
           fill.style.width = (byDay[d] / mx * 100).toFixed(1) + '%'; bar.appendChild(fill);
           row.appendChild(el('span', 'us-dlabel', P.fmtTime(d, true))); row.appendChild(bar); row.appendChild(el('span', 'us-dval', fmtBytes(byDay[d])));
           list.appendChild(row);

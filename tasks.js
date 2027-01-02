@@ -358,6 +358,11 @@
       if (!window.PHC37Admin) { P.toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err'); return; }
       $('dlg-task').close(); window.PHC37Admin.open('usage'); return;
     }
+    if (m[1] === 'vaccine' || m[1] === 'notice') {   // 2.85.0 งานจากตัวตรวจระบบประจำวัน
+      var W = m[1] === 'vaccine' ? window.PHC37Vac : window.PHC37Admin, vm = menus.filter(function (x) { return String(x.key || '').toLowerCase() === 'vaccine'; })[0];
+      if (!W || !W.open) { P.toast('โหลดหน้าไม่สำเร็จ กรุณารีเฟรช', 'err'); return; }
+      $('dlg-task').close(); W.open(m[1] === 'vaccine' ? vm : 'settings'); return;
+    }
     if (m[1] === 'material') {
       var mm = menus.filter(function (x) { return String(x.key || '').toLowerCase() === 'material_requisition'; })[0];
       if (!mm) { P.toast('บัญชีนี้ยังไม่มีสิทธิ์เข้าระบบเบิก–จ่ายวัสดุ', 'err'); return; }

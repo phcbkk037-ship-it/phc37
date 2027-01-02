@@ -31,6 +31,7 @@
 </script>
 <base target="_top">
 <meta charset="utf-8">
+<title>ทะเบียนครุภัณฑ์คอมพิวเตอร์และแจ้งซ่อม · ศบส.37</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ==========================================================
   PHC37_UIKit.html — มาตรฐานหน้าตาเว็บแอป ศบส.37
@@ -1681,10 +1682,10 @@ function reportData(){
   const fy=S.reportFy||S.fy, A=S.assets, comp=A.filter(a=>hasSpec(a.Type)&&a.Condition!=='RETIRE'), mob=A.filter(a=>isMobile(a.Type)&&a.Condition!=='RETIRE');
   const groups=[...new Set(A.map(a=>a.WorkGroup||'ไม่ระบุ'))].sort((a,b)=>a.localeCompare(b,'th'));
   const J=S.jobs.filter(j=>j.FiscalYearBE===fy), done=J.filter(j=>j.Status==='DONE');
-  let sum=0; done.forEach(j=>{ sum+=Math.max(0,(new Date(j.DoneAt)-new Date(j.ReportedAt))/86400000); });
+  let sum=0, nd=0; done.forEach(j=>{ const d=(new Date(j.DoneAt||NaN)-new Date(j.ReportedAt||NaN))/86400000; if(!isNaN(d)){ sum+=Math.max(0,d); nd++; } });   // งานที่ไม่มีวันปิด ไม่เอามาเฉลี่ย
   const byAsset={}; J.filter(j=>j.Status!=='CANCELLED'&&j.AssetID).forEach(j=>{ (byAsset[j.AssetID]=byAsset[j.AssetID]||{n:0,label:j.AssetLabel,loc:j.Location}).n++; });
   return { fy:fy, groups:groups, comp:comp, os:countBy(comp,a=>a.OS), mob:mob, mobOs:countBy(mob,a=>a.OS), office:countBy(comp,a=>a.Office), jobs:J, done:done.length, open:J.filter(isOpenJob).length, cancelled:J.filter(j=>j.Status==='CANCELLED').length, urgent:J.filter(j=>j.Urgency==='URGENT'&&j.Status!=='CANCELLED').length,
-    avgDays:done.length?Math.round(sum/done.length*10)/10:null, top:Object.keys(byAsset).map(k=>byAsset[k]).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,10), byType:countBy(J.filter(j=>j.Status!=='CANCELLED'),j=>typeName(j.AssetType)), st:stats() };
+    avgDays:nd?Math.round(sum/nd*10)/10:null, top:Object.keys(byAsset).map(k=>byAsset[k]).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,10), byType:countBy(J.filter(j=>j.Status!=='CANCELLED'),j=>typeName(j.AssetType)), st:stats() };
 }
 function repTables(R, print){
   const T=print?'phc-p-table':'t', num=print?'phc-p-num':'num';

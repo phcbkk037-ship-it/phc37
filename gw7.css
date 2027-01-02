@@ -447,7 +447,7 @@ body.maint-locked { overflow: hidden; }
 .nca-h { margin: 14px 0 4px; font-size: 15px; }
 .nca-keys { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-top: 8px; }
 .nca-keys input { font-family: ui-monospace, monospace; font-size: 12px; }
-.nca-hday { display: inline-flex; align-items: center; gap: 2px; }
+.nca-hy { border-top: 1px solid #E3E8E4; } .nca-hy summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; } .nca-hrow { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid #EFF2F0; line-height: 1.35; } .nca-hrow b { min-width: 96px; font-weight: 600; font-variant-numeric: tabular-nums; } .nca-hrow span { flex: 1; min-width: 0; }
 .nca-x { border: 0; background: none; cursor: pointer; padding: 0 2px; color: inherit; }
 .nca-alias { display: flex; flex-direction: column; gap: 6px; }
 .nca-arow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }

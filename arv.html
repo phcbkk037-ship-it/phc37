@@ -33,6 +33,7 @@
 </script>
 <base target="_top">
 <meta charset="utf-8">
+<title>ระบบติดตามการรักษาและรับยา ARV · ศบส.37</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ==========================================================
   PHC37_UIKit.html — มาตรฐานหน้าตาเว็บแอป ศบส.37
@@ -1788,13 +1789,13 @@ async function apFollowSave(id){ const b=$('fuBtn'); setBusy(b,true);
     toast(r.status==='CLOSED'?'บันทึกแล้ว · ปิดงานติดตาม':'บันทึกการติดตามแล้ว'); closeModal(); refreshAfterSave(); }catch(e){ setBusy(b,false); $('fuErr').innerHTML=errHtml(e.message); toast(e.message,true); } }
 async function apTimeline(id){
   openModal('ประวัติของนัด','<div id="tlBody">'+phcSk(5)+'</div>','','lg');
-  try{ const t=await api('apiAppointmentTimeline',id), a=t.appointment;
+  try{ const t=await api('apiAppointmentTimeline',id), a=t.appointment; if(!$('tlBody')) return;
     const stTh={PENDING:'รอส่ง',SENT:'ส่งแล้ว',FAILED:'ส่งไม่สำเร็จ',WAITING_LINK:'รอเชื่อม LINE',CANCELLED:'ยกเลิก'};
     $('tlBody').innerHTML=`<p style="margin-top:0"><b>${esc(a.FullName)}</b> · ${apDT(a)} · ${esc(a.AppointmentTypeLabel)} ${apChip(a)} ${confChip(a)}</p>
     <h4>การเปลี่ยนสถานะ</h4>${t.actions.length?`<ul class="tl">${t.actions.map(x=>`<li><span class="d">${esc(dtTh(x.at))}</span><b>${esc(x.label)}</b>${x.next?' → '+esc(x.next):''} <span class="by">${esc(x.by)}${x.channel?' · '+esc(x.channel):''}</span>${x.reason?'<div class="small">'+esc(x.reason)+'</div>':''}${x.notes?'<div class="small muted">'+esc(x.notes)+'</div>':''}</li>`).join('')}</ul>`:'<p class="muted">-</p>'}
     ${t.follows.length?`<h4>ติดตามหลังขาดนัด</h4><ul class="tl">${t.follows.map(f=>`<li><span class="d">${esc(shortDate(f.date))}</span><b>${esc(f.result)}</b> · ${esc(f.channel)} <span class="by">${esc(f.by)}</span>${f.other?'<div class="small">'+esc(f.other)+'</div>':''}${f.next?'<div class="small">ถัดไป: '+esc(f.next)+'</div>':''}${f.closed?' '+chip('ปิดงาน','success'):''}</li>`).join('')}</ul>`:''}
     <h4>แจ้งเตือน LINE</h4>${t.notices.length?`<div class="table-wrap"><table class="t"><thead><tr><th>กำหนดส่ง</th><th>เรื่อง</th><th>ถึง</th><th>สถานะ</th></tr></thead><tbody>${t.notices.map(n=>`<tr><td>${esc(dtTh(n.at))}</td><td>${esc(n.label)}</td><td>${esc(n.to)}</td><td>${chip(stTh[n.status]||n.status,n.status==='SENT'?'success':(n.status==='FAILED'?'danger':(n.status==='CANCELLED'?'neutral':'warning')))}${n.error?'<small>'+esc(n.error)+'</small>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">ไม่มี</p>'}`;
-  }catch(e){ $('tlBody').innerHTML=errHtml(e.message); }
+  }catch(e){ if($('tlBody')) $('tlBody').innerHTML=errHtml(e.message); }
 }
 
 /* ---------- LINE ผู้ป่วย (ในแฟ้ม) ---------- */
@@ -1826,7 +1827,8 @@ function loadQrLib(){ if(window.qrcode) return Promise.resolve(true); return new
 async function drawQr(id, url){ const el=$(id); if(!el) return; const ok=await loadQrLib(); if(!ok||!window.qrcode){ el.innerHTML='<span class="small muted">แสดง QR ไม่ได้ ใช้ลิงก์แทน</span>'; return; } const q=window.qrcode(0,'M'); q.addData(url); q.make(); el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }
 async function lineModal(){
   openModal('LINE ของฉัน','<div id="lnBody">'+phcSk(4)+'</div>','','');
-  try{ S.line=await api('apiLineMe'); drawLineSide(); }catch(e){ $('lnBody').innerHTML=errHtml(e.message); return; }
+  try{ S.line=await api('apiLineMe'); drawLineSide(); }catch(e){ if($('lnBody')) $('lnBody').innerHTML=errHtml(e.message); return; }
+  if(!$('lnBody')) return;   // ปิดหน้าต่างไปแล้ว
   const L=S.line;
   if(L.linked){ $('lnBody').innerHTML=`<div class="alert-row s">✅ เชื่อมแล้วกับ LINE <b>${esc(L.lineName)}</b> · เมื่อ ${esc(dtTh(L.linkedAt))}</div>
     <p>คุณจะได้รับแจ้งเตือนนัดหมายของผู้ป่วยที่คุณรับผิดชอบทาง LINE <b>${esc(L.oaName)}</b> (${esc(L.oaBasicId)}) — รับทราบอย่างเดียว ไม่มีปุ่ม</p>
@@ -1834,14 +1836,14 @@ async function lineModal(){
   meInvite();
 }
 async function meInvite(){
-  $('lnBody').innerHTML=phcSk(4);
-  try{ const r=await api('apiLineInvite','STAFF','');
+  if(!$('lnBody')) return; $('lnBody').innerHTML=phcSk(4);
+  try{ const r=await api('apiLineInvite','STAFF',''); if(!$('lnBody')) return;
     $('lnBody').innerHTML=`<p style="margin-top:0">ทำ 2 ขั้นตอน (บนมือถือกดปุ่ม · บนคอมพิวเตอร์สแกน QR ด้วยกล้องมือถือ)</p>
       <div class="line-step"><div><h4><span class="line-num">1</span>เพิ่มเพื่อน ${esc(r.oaName)}</h4><p class="small muted">${esc(r.oaBasicId)} · จำเป็นสำหรับรับข้อความ</p><a class="phc-btn phc-btn--secondary phc-btn--sm" target="_blank" rel="noopener" href="${esc(r.addFriendUrl)}">เพิ่มเพื่อนบนอุปกรณ์นี้</a></div><div class="qr" id="qrOa"></div></div>
       <div class="line-step"><div><h4><span class="line-num">2</span>เชื่อมบัญชีของคุณ</h4><p class="small muted">ลิงก์ส่วนตัว ใช้ได้ครั้งเดียว หมดอายุ ${esc(dtTh(r.expiresAt))} · อย่าส่งต่อ</p><a class="phc-btn phc-btn--sm" target="_blank" rel="noopener" href="${esc(r.url)}">เชื่อม LINE บนอุปกรณ์นี้</a></div><div class="qr" id="qrLink"></div></div>
       <div class="actions"><button class="phc-btn" onclick="lineModal()">✓ เชื่อมเสร็จแล้ว ตรวจสถานะ</button></div>`;
     drawQr('qrOa',r.addFriendUrl); drawQr('qrLink',r.url);
-  }catch(e){ $('lnBody').innerHTML=errHtml(e.message); }
+  }catch(e){ if($('lnBody')) $('lnBody').innerHTML=errHtml(e.message); }
 }
 async function meUnlink(){ if(!await confirmBox('ยกเลิกการเชื่อม LINE','หลังยกเลิกจะไม่ได้รับแจ้งเตือนทาง LINE จนกว่าจะเชื่อมใหม่','ยกเลิกการเชื่อม',true)) return; try{ await api('apiLineUnlink','STAFF',''); toast('ยกเลิกการเชื่อมแล้ว'); S.line.linked=false; drawLineSide(); closeModal(); }catch(e){ toast(e.message,true); } }
 async function meTest(){ try{ await api('apiLineTest','STAFF',''); toast('ส่งข้อความทดสอบแล้ว'); }catch(e){ toast(e.message,true); } }

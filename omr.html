@@ -27,7 +27,7 @@ button,input,select,textarea{font-family:inherit}
 .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
 .tile{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:16px;margin-bottom:10px;border:2px solid var(--line);position:relative;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
 .tile.main{border-color:var(--ind)}.tile .ic{font-size:30px}.tile b{display:block;font-size:17px}.tile span{font-size:13px;color:var(--mut)}
-.tile.off{opacity:.55;cursor:not-allowed}
+.tile.off{background:#F4F6F5;cursor:not-allowed}.tile.off .ic{opacity:.45}.tile.off b{color:#55625F}.tile.off span{color:#8A3B12;font-weight:600}
 .btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-weight:700;font-size:16px;background:var(--ind);color:#fff;text-align:center;margin-top:8px;cursor:pointer}
 .btn:disabled{opacity:.45;cursor:default}.btn.out{background:#fff;color:var(--ind);border:2px solid var(--ind)}.btn.red{background:#fff;color:var(--coral);border:2px solid var(--coral)}.btn.redf{background:var(--coral)}
 .btn.sm{padding:7px 12px;font-size:14px;display:inline-block;width:auto;margin:4px 4px 0 0}.btn.amb{background:#E07B00}
@@ -79,7 +79,7 @@ button,input,select,textarea{font-family:inherit}
 .hero small{font-size:14px}.hero h3{font-size:28px}.hero p{font-size:15.5px}
 .tile b{font-size:19px}.tile span{font-size:15px}.tile .ic{font-size:34px}
 .btn{font-size:18px;padding:15px}.btn.sm{font-size:15.5px;padding:8px 14px}
-.top button{font-size:16px;padding:8px 14px}.top b{font-size:15.5px}
+.top button{font-size:16px;padding:8px 14px;white-space:nowrap;flex:none}.top b{font-size:15.5px}
 .qs{font-size:14.5px}.q{font-size:23px}.lbl{font-size:15.5px;margin:12px 0 5px}
 .big{font-size:18px;padding:13px 14px}
 .chips button{font-size:16.5px;padding:10px 15px}
@@ -690,7 +690,7 @@ html.p37b-on #loading{visibility:hidden!important}
     S.vb.camps.forEach(function (c) {
       var open = c.open && c.free > 0;
       kids.push(h('button', { class: 'tile' + (open ? '' : ' off'), onclick: function () { if (!open) return; S.v = vblank(c.id); go('vpdpa'); } }, [h('div', { class: 'ic', text: c.icon }), h('div', {}, [T('b', c.name),
-        T('span', !c.open ? 'ปิดรับจองชั่วคราว' : open ? (c.kind === 'flu' ? 'ผู้ใหญ่และเด็ก กลุ่มเสี่ยง ' + S.vb.groups.length + ' กลุ่ม' : 'สุนัข / แมว · 1 ตัว = 1 โดส') : 'วัคซีนเต็มแล้ว')])]));
+        T('span', !c.open ? c.note || 'ปิดรับจองชั่วคราว' : open ? (c.kind === 'flu' ? 'ผู้ใหญ่และเด็ก กลุ่มเสี่ยง ' + S.vb.groups.length + ' กลุ่ม' : 'สุนัข / แมว · 1 ตัว = 1 โดส') : 'วัคซีนเต็มแล้ว')])]));
     });
     kids.push(h('button', { class: 'tile', onclick: function () { S.find = { cid: '', list: null }; go('vfind'); } }, [h('div', { class: 'ic', text: '🔎' }), h('div', {}, [T('b', 'ตรวจสอบ / เลื่อน / ยกเลิกการจอง'), T('span', 'ใช้เลขบัตรประชาชน')])]));
     kids.push(h('div', { class: 'warn', text: 'รับจองเฉพาะผู้มีเลขบัตรประจำตัวประชาชนไทย' }));

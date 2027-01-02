@@ -2,6 +2,7 @@
 <!-- WbcLine.html - WBC1 LINE public pages (link staff/parent LINE · parent answers appointment) WBC1-1.4.1 2026-11-02 -->
 <html lang="th">
 <head>
+<title>คลินิกสุขภาพเด็กดี · ศบส.37</title>
 <script src="config.js"></script>
 <link rel="icon" href="icons/icon-192.png">
 <script>
@@ -13,8 +14,12 @@
     if (!CFG.API_URL) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ config.js'));
     var ctrl = ('AbortController' in window) ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
     return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'wbc.pub', data: { fn: fn, args: args } }),
-      signal: ctrl ? ctrl.signal : undefined }).then(function (r) { clearTimeout(timer); return r.json(); }, function (e) { clearTimeout(timer); throw new Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่'); });
+      signal: ctrl ? ctrl.signal : undefined }).then(function (r) { return r.text(); }).then(function (t) {
+        clearTimeout(timer); try { var j = JSON.parse(t); if (j && typeof j === 'object') return j; } catch (e) {}
+        throw slow();   // ระบบตอบเป็นหน้าอื่น (กำลังเริ่มทำงาน/ล่มชั่วคราว) → ข้อความไทย ไม่ขึ้นรหัสภาษาอังกฤษ
+      }, function () { clearTimeout(timer); throw slow(); });
   }
+  function slow() { var e = new Error(navigator.onLine === false ? 'เครื่องนี้ยังไม่ได้เชื่อมต่ออินเทอร์เน็ต' : 'ระบบยังไม่ตอบในตอนนี้ กรุณารอสักครู่แล้วลองใหม่'); e.net = true; return e; }
   window.wbcSend_ = send;
   function runner(ok, fail) {
     return new Proxy({}, { get: function (t, k) {
@@ -38,6 +43,7 @@ function wbcLoad_() {
   box.innerHTML = '<div class="card"><div class="st info">กำลังโหลด…</div></div>';
   var q = {}, sp = new URLSearchParams(location.search);
   sp.forEach(function (v, k) { q[k] = v; });
+  if (window.p37q) q = window.p37q; else window.p37q = q;
   var mode = q.mode || '';
   if (mode === 'lineCallback') { try { history.replaceState(null, '', location.pathname + '?mode=done'); } catch (e) {} }
   if (mode === 'done') { MODE = 'ERROR'; D = { message: 'ทำรายการนี้ไปแล้ว — ปิดหน้านี้ได้ หรือกดลิงก์/สแกน QR ใหม่', kind: '' }; wbcStart_(); return; }
@@ -45,7 +51,7 @@ function wbcLoad_() {
     if (r && r.page) { MODE = r.page.mode; D = r.page.data || {}; }
     else { MODE = 'ERROR'; D = { message: (r && r.code === 'not_live') ? 'ระบบใหม่ยังไม่เปิดใช้ กรุณาติดต่อคลินิก' : ((r && r.message) || 'ไม่สามารถเปิดหน้านี้ได้'), kind: '' }; }
     wbcStart_();
-  }, function (e) { MODE = 'ERROR'; D = { message: e && e.message ? e.message : 'เชื่อมต่อไม่ได้', kind: '' }; wbcStart_(); });
+  }, function (e) { MODE = 'ERROR'; D = { net: !!(e && e.net), message: e && e.message ? e.message : 'เชื่อมต่อไม่ได้', kind: '' }; wbcStart_(); });
 }
 </script>
 <base target="_top">
@@ -545,6 +551,8 @@ function render(){
     renderAct();
   } else if(MODE==='SELF'){
     renderSelf();
+  } else if(D.net){
+    b.innerHTML=card('<div class="st warn">'+esc(D.message)+'</div><div class="acts"><button class="phc-btn" id="again" onclick="wbcLoad_()">ลองใหม่</button></div>');
   } else {
     b.innerHTML=card('<div class="st err">'+esc(D.message||'ไม่สามารถดำเนินการได้')+'</div>'+(D.kind==='ACT'?'<p class="small">กดปุ่มในข้อความ LINE อีกครั้ง หรือโทรติดต่อคลินิก</p>':'<p class="small">ขอ QR ใหม่จากเจ้าหน้าที่คลินิก (QR ใช้ได้ครั้งเดียว)</p>')
       +(D.addFriendUrl?'<div class="acts"><a class="phc-btn phc-btn--secondary" target="_top" rel="noopener" href="'+esc(D.addFriendUrl)+'">เพิ่มเพื่อน '+esc(D.oaName||'LINE OA')+'</a></div>':''));

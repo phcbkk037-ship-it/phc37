@@ -79,7 +79,7 @@ table.t tr.cat td{background:#fafbfa;font-weight:800;color:var(--g)}
 .in{border:1px solid #cbd5d1;border-radius:8px;padding:6px 8px;background:#fff;min-width:0}
 .b{border:1px solid #cbd5d1;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
 .b.p{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}.b.r{color:var(--red);border-color:#fecaca}.b.a{background:var(--amb);border-color:var(--amb);color:#fff}
-.b:disabled{opacity:.4;cursor:not-allowed}.b.sm{padding:3px 8px;font-size:12.5px}
+.b:disabled{opacity:.4;cursor:not-allowed}.b.sm{padding:3px 8px;font-size:12.5px;white-space:nowrap}
 .b.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .sec{font-size:15px;font-weight:800;margin:14px 0 6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -172,7 +172,7 @@ const P0=(function(){try{return window.parent&&window.parent!==window?window.par
 function api(a,d){if(!P0)return Promise.resolve({ok:false,message:'เปิดหน้านี้จากแอป PHC37'});return P0.api('vac.'+a,Object.assign({token:P0.token()},d||{})).then(r=>r||{ok:false,message:'เชื่อมต่อไม่สำเร็จ'},e=>({ok:false,message:(e&&e.message)||'เชื่อมต่อไม่สำเร็จ'}))}
 function D(v){return v?String(v).slice(0,10):''}
 function goHome(){try{if(P0&&P0.goHome)P0.goHome()}catch(e){}}
-function fromBoot(r){BOOT=r;CLOS=(r.closures||[]).map(x=>({id:x.cl_id,day:D(x.day),camp:x.camp_id||'',round:x.round||'',reason:x.reason||'',by:x.created_by||''}));TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
+function fromBoot(r){BOOT=r;CLOS=(r.closures||[]).map(x=>({id:x.cl_id,day:D(x.day),camp:x.camp_id||'',round:x.round||'',reason:x.reason||'',by:x.created_by||'',hol:!!x.hol}));TODAY=r.today;USER=r.me.name;ME=r.me;STATS=r.stats||STATS;
  CATS=r.cats.map(c=>({id:c.cat_id,name:c.name}));
  VAC=r.vaccines.filter(v=>v.active).map(v=>({id:v.vid,name:v.name,cat:v.cat_id,dpv:v.dpv,minq:v.minq,sort:v.sort}));
  AGENCIES=r.cfg.agencies||[];CLINICS=(r.cfg.clinics||[]).concat(['สูญเสีย']);
@@ -192,14 +192,9 @@ function loadDesk(){S.deskLoading=1;return api('desk',{camp:S.deskCamp,day:S.des
 // ====================== คำนวณยอด ======================
 function campOf(b){return CAMP.find(c=>c.id===b.camp)}
 function closedAt(cid,d,r){const x=CLOS.find(x=>x.day===d&&(!x.camp||x.camp===cid)&&(!x.round||x.round===r));return x?x.reason||'ปิดบริการ':null}
-const HOL2570=[['2026-12-31','วันสิ้นปี'],['2027-01-01','วันขึ้นปีใหม่'],['2027-02-22','ชดเชยวันมาฆบูชา'],['2027-04-06','วันจักรี'],['2027-04-13','วันสงกรานต์'],['2027-04-14','วันสงกรานต์'],['2027-04-15','วันสงกรานต์'],
- ['2027-05-03','ชดเชยวันแรงงานแห่งชาติ'],['2027-05-04','วันฉัตรมงคล'],['2027-05-20','วันวิสาขบูชา'],['2027-06-03','วันเฉลิมพระชนมพรรษาสมเด็จพระราชินี'],['2027-07-19','ชดเชยวันอาสาฬหบูชา'],
- ['2027-07-28','วันเฉลิมพระชนมพรรษา ร.10'],['2027-08-12','วันแม่แห่งชาติ'],['2027-10-13','วันนวมินทรมหาราช'],['2027-10-25','ชดเชยวันปิยมหาราช'],['2027-12-06','ชดเชยวันพ่อแห่งชาติ'],['2027-12-10','วันรัฐธรรมนูญ'],['2027-12-31','วันสิ้นปี']];
 function closAdd(el){const g=k=>document.getElementById('cl_'+k).value;const from=g('from'),to=g('to')||from,camp=g('camp'),round=camp?g('round'):'',reason=g('reason').trim();
  if(!from)return toast('เลือกวันที่');if(!reason)return toast('ใส่เหตุผล (ประชาชนจะเห็น)');el.disabled=true;
  api('closureSave',{op:'add',from:from,to:to,camp:camp,round:round,reason:reason}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'ไม่สำเร็จ');fromBoot(r);S.clForm={};toast(r.message);render()})}
-function closHol(el){const list=HOL2570.filter(x=>x[0]>=TODAY);if(!confirm('เพิ่มวันหยุด '+list.length+' วัน (ปิดทุกแคมเปญ):\n'+list.map(x=>th(x[0])+' '+x[1]).join('\n')+'\n\nอ้างอิงประกาศ ธปท. ปี 2570 · ถ้า ครม. ประกาศวันหยุดพิเศษเพิ่ม ให้เพิ่มเอง'))return;el.disabled=true;
- api('closureSave',{op:'add',days:list.map(x=>({day:x[0],reason:x[1]}))}).then(r=>{el.disabled=false;if(!r.ok)return toast(r.message||'ไม่สำเร็จ');fromBoot(r);toast(r.message);render()})}
 function closDel(ids,el){if(!confirm('เปิดรับจองคืน '+ids.length+' รายการ?'))return;if(el)el.disabled=true;api('closureSave',{op:'del',ids:ids}).then(r=>{if(!r.ok){if(el)el.disabled=false;return toast(r.message||'ไม่สำเร็จ')}fromBoot(r);toast(r.message);render()})}
 function staffCancel(id,el){if(!confirm('ยกเลิกการจองนี้ (โทรแจ้งผู้จองแล้ว)?'))return;el.disabled=true;api('cancel',{camp:S.deskCamp,day:S.deskDate,id:id}).then(r=>{if(!r.ok){el.disabled=false;return toast(r.message||'ไม่สำเร็จ')}BK=r.list.map(mapBk);toast(r.message);loadAll().then(render)})}
 function closBox(){const F=S.clForm||(S.clForm={});const cc=CAMP.find(x=>x.id===F.camp);const L=CLOS.filter(x=>x.day>=TODAY);
@@ -209,9 +204,9 @@ function closBox(){const F=S.clForm||(S.clForm={});const cc=CAMP.find(x=>x.id===
   '<select class="in" id="cl_camp" onchange="S.clForm.camp=this.value;S.clForm.round=\'\';render()"><option value="">ทุกแคมเปญ (ทั้งศูนย์)</option>'+CAMP.map(x=>'<option value="'+x.id+'" '+(F.camp===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
   '<select class="in" id="cl_round" '+(cc?'':'disabled')+' onchange="S.clForm.round=this.value"><option value="">ทั้งวัน</option>'+(cc?cc.rounds.map(r=>'<option value="'+r.id+'" '+(F.round===r.id?'selected':'')+'>เฉพาะ'+esc(r.name)+'</option>').join(''):'')+'</select>'+
   '<input class="in" id="cl_reason" style="flex:1;min-width:160px" placeholder="เหตุผล เช่น วันหยุดราชการ · ประชุมประจำเดือน" value="'+esc(F.reason||'')+'" onchange="S.clForm.reason=this.value"><button class="b p" onclick="closAdd(this)">ปิดรับจอง</button></div>'+
-  '<div style="margin-top:6px"><button class="b sm" onclick="closHol(this)">＋ เพิ่มวันหยุดปี 2570 (ตามประกาศ ธปท.)</button> <span class="hint">ถ้า ครม. ประกาศวันหยุดพิเศษเพิ่ม ให้เพิ่มเอง</span></div>'+
+  '<div class="hint" style="margin-top:6px">วันหยุดราชการมาจากรายการกลางที่ใช้ร่วมทุกระบบ ไม่ต้องใส่ที่นี่ (ผู้ดูแลระบบสูงสุดแก้ที่ สิทธิ์และเมนู → ตั้งค่า) · ช่องนี้ใช้ปิดเฉพาะวันที่คลินิกงดฉีด</div>'+
   (L.length?'<table class="t" style="margin-top:8px"><tr><th>วันที่</th><th>แคมเปญ</th><th>รอบ</th><th>เหตุผล</th><th>ผู้จองค้าง</th><th></th></tr>'+L.map(x=>{const n=(STATS.affected||[]).filter(a=>a.day===x.day&&(!x.camp||a.camp===x.camp)&&(!x.round||a.round===x.round)).reduce((s,a)=>s+a.n,0);
-   return '<tr><td>'+TD[dow(x.day)]+' '+th(x.day)+'</td><td>'+esc(camName(x.camp))+'</td><td>'+esc(rName(x.camp,x.round))+'</td><td>'+esc(x.reason)+'</td><td>'+(n?'<span class="tag r">'+n+' ราย</span>':'-')+'</td><td><button class="b sm" onclick="closDel(['+x.id+'],this)">เปิดคืน</button></td></tr>'}).join('')+'</table>':'<div class="hint" style="margin-top:6px">ยังไม่มีวันปิด</div>')+'</div>'}
+   return '<tr><td>'+TD[dow(x.day)]+' '+th(x.day)+'</td><td>'+esc(camName(x.camp))+'</td><td>'+esc(rName(x.camp,x.round))+'</td><td>'+esc(x.reason)+'</td><td>'+(n?'<span class="tag r">'+n+' ราย</span>':'-')+'</td><td>'+(x.hol?'<span class="hint">วันหยุดราชการ</span>':'<button class="b sm" onclick="closDel(['+x.id+'],this)">เปิดคืน</button>')+'</td></tr>'}).join('')+'</table>':'<div class="hint" style="margin-top:6px">ยังไม่มีวันปิด</div>')+'</div>'}
 
 function doses(b){return b.dz!=null?b.dz:(campOf(b)&&campOf(b).kind==='rab'?((b.animals||{}).dog||0)+((b.animals||{}).cat||0):1)}
 function petTxt(a){a=a||{};return [a.dog?'🐶 สุนัข '+a.dog+' ตัว':'',a.cat?'🐱 แมว '+a.cat+' ตัว':''].filter(Boolean).join(' · ')}
@@ -285,6 +280,7 @@ V.s1=()=>{const st=stock();const ym=ymOf(TODAY),pr=period(ym);const mv=agg(pr.fr
   ls2.forEach((l,i)=>{const ex=expired(l),nr=!ex&&l.exp<=lim;rows+='<tr><td>'+(i?'':v.name+' <span class="hint">('+v.dpv+')</span>')+'</td><td>'+l.lot+'</td><td>'+l.brand+'</td><td>'+thS(l.exp)+' '+(ex?'<span class="tag r">หมดอายุ</span>':nr?'<span class="tag w">ใกล้หมด</span>':'')+'</td><td class="n"><b>'+l.balV+'</b></td><td class="n">'+(v.dpv>1?l.bal:'<span class="hint">-</span>')+'</td><td class="n">'+(i===0&&pend[v.id]!=null?'<span class="tag b">'+pend[v.id]+'</span>':'')+'</td></tr>'})})});
  return desk('s1','<div class="kpis"><div class="kpi"><small>คงเหลือรวม (ขวด)</small><b>'+tot+'</b></div><div class="kpi"><small>จำนวน Lot</small><b>'+nl+'</b></div><div class="kpi w"><small>ใกล้หมดอายุ ≤'+(+SET.nearDays||90)+' วัน</small><b>'+near+'</b></div><div class="kpi r"><small>หมดอายุแต่ยังมีของ</small><b>'+exq+'</b></div>'+
  '<div class="kpi"><small>ฉีดรอบนี้ ไทย / ต่างชาติ (คน)</small><b>'+ut+' / '+uf+'</b></div><div class="kpi"><small>สูญเสียรอบนี้ (ขวด)</small><b>'+ls+'</b></div><div class="kpi"><small>อีกกี่วันถึงวันตัดยอด</small><b>'+days+'</b></div><div class="kpi"><small>จองรอฉีด (ทุกแคมเปญ)</small><b style="color:var(--blue)">'+CAMP.reduce((s,c)=>s+pendingDoses(c.id),0)+'</b></div></div>'+
+ CAMP.filter(c=>c.open&&c.dayTo&&c.dayTo<=addD(TODAY,14)).map(c=>'<div class="'+(c.dayTo<TODAY?'bad':'warn')+'">'+(c.dayTo<TODAY?esc(c.name)+' หมดช่วงจองเมื่อ '+th(c.dayTo)+' หน้าประชาชนปิดรับจองแล้ว · ถ้าจะฉีดต่อให้ขยายช่วง ถ้าไม่ฉีดแล้วให้กดปิดแคมเปญ':esc(c.name)+' จองได้ถึง '+th(c.dayTo)+' · ถ้าจะฉีดต่อให้ขยายช่วงจอง')+(ME&&ME.isAdmin?' <a href="#" onclick="S.campSel=\''+c.id+'\';go(\'a1\');return false">ตั้งค่าแคมเปญ</a>':'')+'</div>').join('')+
  ((STATS.affected||[]).length?'<div class="bad">📅 มีผู้จองในวันปิดบริการ '+STATS.affected.reduce((s,a)=>s+a.n,0)+' ราย — โทรแจ้งให้เลื่อนนัด: '+STATS.affected.map(a=>'<a href="#" onclick="S.deskDate=\''+a.day+'\';S.deskCamp=\''+a.camp+'\';go(\'s5\');return false">'+th(a.day)+' '+esc((CAMP.find(c=>c.id===a.camp)||{name:''}).name.replace(/^วัคซีนป้องกันโรค/,''))+' '+a.n+' ราย</a>').join(' · ')+'</div>':'')+
  (low.length?'<div class="warn">⚠ ต่ำกว่าขั้นต่ำ (ไม่นับ Lot หมดอายุ): '+low.join(' · ')+'</div>':'')+
  '<table class="t"><tr><th>วัคซีน (โดส/ขวด)</th><th>Lot</th><th>ยี่ห้อ</th><th>หมดอายุ</th><th class="n">คงเหลือ (ขวด)</th><th class="n">ฉีดได้ (โดส) · เฉพาะ Multiple</th><th class="n">จองรอฉีด (คน)</th></tr>'+rows+'</table>')};

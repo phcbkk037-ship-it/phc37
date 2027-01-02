@@ -492,14 +492,14 @@
   }
 
   // ---------- superadmin: ตั้งค่าศูนย์แจ้งเตือน ----------
-  var A = { holidays: [], alias: {}, wg: {} };
+  var A = { hol: [], alias: {}, wg: {} };
   function adminLoad() {
     var box = $('nc-admin'); if (!box) return;
     var prof = P.profile(), sup = prof && prof.user && prof.user.role === 'superadmin';
     box.hidden = !sup; if (!sup) return;
     call('notice.settings').then(function (r) {
       if (!r || !r.ok) return;
-      A.holidays = r.holidays || []; A.alias = r.alias || {}; A.wg = r.workgroups || {};
+      A.hol = r.holidayList || (r.holidays || []).map(function (d) { return [d, '']; }); A.alias = r.alias || {}; A.wg = r.workgroups || {};
       var fl = $('nca-state'); fl.textContent = '';
       fl.appendChild(el('span', 'chip ' + (r.vapid.publicKey && r.vapid.privateKey ? 'ok' : 'warn'), r.vapid.publicKey && r.vapid.privateKey ? '🔑 กุญแจแจ้งเตือนเด้งพร้อม' : '🔑 ยังไม่ได้ตั้งกุญแจแจ้งเตือนเด้ง'));
       fl.appendChild(el('span', 'chip info', 'เปิดแจ้งเตือนแล้ว ' + (r.devices || 0) + ' เครื่อง · ' + (r.users || 0) + ' คน'));
@@ -508,13 +508,18 @@
       adminHolidays(); adminAlias();
     });
   }
+  /** วันหยุดราชการชุดเดียว ใช้ทุกระบบ: แสดงแยกปี · ปีที่ผ่านแล้วพับไว้ · บันทึกเมื่อกดปุ่มบันทึกด้านล่าง */
   function adminHolidays() {
-    var ul = $('nca-hlist'); ul.textContent = '';
-    if (!A.holidays.length) { ul.appendChild(el('span', 'muted small', 'ยังไม่มี — นับเฉพาะเสาร์–อาทิตย์เป็นวันหยุด')); return; }
-    A.holidays.forEach(function (h) {
-      var c = el('span', 'chip info nca-hday', h.split('-').reverse().join('/').replace(/\/(\d{4})$/, function (m, y) { return '/' + (Number(y) + 543); }) + ' ');
-      c.appendChild(btn('nca-x', '✕', function () { A.holidays = A.holidays.filter(function (x) { return x !== h; }); adminHolidays(); }));
-      ul.appendChild(c);
+    var box = $('nca-hlist'), now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), Y = {}; box.textContent = '';
+    if (!A.hol.length) { box.appendChild(el('span', 'muted small', 'ยังไม่มี นับเฉพาะเสาร์–อาทิตย์เป็นวันหยุด')); return; }
+    A.hol.forEach(function (h) { var k = h[0] < now ? 'old' : h[0].slice(0, 4); (Y[k] = Y[k] || []).push(h); });
+    Object.keys(Y).sort(function (a, b) { return a === 'old' ? 1 : b === 'old' ? -1 : a < b ? -1 : 1; }).forEach(function (k) {
+      var d = el('details', 'nca-hy'), s = el('summary', null, k === 'old' ? 'ผ่านไปแล้ว ' + Y[k].length + ' วัน' : 'ปี ' + (Number(k) + 543) + ' เหลือ ' + Y[k].length + ' วัน'); d.open = k !== 'old'; d.appendChild(s);
+      Y[k].forEach(function (h) {
+        var r = el('div', 'nca-hrow'); r.appendChild(el('b', null, h[0].split('-').reverse().join('/').replace(/\/(\d{4})$/, function (m, y) { return '/' + (Number(y) + 543); }))); r.appendChild(el('span', null, h[1] || 'วันหยุด'));
+        var x = btn('gbtn gbtn-sm', 'ลบ', function () { A.hol = A.hol.filter(function (z) { return z !== h; }); adminHolidays(); }); x.setAttribute('aria-label', 'ลบ ' + (h[1] || h[0])); r.appendChild(x); d.appendChild(r);
+      });
+      box.appendChild(d);
     });
   }
   function adminAlias() {
@@ -541,14 +546,17 @@
     $('nca-hadd').addEventListener('click', function () {
       var v = P.dateGet($('nca-hday'));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { P.toast('เลือกวันที่ก่อน', 'err'); return; }
-      if (A.holidays.indexOf(v) < 0) { A.holidays.push(v); A.holidays.sort(); }
-      P.dateSet($('nca-hday'), ''); adminHolidays();
+      var nm = $('nca-hname').value.trim(), cur = A.hol.filter(function (x) { return x[0] === v; })[0];
+      if (!nm) { P.toast('ใส่ชื่อวันหยุดด้วย เช่น วันจักรี', 'err'); $('nca-hname').focus(); return; }
+      if (cur) cur[1] = nm; else A.hol.push([v, nm]);
+      A.hol.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+      P.dateSet($('nca-hday'), ''); $('nca-hname').value = ''; adminHolidays();
     });
     $('nca-save').addEventListener('click', function () {
       var b = $('nca-save'); b.disabled = true;
-      call('notice.settings', { save: { holidays: A.holidays, alias: adminCollectAlias(), noticeOn: $('nca-on').checked, pushOn: $('nca-push').checked } }, true).then(function (r) {
+      call('notice.settings', { save: { holidays: A.hol.map(function (x) { return { d: x[0], n: x[1] }; }), alias: adminCollectAlias(), noticeOn: $('nca-on').checked, pushOn: $('nca-push').checked } }, true).then(function (r) {
         b.disabled = false;
-        if (r && r.ok) { P.toast('บันทึกการตั้งค่าศูนย์แจ้งเตือนแล้ว'); adminLoad(); } else P.toast((r && r.message) || 'บันทึกไม่สำเร็จ', 'err');
+        if (r && r.ok) { P.toast('บันทึกการตั้งค่าศูนย์แจ้งเตือนแล้ว'); P.holidays(true); adminLoad(); } else P.toast((r && r.message) || 'บันทึกไม่สำเร็จ', 'err');
       });
     });
     $('nca-seed').addEventListener('click', function () {

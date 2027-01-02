@@ -600,3 +600,35 @@
   if (!window.MK_SHELL) MK.apply();   /* โครงหลัก PHC37: shell-m.js เปิดเองเฉพาะหน้ากลาง */
   var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if (MK.hold && MK.hold()) return; if (MK.apply()) { if (MK.onChange) MK.onChange(); } else if (MK.on && SPEC) drawTop(); }, 200); });
 })();
+
+/* วันหยุดราชการชุดกลาง (1.6.0 · 2 ม.ค. 2570): เลือกวันนัดตรงวันหยุด → บอกใต้ช่องทันที (ไม่ห้ามบันทึก) · ปฏิทินทำเครื่องหมายวันหยุด
+ * ใช้กับทุกระบบที่เปิดในหน้าหลัก · คลินิกเด็กดีมีของตัวเองอยู่แล้ว · วัคซีนดูวันปิดจากหน้าจอง */
+(function () {
+  'use strict';
+  var P = null; try { P = window.parent !== window && window.parent.PHC37; } catch (e) {}
+  if (!P || !P.holidays || /\/(vac|svy|wbc|omrs)\.html/.test(location.pathname)) return;
+  var H = null, tm = 0, tm2 = 0, YES = /นัด|ครั้งถัดไป|ครั้งต่อไป|เยี่ยม|กำหนด|แจก|รอบ|ติดตาม|อบรม|ประชุม|สำรวจ|ตรวจซ้ำ|วันที่จะ/, NO = /หมดอายุ|วันเกิด|ผลิต/;
+  function key(e) {
+    var v = e.getAttribute('data-key') || e.value || '', m;
+    if ((m = /^(\d{4}-\d{2}-\d{2})/.exec(v))) return m[1];
+    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v))) return (Number(m[3]) > 2400 ? Number(m[3]) - 543 : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function scan() {
+    if (!H) return; var t = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    [].forEach.call(document.querySelectorAll('.date-field input,.thai-date-control input,input[type=date]'), function (e) {
+      var w = e.closest('.date-field,.thai-date-control') || (e.nextElementSibling && /thd/.test(e.nextElementSibling.className || '') ? e.nextElementSibling : e), f = w.parentNode && w.parentNode.closest ? w.parentNode.closest('[class*=field],label,td,.form-row') : null, k = key(e), n = k >= t ? H[k] : '', old = w.nextElementSibling && w.nextElementSibling.classList.contains('mk-hol') ? w.nextElementSibling : null;
+      if (n) { var lb = f ? (f.querySelector('label') || f).textContent : ''; if (!YES.test(lb) || NO.test(lb)) n = ''; }
+      if (!n) { if (old) old.remove(); return; }
+      if (!old) { old = document.createElement('div'); old.className = 'mk-hol'; old.setAttribute('role', 'status'); w.insertAdjacentElement('afterend', old); }
+      var x = 'ตรงวันหยุด: ' + n; if (old.textContent !== x) old.textContent = x;
+    });
+    [].forEach.call(document.querySelectorAll('#calPop button[onclick*="setDate("]'), function (b) { var m = /'(\d{4}-\d{2}-\d{2})'/.exec(b.getAttribute('onclick')); if (m && H[m[1]] && !b.closest('.cal-foot')) { b.classList.add('mk-hd'); b.title = H[m[1]]; } });
+    [].forEach.call(document.querySelectorAll('.thd-pop button[data-d]'), function (b) { var n = H[b.getAttribute('data-d')]; if (n) { b.classList.add('mk-hd'); b.title = n; } });
+    var T = null; try { T = typeof THAI_DATE_PICKER !== 'undefined' ? THAI_DATE_PICKER : null; } catch (e) {}
+    if (T) [].forEach.call(document.querySelectorAll('.thai-calendar-day:not(.blank)'), function (b) { var n = H[T.year + '-' + ('0' + (T.month + 1)).slice(-2) + '-' + ('0' + b.textContent.trim()).slice(-2)]; if (n) { b.classList.add('mk-hd'); b.title = n; } });
+  }
+  function soon() { clearTimeout(tm); clearTimeout(tm2); tm = setTimeout(scan, 160); tm2 = setTimeout(scan, 1100); }
+  function start() { P.holidays().then(function (o) { H = o; if (!Object.keys(o).length) return; var s = document.createElement('style'); s.textContent = '.mk-hol{margin-top:6px;padding:6px 10px;border-radius:8px;background:#FFF1E2;color:#7A3E00;font-size:15px;font-weight:600;line-height:1.4}#calPop button.mk-hd:not(.sel),.thd-pop button.mk-hd:not(.s),.thai-calendar-day.mk-hd:not(.selected){color:#B42318;font-weight:700;box-shadow:inset 0 -3px 0 #F2B8A0}'; document.head.appendChild(s); ['click', 'change', 'input'].forEach(function (ev) { document.addEventListener(ev, soon, true); }); soon(); }); }
+  if (document.readyState === 'complete') setTimeout(start, 1500); else window.addEventListener('load', function () { setTimeout(start, 1500); });
+})();

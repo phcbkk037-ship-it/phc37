@@ -319,7 +319,7 @@
             <div id="adm-subtabs" class="gw7-subtabs" hidden>
               <button type="button" class="gw7-subtab" data-sub="menus">ระบบงาน (เมนู)</button>
               <button type="button" class="gw7-subtab" data-sub="perms">สิทธิ์ตามบทบาท (ดู · เพิ่ม · แก้ไข · ลบ)</button>
-              <button type="button" class="gw7-subtab" data-sub="settings">🛠 ปิดปรับปรุงระบบ</button>
+              <button type="button" class="gw7-subtab" data-sub="settings">🛠 ตั้งค่า (วันหยุดราชการ · ปิดปรับปรุง)</button>
             </div>
 
             <div id="tab-users" class="tab-panel gw-panel">
@@ -426,10 +426,10 @@
                   <label class="field"><span>VAPID_PRIVATE_KEY (ลับ)</span><input id="nca-prv" readonly></label>
                   <button type="button" class="gbtn" data-nca-copy="nca-prv">คัดลอก</button>
                 </div>
-                <h4 class="nca-h">2) วันหยุดราชการ</h4>
-                <p class="muted small">วันที่ใส่ไว้: ไม่เด้งแจ้งเตือน และไม่นับเป็นวันทำการ (เตือน "ยังไม่มีผู้รับเกิน 2 วันทำการ") · ไม่ใส่ = นับเฉพาะเสาร์–อาทิตย์เป็นวันหยุด</p>
-                <div class="gw-filter"><label class="field"><span>เพิ่มวันหยุด</span><input id="nca-hday" type="text" class="th-date"></label><button id="nca-hadd" type="button" class="gbtn">เพิ่ม</button></div>
-                <div id="nca-hlist" class="flags"></div>
+                <h4 class="nca-h">2) วันหยุดราชการ (ใส่ที่เดียว ใช้ทุกระบบ)</h4>
+                <p class="muted small">วันที่ใส่ไว้มีผลทุกระบบ: ปิดรับจองวัคซีน ไม่เด้งแจ้งเตือน ไม่นับเป็นวันทำการ เลื่อนวันปิดรับใบเบิกพัสดุ และเตือนเจ้าหน้าที่เมื่อเลือกวันนัดตรงวันหยุด เพิ่มหรือลบแล้วต้องกดบันทึกด้านล่าง</p>
+                <div class="gw-filter"><label class="field"><span>เพิ่มวันหยุด</span><input id="nca-hday" type="text" class="th-date"></label><label class="field"><span>ชื่อวันหยุด</span><input id="nca-hname" maxlength="100" placeholder="เช่น วันจักรี"></label><button id="nca-hadd" type="button" class="gbtn">เพิ่ม</button></div>
+                <div id="nca-hlist"></div>
                 <h4 class="nca-h">3) ชื่อกลุ่มงานในใบส่งต่อ → กลุ่มงานที่ได้รับแจ้ง</h4>
                 <div id="nca-alias" class="nca-alias"></div>
                 <h4 class="nca-h">4) เปิด/ปิด</h4>
@@ -525,7 +525,7 @@
           <button id="btn-login" class="btn btn-primary btn-block" type="submit">เข้าสู่ระบบ</button>
           <div class="wl-slot">
             <div id="login-alert" class="alert" role="alert" hidden></div>
-            <p class="hint">ใช้ระบบใหม่ครั้งแรก: ใส่ชื่อผู้ใช้และรหัสผ่าน<b>เดิม</b>ของ Gateway เดิม แล้วยืนยันอีเมลเพื่อตั้งรหัสผ่านใหม่</p>
+            <p class="hint">ยังไม่เคยเข้าระบบนี้: แจ้งผู้ดูแลระบบให้ออกรหัสผ่านใหม่ (รหัสผ่านของ Gateway เดิมใช้ไม่ได้แล้ว)</p>
           </div>
           </div>
           <div class="auth-row">

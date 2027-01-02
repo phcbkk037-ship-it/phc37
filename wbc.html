@@ -33,6 +33,7 @@
 </script>
 <base target="_top">
 <meta charset="utf-8">
+<title>คลินิกสุขภาพเด็กดี · ศบส.37</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ==========================================================
   PHC37_UIKit.html — มาตรฐานหน้าตาเว็บแอป ศบส.37
@@ -2081,9 +2082,9 @@ function vfDoseSet(i,k,v){
 }
 function schedNut(){ clearTimeout(vfNutT); vfNutT=setTimeout(previewNut,450); }
 async function previewNut(){
-  const w=$('vfW').value, l=$('vfL').value, el=$('vfNut'); if(!el) return;
+  const el=$('vfNut'); if(!el||!$('vfW')||!$('vfL')) return; const F0=VF, w=$('vfW').value, l=$('vfL').value;   // ปิดฟอร์มไปแล้ว → ไม่ทำต่อ
   if(!w&&!l){ el.innerHTML=''; VF.nut=null; return; }
-  try{ const n=await api('apiPreviewNutrition',{ChildID:VF.childId,VisitDate:VF.date,Weight:w,Length:l,MeasureMode:VF.mode});
+  try{ const n=await api('apiPreviewNutrition',{ChildID:VF.childId,VisitDate:VF.date,Weight:w,Length:l,MeasureMode:VF.mode}); if(VF!==F0||!$('vfNut')) return;
     VF.nut=n; const cur=($('vfNutWH')||{}).value||'';
     el.innerHTML=`<div class="result-box info" style="font-weight:400"><div class="zline">${n.NutWA?'<span>น้ำหนัก/อายุ '+nutChip(n.NutWA)+' <small>z '+z(n.WAZ)+'</small></span>':''}${n.NutHA?'<span>ส่วนสูง/อายุ '+nutChip(n.NutHA)+' <small>z '+z(n.HAZ)+'</small></span>':''}${n.NutWHAuto?'<span>น้ำหนัก/ส่วนสูง '+nutChip(n.NutWHAuto)+' <small>z '+z(n.WHZ)+'</small></span>':''}</div>${n.note?`<div class="small" style="margin-top:4px">⚠ ${esc(n.note)}</div>`:''}</div>
       ${n.NutWHAuto?field('ผลน้ำหนักตามส่วนสูง (บันทึก)',`<select class="phc-select" id="vfNutWH">${opt('','ตามที่คำนวณ: '+n.NutWHAuto,!cur)}${(S.fixed.whList||[]).map(x=>opt(x,'แก้เป็น: '+x,x===cur)).join('')}</select>`,'','','ระบบคำนวณจากเกณฑ์ WHO — แก้ได้ถ้าแปลผลจากกราฟต่างไป'):''}`;
@@ -2091,15 +2092,15 @@ async function previewNut(){
 }
 function schedSuggest(ms){ clearTimeout(vfSugT); vfSugT=setTimeout(suggestNext, ms===undefined?500:ms); }
 async function suggestNext(){
-  if(!VF||!VF.pf) return;
+  if(!VF||!VF.pf||!$('vfNextSec')) return; const F0=VF;
   try{ const s=await api('apiSuggestNext',VF.childId,VF.date,VF.doses.filter(d=>d.Vaccine&&d.DoseNo));
-    if(!$('vfNextSec')) return;
+    if(VF!==F0||!$('vfNextSec')) return;
     if(!s){ $('vfNextWhy').textContent='ไม่มีวัคซีน/พัฒนาการที่ต้องนัด (ติดตามถึงอายุ 4 ปี)'; if(!VF.nextManual){ VF.nextOn=false; $('vfNextOn').checked=false; $('vfNextSec').classList.add('off'); } return; }
     $('vfNextWhy').textContent=s.reason+' · อายุ '+s.ageText;
     if(!VF.nextManual){ VF.next.date=s.ApptDate; const el=$('vfNext'); el.dataset.key=s.ApptDate; el.value=shortDate(s.ApptDate); }
     VF.next.types=s.Types.slice(); VF.next.plan=s.PlannedVaccines?s.PlannedVaccines.split(',').map(t=>{ const a=t.split(':'); return {code:a[0],dose:Number(a[1])}; }):[];
     drawVfNextChk(); drawVfTypes(); drawVfPlan();
-  }catch(e){ $('vfNextWhy').textContent='เสนอวันนัดไม่ได้: '+e.message; }
+  }catch(e){ if(VF===F0&&$('vfNextWhy')) $('vfNextWhy').textContent='เสนอวันนัดไม่ได้: '+e.message; }
 }
 function drawVfNextChk(){ if($('vfNextChk')) $('vfNextChk').innerHTML=apptCheckHtml(VF.next.date, VF.next.plan); }
 function typesHtml(prefix, sel){ return APPT_TYPES.map(t=>`<label><input type="checkbox" data-t="${t}" ${sel.indexOf(t)>=0?'checked':''} onchange="${prefix}Types(this)"> ${esc((S.fixed.apptType||{})[t]||t)}</label>`).join(''); }
@@ -2351,9 +2352,9 @@ function drawSettings(){
   if(t==='calc') body=`<div class="card"><div class="set-grid">${Object.keys(SET_LABEL).map(k=>field(SET_LABEL[k][0],k==='POLIO_NEW_FROM_BIRTH'?dateField('st_'+k,s[k]):(k==='MIN_GAP'?durField('st_'+k,s[k]):`<input class="phc-input" id="st_${k}" value="${esc(s[k])}">`),'','',esc(SET_LABEL[k][1])+(String(P.defaults[k])!==String(s[k])?' · ค่าตั้งต้น '+esc(k==='MIN_GAP'?durText(P.defaults[k]):P.defaults[k]):''))).join('')}</div>
       <div class="actions" style="margin-top:12px"><button class="phc-btn" id="stB" onclick="saveSettings()">บันทึกค่า</button></div></div>`;
   if(t==='vaccine') body=vacCfgHtml();
-  if(t==='holiday') body=`<div class="card"><h3>วันหยุด <span class="muted small">(ไม่นัด · นัดตรงวันหยุดระบบเตือน)</span></h3>
+  if(t==='holiday') body=`<div class="card"><h3>วันหยุด <span class="muted small">(ไม่นัด · นัดตรงวันหยุดระบบเตือน)</span></h3><p class="muted small">วันหยุดราชการมาจากรายการกลางที่ใช้ร่วมทุกระบบ ใส่ที่นี่เฉพาะวันที่คลินิกเด็กดีงดเอง</p>
       <div class="toolbar"><div class="date-box">${dateField('hoD','',{})}</div><input class="phc-input grow" id="hoN" placeholder="ชื่อวันหยุด เช่น วันปิยมหาราช"><button class="phc-btn" id="hoB" onclick="saveHoliday()">➕ เพิ่ม</button></div>
-      ${holi.length?`<div class="table-wrap"><table class="t"><thead><tr><th>วันที่</th><th>ชื่อ</th><th></th></tr></thead><tbody>${holi.map(h=>`<tr><td>${esc(dayLabel(h.HolidayDate))}</td><td>${esc(h.Name)}</td><td><button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delHoliday('${h.HolidayDate}')">ลบ</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีวันหยุดที่จะถึง</div>'}</div>`+capDaysHtml();
+      ${holi.length?`<div class="table-wrap"><table class="t"><thead><tr><th>วันที่</th><th>ชื่อ</th><th></th></tr></thead><tbody>${holi.map(h=>`<tr><td>${esc(dayLabel(h.HolidayDate))}</td><td>${esc(h.Name)}</td><td>${h.central?'<span class="muted small">วันหยุดราชการ</span>':`<button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delHoliday('${h.HolidayDate}')">ลบ</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีวันหยุดที่จะถึง</div>'}</div>`+capDaysHtml();
   if(t==='dspm'){ const PT=P.dspmPoints||[], cur=PT.some(x=>x.AgePoint===S.setPt)?S.setPt:(PT[0]?PT[0].AgePoint:0), cp=PT.find(x=>x.AgePoint===cur);
     body=`<div class="card" style="margin-bottom:12px"><h3>ช่วงอายุ DSPM <span class="muted small">(ช่วงที่นับ = อายุเต็มเดือนที่ระบบเสนอให้ประเมินช่วงนั้น)</span></h3>
       <div class="table-wrap"><table class="t"><thead><tr><th>ช่วงอายุ</th><th>ช่วงที่นับว่าถึงวัยประเมิน</th><th>ข้อคำถามที่ใช้</th><th>ผลประเมิน</th><th>สถานะ</th><th></th></tr></thead><tbody>${PT.map(x=>`<tr><td><b>${x.AgePoint} เดือน</b></td><td>${x.FromMonth} – ${x.ToMonth} เดือน</td><td>${x.items} ข้อ</td><td>${x.results} ครั้ง</td><td>${x.Active?chip('ใช้งาน','success'):chip('ปิด','neutral')}</td><td>${can('edit')?`<button class="phc-btn phc-btn--edit phc-btn--sm" onclick="dspmPointForm(${x.AgePoint})">แก้</button>${x.results?'':` <button class="phc-btn phc-btn--danger-soft phc-btn--sm" onclick="delDspmPoint(${x.AgePoint})">ลบ</button>`}`:''}</td></tr>`).join('')}</tbody></table></div>
